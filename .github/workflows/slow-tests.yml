@@ -40,7 +40,7 @@ jobs:
       contents: read
     steps:
       - name: Create issue for slow test failures
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const title = `Slow tests failed on ${context.payload.repository.default_branch} (${new Date().toISOString().slice(0, 10)})`;
