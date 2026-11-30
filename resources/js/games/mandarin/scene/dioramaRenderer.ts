@@ -409,7 +409,6 @@ export function createDioramaRenderer(canvas: HTMLCanvasElement, options: Dioram
     if (disposed) return
     if (paused) return
     const started = now()
-    const dt = lastFrameAt === 0 ? 0 : Math.min(0.1, (time - lastFrameAt) / 1000)
     lastFrameAt = time
 
     if (cameraStartedAt >= 0) {
@@ -441,7 +440,6 @@ export function createDioramaRenderer(canvas: HTMLCanvasElement, options: Dioram
         head.scale.set(0.34 * pulse, 0.4 * pulse, 0.34 * pulse)
       }
     }
-    void dt
     renderer.render(scene, camera)
     frameMs = now() - started
     schedule()

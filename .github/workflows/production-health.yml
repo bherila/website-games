@@ -65,7 +65,7 @@ jobs:
       contents: read
     steps:
       - name: Keep one issue open while production is down
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           HEALTHY: ${{ needs.check.outputs.healthy }}
           DETAIL: ${{ needs.check.outputs.detail }}

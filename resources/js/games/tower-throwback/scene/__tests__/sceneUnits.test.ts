@@ -186,7 +186,6 @@ describe('palette legibility (review fixes #11/#12)', () => {
     const person = { tier: 'med', irritated: false, vip: false }
     const color = new THREE.Color(personColor(palette, person as never))
     expect(color.r + color.g + color.b).toBeGreaterThan(1.8) // bright, not #2a2a2a
-    void state
   })
 
   it('elevator cabins contrast with every shaft rail color', () => {

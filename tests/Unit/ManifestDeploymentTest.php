@@ -16,7 +16,7 @@ class ManifestDeploymentTest extends TestCase
             // ServerAliveInterval keepalives. v2.1.2 had none, so a quiet Artisan
             // step outlived the runner's idle-TCP timeout and stranded production
             // in maintenance (2026-09-29).
-            'bherila/shared-cpanel-deployment@5798879af588e2c786357b69b314d89932b75803',
+            'bherila/shared-cpanel-deployment@e81bac68533ea7def6e7a37a50ea13f9d4cf764a',
             'operational-audit: true',
             'deployment-mode: atomic',
             'atomic-layout: stable-directory',

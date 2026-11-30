@@ -127,8 +127,7 @@ describe('demand and shortfall', () => {
 describe('car commuters', () => {
   it('fills stalls deterministically in id order and reverses in the evening', () => {
     const state = makeTestState()
-    const { stalls, office } = basementTower(state)
-    void office
+    const { stalls } = basementTower(state)
 
     // Morning arrival window: med/high workers claim stalls first-come.
     for (let m = 7 * 60; m <= 9 * 60 + 30; m++) {
