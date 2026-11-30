@@ -6,7 +6,7 @@
     "keywords": ["laravel", "framework", "games"],
     "license": "MIT",
     "require": {
-        "php": ">=8.4.1 <8.6",
+        "php": "^8.5",
         "aws/aws-sdk-php": "^3.400.1",
         "bherila/auth-laravel": "^0.32.2",
         "laravel/framework": "^13.35.0",
@@ -81,6 +81,9 @@
         }
     },
     "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
