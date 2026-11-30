@@ -434,10 +434,9 @@ describe('cockroaches', () => {
     const state = makeTestState({ seed: 7 }) // first roll < 0.15 → the first spread candidate catches it
     placeSlabRow(state, 0, 0, 60)
     placeSlabRow(state, 1, 0, 60)
-    const source = injectUnit(state, { kind: 'fastfood', floor: 0, x: 0, width: 12, storeys: 1, occupied: true, evalScore: 60, infested: true })
+    injectUnit(state, { kind: 'fastfood', floor: 0, x: 0, width: 12, storeys: 1, occupied: true, evalScore: 60, infested: true })
     const above = injectUnit(state, { kind: 'officeS', floor: 1, x: 4, width: 6, storeys: 1, occupied: true, evalScore: 60 })
     const far = injectUnit(state, { kind: 'officeS', floor: 0, x: 30, width: 6, storeys: 1, occupied: true, evalScore: 60 })
-    void source
     stepIncidents(state, true, [])
     expect(above.infested).toBe(true) // directly above with x overlap, first candidate in id order
     expect(far.infested).toBe(false) // 18 tiles away — not adjacent
