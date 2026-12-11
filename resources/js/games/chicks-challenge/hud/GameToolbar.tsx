@@ -19,7 +19,7 @@ interface GameToolbarProps {
   canUndo: boolean
   onUndo: () => void
   onCycleOrientation: () => void
-  onIntent: (intent: MoveIntent) => void
+  onIntent: (intent: MoveIntent, repeat?: boolean) => void
 }
 
 const ORIENTATION_LABEL: Readonly<Record<BoardOrientationPreference, string>> = {

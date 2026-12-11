@@ -10,9 +10,12 @@ import { INPUT_REPEAT_DELAY_MS, INPUT_REPEAT_MS } from '../gameTypes'
  * at the plain cadence (150 ms), a D-pad press held for ~200 ms, or a swipe
  * whose finger kept moving for 150 ms after crossing the threshold, already
  * produced a second step — on a step puzzle with no slack, an unintended move.
+ *
+ * `fire` is told whether it is the press (`false`) or a repeat (`true`), so a
+ * consumer can treat a held input differently from a fresh one.
  */
 export interface HoldRepeat {
-  start: (fire: () => void) => void
+  start: (fire: (repeat: boolean) => void) => void
   stop: () => void
 }
 
@@ -32,13 +35,13 @@ export function createHoldRepeat(delayMs: number = INPUT_REPEAT_DELAY_MS, interv
   }
 
   return {
-    start(fire: () => void): void {
+    start(fire: (repeat: boolean) => void): void {
       stop()
-      fire()
+      fire(false)
       delayId = window.setTimeout(() => {
         delayId = null
-        fire()
-        intervalId = window.setInterval(fire, intervalMs)
+        fire(true)
+        intervalId = window.setInterval(() => fire(true), intervalMs)
       }, delayMs)
     },
     stop,

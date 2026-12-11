@@ -6,7 +6,8 @@ import { createHoldRepeat } from '../input/holdRepeat'
 import { useInputActivity } from '../input/useInputActivity'
 
 interface TouchDpadProps {
-  onIntent: (intent: MoveIntent) => void
+  /** `repeat` is true for an auto-repeat of a held arrow. */
+  onIntent: (intent: MoveIntent, repeat?: boolean) => void
   /** False on levels where waiting can never matter: the centre button is shown inert. */
   waitEnabled?: boolean
 }
@@ -31,7 +32,7 @@ export function TouchDpad({ onIntent, waitEnabled = true }: TouchDpadProps): Rea
 
   const startRepeat = (intent: MoveIntent): void => {
     if (!inputActiveRef.current || document.hidden) return
-    repeat.start(() => onIntent(intent))
+    repeat.start((isRepeat) => onIntent(intent, isRepeat))
   }
 
   const releasePointerCapture = (event: ReactPointerEvent<HTMLButtonElement>): void => {

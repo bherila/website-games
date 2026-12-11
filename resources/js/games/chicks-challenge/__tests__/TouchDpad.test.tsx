@@ -47,7 +47,7 @@ describe('TouchDpad', () => {
     fireEvent.pointerDown(up, { pointerId: 1 })
 
     expect(onIntent).toHaveBeenCalledTimes(1)
-    expect(onIntent).toHaveBeenCalledWith('up')
+    expect(onIntent).toHaveBeenCalledWith('up', false)
   })
 
   it('keeps a press shorter than the repeat delay to exactly one step', () => {
@@ -78,6 +78,8 @@ describe('TouchDpad', () => {
     expect(onIntent).toHaveBeenCalledTimes(2)
     jest.advanceTimersByTime(INPUT_REPEAT_MS * 2)
     expect(onIntent).toHaveBeenCalledTimes(4)
+    // Only the press is a fresh input; the rest are repeats.
+    expect(onIntent.mock.calls.map((call) => call[1])).toEqual([false, true, true, true])
   })
 
   it('stops repeating and releases pointer capture on release', () => {
