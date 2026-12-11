@@ -175,8 +175,9 @@ Default initial facing is **up**; a level may override per-monster via `facingOv
   after a swipe, past the repeat delay, keeps stepping in that direction at the auto-repeat cadence. An on-screen **D-pad**
   (≥ 44 px targets, built on the `hover/hud/TouchControls.tsx` pointer-capture pattern) renders only
   when `isTouchDevice()`; tapping the player character = wait. The tap is hit-tested against the chick
-  itself (`input/tapTarget.ts`): the scene publishes the camera view it last drew, and the tap is
-  projected back through the rotor's rotation and that camera; it counts within 0.75 tiles of the
+  itself (`input/tapTarget.ts`): the scene publishes the camera view and the chick's position as it last
+  drew them (mid-tween while moving), and the tap is projected back through the rotor's rotation and
+  that camera; it counts within 0.75 tiles of the
   chick, never less than 24 px. Until a frame is drawn, the centre half of the board stands in.
 - **Wait only where it can matter:** a wait only runs the monster phase, so on levels that start with
   no monsters and no clone machines (`input/waitRelevance.ts`) the UI drops wait intents (Space, the

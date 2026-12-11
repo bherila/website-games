@@ -238,14 +238,14 @@ function applyCameraView(camera: THREE.OrthographicCamera, view: CameraView): vo
   camera.updateProjectionMatrix()
 }
 
-export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0, graphicsAttempt = 0, onGraphicsStatus, cameraViewRef }: SceneProps): ReactElement {
+export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0, graphicsAttempt = 0, onGraphicsStatus, renderedViewRef }: SceneProps): ReactElement {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const stateRef = useRef(state)
   const eventsRef = useRef(events)
   const moveSeqRef = useRef(moveSeq)
   const bumpRef = useRef(bump)
   const resetKeyRef = useRef(resetKey)
-  const publishedViewRef = useRef(cameraViewRef)
+  const publishedViewRef = useRef(renderedViewRef)
 
   useEffect(() => {
     stateRef.current = state
@@ -268,8 +268,8 @@ export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0,
   }, [resetKey])
 
   useEffect(() => {
-    publishedViewRef.current = cameraViewRef
-  }, [cameraViewRef])
+    publishedViewRef.current = renderedViewRef
+  }, [renderedViewRef])
 
   useEffect(() => {
     const container = containerRef.current
@@ -443,7 +443,7 @@ export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0,
           applyCameraView(camera, cameraView)
 
           renderer.render(scene, camera)
-          if (publishedViewRef.current) publishedViewRef.current.current = cameraView
+          if (publishedViewRef.current) publishedViewRef.current.current = { camera: cameraView, player: { x: playerTweenPos.x, y: playerTweenPos.y } }
           if (!ready) {
             ready = true
             onGraphicsStatus?.('ready')

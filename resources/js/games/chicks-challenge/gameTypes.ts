@@ -62,10 +62,16 @@ export interface SceneProps {
   /** Changing this snaps every sprite to `state` without tweens (undo). */
   resetKey?: number
   /**
-   * The scene writes the camera view it last drew here (null while no frame is
-   * live), so the UI can hit-test a tap against the chick without three.js.
+   * The scene writes what it last drew here (null while no frame is live), so
+   * the UI can hit-test a tap against the chick without three.js.
    */
-  cameraViewRef?: { current: CameraView | null }
+  renderedViewRef?: { current: RenderedView | null }
+}
+
+/** The camera and the chick as last drawn; `player` is in tile units and mid-tween while moving. */
+export interface RenderedView {
+  readonly camera: CameraView
+  readonly player: { readonly x: number, readonly y: number }
 }
 
 export type GraphicsStatus = 'loading' | 'ready' | 'failed'

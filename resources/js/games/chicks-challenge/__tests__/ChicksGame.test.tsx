@@ -177,7 +177,7 @@ describe('ChicksGame', () => {
     jest.spyOn(rotor, 'getBoundingClientRect').mockReturnValue({ bottom: height, height, left: 0, right: width, top: 0, width, x: 0, y: 0, toJSON: () => ({}) })
     const view = fitCameraView({ width, height }, start.width, start.height)
     act(() => {
-      mockSceneProps.current!.cameraViewRef!.current = view
+      mockSceneProps.current!.renderedViewRef!.current = { camera: view, player: start.player.pos }
     })
     const pxPerTile = width / (2 * view.halfWidth)
     const tilePoint = (x: number, y: number): { clientX: number, clientY: number } => ({
@@ -200,6 +200,17 @@ describe('ChicksGame', () => {
 
     tap(tilePoint(player.x, player.y))
     expect(screen.getByLabelText(`1 of ${level.par} moves`)).toBeInTheDocument()
+
+    // Mid-tween the chick is drawn a tile short of its logical position: the
+    // drawn chick is the target, the empty logical tile is not.
+    const drawn = { x: player.x - 1, y: player.y }
+    act(() => {
+      mockSceneProps.current!.renderedViewRef!.current = { camera: view, player: drawn }
+    })
+    tap(tilePoint(player.x, player.y))
+    expect(screen.getByLabelText(`1 of ${level.par} moves`)).toBeInTheDocument()
+    tap(tilePoint(drawn.x, drawn.y))
+    expect(screen.getByLabelText(`2 of ${level.par} moves`)).toBeInTheDocument()
   })
 
   it('signals the scene to nudge the chick when a move is rejected', () => {

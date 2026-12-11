@@ -22,7 +22,7 @@ import { applyMove } from './engine/applyMove'
 import type { EngineEvent, GameState, MoveIntent } from './engine/types'
 import { tileAt } from './engine/types'
 import { loadSavedProgress, recordWin, saveProgress } from './gameProgress'
-import { type BumpSignal, type GamePhase, type GraphicsStatus, INPUT_BUFFER_MAX, starsForMoves, STEP_TWEEN_MS, TOTAL_LEVELS, UNDO_HISTORY_MAX } from './gameTypes'
+import { type BumpSignal, type GamePhase, type GraphicsStatus, INPUT_BUFFER_MAX, type RenderedView, starsForMoves, STEP_TWEEN_MS, TOTAL_LEVELS, UNDO_HISTORY_MAX } from './gameTypes'
 import { GameHud } from './hud/GameHud'
 import { GameToolbar } from './hud/GameToolbar'
 import { HintBanner } from './hud/HintBanner'
@@ -43,7 +43,6 @@ import { LevelSelect } from './LevelSelect'
 import { DeathOverlay } from './overlays/DeathOverlay'
 import { LevelCompleteOverlay } from './overlays/LevelCompleteOverlay'
 import { StuckOverlay } from './overlays/StuckOverlay'
-import type { CameraView } from './scene/cameraRig'
 
 /** Death overlay appears after a short, deterministic delay for the death animation. */
 const DEATH_DELAY_MS = 600
@@ -146,7 +145,7 @@ export function ChicksGame(): ReactElement {
   const graphicsReadyRef = useRef(false)
   const boardFocusRef = useRef<HTMLDivElement | null>(null)
   const rotorElementRef = useRef<HTMLDivElement | null>(null)
-  const cameraViewRef = useRef<CameraView | null>(null)
+  const renderedViewRef = useRef<RenderedView | null>(null)
   const retryButtonRef = useRef<HTMLButtonElement | null>(null)
   const returnFocusToBoardRef = useRef(false)
   const [stuck, setStuck] = useState(false)
@@ -547,13 +546,14 @@ export function ChicksGame(): ReactElement {
     touchRepeatRef.current.stop()
   }, [])
 
-  // Projects the tap through the rotor and the camera the scene last drew; until
+  // Projects the tap through the rotor and the camera the scene last drew, and
+  // tests it against the chick where it was drawn; until
   // a frame is live (or the rotor is measured), the centre-of-board fallback.
   const isTapOnChick = useCallback((point: SwipePoint): boolean => {
     const rotor = rotorElementRef.current
-    const view = cameraViewRef.current
-    const player = gameStateRef.current?.player.pos
-    if (rotor && view && player) {
+    // The drawn chick, not its logical tile: mid-move the sprite is still tweening there.
+    const view = renderedViewRef.current
+    if (rotor && view) {
       const rect = rotor.getBoundingClientRect()
       const hit = isTapOnPlayer(point.clientX, point.clientY, {
         centerX: rect.left + rect.width / 2,
@@ -561,7 +561,7 @@ export function ChicksGame(): ReactElement {
         width: rotor.offsetWidth,
         height: rotor.offsetHeight,
         quarterTurns: quarterTurnsRef.current,
-      }, view, player)
+      }, view.camera, view.player)
       if (hit !== null) {
         return hit
       }
@@ -643,7 +643,7 @@ export function ChicksGame(): ReactElement {
             {...boardSwipeHandlers}
           >
             <BoardRotor height={boardBox?.height ?? null} quarterTurns={quarterTurns} rotorRef={rotorElementRef} width={boardBox?.width ?? null}>
-              <ChicksScene cameraViewRef={cameraViewRef} graphicsAttempt={graphicsAttempt} onGraphicsStatus={handleGraphicsStatus} bump={bump} events={events} moveSeq={moveSeq} resetKey={sceneResetKey} state={gameState} />
+              <ChicksScene renderedViewRef={renderedViewRef} graphicsAttempt={graphicsAttempt} onGraphicsStatus={handleGraphicsStatus} bump={bump} events={events} moveSeq={moveSeq} resetKey={sceneResetKey} state={gameState} />
             </BoardRotor>
 
             {graphicsStatus === 'loading' && <p role="status" className="absolute inset-0 flex items-center justify-center text-slate-800 dark:text-slate-100">Starting graphics…</p>}
