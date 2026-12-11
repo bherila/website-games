@@ -153,3 +153,34 @@ describe('compact mastery redraws (37, 39, 40)', () => {
     })
   })
 })
+
+/**
+ * Levels 26-29 were 12-20 moves, a dip between phase 5's capstone (49) and
+ * phase 6's (105). They are now 29-50 moves on boards a phone shows whole, and
+ * each is a monster puzzle: with the monsters gone it is a shorter walk.
+ */
+describe('monster curve redraw (26-29)', () => {
+  const solvedLength = (state: GameState): number => {
+    const result = solve(state, { maxNodes: 200_000 })
+    expect(result.status).toBe('solved')
+
+    return result.solution?.length ?? 0
+  }
+
+  test.each([26, 27, 28, 29])('level %i fits a phone without the follow camera', (id) => {
+    const state = start(id)
+    expect(state.width).toBeLessThanOrEqual(13)
+    expect(state.height).toBeLessThanOrEqual(15)
+  })
+
+  test.each([26, 27, 28, 29])('level %i: the monsters cost moves, so they must be timed', (id) => {
+    expect(solvedLength({ ...start(id), monsters: [] })).toBeLessThan(getLevelById(id)?.par ?? 0)
+  })
+
+  test('the pars climb from the phase opener towards the capstone', () => {
+    const pars = [26, 27, 28, 29].map((id) => getLevelById(id)?.par ?? 0)
+    expect(pars).toEqual([...pars].sort((a, b) => a - b))
+    expect(pars[0]).toBeGreaterThanOrEqual(25)
+    expect(pars[3]).toBeLessThan(getLevelById(30)?.par ?? 0)
+  })
+})

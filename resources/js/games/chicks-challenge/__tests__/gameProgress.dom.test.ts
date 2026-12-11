@@ -109,7 +109,8 @@ describe('chips progress persistence', () => {
     expect(TOTAL_LEVELS).toBeGreaterThan(40)
     expect(loaded.unlockedLevel).toBe(41)
     expect(loaded.stars).toEqual(stars)
-    for (const level of [7, 8, 12, 22, 23, 24, 37, 39, 40]) delete bestMoves[level]
+    // Every redrawn layout drops its old best.
+    for (const [level, revision] of Object.entries(LEVEL_LAYOUT_REVISIONS)) if (revision !== 1) delete bestMoves[Number(level)]
     expect(loaded.bestMoves).toEqual(bestMoves)
   })
 
@@ -142,13 +143,13 @@ describe('chips progress persistence', () => {
     expect(loadSavedProgress()).toEqual(won)
   })
 
-  it('revisions every released layout and only marks the nine redrawn levels as changed', () => {
+  it('revisions every released layout and only marks the redrawn levels as changed', () => {
     expect(Object.keys(LEVEL_LAYOUT_REVISIONS).map(Number)).toEqual(Array.from({ length: TOTAL_LEVELS }, (_, index) => index + 1))
     expect(Object.entries(LEVEL_LAYOUT_REVISIONS).filter(([, revision]) => revision !== 1).map(([id]) => Number(id)))
-      .toEqual([7, 8, 12, 22, 23, 24, 37, 39, 40])
+      .toEqual([7, 8, 12, 22, 23, 24, 26, 27, 28, 29, 37, 39, 40])
   })
 
-  it.each([7, 8, 12, 22, 23, 24, 37, 39, 40])('clears an old best on redrawn level %i while preserving stars and unlocks', (level) => {
+  it.each([7, 8, 12, 22, 23, 24, 26, 27, 28, 29, 37, 39, 40])('clears an old best on redrawn level %i while preserving stars and unlocks', (level) => {
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({ version: 1, unlockedLevel: 45, stars: { [level]: 3, 1: 2 }, bestMoves: { [level]: 19, 1: 16 } }))
 
     expect(loadSavedProgress()).toEqual({ version: 1, unlockedLevel: 45, stars: { [level]: 3, 1: 2 }, bestMoves: { 1: 16 }, layoutRevisions: { 1: 1 } })
