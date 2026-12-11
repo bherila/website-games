@@ -3,13 +3,17 @@
     "name": "bherila/website-games",
     "type": "project",
     "description": "Standalone Laravel + Vite app serving games.bherila.net.",
-    "keywords": ["laravel", "framework", "games"],
+    "keywords": [
+        "laravel",
+        "framework",
+        "games"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.5",
-        "aws/aws-sdk-php": "^3.409.1",
-        "bherila/auth-laravel": "^0.32.2",
-        "laravel/framework": "^13.44.1",
+        "aws/aws-sdk-php": "^3.412.0",
+        "bherila/auth-laravel": "^0.33.2",
+        "laravel/framework": "^13.45.0",
         "laravel/sanctum": "^4.5.0",
         "laravel/socialite": "^5.33.0",
         "laravel/tinker": "^3.2.0",
@@ -19,13 +23,13 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.24.1",
-        "larastan/larastan": "^3.15.0",
+        "larastan/larastan": "^3.16.0",
         "laravel/pail": "^1.3.0",
         "laravel/pao": "^1.1.6",
         "laravel/pint": "^1.32.3",
         "mockery/mockery": "^1.6.15",
         "nunomaduro/collision": "^8.9.6",
-        "phpunit/phpunit": "^13.4.8"
+        "phpunit/phpunit": "^13.5.1"
     },
     "autoload": {
         "psr-4": {
