@@ -177,10 +177,48 @@ describe('monster curve redraw (26-29)', () => {
     expect(solvedLength({ ...start(id), monsters: [] })).toBeLessThan(getLevelById(id)?.par ?? 0)
   })
 
+  test.each([26, 27, 28, 29])('level %i: the par route waits for a monster', (id) => {
+    const result = solve(start(id))
+    expect(result.solution).toHaveLength(getLevelById(id)?.par ?? -1)
+    expect(result.solution).toContain('W')
+  })
+
   test('the pars climb from the phase opener towards the capstone', () => {
     const pars = [26, 27, 28, 29].map((id) => getLevelById(id)?.par ?? 0)
     expect(pars).toEqual([...pars].sort((a, b) => a - b))
     expect(pars[0]).toBeGreaterThanOrEqual(25)
     expect(pars[3]).toBeLessThan(getLevelById(30)?.par ?? 0)
+  })
+})
+
+/**
+ * 9 and 17 were the curve gate's other two dips (solver.test.ts): 9 was a
+ * 20-move shaft after 8's 40, and 17 matched its opener 16 move for move.
+ */
+describe('curve redraws (9, 17)', () => {
+  test('level 9: pushing the first bridge block down instead of into the water is a dead end', () => {
+    // Along the top wall, then down onto the block beside the first water tile.
+    const state = play(start(9), 'RRDD')
+    expect(state.blocks.some((block) => block.pos.x === 3 && block.pos.y === 4)).toBe(true)
+    expect(solve(state).status).toBe('unsolvable')
+  })
+
+  test('level 9: the same opening that bridges the water is still winnable', () => {
+    // From beside the block, push it right into the first water tile.
+    const state = play(start(9), 'DDRR')
+    expect(state.tiles[3 * state.width + 4]).toBe('floor')
+    expect(solve(state).status).toBe('solved')
+  })
+
+  test('level 17: the corners are the bank shots (as plain ice, it is unsolvable)', () => {
+    const corners: readonly TileKind[] = ['iceNW', 'iceNE', 'iceSW', 'iceSE']
+    const state = start(17)
+    expect(state.tiles.some((tile) => corners.includes(tile))).toBe(true)
+    const straightened = { ...state, tiles: state.tiles.map((tile) => (corners.includes(tile) ? 'ice' : tile)) }
+    expect(solve(straightened, { maxNodes: 200_000 }).status).toBe('unsolvable')
+  })
+
+  test('level 17: the ice routes it (flattened, it is a different walk)', () => {
+    expect(solve(flatten(start(17), ICE), { maxNodes: 200_000 }).solution?.length).not.toBe(getLevelById(17)?.par)
   })
 })
