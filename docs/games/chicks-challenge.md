@@ -260,6 +260,8 @@ Default initial facing is **up**; a level may override per-monster via `facingOv
   phone an illegal move looked like a missed swipe.
 - **Haptics:** `audio/haptics.ts` adds a 12 ms `navigator.vibrate` tick on a bump and a two-pulse
   buzz on a death. iOS Safari has no `vibrate` and is skipped; muting the game silences haptics too.
+  A held press buzzes on its first bump only: `holdRepeat` tells each fire whether it is a repeat, and
+  only a fresh press re-arms the bump buzz, so holding into a wall does not buzz every 150 ms.
 - Levels are ≤ 32×32 → worst case ~1k static quads + < 40 dynamic quads; trivially 60 fps. No
   shadows, one ambient light (or unlit materials).
 
@@ -387,7 +389,7 @@ its phase. Hints (`?`) appear on the first level of each phase and nowhere else.
 | 6 | Push | S | blocks bridge the only water crossing | 16 |
 | 7 | Bridge Builder | S | route one block round a corner into the only water tile | 46 |
 | 8 | Causeway | M | line two blocks up through a wall gap to span a 2-wide river | 40 |
-| 9 | Warehouse | M | sokoban shaft; careless pushes softlock (restart lesson) | 20 |
+| 9 | Warehouse | M | three water gaps in series, five blocks; pushing the first bridge block down softlocks (restart lesson) | 49 |
 | 10 | Dirt Work | M | capstone: co-align two block bridges, then a dirt/door spine | 52 |
 
 **Phase 3 — Elements & boots (11–15).** Water/fire as terrain, flippers, fire boots, thief.
@@ -405,7 +407,7 @@ its phase. Hints (`?`) appear on the first level of each phase and nowhere else.
 | # | title | size | teaches | par |
 |---|-------|------|---------|-----|
 | 16 | First Slide | S | ice slides to the far wall | 15 |
-| 17 | Bank Shots | S | ice corners redirect slides | 15 |
+| 17 | Bank Shots | M | an ice rink whose corners are the only way to the chips (as plain ice it is unsolvable) | 24 |
 | 18 | Rink Runner | M | brake-chip slide tour: lane-entry order routes the rink | 30 |
 | 19 | Skate Park | M | skates let you turn into pockets forced slides overshoot | 37 |
 | 20 | Glacier | M | capstone: block bridges over water bands + ice round trip | 89 |
@@ -425,7 +427,7 @@ its phase. Hints (`?`) appear on the first level of each phase and nowhere else.
 | # | title | size | teaches | par |
 |---|-------|------|---------|-----|
 | 26 | Bug Patrol | M | two bugs circle pillar rooms; wait for the gap to cross each (wait input) | 29 |
-| 27 | Pinball Wizards | M | two balls sweep lanes; hop between side pockets as they pass | 32 |
+| 27 | Pinball Wizards | M | two balls sweep lanes; hop between side pockets as they pass | 36 |
 | 28 | Fire Rings | M | two fireballs circle twin rings that share a spine; chips sit in pockets off the loop | 41 |
 | 29 | Tank Yard | M | three shaft tanks and two blue buttons; each press moves every tank, so order the chips | 50 |
 | 30 | The Gauntlet | L | capstone: bug/ball/fireball/tank rooms chained with timing | 105 |
@@ -469,10 +471,15 @@ stars carry over from the old layouts; their obsolete best-move counts are clear
 `__tests__/levelVariety.test.ts`.
 
 **Monster curve redraw.** 26–29 were 12–20 moves, sitting between phase 5's capstone (49) and
-phase 6's (105). They are now compact (13 wide) boards of 29, 32, 41 and 50 moves under the same
+phase 6's (105). They are now compact (13 wide) boards of 29, 36, 41 and 50 moves under the same
 ids, one AI each as before, and the monsters must cost moves: `levelVariety.test.ts` checks that each
-level solves in fewer moves with its monsters removed. 28 is retitled Fire Rings and 29 Tank Yard,
+level solves in fewer moves with its monsters removed, and that its par route waits. 28 is retitled Fire Rings and 29 Tank Yard,
 since the old names described the old layouts. Old best-move counts are cleared by layout revision.
+
+**Curve gate redraws.** The difficulty-curve gate below flagged 9 (a 20-move shaft after 8's 40),
+17 (no harder than its opener 16) and 27 (barely harder than 26). 9 and 17 were redrawn and 27
+swapped for a longer lane layout. 43 is short (24) but takes more search than its neighbours, so it
+is not a dip.
 
 **2026-10 variety pass.** Levels 7, 8, 12, 22, 23 and 24 were near-copies of their phase openers
 (the same 11×11 room, one full-width band, two chips below, socket bottom-centre; 24 repeated 19's
@@ -643,7 +650,10 @@ currently supported (everything on the board must matter).
 
 **C3. Quality metrics gate (asserted with the solver gate's per-level solve):** per-phase floors on
 detour factor (par ÷ manhattan start→nearest exit) and solver nodes expanded, plus capstone-hardest
-and difficulty-curve sanity. Encodes "no corridor levels" mechanically; thresholds are calibrated
+and difficulty-curve sanity. The curve gate (`curveDips` in `solver.test.ts`) measures each level by
+par and by solver nodes, and fails one only when it is short on both: within 20% of its phase's opener,
+or under half of the hardest earlier level in its phase. Phases 8 and 9 introduce no mechanic, so their
+first board is a full combination level and is left out of both checks. Encodes "no corridor levels" mechanically; thresholds are calibrated
 just below the pack's accepted levels and live in a single const block. See "Expanding the level
 pack" for the authoring workflow these gates define.
 
@@ -668,7 +678,8 @@ computed stars and advances unlock; death overlay restarts cleanly; hint banner 
 
 **H. Mobile:** `pnpm run test:e2e:chicks-challenge` (Playwright, desktop + Pixel 7 projects) covers
 board-inside-viewport at the smallest and largest level sizes, no page overflow, chrome outside the
-rotated container, rotation on a phone-sized viewport, the toggle override, and ≥ 44 px pad targets.
+rotated container, rotation on a phone-sized viewport, the toggle override, ≥ 44 px pad targets, and
+tap-to-wait on a turned board (a tap on the corner chick waits; one on the board's centre does not).
 Rotation decision + input remap are unit-tested (`__tests__/orientation.test.ts`,
 `useBoardOrientation.test.tsx`, `ChicksGameRotation.test.tsx`). Still manual: real-device swipe feel,
 notch/home-indicator insets, and iOS Safari's dynamic browser chrome.
