@@ -269,6 +269,46 @@ test.describe("Chick's Challenge board layout", () => {
     await expect(page.getByLabel('2 of 15 moves')).toBeVisible()
   })
 
+  test('waits on a tap on the chick, wherever the fit camera and rotation put it', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-mobile-375', 'Tap-to-wait needs the phone-sized touch project')
+
+    // Level 26 (13x8, two bugs) fits whole and turns a quarter on a portrait phone;
+    // the chick starts at tile (1, 2), near a corner, far from the board's centre.
+    await page.goto('/chicks-challenge?level=26')
+    await waitForBoard(page)
+    await expect(page.getByLabel('0 of 29 moves')).toBeVisible()
+    await page.waitForTimeout(400) // let the 260ms rotation settle
+
+    /** Screen point of a tile's centre: the fit camera centres the board, then the rotor turns it. */
+    const tilePoint = (tile: { x: number, y: number }): Promise<{ x: number, y: number, px: number, turns: number }> =>
+      page.locator(BOARD_ROTOR).evaluate((rotor, { x, y }) => {
+        const board = { width: 13, height: 8 }
+        const element = rotor as HTMLElement
+        const rect = element.getBoundingClientRect()
+        const turns = Number(element.dataset.quarterTurns ?? 0)
+        const px = Math.min(element.offsetWidth / board.width, element.offsetHeight / board.height)
+        const localX = (x + 0.5 - board.width / 2) * px
+        const localY = (y + 0.5 - board.height / 2) * px
+        const [dx, dy] = turns === 1 ? [-localY, localX] : turns === 2 ? [-localX, -localY] : turns === 3 ? [localY, -localX] : [localX, localY]
+
+        return { x: rect.left + rect.width / 2 + dx, y: rect.top + rect.height / 2 + dy, px, turns }
+      }, tile)
+
+    const chick = await tilePoint({ x: 1, y: 2 })
+    // Guard the guard: the whole board is shown (fit camera) and it is turned.
+    expect(chick.px).toBeGreaterThanOrEqual(28)
+    expect(chick.turns % 2).toBe(1)
+
+    // The board's centre was a wait under the old centre-half rule; now it is a stray tap.
+    const centre = await tilePoint({ x: 6, y: 4 })
+    await page.touchscreen.tap(centre.x, centre.y)
+    await page.waitForTimeout(400)
+    await expect(page.getByLabel('0 of 29 moves')).toBeVisible()
+
+    await page.touchscreen.tap(chick.x, chick.y)
+    await expect(page.getByLabel('1 of 29 moves')).toBeVisible()
+  })
+
   test('keeps an overlay dialog reachable on a viewport shorter than the dialog', async ({ page }) => {
     // Level 11 is a square 11x11 board (it never rotates) whose start sits three
     // steps above a water band: one sidestep, then three downs, drowns the chick.

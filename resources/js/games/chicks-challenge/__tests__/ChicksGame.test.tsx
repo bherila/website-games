@@ -246,6 +246,56 @@ describe('ChicksGame', () => {
     }
   })
 
+  it('buzzes once for a held press into a wall, and again for a fresh press', () => {
+    const vibrate = jest.fn(() => true)
+    Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })
+    try {
+      render(<ChicksGame />)
+      fireEvent.click(screen.getByTestId('level-tile-1'))
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+
+      // Held against the top wall: the press bumps, the repeats bump again.
+      fireEvent.keyDown(window, { key: 'ArrowUp' })
+      act(() => {
+        jest.advanceTimersByTime(STEP_TWEEN_MS * 10)
+      })
+      expect(mockSceneProps.current?.bump?.seq).toBeGreaterThan(1)
+      expect(vibrate).toHaveBeenCalledTimes(1)
+      fireEvent.keyUp(window, { key: 'ArrowUp' })
+
+      pressAndAdvance('U')
+      expect(vibrate).toHaveBeenCalledTimes(2)
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'vibrate')
+    }
+  })
+
+  it('buzzes for each of two quick presses into a wall queued before a tick', () => {
+    const vibrate = jest.fn(() => true)
+    Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })
+    try {
+      render(<ChicksGame />)
+      fireEvent.click(screen.getByTestId('level-tile-1'))
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      expect(vibrate).toHaveBeenCalledTimes(1)
+
+      // Two fresh presses land in the queue before either is played.
+      fireEvent.keyDown(window, { key: 'ArrowUp' })
+      fireEvent.keyUp(window, { key: 'ArrowUp' })
+      fireEvent.keyDown(window, { key: 'ArrowUp' })
+      fireEvent.keyUp(window, { key: 'ArrowUp' })
+      act(() => {
+        jest.advanceTimersByTime(STEP_TWEEN_MS * 4)
+      })
+      expect(vibrate).toHaveBeenCalledTimes(3)
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'vibrate')
+    }
+  })
+
   it('stays still on a bump while muted', () => {
     const vibrate = jest.fn(() => true)
     Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })

@@ -13,7 +13,7 @@ import { isTouchDevice } from '../_shared/swipeInput'
 import { type SwipePoint, useSwipeGesture } from '../_shared/useSwipeGesture'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { sfxForEvents } from './audio/eventSfx'
-import { hapticPatternForEvents, vibrate } from './audio/haptics'
+import { BUMP_VIBRATION_MS, hapticPatternForEvents, vibrate } from './audio/haptics'
 import { loadMuted, saveMuted } from './audio/muteStorage'
 import { createSfxEngine, type SfxEngine } from './audio/sfx'
 import { BoardRotor } from './BoardRotor'
@@ -151,7 +151,9 @@ export function ChicksGame(): ReactElement {
   const [stuck, setStuck] = useState(false)
   const [orientationPreference, setOrientationPreference] = useState(loadBoardOrientationPreference)
 
-  const queueRef = useRef(createInputQueue(INPUT_BUFFER_MAX))
+  // `fresh` marks the first fire of a press, so two quick presses queued before a tick
+  // each re-arm the bump buzz when they are played, not when they are queued.
+  const queueRef = useRef(createInputQueue<{ intent: MoveIntent; fresh: boolean }>(INPUT_BUFFER_MAX))
   const gameStateRef = useRef(gameState)
   const deathTimeoutRef = useRef<number | null>(null)
   const heldKeyRef = useRef<string | null>(null)
@@ -162,6 +164,8 @@ export function ChicksGame(): ReactElement {
   const cancelSwipeRef = useRef<(() => void) | null>(null)
   const sfxRef = useRef<SfxEngine | null>(null)
   const mutedRef = useRef(muted)
+  /** True once a bump has buzzed during the current press; held repeats into a wall stay still. */
+  const bumpBuzzedThisHoldRef = useRef(false)
 
   useEffect(() => {
     gameStateRef.current = gameState
@@ -219,8 +223,12 @@ export function ChicksGame(): ReactElement {
       engine.play(name)
     }
     const haptic = hapticPatternForEvents(moveEvents)
-    if (haptic !== null && !mutedRef.current) {
+    const bumpOnly = haptic === BUMP_VIBRATION_MS
+    if (haptic !== null && !mutedRef.current && !(bumpOnly && bumpBuzzedThisHoldRef.current)) {
       vibrate(haptic)
+    }
+    if (bumpOnly) {
+      bumpBuzzedThisHoldRef.current = true
     }
   }, [sfx])
 
@@ -382,9 +390,14 @@ export function ChicksGame(): ReactElement {
       return
     }
 
-    const intent = queueRef.current.dequeue()
-    if (!intent) {
+    const queued = queueRef.current.dequeue()
+    if (!queued) {
       return
+    }
+    const { intent } = queued
+    if (queued.fresh) {
+      // A fresh press may buzz on its first bump again (see playEventSfx).
+      bumpBuzzedThisHoldRef.current = false
     }
 
     const result = applyMove(current, intent)
@@ -467,11 +480,11 @@ export function ChicksGame(): ReactElement {
    * held auto-repeat correct if the board flips mid-hold; the ref is synced in a
    * layout effect so it is never a frame behind what the player can see.
    */
-  const enqueueIntent = useCallback((intent: MoveIntent): void => {
+  const enqueueIntent = useCallback((intent: MoveIntent, repeat = false): void => {
     if (!inputActiveRef.current || document.hidden || !graphicsReadyRef.current || (intent === 'wait' && !waitEnabledRef.current)) {
       return
     }
-    queueRef.current.enqueue(rotateIntent(intent, quarterTurnsRef.current))
+    queueRef.current.enqueue({ intent: rotateIntent(intent, quarterTurnsRef.current), fresh: !repeat })
   }, [inputActiveRef])
 
   // Keyboard: arrows/WASD step, hold auto-repeats; Space = wait; R = restart; Esc = level select.
@@ -523,7 +536,7 @@ export function ChicksGame(): ReactElement {
 
       event.preventDefault()
       heldKeyRef.current = event.key
-      keyRepeatRef.current.start(() => enqueueIntent(intent))
+      keyRepeatRef.current.start((repeat) => enqueueIntent(intent, repeat))
     }
 
     function handleKeyUp(event: KeyboardEvent): void {
@@ -579,7 +592,7 @@ export function ChicksGame(): ReactElement {
     onSwipe: (direction): void => {
       if (!inputActiveRef.current || document.hidden) return
       // One swipe is one step; keeping the finger down past the repeat delay walks on.
-      touchRepeatRef.current.start(() => enqueueIntent(direction))
+      touchRepeatRef.current.start((repeat) => enqueueIntent(direction, repeat))
     },
     onGestureEnd: stopTouchRepeat,
     onTap: (point): void => {

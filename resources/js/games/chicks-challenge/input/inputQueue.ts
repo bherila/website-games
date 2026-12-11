@@ -31,25 +31,28 @@ export function swipeIntent(dx: number, dy: number, threshold: number): Directio
   return swipeDirection(dx, dy, threshold)
 }
 
-/** FIFO of pending MoveIntents, capped so fast input can't outrun the tween loop. */
-export interface InputQueue {
-  enqueue: (intent: MoveIntent) => void
-  dequeue: () => MoveIntent | null
+/**
+ * FIFO of pending MoveIntents, capped so fast input can't outrun the tween loop.
+ * Generic so a caller can queue an intent together with what it knows about the press.
+ */
+export interface InputQueue<T = MoveIntent> {
+  enqueue: (intent: T) => void
+  dequeue: () => T | null
   clear: () => void
   readonly size: number
 }
 
-export function createInputQueue(maxSize: number): InputQueue {
-  const items: MoveIntent[] = []
+export function createInputQueue<T = MoveIntent>(maxSize: number): InputQueue<T> {
+  const items: T[] = []
 
   return {
-    enqueue(intent: MoveIntent): void {
+    enqueue(intent: T): void {
       if (items.length >= maxSize) {
         return
       }
       items.push(intent)
     },
-    dequeue(): MoveIntent | null {
+    dequeue(): T | null {
       return items.shift() ?? null
     },
     clear(): void {
