@@ -219,6 +219,38 @@ describe('ChicksGame', () => {
     expect(mockSceneProps.current?.bump).toEqual({ seq: 2, dir: 'up' })
   })
 
+  it('vibrates on a bump unless the game is muted', () => {
+    const vibrate = jest.fn(() => true)
+    Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })
+    try {
+      render(<ChicksGame />)
+      fireEvent.click(screen.getByTestId('level-tile-1'))
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      expect(vibrate).not.toHaveBeenCalled()
+      pressAndAdvance('U')
+      expect(vibrate).toHaveBeenCalledTimes(1)
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'vibrate')
+    }
+  })
+
+  it('stays still on a bump while muted', () => {
+    const vibrate = jest.fn(() => true)
+    Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })
+    window.localStorage.setItem('bwh.chicks-challenge.muted.v1', 'true')
+    try {
+      render(<ChicksGame />)
+      fireEvent.click(screen.getByTestId('level-tile-1'))
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      expect(vibrate).not.toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'vibrate')
+    }
+  })
+
   it('undo takes back the last move, and stays disabled with nothing to undo', () => {
     render(<ChicksGame />)
     fireEvent.click(screen.getByTestId('level-tile-1'))

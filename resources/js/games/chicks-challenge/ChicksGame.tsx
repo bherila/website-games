@@ -13,6 +13,7 @@ import { isTouchDevice } from '../_shared/swipeInput'
 import { type SwipePoint, useSwipeGesture } from '../_shared/useSwipeGesture'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { sfxForEvents } from './audio/eventSfx'
+import { hapticPatternForEvents, vibrate } from './audio/haptics'
 import { loadMuted, saveMuted } from './audio/muteStorage'
 import { createSfxEngine, type SfxEngine } from './audio/sfx'
 import { BoardRotor } from './BoardRotor'
@@ -217,6 +218,10 @@ export function ChicksGame(): ReactElement {
     const engine = sfx()
     for (const name of sfxForEvents(moveEvents)) {
       engine.play(name)
+    }
+    const haptic = hapticPatternForEvents(moveEvents)
+    if (haptic !== null && !mutedRef.current) {
+      vibrate(haptic)
     }
   }, [sfx])
 
