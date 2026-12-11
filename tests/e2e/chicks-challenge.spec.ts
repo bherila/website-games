@@ -170,10 +170,10 @@ test.describe("Chick's Challenge board layout", () => {
   test('turns a wide board a quarter turn on a portrait phone', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-mobile-375', 'Rotation depends on the phone-sized viewport')
 
-    // Level 29 is 12x5: upright it is ~31 px/tile on a 375px-wide phone, ~48 turned.
-    await page.goto('/chicks-challenge?level=29')
+    // Level 31 is 11x5: upright it is ~34 px/tile on a 375px-wide phone, ~48 turned.
+    await page.goto('/chicks-challenge?level=31')
 
-    await expect(page.getByLabel('Level 29')).toBeVisible()
+    await expect(page.getByLabel('Level 31')).toBeVisible()
     await waitForBoard(page)
     await expect(page.locator(BOARD_ROTOR)).toHaveAttribute('data-quarter-turns', '1')
     await expectBoardInsideViewport(page)

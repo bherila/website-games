@@ -174,7 +174,11 @@ Default initial facing is **up**; a level may override per-monster via `facingOv
 - **Touch:** swipe anywhere on the board = one step in the swipe direction; keeping the finger down
   after a swipe, past the repeat delay, keeps stepping in that direction at the auto-repeat cadence. An on-screen **D-pad**
   (≥ 44 px targets, built on the `hover/hud/TouchControls.tsx` pointer-capture pattern) renders only
-  when `isTouchDevice()`; tapping the player character = wait.
+  when `isTouchDevice()`; tapping the player character = wait. The tap is hit-tested against the chick
+  itself (`input/tapTarget.ts`): the scene publishes the camera view and the chick's position as it last
+  drew them (mid-tween while moving), and the tap is projected back through the rotor's rotation and
+  that camera; it counts within 0.75 tiles of the
+  chick, never less than 24 px. Until a frame is drawn, the centre half of the board stands in.
 - **Wait only where it can matter:** a wait only runs the monster phase, so on levels that start with
   no monsters and no clone machines (`input/waitRelevance.ts`) the UI drops wait intents (Space, the
   pad's centre, a tap on the board) instead of spending a move, and the pad's centre renders inert.
@@ -254,6 +258,8 @@ Default initial facing is **up**; a level may override per-monster via `facingOv
   `bump` signal (`{ seq, dir }`); each new `seq` leans the chick ~0.18 tile into the blocked tile and
   back over 140 ms (`scene/bumpNudge.ts`). Before this, the only feedback was a sound, so on a muted
   phone an illegal move looked like a missed swipe.
+- **Haptics:** `audio/haptics.ts` adds a 12 ms `navigator.vibrate` tick on a bump and a two-pulse
+  buzz on a death. iOS Safari has no `vibrate` and is skipped; muting the game silences haptics too.
 - Levels are ≤ 32×32 → worst case ~1k static quads + < 40 dynamic quads; trivially 60 fps. No
   shadows, one ambient light (or unlit materials).
 
@@ -418,10 +424,10 @@ its phase. Hints (`?`) appear on the first level of each phase and nowhere else.
 
 | # | title | size | teaches | par |
 |---|-------|------|---------|-----|
-| 26 | Bug Patrol | S | bug wall-follows; time your dash (wait input) | 12 |
-| 27 | Pinball Wizards | S | balls oscillate on fixed lanes | 14 |
-| 28 | Fire Escape | M | fireballs ricochet right; water kills them | 13 |
-| 29 | Tank Column | M | tanks + blue buttons reverse them | 20 |
+| 26 | Bug Patrol | M | two bugs circle pillar rooms; wait for the gap to cross each (wait input) | 29 |
+| 27 | Pinball Wizards | M | two balls sweep lanes; hop between side pockets as they pass | 32 |
+| 28 | Fire Rings | M | two fireballs circle twin rings that share a spine; chips sit in pockets off the loop | 41 |
+| 29 | Tank Yard | M | three shaft tanks and two blue buttons; each press moves every tank, so order the chips | 50 |
 | 30 | The Gauntlet | L | capstone: bug/ball/fireball/tank rooms chained with timing | 105 |
 
 **Phase 7 — Machinery (31–35).** Toggle walls, clone machines, teleports, pop-up walls.
@@ -461,6 +467,12 @@ mechanics. 40 stays the phase-8 capstone by solver nodes (about 204k, against 36
 0.8× dominance rule); 37 (about 3k nodes) and 39 (about 17k) keep their order below it. Saved
 stars carry over from the old layouts; their obsolete best-move counts are cleared. Their extra gates live in
 `__tests__/levelVariety.test.ts`.
+
+**Monster curve redraw.** 26–29 were 12–20 moves, sitting between phase 5's capstone (49) and
+phase 6's (105). They are now compact (13 wide) boards of 29, 32, 41 and 50 moves under the same
+ids, one AI each as before, and the monsters must cost moves: `levelVariety.test.ts` checks that each
+level solves in fewer moves with its monsters removed. 28 is retitled Fire Rings and 29 Tank Yard,
+since the old names described the old layouts. Old best-move counts are cleared by layout revision.
 
 **2026-10 variety pass.** Levels 7, 8, 12, 22, 23 and 24 were near-copies of their phase openers
 (the same 11×11 room, one full-width band, two chips below, socket bottom-centre; 24 repeated 19's

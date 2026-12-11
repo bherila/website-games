@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode, Ref } from 'react'
 
 import type { QuarterTurns } from './input/orientation'
 
@@ -8,6 +8,8 @@ interface BoardRotorProps {
   /** Rotor box size in px (axes already swapped for a quarter turn); `null` before the first measurement. */
   width: number | null
   height: number | null
+  /** The rotated box itself, for projecting a tap back through the rotation. */
+  rotorRef?: Ref<HTMLDivElement>
 }
 
 /**
@@ -33,7 +35,7 @@ const ROTOR_STYLES = `
   }
 `
 
-export function BoardRotor({ children, quarterTurns, width, height }: BoardRotorProps): ReactElement {
+export function BoardRotor({ children, quarterTurns, width, height, rotorRef }: BoardRotorProps): ReactElement {
   const measured = width !== null && height !== null && width > 0 && height > 0
 
   return (
@@ -43,6 +45,7 @@ export function BoardRotor({ children, quarterTurns, width, height }: BoardRotor
         className="chips-board-rotor absolute top-1/2 left-1/2"
         data-quarter-turns={quarterTurns}
         data-testid="chips-board-rotor"
+        ref={rotorRef}
         style={{
           width: measured ? `${width}px` : '100%',
           height: measured ? `${height}px` : '100%',

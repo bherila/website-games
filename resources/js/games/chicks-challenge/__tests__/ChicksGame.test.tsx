@@ -5,6 +5,7 @@ import { solve } from '../engine/solver'
 import { PROGRESS_STORAGE_KEY, type SceneProps, STEP_TWEEN_MS, TOTAL_LEVELS } from '../gameTypes'
 import { LEVELS } from '../levels'
 import { parseLevel } from '../levels/parseLevel'
+import { fitCameraView } from '../scene/cameraRig'
 
 const mockSceneProps: { current: SceneProps | null } = { current: null }
 
@@ -163,6 +164,55 @@ describe('ChicksGame', () => {
     expect(screen.getByLabelText(`1 of ${bugPatrol.par} moves`)).toBeInTheDocument()
   })
 
+  it('waits only when a tap lands on the chick, wherever the fit camera puts it', () => {
+    window.history.pushState({}, '', '/chicks-challenge?level=26')
+    render(<ChicksGame />)
+    const level = LEVELS.find((candidate) => candidate.id === 26)!
+    const start = parseLevel(level)
+    const width = 600
+    const height = 600
+    const rotor = screen.getByTestId('chips-board-rotor')
+    Object.defineProperty(rotor, 'offsetWidth', { configurable: true, value: width })
+    Object.defineProperty(rotor, 'offsetHeight', { configurable: true, value: height })
+    jest.spyOn(rotor, 'getBoundingClientRect').mockReturnValue({ bottom: height, height, left: 0, right: width, top: 0, width, x: 0, y: 0, toJSON: () => ({}) })
+    const view = fitCameraView({ width, height }, start.width, start.height)
+    act(() => {
+      mockSceneProps.current!.renderedViewRef!.current = { camera: view, player: start.player.pos }
+    })
+    const pxPerTile = width / (2 * view.halfWidth)
+    const tilePoint = (x: number, y: number): { clientX: number, clientY: number } => ({
+      clientX: (x + 0.5 - (view.centerX - view.halfWidth)) * pxPerTile,
+      clientY: (y + 0.5 + (view.centerY + view.halfHeight)) * pxPerTile,
+    })
+    const tap = (point: { clientX: number, clientY: number }): void => {
+      const board = screen.getByTestId('chips-board')
+      fireEvent.pointerDown(board, { ...point, buttons: 1, pointerId: 1, pointerType: 'mouse' })
+      fireEvent.pointerUp(board, { ...point, pointerId: 1, pointerType: 'mouse' })
+      act(() => {
+        jest.advanceTimersByTime(STEP_TWEEN_MS)
+      })
+    }
+
+    // The far corner from the chick is a stray tap, not a wait.
+    const player = start.player.pos
+    tap(tilePoint(player.x < start.width / 2 ? start.width - 1 : 0, player.y < start.height / 2 ? start.height - 1 : 0))
+    expect(screen.getByLabelText(`0 of ${level.par} moves`)).toBeInTheDocument()
+
+    tap(tilePoint(player.x, player.y))
+    expect(screen.getByLabelText(`1 of ${level.par} moves`)).toBeInTheDocument()
+
+    // Mid-tween the chick is drawn a tile short of its logical position: the
+    // drawn chick is the target, the empty logical tile is not.
+    const drawn = { x: player.x - 1, y: player.y }
+    act(() => {
+      mockSceneProps.current!.renderedViewRef!.current = { camera: view, player: drawn }
+    })
+    tap(tilePoint(player.x, player.y))
+    expect(screen.getByLabelText(`1 of ${level.par} moves`)).toBeInTheDocument()
+    tap(tilePoint(drawn.x, drawn.y))
+    expect(screen.getByLabelText(`2 of ${level.par} moves`)).toBeInTheDocument()
+  })
+
   it('signals the scene to nudge the chick when a move is rejected', () => {
     render(<ChicksGame />)
     fireEvent.click(screen.getByTestId('level-tile-1'))
@@ -178,6 +228,38 @@ describe('ChicksGame', () => {
     expect(mockSceneProps.current?.bump).toEqual({ seq: 1, dir: 'up' })
     pressAndAdvance('U')
     expect(mockSceneProps.current?.bump).toEqual({ seq: 2, dir: 'up' })
+  })
+
+  it('vibrates on a bump unless the game is muted', () => {
+    const vibrate = jest.fn(() => true)
+    Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })
+    try {
+      render(<ChicksGame />)
+      fireEvent.click(screen.getByTestId('level-tile-1'))
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      expect(vibrate).not.toHaveBeenCalled()
+      pressAndAdvance('U')
+      expect(vibrate).toHaveBeenCalledTimes(1)
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'vibrate')
+    }
+  })
+
+  it('stays still on a bump while muted', () => {
+    const vibrate = jest.fn(() => true)
+    Object.defineProperty(window.navigator, 'vibrate', { configurable: true, value: vibrate })
+    window.localStorage.setItem('bwh.chicks-challenge.muted.v1', 'true')
+    try {
+      render(<ChicksGame />)
+      fireEvent.click(screen.getByTestId('level-tile-1'))
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      pressAndAdvance('U')
+      expect(vibrate).not.toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(window.navigator, 'vibrate')
+    }
   })
 
   it('undo takes back the last move, and stays disabled with nothing to undo', () => {
