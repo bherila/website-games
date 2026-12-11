@@ -238,13 +238,14 @@ function applyCameraView(camera: THREE.OrthographicCamera, view: CameraView): vo
   camera.updateProjectionMatrix()
 }
 
-export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0, graphicsAttempt = 0, onGraphicsStatus }: SceneProps): ReactElement {
+export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0, graphicsAttempt = 0, onGraphicsStatus, cameraViewRef }: SceneProps): ReactElement {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const stateRef = useRef(state)
   const eventsRef = useRef(events)
   const moveSeqRef = useRef(moveSeq)
   const bumpRef = useRef(bump)
   const resetKeyRef = useRef(resetKey)
+  const publishedViewRef = useRef(cameraViewRef)
 
   useEffect(() => {
     stateRef.current = state
@@ -267,6 +268,10 @@ export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0,
   }, [resetKey])
 
   useEffect(() => {
+    publishedViewRef.current = cameraViewRef
+  }, [cameraViewRef])
+
+  useEffect(() => {
     const container = containerRef.current
     if (!container) {
       return
@@ -281,6 +286,7 @@ export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0,
       if (stopped) return
       stopped = true
       cancelAnimationFrame(frameId)
+      if (publishedViewRef.current) publishedViewRef.current.current = null
       // GPU objects and caches must go before the renderer's internal state.
       finishDisposal([...resources.reverse(), () => rendererCleanup?.()])
     }
@@ -437,6 +443,7 @@ export function ChicksScene({ state, events, moveSeq, bump = null, resetKey = 0,
           applyCameraView(camera, cameraView)
 
           renderer.render(scene, camera)
+          if (publishedViewRef.current) publishedViewRef.current.current = cameraView
           if (!ready) {
             ready = true
             onGraphicsStatus?.('ready')

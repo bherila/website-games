@@ -1,4 +1,5 @@
 import type { Direction, EngineEvent, GameState } from './engine/types'
+import type { CameraView } from './scene/cameraRig'
 
 export const TOTAL_LEVELS = 45
 
@@ -60,6 +61,11 @@ export interface SceneProps {
   bump?: BumpSignal | null
   /** Changing this snaps every sprite to `state` without tweens (undo). */
   resetKey?: number
+  /**
+   * The scene writes the camera view it last drew here (null while no frame is
+   * live), so the UI can hit-test a tap against the chick without three.js.
+   */
+  cameraViewRef?: { current: CameraView | null }
 }
 
 export type GraphicsStatus = 'loading' | 'ready' | 'failed'

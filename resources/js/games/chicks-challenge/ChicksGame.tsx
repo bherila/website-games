@@ -30,6 +30,7 @@ import { createHoldRepeat } from './input/holdRepeat'
 import { createInputQueue, keyboardIntent } from './input/inputQueue'
 import { cycleBoardOrientationPreference, rotateIntent } from './input/orientation'
 import { loadBoardOrientationPreference, saveBoardOrientationPreference } from './input/orientationStorage'
+import { isTapOnPlayer } from './input/tapTarget'
 import { useBoardOrientation } from './input/useBoardOrientation'
 import { useInputActivity } from './input/useInputActivity'
 import { useStuckProbe } from './input/useStuckProbe'
@@ -41,6 +42,7 @@ import { LevelSelect } from './LevelSelect'
 import { DeathOverlay } from './overlays/DeathOverlay'
 import { LevelCompleteOverlay } from './overlays/LevelCompleteOverlay'
 import { StuckOverlay } from './overlays/StuckOverlay'
+import type { CameraView } from './scene/cameraRig'
 
 /** Death overlay appears after a short, deterministic delay for the death animation. */
 const DEATH_DELAY_MS = 600
@@ -49,11 +51,9 @@ const DEATH_DELAY_MS = 600
 const SWIPE_THRESHOLD_PX = 24
 
 /**
- * A tap (no swipe) counts as "on the player" — and thus a wait — only inside
- * this central fraction of the board's width/height. The camera keeps the
- * player centered (or near-centered while following, per
- * docs/games/chicks-challenge.md "Camera fit"), so this is a reasonable
- * screen-space proxy without the UI layer knowing the scene's tile mapping.
+ * Fallback only, for a tap before the scene has drawn a frame or the rotor has
+ * been measured: a tap inside this central fraction of the board counts as a
+ * wait. Once a frame is live, `input/tapTarget.ts` hit-tests the chick itself.
  */
 const TAP_WAIT_ZONE_FRACTION = 0.5
 
@@ -97,9 +97,8 @@ function toLevelSelectProgress(saved: ReturnType<typeof loadSavedProgress>): Lev
 }
 
 /**
- * True when a pointer event landed within the central `TAP_WAIT_ZONE_FRACTION`
- * box of its target element — the "tap the player character" hit zone for
- * the board (see `TAP_WAIT_ZONE_FRACTION`).
+ * Fallback hit zone: true when a pointer event landed within the central
+ * `TAP_WAIT_ZONE_FRACTION` box of its target element.
  */
 function isNearBoardCenter(point: SwipePoint): boolean {
   const rect = point.currentTarget.getBoundingClientRect()
@@ -145,6 +144,8 @@ export function ChicksGame(): ReactElement {
   const [graphicsAttempt, setGraphicsAttempt] = useState(0)
   const graphicsReadyRef = useRef(false)
   const boardFocusRef = useRef<HTMLDivElement | null>(null)
+  const rotorElementRef = useRef<HTMLDivElement | null>(null)
+  const cameraViewRef = useRef<CameraView | null>(null)
   const retryButtonRef = useRef<HTMLButtonElement | null>(null)
   const returnFocusToBoardRef = useRef(false)
   const [stuck, setStuck] = useState(false)
@@ -541,6 +542,29 @@ export function ChicksGame(): ReactElement {
     touchRepeatRef.current.stop()
   }, [])
 
+  // Projects the tap through the rotor and the camera the scene last drew; until
+  // a frame is live (or the rotor is measured), the centre-of-board fallback.
+  const isTapOnChick = useCallback((point: SwipePoint): boolean => {
+    const rotor = rotorElementRef.current
+    const view = cameraViewRef.current
+    const player = gameStateRef.current?.player.pos
+    if (rotor && view && player) {
+      const rect = rotor.getBoundingClientRect()
+      const hit = isTapOnPlayer(point.clientX, point.clientY, {
+        centerX: rect.left + rect.width / 2,
+        centerY: rect.top + rect.height / 2,
+        width: rotor.offsetWidth,
+        height: rotor.offsetHeight,
+        quarterTurns: quarterTurnsRef.current,
+      }, view, player)
+      if (hit !== null) {
+        return hit
+      }
+    }
+
+    return isNearBoardCenter(point)
+  }, [])
+
   // Shared with 2048 via `useSwipeGesture`; Chick's Challenge layers on
   // hold-to-repeat (a swipe kept pressed re-issues its direction) and the
   // tap-to-wait affordance near the player character.
@@ -554,9 +578,9 @@ export function ChicksGame(): ReactElement {
     },
     onGestureEnd: stopTouchRepeat,
     onTap: (point): void => {
-      // A tap (no swipe) only counts as "wait" near the player's on-screen
-      // position — accidental taps elsewhere on the board are ignored.
-      if (phase === 'playing' && isNearBoardCenter(point)) {
+      // A tap (no swipe) only counts as "wait" on the chick itself —
+      // accidental taps elsewhere on the board are ignored.
+      if (phase === 'playing' && isTapOnChick(point)) {
         enqueueIntent('wait')
       }
     },
@@ -613,8 +637,8 @@ export function ChicksGame(): ReactElement {
             onContextMenu={(event) => event.preventDefault()}
             {...boardSwipeHandlers}
           >
-            <BoardRotor height={boardBox?.height ?? null} quarterTurns={quarterTurns} width={boardBox?.width ?? null}>
-              <ChicksScene graphicsAttempt={graphicsAttempt} onGraphicsStatus={handleGraphicsStatus} bump={bump} events={events} moveSeq={moveSeq} resetKey={sceneResetKey} state={gameState} />
+            <BoardRotor height={boardBox?.height ?? null} quarterTurns={quarterTurns} rotorRef={rotorElementRef} width={boardBox?.width ?? null}>
+              <ChicksScene cameraViewRef={cameraViewRef} graphicsAttempt={graphicsAttempt} onGraphicsStatus={handleGraphicsStatus} bump={bump} events={events} moveSeq={moveSeq} resetKey={sceneResetKey} state={gameState} />
             </BoardRotor>
 
             {graphicsStatus === 'loading' && <p role="status" className="absolute inset-0 flex items-center justify-center text-slate-800 dark:text-slate-100">Starting graphics…</p>}
