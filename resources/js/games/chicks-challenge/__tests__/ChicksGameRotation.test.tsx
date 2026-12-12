@@ -182,6 +182,42 @@ describe('ChicksGame board rotation', () => {
     fireEvent.keyUp(window, { key: 'ArrowDown' })
   })
 
+  it.each(['r', 'z'])('discards held D-pad input when resetting the board with %s', (key) => {
+    renderTallRoom(375, 600)
+    const down = screen.getByTestId('touch-dpad-down')
+    stubPointerCapture(down)
+    fireEvent.pointerDown(down, { pointerId: 1 })
+    flushOneMove()
+    expect(playerPos()).toBe('2,7')
+    fireEvent.keyDown(window, { key })
+    expect(playerPos()).toBe(START)
+    act(() => jest.advanceTimersByTime(800))
+    expect(playerPos()).toBe(START)
+    const fresh = screen.getByTestId('touch-dpad-down')
+    stubPointerCapture(fresh)
+    fireEvent.pointerDown(fresh, { pointerId: 2 })
+    flushOneMove()
+    expect(playerPos()).toBe('2,7')
+  })
+
+  it('discards a drag begun before restart even if it had not crossed the swipe threshold', () => {
+    renderTallRoom(375, 600)
+    const board = screen.getByTestId('chips-board')
+    fireEvent.pointerDown(board, { clientX: 100, clientY: 100 })
+    fireEvent.keyDown(window, { key: 'r' })
+    fireEvent.pointerMove(board, { clientX: 100, clientY: 175 })
+    flushOneMove()
+    expect(playerPos()).toBe(START)
+  })
+
+  it('stops walking when Shift is released before the movement key', () => {
+    renderTallRoom(375, 600)
+    fireEvent.keyDown(window, { key: 'S', code: 'KeyS', shiftKey: true })
+    fireEvent.keyUp(window, { key: 's', code: 'KeyS' })
+    act(() => jest.advanceTimersByTime(800))
+    expect(playerPos()).toBe('2,7')
+  })
+
   it.each(['dpad', 'swipe', 'unfinished swipe'] as const)('cancels %s across blur and requires a fresh gesture', (source) => {
     renderTallRoom(375, 600)
     const target = source === 'dpad' ? screen.getByTestId('touch-dpad-down') : screen.getByTestId('chips-board')

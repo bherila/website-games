@@ -248,23 +248,22 @@ export function ChicksGame(): ReactElement {
     heldKeyRef.current = null
   }, [])
 
-  const inputActiveRef = useInputActivity(() => {
+  const clearInput = useCallback((): void => {
     clearKeyRepeat()
-    touchRepeatRef.current.stop()
-    queueRef.current.clear()
     cancelSwipeRef.current?.()
-  })
+    queueRef.current.clear()
+  }, [clearKeyRepeat])
+
+  const inputActiveRef = useInputActivity(clearInput)
 
   const handleGraphicsStatus = useCallback((status: GraphicsStatus): void => {
     // The consumption timer and held-input callbacks can run before React commits.
     graphicsReadyRef.current = status === 'ready'
     if (status !== 'ready') {
-      clearKeyRepeat()
-      touchRepeatRef.current.stop()
-      queueRef.current.clear()
+      clearInput()
     }
     setGraphicsStatus(status)
-  }, [clearKeyRepeat])
+  }, [clearInput])
 
   const handleRetryGraphics = useCallback((): void => {
     returnFocusToBoardRef.current = true
@@ -293,8 +292,7 @@ export function ChicksGame(): ReactElement {
   /** `keepHistory` lets a restart stay undoable; every other entry into a level starts a clean history. */
   const startLevel = useCallback((def: ChicksLevelDef, keepHistory = false): void => {
     clearDeathTimeout()
-    clearKeyRepeat()
-    queueRef.current.clear()
+    clearInput()
     if (!keepHistory) {
       historyRef.current = []
       setUndoDepth(0)
@@ -309,7 +307,7 @@ export function ChicksGame(): ReactElement {
     setWinSummary(null)
     setStuck(false)
     setPhase('playing')
-  }, [clearDeathTimeout, clearKeyRepeat])
+  }, [clearDeathTimeout, clearInput])
 
   const handleSelectLevel = useCallback((levelId: number): void => {
     const def = getLevelById(levelId)
@@ -347,9 +345,7 @@ export function ChicksGame(): ReactElement {
       return
     }
     clearDeathTimeout()
-    clearKeyRepeat()
-    touchRepeatRef.current.stop()
-    queueRef.current.clear()
+    clearInput()
     recordedRef.current = entry.recorded
     gameStateRef.current = entry.state
     setGameState(entry.state)
@@ -358,20 +354,18 @@ export function ChicksGame(): ReactElement {
     setStuck(false)
     setUndoDepth(historyRef.current.length)
     setPhase('playing')
-  }, [clearDeathTimeout, clearKeyRepeat])
+  }, [clearDeathTimeout, clearInput])
 
   const handleGoToSelect = useCallback((): void => {
     graphicsReadyRef.current = false
-    touchRepeatRef.current.stop()
     clearDeathTimeout()
-    clearKeyRepeat()
-    queueRef.current.clear()
+    clearInput()
     setPhase('select')
     setLevelDef(null)
     setGameState(null)
     setStuck(false)
     setSavedProgress(loadSavedProgress())
-  }, [clearDeathTimeout, clearKeyRepeat])
+  }, [clearDeathTimeout, clearInput])
 
   const handleNextLevel = useCallback((): void => {
     if (!graphicsReadyRef.current || !levelDef) {
@@ -530,17 +524,18 @@ export function ChicksGame(): ReactElement {
       }
 
       const intent = keyboardIntent(event.key)
-      if (!intent || heldKeyRef.current === event.key) {
+      const keyId = event.code || event.key.toLowerCase()
+      if (!intent || heldKeyRef.current === keyId) {
         return
       }
 
       event.preventDefault()
-      heldKeyRef.current = event.key
+      heldKeyRef.current = keyId
       keyRepeatRef.current.start((repeat) => enqueueIntent(intent, repeat))
     }
 
     function handleKeyUp(event: KeyboardEvent): void {
-      if (heldKeyRef.current === event.key) {
+      if (heldKeyRef.current === (event.code || event.key.toLowerCase())) {
         clearKeyRepeat()
       }
     }
@@ -677,6 +672,7 @@ export function ChicksGame(): ReactElement {
           </div>
 
           <GameToolbar
+            boardRevision={sceneResetKey}
             orientationPreference={orientationPreference}
             quarterTurns={quarterTurns}
             showDpad={graphicsStatus === 'ready' && touchEnabled && phase === 'playing'}

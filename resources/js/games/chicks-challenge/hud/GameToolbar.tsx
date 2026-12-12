@@ -9,6 +9,8 @@ import type { BoardOrientationPreference, BoardQuarterTurns } from '../input/ori
 import { TouchDpad } from './TouchDpad'
 
 interface GameToolbarProps {
+  /** Reset only the pad on undo/restart so held arrows cannot move the new board. */
+  boardRevision: number
   orientationPreference: BoardOrientationPreference
   quarterTurns: BoardQuarterTurns
   /** True on touch devices while a level is in play — gates the on-screen D-pad. */
@@ -42,6 +44,7 @@ const ORIENTATION_ARIA: Readonly<Record<BoardOrientationPreference, string>> = {
  * edges it actually touches.
  */
 export function GameToolbar({
+  boardRevision,
   orientationPreference,
   quarterTurns,
   showDpad,
@@ -109,7 +112,7 @@ export function GameToolbar({
         </div>
       </div>
 
-      {showDpad && <TouchDpad waitEnabled={waitEnabled} onIntent={onIntent} />}
+      {showDpad && <TouchDpad key={boardRevision} waitEnabled={waitEnabled} onIntent={onIntent} />}
     </div>
   )
 }

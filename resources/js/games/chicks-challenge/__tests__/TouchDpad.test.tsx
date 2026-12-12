@@ -38,6 +38,43 @@ describe('TouchDpad', () => {
     expect(screen.getByTestId('touch-dpad').className).toMatch(/landscape:grid-cols-\[repeat\(3,3rem\)\]/)
   })
 
+  it('only stops the newest hold when its own pointer ends or loses capture', () => {
+    const onIntent = jest.fn()
+    render(<TouchDpad onIntent={onIntent} />)
+    const up = screen.getByTestId('touch-dpad-up')
+    const right = screen.getByTestId('touch-dpad-right')
+    stubPointerCapture(up)
+    stubPointerCapture(right)
+    // The jsdom MouseEvent fallback discards pointerId in constructor options.
+    function pointer(button: HTMLElement, type: string, pointerId: number): void {
+      fireEvent(button, Object.assign(new MouseEvent(type, { bubbles: true }), { pointerId }))
+    }
+    pointer(up, 'pointerdown', 1)
+    pointer(right, 'pointerdown', 2)
+    pointer(up, 'pointerup', 1)
+    pointer(up, 'lostpointercapture', 1)
+    jest.advanceTimersByTime(INPUT_REPEAT_DELAY_MS)
+    expect(onIntent.mock.calls).toEqual([['up', false], ['right', false], ['right', true]])
+    pointer(right, 'lostpointercapture', 2)
+    jest.advanceTimersByTime(INPUT_REPEAT_MS * 3)
+    expect(onIntent).toHaveBeenCalledTimes(3)
+  })
+
+  it('accepts keyboard and assistive clicks without duplicating pointer presses', () => {
+    const onIntent = jest.fn()
+    render(<TouchDpad onIntent={onIntent} />)
+    const up = screen.getByTestId('touch-dpad-up')
+    stubPointerCapture(up)
+    fireEvent.pointerDown(up, { button: 2 })
+    expect(onIntent).not.toHaveBeenCalled()
+    fireEvent.pointerDown(up, { button: 0 })
+    fireEvent.pointerUp(up)
+    fireEvent.click(up, { detail: 1 })
+    expect(onIntent).toHaveBeenCalledTimes(1)
+    fireEvent.click(up, { detail: 0 })
+    expect(onIntent.mock.calls).toEqual([['up', false], ['up', false]])
+  })
+
   it('fires the intent immediately on press', () => {
     const onIntent = jest.fn()
     render(<TouchDpad onIntent={onIntent} />)
