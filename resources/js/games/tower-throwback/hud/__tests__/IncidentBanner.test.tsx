@@ -84,7 +84,9 @@ describe('FireBanner', () => {
     expect(screen.getByTestId('fire-dispatch')).toHaveTextContent('Dispatch $6,000')
     fireEvent.click(screen.getByTestId('fire-dispatch'))
     expect(onRespond).toHaveBeenCalledWith('dispatch')
+    expect(screen.getByTestId('fire-firebreak')).toHaveAccessibleDescription(/sacrifices adjacent units/)
     fireEvent.click(screen.getByTestId('fire-firebreak'))
+    expect(onRespond).toHaveBeenCalledTimes(2)
     expect(onRespond).toHaveBeenCalledWith('firebreak')
   })
 

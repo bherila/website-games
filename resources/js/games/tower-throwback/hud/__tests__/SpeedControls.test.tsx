@@ -22,6 +22,17 @@ describe('SpeedControls', () => {
     expect(onSetSpeed).toHaveBeenCalledWith(16)
   })
 
+  it.each([
+    [0, false, 'Paused'],
+    [1, false, 'Use 8× or 16×'],
+    [8, false, 'Waiting for quiet'],
+    [16, true, 'Active'],
+  ] as const)('explains Fast at %i×', (speed, active, hint) => {
+    render(<SpeedControls speed={speed} fastMode fastModeActive={active} onSetSpeed={jest.fn()} onSetFastMode={jest.fn()} />)
+    expect(screen.getByRole('switch', { name: 'Fast mode' })).toHaveAccessibleDescription(hint)
+    expect(screen.getByText(hint)).toBeVisible()
+  })
+
   it('toggles fast mode and reflects checked/active state', () => {
     const onSetFastMode = jest.fn()
     const { rerender } = render(
