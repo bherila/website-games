@@ -96,6 +96,9 @@ jobs:
       - name: Check the Mandarin boundary
         run: node scripts/check-mandarin-boundary.mjs
 
+      - name: Verify Mandarin review worksheets
+        run: node --test scripts/__tests__/mandarin-review.test.mjs
+
   frontend-tests:
     name: Frontend Tests
     runs-on: ubuntu-24.04-arm

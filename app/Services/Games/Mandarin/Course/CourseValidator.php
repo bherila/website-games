@@ -299,6 +299,8 @@ class CourseValidator
         foreach ($course['constructionExercises'] as $construction) {
             if (! isset($utterances[$construction['sourceUtteranceId']])) {
                 $problems[] = "construction {$construction['id']} sources missing utterance {$construction['sourceUtteranceId']}";
+            } elseif ($utterances[$construction['sourceUtteranceId']]['usage'] === 'checkpoint_reserved') {
+                $problems[] = "construction {$construction['id']} sources a reserved utterance";
             }
             $tileIds = array_map(static fn (array $tile): string => $tile['id'], $construction['tiles']);
             if (count($construction['correctTileIds']) !== count($tileIds) || array_diff($construction['correctTileIds'], $tileIds) !== []) {

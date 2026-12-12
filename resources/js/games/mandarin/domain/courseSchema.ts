@@ -328,7 +328,9 @@ export function validateCourseSemantics(course: Course): string[] {
     checkChoice(exercise, true)
   }
   for (const construction of course.constructionExercises) {
-    if (!utterances.has(construction.sourceUtteranceId)) problems.push(`construction ${construction.id} sources missing utterance ${construction.sourceUtteranceId}`)
+    const source = utterances.get(construction.sourceUtteranceId)
+    if (!source) problems.push(`construction ${construction.id} sources missing utterance ${construction.sourceUtteranceId}`)
+    else if (source.usage === 'checkpoint_reserved') problems.push(`construction ${construction.id} sources a reserved utterance`)
     const tileIds = new Set(construction.tiles.map((tile) => tile.id))
     if (construction.correctTileIds.length !== construction.tiles.length || construction.correctTileIds.some((tileId) => !tileIds.has(tileId))) {
       problems.push(`construction ${construction.id} answer does not use exactly its tiles`)

@@ -9,10 +9,31 @@ its recurring characters, new scenes, listening-first reveals, and separate char
 Read next: `docs/games/mandarin-phase2-live.md` (historical local validation at `44c6986`), `docs/games/mandarin-phase1-handoff.md` (the UI pass and its
 invariants), `docs/games/mandarin-asset-slots.md` (artwork slots).
 
-Teaching redesign (#95), designs not yet built: `docs/games/mandarin-skill-contract.md` (skills,
+Teaching redesign (#95) and rollout references include `docs/games/mandarin-skill-contract.md` (skills,
 cards and the first retrieval loop) and `docs/games/mandarin-event-schema-v2.md` (event schema v2
 and its rollout). Background: `mandarin-scheduler-audit.md`, `mandarin-pedagogy-digest.md`,
 `mandarin-curriculum-map.md`.
+
+## Prepare a review of course 1.2.0
+
+Run `node scripts/mandarin-review.mjs` from the checkout root. Each run creates a
+fresh directory under `~/mandarin-review` and prints its path. Keep completed files
+private and outside Git. The worksheets contain IDs and blank fields only, with
+manifest coverage for audio sources. A mapping does not establish playback or quality.
+
+- For #57, open the item IDs in `resources/data/mandarin/foundations.v2.json`.
+  Check scene continuity, naturalness, glosses, distractors, construction and recall
+  cues. Audition mapped sources at both speeds for tones, pronunciation and prosody.
+  Record pass, revise or blocked, the reason and recheck date. Some glossary entries
+  have no separate clip. Use `reserved-review.csv` only with the reviewer and keep
+  those items out of practice. Leave review flags unchanged until review is complete.
+- For #58 and #103, use `observation-template.csv` with the
+  [Gate C protocol](../mandarin-kickoff/04-evaluation-and-release-gates.md). Use a
+  pseudonymous study label. Probe formulation before listening reveals the answer
+  or use matched separate items. Record first attempts separately from help, replays
+  and previous exposure. Schedule follow-ups around one and seven days from actual
+  practice. Leave uncertain delays unclassified. Sync time alone cannot establish
+  elapsed practice time. Summarize workload, motivation and limits before expansion.
 
 ## Release status and follow-ups
 
