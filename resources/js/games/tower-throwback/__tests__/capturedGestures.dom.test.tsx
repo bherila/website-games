@@ -137,3 +137,74 @@ describe('interrupted canvas gestures', () => {
     expect(scene.onPlaceCommand).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('deliberate placement', () => {
+  it.each([false, true])('abandons an escaped drag even with focus off canvas (bulk %s)', (bulk) => {
+    const { canvas, controller, onPlaceCommand } = setup()
+    if (bulk) fireEvent.keyDown(window, { key: 'Shift' })
+    pointer(canvas, 'pointerdown')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(canvas.hasPointerCapture(1)).toBe(false)
+    expect(controller.setGhost).toHaveBeenLastCalledWith(null)
+    expect(controller.setPlacementRange).toHaveBeenLastCalledWith([])
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).not.toHaveBeenCalled()
+    pointer(canvas, 'pointerdown')
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([false, true])('discards off-map releases but permits dragging back inside (bulk %s)', (bulk) => {
+    const { canvas, controller, onPlaceCommand } = setup()
+    if (bulk) fireEvent.keyDown(window, { key: 'Shift' })
+    pointer(canvas, 'pointerdown')
+    controller.screenToTile.mockReturnValueOnce(null)
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).not.toHaveBeenCalled()
+    expect(controller.setGhost).toHaveBeenLastCalledWith(null)
+    pointer(canvas, 'pointerdown')
+    controller.screenToTile.mockReturnValueOnce(null)
+    pointer(canvas, 'pointermove')
+    expect(controller.setGhost).toHaveBeenLastCalledWith(null)
+    pointer(canvas, 'pointermove')
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves modified browser keys alone and still pans on held Shift + arrow', () => {
+    const { canvas, controller, onPlaceCommand } = setup()
+    for (const key of ['+', '-', 's', 'ArrowLeft', 'Enter']) {
+      for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {
+        expect(fireEvent.keyDown(canvas, { key, [modifier]: true })).toBe(true)
+      }
+    }
+    expect(controller.panBy).not.toHaveBeenCalled()
+    expect(controller.zoomBy).not.toHaveBeenCalled()
+    expect(onPlaceCommand).not.toHaveBeenCalled()
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft', shiftKey: true, repeat: true })
+    expect(controller.panBy).toHaveBeenCalledWith(120, 0)
+  })
+
+  it('projects the center after camera input and commits only once per Enter press', () => {
+    const { canvas, tile, controller, onPlaceCommand } = setup()
+    jest.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 10, 600, 300))
+    fireEvent.focus(canvas)
+    expect(controller.screenToTile).toHaveBeenLastCalledWith(300, 150)
+    expect(controller.setGhost).toHaveBeenLastCalledWith(expect.objectContaining(tile))
+    tile.x = 14
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' })
+    expect(canvas.dataset.towerTargetX).toBe('14')
+    tile.x = 16
+    fireEvent.keyDown(canvas, { key: '+' })
+    expect(controller.setGhost).toHaveBeenLastCalledWith(expect.objectContaining(tile))
+    fireEvent.keyDown(canvas, { key: 'Enter' })
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(canvas, { key: 'Enter', repeat: true })
+    expect(onPlaceCommand).toHaveBeenCalledTimes(1)
+    expect(onPlaceCommand).toHaveBeenLastCalledWith(expect.objectContaining(tile))
+    fireEvent.keyDown(canvas, { key: 'Enter' })
+    expect(onPlaceCommand).toHaveBeenCalledTimes(2)
+    fireEvent.blur(canvas)
+    expect(controller.setGhost).toHaveBeenLastCalledWith(null)
+    expect(canvas.dataset.towerTargetX).toBeUndefined()
+  })
+})

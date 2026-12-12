@@ -482,6 +482,7 @@ export function TowerScene({
         hoverPreviewToolIdentity = null
         ghostVisible = false
       }
+      if (keyboardPreview) refreshKeyboardPreview()
       // Presentation glides share the pause: interpolating toward positions the
       // sim is no longer producing would drift the render away from state.
       controller.render(state, stepDt)
@@ -538,11 +539,15 @@ export function TowerScene({
       document.querySelector('[aria-modal="true"]') !== null,
     )
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (inputBlocked()) {
+      if (inputBlocked() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) {
         return
       }
       const action = keyboardActionForKey(event.key, event.shiftKey)
       if (!action) {
+        return
+      }
+      if (action.type === 'activate' && (event.repeat || capturedPointers.size > 0)) {
+        event.preventDefault()
         return
       }
       if (action.type === 'pan') {
@@ -550,10 +555,10 @@ export function TowerScene({
       } else if (action.type === 'zoom') {
         controller.zoomBy(action.factor)
       } else if (action.type === 'cancel') {
+        cancelInput()
         onToolCancelRef.current?.()
       } else {
-        const rect = canvas.getBoundingClientRect()
-        const tile = controller.screenToTile(rect.width / 2, rect.height / 2)
+        const tile = centerTile()
         if (!tile) {
           return
         }
@@ -564,6 +569,7 @@ export function TowerScene({
           onPlaceCommandRef.current?.(keyboardPlacementCommand(tool, tile))
         }
       }
+      if (action.type !== 'cancel') beginKeyboardPreview()
       event.preventDefault()
     }
     document.addEventListener('visibilitychange', onVisibility)
@@ -649,17 +655,59 @@ export function TowerScene({
       return [a, b]
     }
 
-    const cancelSinglePointerAction = (): void => {
-      panning = false
-      placementDrag = null
-      resizeDrag = null
+    const clearPreview = (): void => {
       hoverPreviewToolIdentity = null
-      setResizeReadout(null)
       if (ghostVisible) {
         controller.setGhost(null)
         controller.setPlacementRange([])
         ghostVisible = false
       }
+    }
+
+    // Use the same camera projection and placement rules as Enter. Rebuild
+    // the ghost only when the projected tile, tool or structure changes.
+    let keyboardPreview = false
+    let previewKey: string | null = null
+    const centerTile = (): Tile | null => {
+      const rect = canvas.getBoundingClientRect()
+      return controller.screenToTile(rect.width / 2, rect.height / 2)
+    }
+    const refreshKeyboardPreview = (): void => {
+      const tool = buildToolRef.current
+      const tile = tool ? centerTile() : null
+      if (!tool || !tile) {
+        previewKey = null
+        clearPreview()
+        clearCanvasPlacementTarget(canvas)
+        return
+      }
+      const identity = toolIdentity(tool)
+      const key = `${identity}:${tile.x}:${tile.floor}:${stateRef.current.structureVersion}`
+      if (key === previewKey) return
+      previewKey = key
+      hoverPreviewToolIdentity = identity
+      setCanvasPlacementTarget(canvas, tile)
+      updateGhost(tool, tile, tile, false)
+    }
+    const beginKeyboardPreview = (): void => {
+      if (capturedPointers.size || inputBlocked()) return
+      keyboardPreview = true
+      refreshKeyboardPreview()
+    }
+    const endKeyboardPreview = (): void => {
+      if (!keyboardPreview) return
+      keyboardPreview = false
+      previewKey = null
+      clearPreview()
+      clearCanvasPlacementTarget(canvas)
+    }
+    const cancelSinglePointerAction = (): void => {
+      panning = false
+      placementDrag = null
+      resizeDrag = null
+      setResizeReadout(null)
+      endKeyboardPreview()
+      clearPreview()
     }
 
     const releasePointer = (pointerId: number): void => {
@@ -698,6 +746,7 @@ export function TowerScene({
 
     const onPointerDown = (e: PointerEvent): void => {
       if (cancelBlockedInput()) return
+      endKeyboardPreview()
       if (e.pointerType !== 'mouse') {
         touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
         capturePointer(e.pointerId)
@@ -729,6 +778,7 @@ export function TowerScene({
     }
     const onPointerMove = (e: PointerEvent): void => {
       if (cancelBlockedInput()) return
+      endKeyboardPreview()
       if (touchPointers.has(e.pointerId)) {
         touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       }
@@ -758,6 +808,8 @@ export function TowerScene({
         const tile = tileAt(e)
         if (tile) {
           updateGhost(placementDrag.tool, placementDrag.anchor, tile, placementDrag.bulkMode)
+        } else {
+          clearPreview()
         }
         return
       }
@@ -767,6 +819,8 @@ export function TowerScene({
         if (tile) {
           updateGhost(tool, tile, tile, false)
           hoverPreviewToolIdentity = toolIdentity(tool)
+        } else {
+          clearPreview()
         }
         return
       }
@@ -821,7 +875,11 @@ export function TowerScene({
       }
       if (placementDrag?.pointerId === e.pointerId) {
         const finishedDrag = placementDrag
-        const tile = tileAt(e) ?? finishedDrag.anchor
+        const tile = tileAt(e)
+        if (!tile) {
+          cancelSinglePointerAction()
+          return
+        }
         const commands = finishedDrag.bulkMode
           ? bulkPlaceCommands(finishedDrag.tool, finishedDrag.anchor, tile, stateRef.current)
           : [buildToolCommand(finishedDrag.tool, finishedDrag.anchor, tile)]
@@ -853,13 +911,7 @@ export function TowerScene({
     const onContextMenu = (e: MouseEvent): void => {
       e.preventDefault()
       if (cancelBlockedInput()) return
-      placementDrag = null
-      resizeDrag = null
-      hoverPreviewToolIdentity = null
-      controller.setGhost(null)
-      controller.setPlacementRange([])
-      ghostVisible = false
-      setResizeReadout(null)
+      cancelInput()
       onToolCancelRef.current?.()
     }
     const onWheel = (e: WheelEvent): void => {
@@ -880,6 +932,11 @@ export function TowerScene({
       controller.panBy(panDxPx, panDyPx)
     }
     const onModifierKeyDown = (e: KeyboardEvent): void => {
+      // A drag may start while focus is still on the build palette.
+      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !inputBlocked() && (placementDrag || resizeDrag)) {
+        cancelInput()
+        onToolCancelRef.current?.()
+      }
       if (e.key === 'Shift') {
         shiftPressed = true
       }
@@ -898,6 +955,8 @@ export function TowerScene({
     canvas.addEventListener('contextmenu', onContextMenu)
     canvas.addEventListener('wheel', onWheel, { passive: false })
     canvas.addEventListener('keydown', onKeyDown)
+    canvas.addEventListener('focus', beginKeyboardPreview)
+    canvas.addEventListener('blur', endKeyboardPreview)
     window.addEventListener('keydown', onModifierKeyDown)
     window.addEventListener('keyup', onModifierKeyUp)
     window.addEventListener('blur', onWindowBlur)
@@ -933,6 +992,8 @@ export function TowerScene({
       canvas.removeEventListener('contextmenu', onContextMenu)
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('keydown', onKeyDown)
+      canvas.removeEventListener('focus', beginKeyboardPreview)
+      canvas.removeEventListener('blur', endKeyboardPreview)
       window.removeEventListener('keydown', onModifierKeyDown)
       window.removeEventListener('keyup', onModifierKeyUp)
       window.removeEventListener('blur', onWindowBlur)

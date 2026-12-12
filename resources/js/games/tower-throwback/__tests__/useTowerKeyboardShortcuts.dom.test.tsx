@@ -288,6 +288,7 @@ describe('ShortcutHelpOverlay', () => {
   it('renders exactly one row per shared binding, generated from the exported table', () => {
     render(<ShortcutHelpOverlay onClose={jest.fn()} />)
 
+    expect(screen.getByRole('region', { name: 'Playfield controls' })).toHaveTextContent(/WASD.*Shift.*zoom.*Enter.*Esc/)
     const rows = screen.getAllByTestId('shortcut-row')
     expect(rows).toHaveLength(TOWER_SHORTCUT_BINDINGS.length)
     for (const binding of TOWER_SHORTCUT_BINDINGS) {
