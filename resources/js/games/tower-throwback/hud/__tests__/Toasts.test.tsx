@@ -236,6 +236,29 @@ describe('Toasts', () => {
     jest.useRealTimers()
   })
 
+  it('ages paused and newly arriving alerts while reading history', () => {
+    jest.useFakeTimers()
+    const onDismiss = jest.fn()
+    const old = toastsFromEvents([{ type: 'loanTaken', amount: 100_000 }], CLOCK)[0]!
+    const fresh = toastsFromEvents([{ type: 'starUp', star: 3, bonus: 300_000, unlocked: [] }], CLOCK)[0]!
+    const { rerender } = render(<Toasts toasts={[old]} onDismiss={onDismiss} />)
+    act(() => { jest.advanceTimersByTime(3000) })
+    fireEvent.mouseEnter(screen.getByTestId('toast-info'))
+    rerender(<Toasts historyOpen toasts={[old]} onDismiss={onDismiss} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    act(() => { jest.advanceTimersByTime(2000) })
+    expect(onDismiss).toHaveBeenCalledWith(old.id)
+    rerender(<Toasts historyOpen toasts={[fresh]} onDismiss={onDismiss} />)
+    act(() => { jest.advanceTimersByTime(1000) })
+    rerender(<Toasts toasts={[fresh]} onDismiss={onDismiss} />)
+    expect(screen.getByTestId('toast-starUp')).toBeVisible()
+    act(() => { jest.advanceTimersByTime(3999) })
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    act(() => { jest.advanceTimersByTime(1) })
+    expect(onDismiss).toHaveBeenLastCalledWith(fresh.id)
+    jest.useRealTimers()
+  })
+
   it('pauses and resumes the remaining timer while hover or focus is within the toast', () => {
     jest.useFakeTimers()
     const onDismiss = jest.fn()

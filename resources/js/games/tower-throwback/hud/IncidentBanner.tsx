@@ -1,5 +1,5 @@
 import currency from 'currency.js'
-import type { ReactElement } from 'react'
+import { type ReactElement, useId } from 'react'
 
 import { fireDispatchCost } from '../engine/incidents'
 import { floorLabel } from '../floorLabels'
@@ -89,6 +89,7 @@ interface FireBannerProps {
 
 /** Top-center fire alert; buttons enqueue the respondToFire command. Positioned by TowerGame's incident-banner stack. */
 export function FireBanner({ fire, onRespond, onViewFloor }: FireBannerProps): ReactElement {
+  const warningId = useId()
   const burningCount = fire.burningUnitIds.length
   return (
     <div
@@ -104,6 +105,7 @@ export function FireBanner({ fire, onRespond, onViewFloor }: FireBannerProps): R
             Security response in {Math.ceil(fire.responseRemainingMin)} min · {burningCount} unit
             {burningCount === 1 ? '' : 's'} burning
           </div>
+          <p id={warningId} className="text-xs text-orange-100">Firebreak sacrifices adjacent units to stop the fire.</p>
         </div>
         <div className="flex flex-wrap gap-2" data-testid="fire-actions">
           <ViewIncidentFloorButton floor={fire.floor} onViewFloor={onViewFloor} />
@@ -118,6 +120,7 @@ export function FireBanner({ fire, onRespond, onViewFloor }: FireBannerProps): R
           <button
             type="button"
             data-testid="fire-firebreak"
+            aria-describedby={warningId}
             onClick={() => onRespond('firebreak')}
             className="pointer-events-auto min-h-11 rounded bg-white/15 px-3 py-2 font-bold text-white hover:bg-white/25"
           >

@@ -1288,7 +1288,7 @@ export function TowerGame(): ReactElement {
 
       {showShortcutHelp && <ShortcutHelpOverlay onClose={() => setShowShortcutHelp(false)} />}
 
-      {!showToastHistory && <Toasts toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />}
+      <Toasts historyOpen={showToastHistory} toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
     </div>
   )
 }

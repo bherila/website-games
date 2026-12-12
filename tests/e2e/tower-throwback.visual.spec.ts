@@ -136,6 +136,16 @@ test.describe('Tower Throwback visual harness', () => {
     await capture(page, testInfo, 'disable-disasters')
   })
 
+  for (const width of [375, 1280]) {
+    test(`explains Firebreak before use at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 })
+      await page.goto('/tower-throwback?visualTest=1&seed=1553&scenario=fire')
+      await waitForVisualReady(page)
+      await expect(page.getByText(/sacrifices adjacent units/)).toBeInViewport({ ratio: 1 })
+      await expect(page.getByTestId('fire-firebreak')).toHaveAccessibleDescription(/sacrifices adjacent units/)
+    })
+  }
+
   test('captures populated toast history', async ({ page }, testInfo) => {
     await page.goto('/tower-throwback?visualTest=1&seed=1553&scenario=fire&surface=toastHistory')
     await waitForVisualReady(page)

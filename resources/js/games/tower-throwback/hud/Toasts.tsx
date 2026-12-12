@@ -242,11 +242,12 @@ export const toastTypeStyles: Record<ToastType, string> = {
 }
 
 interface ToastsProps {
+  historyOpen?: boolean
   toasts: ToastItem[]
   onDismiss: (id: string) => void
 }
 
-function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: string) => void }): ReactElement {
+function Toast({ toast, onDismiss, historyOpen }: Omit<ToastsProps, 'toasts'> & { toast: ToastItem }): ReactElement | null {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const startedAtRef = useRef(0)
   const remainingMsRef = useRef(AUTO_DISMISS_MS)
@@ -298,6 +299,17 @@ function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: string)
     }
   }, [startTimer])
 
+  // Removing the visible toast can skip mouseleave and blur. Resume its remaining time.
+  useEffect(() => {
+    if (historyOpen) {
+      hoveredRef.current = false
+      focusWithinRef.current = false
+      startTimer()
+    }
+  }, [historyOpen, startTimer])
+
+  if (historyOpen) return null
+
   const onBlur = (event: FocusEvent<HTMLDivElement>): void => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       focusWithinRef.current = false
@@ -343,11 +355,11 @@ function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: string)
 }
 
 /** Bottom-right toast stack; timers pause while a toast is hovered or focused. */
-export function Toasts({ toasts, onDismiss }: ToastsProps): ReactElement {
+export function Toasts({ toasts, onDismiss, historyOpen = false }: ToastsProps): ReactElement {
   return (
     <div className="pointer-events-none fixed right-4 bottom-4 z-20 flex flex-col-reverse gap-2">
       {toasts.map((toast) => (
-        <Toast key={toast.id} toast={toast} onDismiss={onDismiss} />
+        <Toast historyOpen={historyOpen} key={toast.id} toast={toast} onDismiss={onDismiss} />
       ))}
     </div>
   )

@@ -1,5 +1,5 @@
 import currency from 'currency.js'
-import { type ReactElement, useState } from 'react'
+import { type ReactElement, useId, useState } from 'react'
 
 import type { DayLedger, LedgerLine, Loan } from '../gameTypes'
 import { TUNING } from '../gameTypes'
@@ -80,7 +80,8 @@ function ledgerNet(day: DayLedger): number {
  */
 function TrendStrip({ days }: { days: DayLedger[] }): ReactElement {
   const nets = days.map((day) => ({ day: day.day, net: ledgerNet(day) }))
-  const maxAbs = Math.max(1, ...nets.map((point) => Math.abs(point.net)))
+  const descriptionId = useId()
+  const maxAbs = Math.max(0, ...nets.map((point) => Math.abs(point.net)))
   const viewW = 300
   const viewH = 44
   const mid = viewH / 2
@@ -97,12 +98,14 @@ function TrendStrip({ days }: { days: DayLedger[] }): ReactElement {
         className="h-11 w-full"
         role="img"
         aria-label={`Net income per day over the last ${nets.length} days`}
+        aria-describedby={descriptionId}
         data-testid="financials-trend"
       >
+        <desc id={descriptionId}>{nets.map(({ day, net }) => `Day ${day} ${money(net)}`).join(', ')}</desc>
         <line x1={0} y1={mid} x2={viewW} y2={mid} stroke="currentColor" strokeWidth={0.4} className="text-white/25" />
         {nets.map((point, i) => {
-          const magnitude = (Math.abs(point.net) / maxAbs) * (mid - 1)
-          const height = Math.max(0.6, magnitude)
+          const magnitude = (Math.abs(point.net) / Math.max(1, maxAbs)) * (mid - 1)
+          const height = point.net === 0 ? 0 : Math.max(0.6, magnitude)
           const x = i * barW + barW * 0.15
           const y = point.net >= 0 ? mid - height : mid
           return (
@@ -114,7 +117,7 @@ function TrendStrip({ days }: { days: DayLedger[] }): ReactElement {
               y={y}
               width={barW * 0.7}
               height={height}
-              className={point.net >= 0 ? 'fill-emerald-400' : 'fill-red-400'}
+              className={point.net === 0 ? 'fill-none' : point.net > 0 ? 'fill-emerald-400' : 'fill-red-400'}
             />
           )
         })}

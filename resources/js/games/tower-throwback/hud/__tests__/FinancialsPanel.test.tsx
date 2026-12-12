@@ -68,10 +68,18 @@ describe('FinancialsPanel', () => {
     expect(screen.getAllByTestId('trend-bar')).toHaveLength(4)
   })
 
+  it('shows a neutral baseline and real peak on an empty first day', () => {
+    render(<FinancialsPanel ledgerHistory={[]} ledgerToday={{ day: 1, lines: {} }} loans={[]} />)
+    expect(screen.getByText('peak ±$0')).toBeVisible()
+    expect(screen.getByTestId('trend-bar')).toHaveAttribute('height', '0')
+    expect(screen.getByTestId('financials-trend')).toHaveAccessibleDescription('Day 1 $0')
+  })
+
   it('styles negative-net bars distinctly from positive ones', () => {
     const history: DayLedger[] = [{ day: 1, lines: { construction: -5000 } }]
     render(<FinancialsPanel ledgerHistory={history} ledgerToday={{ day: 2, lines: { 'rent.office': 500 } }} loans={[]} />)
     const bars = screen.getAllByTestId('trend-bar')
+    expect(screen.getByTestId('financials-trend')).toHaveAccessibleDescription('Day 1 -$5,000, Day 2 $500')
     expect(bars[0]).toHaveClass('fill-red-400') // day 1 net −5000
     expect(bars[1]).toHaveClass('fill-emerald-400') // today net +500
   })

@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { type ReactElement, useId } from 'react'
 
 import type { GameSpeed } from '../gameTypes'
 
@@ -20,6 +20,8 @@ const OPTIONS: Array<{ value: GameSpeed; label: string; shortcut: string }> = [
 ]
 
 export function SpeedControls({ speed, fastMode, fastModeActive, onSetSpeed, onSetFastMode }: SpeedControlsProps): ReactElement {
+  const hintId = useId()
+  const hint = speed === 0 ? 'Paused' : speed < 8 ? 'Use 8× or 16×' : fastModeActive ? 'Active' : 'Waiting for quiet'
   return (
     // On the narrowest phones the Fast switch wraps below rather than squeezing the speed buttons.
     <div className="flex flex-wrap items-stretch gap-1.5">
@@ -47,7 +49,8 @@ export function SpeedControls({ speed, fastMode, fastModeActive, onSetSpeed, onS
         role="switch"
         aria-checked={fastMode}
         aria-label="Fast mode"
-        title="Fast mode: runs up to 48× when the tower is quiet (mid-day / overnight)."
+        aria-describedby={fastMode ? hintId : undefined}
+        title="Fast mode: at 8× or 16×, runs up to 48× when the tower is quiet (mid-day / overnight)."
         onClick={() => onSetFastMode(!fastMode)}
         className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 sm:min-h-0 py-1.5 text-sm font-bold shadow-lg backdrop-blur-sm transition-colors ${
           fastMode
@@ -58,7 +61,10 @@ export function SpeedControls({ speed, fastMode, fastModeActive, onSetSpeed, onS
         }`}
       >
         <span aria-hidden="true">{fastMode ? '⏩' : '⏵'}</span>
-        Fast
+        <span>
+          Fast
+          {fastMode && <span id={hintId} className="block text-xs font-medium">{hint}</span>}
+        </span>
       </button>
     </div>
   )
