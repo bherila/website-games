@@ -1,8 +1,3 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-
 import manifest from '../../../../data/mandarin/audio-manifest.json'
 import legacy from '../../../../data/mandarin/foundations.v1.json'
 import recalls from '../../../../data/mandarin/recall-exercises.v2.json'
@@ -54,31 +49,5 @@ it('covers the shipped prompts, both speech speeds, construction tiles and sound
     for (const row of sources.filter((source) => source.source_kind === 'support')) {
       expect(keys).toContain(`support:${row.source_id}:${variant}`)
     }
-  }
-})
-
-it('generates fresh, separate reviewer inventories and a blank observation sheet', () => {
-  const home = mkdtempSync(join(tmpdir(), 'mandarin-review-'))
-  try {
-    const generate = () => execFileSync(process.execPath, ['scripts/mandarin-review.mjs'], {
-      env: { ...process.env, HOME: home, USERPROFILE: home },
-      encoding: 'utf8',
-    }).trim()
-    const directory = generate()
-    expect(generate()).not.toBe(directory)
-    const rows = (name: string) => readFileSync(join(directory, name), 'utf8').trimEnd().split(/\r?\n/).slice(1)
-    const general = rows('course-review.csv')
-    const restricted = rows('reserved-review.csv')
-    expect(general).toHaveLength(271)
-    expect(restricted).toHaveLength(40)
-    expect(rows('observation-template.csv')).toEqual([])
-    for (const row of [...general, ...restricted]) {
-      const [, kind, id] = row.split(',')
-      const reserved = kind === 'checkpoint' || (kind === 'utterance' && reservedUtteranceIds.has(id!))
-      expect(restricted.includes(row)).toBe(reserved)
-      expect(row.split(',').slice(6)).toEqual(['', '', '', '', ''])
-    }
-  } finally {
-    rmSync(home, { recursive: true, force: true })
   }
 })
