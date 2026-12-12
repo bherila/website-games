@@ -37,6 +37,7 @@ class CourseImportTest extends MandarinTestCase
         foreach ($broken['utterances'] as $utterance) {
             if ($utterance['usage'] === 'checkpoint_reserved') {
                 $reserved = $utterance['zh'];
+                $broken['constructionExercises'][0]['sourceUtteranceId'] = $utterance['id'];
                 break;
             }
         }
@@ -46,6 +47,7 @@ class CourseImportTest extends MandarinTestCase
             $importer->import($broken);
             $this->fail('expected validation failure');
         } catch (CourseImportException $exception) {
+            $this->assertContains("construction {$broken['constructionExercises'][0]['id']} sources a reserved utterance", $exception->problems);
             $this->assertContains('exercise e001 correct option nope is not one of its options', $exception->problems);
             $this->assertTrue(collect($exception->problems)->contains(fn (string $p): bool => str_contains($p, 'repeats reserved sentence')));
         }
