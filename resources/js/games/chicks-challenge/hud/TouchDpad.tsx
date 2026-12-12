@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
-import { type PointerEvent as ReactPointerEvent, type ReactElement, useEffect, useState } from 'react'
+import { type PointerEvent as ReactPointerEvent, type ReactElement, useRef, useState } from 'react'
 
 import type { MoveIntent } from '../engine/types'
 import { createHoldRepeat } from '../input/holdRepeat'
@@ -25,25 +25,20 @@ interface TouchDpadProps {
  */
 export function TouchDpad({ onIntent, waitEnabled = true }: TouchDpadProps): ReactElement {
   const [repeat] = useState(createHoldRepeat)
-  const stopRepeat = repeat.stop
+  const activePointerRef = useRef<number | null>(null)
+  const stopRepeat = (): void => {
+    activePointerRef.current = null
+    repeat.stop()
+  }
   const inputActiveRef = useInputActivity(stopRepeat)
 
-  useEffect(() => repeat.stop, [repeat])
-
-  const startRepeat = (intent: MoveIntent): void => {
-    if (!inputActiveRef.current || document.hidden) return
-    repeat.start((isRepeat) => onIntent(intent, isRepeat))
-  }
-
-  const releasePointerCapture = (event: ReactPointerEvent<HTMLButtonElement>): void => {
+  const endPress = (event: ReactPointerEvent<HTMLButtonElement>): void => {
+    // Rolling a thumb onto another arrow transfers the hold. A late release
+    // or capture-loss event from the previous finger must leave it running.
+    if (event.pointerId === activePointerRef.current) stopRepeat()
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
-  }
-
-  const endPress = (event: ReactPointerEvent<HTMLButtonElement>): void => {
-    releasePointerCapture(event)
-    stopRepeat()
   }
 
   // Styled like the HUD chips: the pad now sits on the page background rather than
@@ -69,11 +64,18 @@ export function TouchDpad({ onIntent, waitEnabled = true }: TouchDpadProps): Rea
         data-testid={`touch-dpad-${intent}`}
         style={{ gridArea }}
         type="button"
+        onClick={(event) => {
+          // Keyboard and assistive activation have no preceding pointer press.
+          if (event.detail === 0 && inputActiveRef.current && !document.hidden) onIntent(intent, false)
+        }}
+        onLostPointerCapture={endPress}
         onContextMenu={(event) => event.preventDefault()}
         onPointerCancel={endPress}
         onPointerDown={(event) => {
+          if (event.button !== 0 || !inputActiveRef.current || document.hidden) return
           event.currentTarget.setPointerCapture(event.pointerId)
-          startRepeat(intent)
+          activePointerRef.current = event.pointerId
+          repeat.start((isRepeat) => onIntent(intent, isRepeat))
         }}
         onPointerUp={endPress}
       >

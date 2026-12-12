@@ -222,6 +222,24 @@ test.describe("Chick's Challenge board layout", () => {
     await undo.tap()
     await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
     await expect(undo).toBeDisabled()
+
+    // A held thumb belongs to the old board. Keep contact across restart
+    // for longer than the repeat delay, then verify fresh native activation.
+    const down = page.getByTestId('touch-dpad-down')
+    const box = await down.boundingBox()
+    expect(box).not.toBeNull()
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: box!.x + box!.width / 2, y: box!.y + box!.height / 2, id: 1 }],
+    })
+    await expect(undo).toBeEnabled()
+    await page.keyboard.press('r')
+    await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
+    await page.waitForTimeout(800)
+    await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await down.press('Enter')
+    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
   })
 
   test('turns one natural swipe or D-pad press into exactly one step on a phone', async ({ page }, testInfo) => {
