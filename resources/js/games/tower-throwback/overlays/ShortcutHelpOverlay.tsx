@@ -43,7 +43,7 @@ export function ShortcutHelpOverlay({ onClose }: ShortcutHelpOverlayProps): Reac
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcut-help-title"
-        className="w-[24rem] max-w-full rounded-2xl border border-white/15 bg-slate-900/95 p-5 shadow-2xl"
+        className="max-h-full w-[24rem] max-w-full overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-slate-900/95 p-5 shadow-2xl"
         onKeyDown={handleKeyDown}
         onClick={(e) => e.stopPropagation()}
       >
@@ -74,6 +74,12 @@ export function ShortcutHelpOverlay({ onClose }: ShortcutHelpOverlayProps): Reac
             </div>
           ))}
         </dl>
+        <section aria-label="Playfield controls" className="mt-4 space-y-1 border-t border-white/15 pt-3 text-xs text-white/80">
+          <h3 className="font-bold text-white">With the playfield focused</h3>
+          <p>Pan with the arrow keys or WASD. Hold Shift for larger steps.</p>
+          <p>Use + and − to zoom. Enter inspects the center tile or places the selected tool there.</p>
+          <p>Press Esc to cancel a drag before releasing.</p>
+        </section>
       </section>
     </div>
   )
