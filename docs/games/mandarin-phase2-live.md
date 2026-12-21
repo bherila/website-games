@@ -84,7 +84,7 @@ local/development for that reason.
   grade a card. Only `lesson`/`review` responses with a primary target are schedule-eligible,
   and only one per target per ten-minute window.
 - `GET /api/games/mandarin/progress` returns unlocks plus `listeningCards` as a graded
-  review log; the client's pinned `ts-fsrs` 5.4.2 adapter (`domain/scheduler.ts`, fuzz off,
+  review log; the client's pinned `ts-fsrs` 6.0.1 adapter (`domain/scheduler.ts`, fuzz off,
   retention 0.90) replays it and never lets a card come due before its window ends. No PHP
   FSRS competes with it.
 

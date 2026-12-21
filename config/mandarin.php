@@ -107,6 +107,6 @@ return [
         /* At most one schedule-changing result per card inside this window. */
         'schedule_window_minutes' => 10,
         /* Names the library and the step policy; must match SCHEDULER_VERSION in domain/scheduler.ts. */
-        'scheduler_version' => 'ts-fsrs-5.4.2+steps-none',
+        'scheduler_version' => 'ts-fsrs-6.0.1+steps-none',
     ],
 ];
