@@ -339,7 +339,7 @@ jobs:
         run: printf '{"source_commit":"%s"}\n' "$GITHUB_SHA" > public/deployment-identity.json
 
       - name: Deploy with the shared cPanel action
-        uses: bherila/shared-cpanel-deployment@e81bac68533ea7def6e7a37a50ea13f9d4cf764a # v2.7.0
+        uses: bherila/shared-cpanel-deployment@2c24b93b3056dca98dd78953a487c70b5cbd8971 # v2.9.0
         with:
           ssh-host: ${{ secrets.SSH_HOST }}
           ssh-username: ${{ secrets.SSH_USERNAME }}
