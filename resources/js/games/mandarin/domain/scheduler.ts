@@ -15,6 +15,10 @@
  * rating moves the card to Review and spacing comes from FSRS stability alone.
  * Changing these parameters changes every replayed schedule, so the server's
  * schedulerConfigHash must change with them.
+ *
+ * In ts-fsrs 6, `fsrs()` is deprecated but keeps the FSRS-6 model and default weights
+ * that v5 used, so existing logs replay to the same dates. Its replacement,
+ * `DefaultScheduler`, defaults to FSRS-7, which would reschedule every learner.
  */
 import { type Card, createEmptyCard, fsrs, generatorParameters, type Grade, Rating } from 'ts-fsrs'
 
@@ -24,7 +28,7 @@ import type { ProgressProjection } from '../contracts/mandarin'
  * Names the library and the step policy, because changing the steps changes every
  * replayed schedule. Must match `mandarin.events.scheduler_version` on the server.
  */
-export const SCHEDULER_VERSION = 'ts-fsrs-5.4.2+steps-none'
+export const SCHEDULER_VERSION = 'ts-fsrs-6.0.1+steps-none'
 export const DESIRED_RETENTION = 0.9
 /** Self-rating calibration is still pending (#103); bound recall-only intervals. */
 export const RECALL_MAX_INTERVAL_DAYS = 7
@@ -78,7 +82,7 @@ export function buildCardSchedules(reviews: readonly GradedReview[], windowMinut
     const at = new Date(review.acceptedAt)
     if (Number.isNaN(at.getTime())) continue
     const existing = schedules.get(cardKey)
-    const card: Card = existing?.card ?? createEmptyCard<Card>(at)
+    const card: Card = existing?.card ?? createEmptyCard(at)
     const { card: next } = scheduler.next(card, at, RATINGS[review.grade])
     const windowEnd = new Date(at.getTime() + windowMinutes * 60_000)
     const cappedDue = cardKey.endsWith('#form.recall')

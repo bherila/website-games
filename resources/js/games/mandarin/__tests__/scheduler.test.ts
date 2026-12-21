@@ -1,6 +1,7 @@
 import { State } from 'ts-fsrs'
 
 import { buildCardSchedules, buildSchedules, dueCardKeys, dueTargetIds, dueTargetIdsFromProjection, type GradedReview, isSchedulerOutdated, LEARNING_STEPS, RELEARNING_STEPS, SCHEDULER_VERSION } from '../domain/scheduler'
+import v5 from './fixtures/tsFsrs5Schedules.json'
 
 const t0 = new Date('2026-09-06T10:00:00.000Z')
 const at = (minutes: number): string => new Date(t0.getTime() + minutes * 60_000).toISOString()
@@ -77,7 +78,7 @@ describe('listening scheduler projection', () => {
 
   it('names the step policy in the scheduler version, so replays under different steps are distinguishable', () => {
     const policy = LEARNING_STEPS.length === 0 && RELEARNING_STEPS.length === 0 ? 'steps-none' : 'steps-custom'
-    expect(SCHEDULER_VERSION).toBe(`ts-fsrs-5.4.2+${policy}`)
+    expect(SCHEDULER_VERSION).toBe(`ts-fsrs-6.0.1+${policy}`)
   })
 
   it('keeps the Good path: about 2, then 11, then 46 days', () => {
@@ -93,6 +94,19 @@ describe('listening scheduler projection', () => {
       log.push(review('hello', 'Good', now, i))
     }
     expect(gaps).toEqual([2, 11, 46])
+  })
+
+  // Learners' progress is the review log; cards are rebuilt from it on every load. The fixture
+  // holds a log and the cards ts-fsrs 5.4.2 built from it, so an upgrade that moves dates fails here.
+  it('rebuilds the cards ts-fsrs 5 built from the same log', () => {
+    const schedules = buildCardSchedules(v5.reviews as GradedReview[], 10)
+    expect([...schedules.keys()].sort()).toEqual(Object.keys(v5.cards).sort())
+    for (const [cardKey, saved] of Object.entries(v5.cards)) {
+      // Version 6 dropped `elapsed_days`, which nothing here reads.
+      const { elapsed_days: _dropped, ...card } = saved.card
+      const { card: rebuilt, effectiveDue } = schedules.get(cardKey)!
+      expect({ cardKey, effectiveDue: effectiveDue.toISOString(), card: JSON.parse(JSON.stringify(rebuilt)) as unknown }).toEqual({ cardKey, effectiveDue: saved.effectiveDue, card })
+    }
   })
 
   it('orders due targets soonest first and a well-known card is due later than a lapsed one', () => {
@@ -112,7 +126,7 @@ describe('listening scheduler projection', () => {
 
   it('flags an account projection that names a different scheduler policy, and nothing else', () => {
     expect(isSchedulerOutdated({ schedulerVersion: SCHEDULER_VERSION }, true)).toBe(false)
-    expect(isSchedulerOutdated({ schedulerVersion: 'ts-fsrs-5.4.2' }, true)).toBe(true)
+    expect(isSchedulerOutdated({ schedulerVersion: 'ts-fsrs-5.4.2+steps-none' }, true)).toBe(true)
     expect(isSchedulerOutdated(null, true)).toBe(false)
     // Guest and preview projections name no real scheduler.
     expect(isSchedulerOutdated({ schedulerVersion: 'guest' }, false)).toBe(false)

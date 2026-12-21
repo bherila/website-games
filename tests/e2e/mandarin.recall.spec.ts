@@ -29,7 +29,7 @@ test('spoken recall hides the answer, completes model playback, and records a se
   })
   await page.route('**/api/games/mandarin/progress', (route) => route.fulfill({ json: {
     courseId: course.courseId, contentVersion: '1.2.0', lastSequence: 0, completedNodeIds: ['s1n1', 's1n2'], completedSceneIds: ['s1'], currentNodeId: 's2n1',
-    dueTargetIds: [], checkpointExposedIds: [], schedulerVersion: 'ts-fsrs-5.4.2+steps-none', schedulerConfigHash: 'fixture',
+    dueTargetIds: [], checkpointExposedIds: [], schedulerVersion: 'ts-fsrs-6.0.1+steps-none', schedulerConfigHash: 'fixture',
     listeningCards: { kind: 'graded-review-log', windowMinutes: 10, reviews: [] },
   } }))
   await page.route('**/api/games/mandarin/audio/resolve', (route) => {

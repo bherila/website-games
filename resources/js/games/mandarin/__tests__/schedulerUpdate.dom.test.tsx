@@ -36,7 +36,7 @@ function start(schedulerVersion: string | null, listeningCards: Record<string, u
 
 describe('scheduler version check', () => {
   it('asks for a reload when the server names a different scheduler policy', async () => {
-    const runtime = start('ts-fsrs-5.4.2')
+    const runtime = start('ts-fsrs-5.4.2+steps-none')
     await screen.findByTestId('home-screen')
     expect(await screen.findByTestId('update-banner')).toHaveTextContent(/reload/i)
     runtime.dispose()

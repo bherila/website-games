@@ -91,7 +91,7 @@ describe('HttpMandarinGateway', () => {
       ? jsonResponse(200, bootstrapBody(true))
       : jsonResponse(200, {
         courseId: 'mandarin-foundations', contentVersion: '1.1.1', lastSequence: 2, completedNodeIds: ['s1n1'], completedSceneIds: [], currentNodeId: 's1n2',
-        dueTargetIds: [], checkpointExposedIds: [], schedulerVersion: 'ts-fsrs-5.4.2', schedulerConfigHash: 'x',
+        dueTargetIds: [], checkpointExposedIds: [], schedulerVersion: 'ts-fsrs-6.0.1+steps-none', schedulerConfigHash: 'x',
         listeningCards: { kind: 'graded-review-log', windowMinutes: 10, reviews: [{ targetId: 'hello', grade: 'Again', scheduleEligible: true, acceptedAt: '2026-09-06T00:00:00Z', sequence: 1 }] },
       }))
     await gateway.bootstrap()
