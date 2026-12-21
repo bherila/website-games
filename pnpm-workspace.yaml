@@ -16,6 +16,9 @@ onlyBuiltDependencies:
   - unrs-resolver
 
 overrides:
+  # GHSA-wp8c-jm64-5g84 is fixed only in 8.1.1. jest-environment-jsdom still
+  # pins jsdom 26, which asks for parse5 7; test tooling only.
+  'parse5@<8.1.1': 8.1.1
   'glob@>=9.0.0 <=14.0.1': 14.0.6
   'minimatch@>=7.0.0 <11.0.1': 11.0.10
   'brace-expansion@<2.0.0': 1.1.21
