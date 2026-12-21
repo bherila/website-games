@@ -76,6 +76,8 @@ test.describe('Marble Works', () => {
     await page.getByRole('button', { name: 'Cancel', exact: true }).focus()
     await page.keyboard.press('f')
     await page.keyboard.press('Enter')
+    // Shortcuts stay off until the closing dialog has left the page.
+    await expect(page.locator('[role="alertdialog"]')).toHaveCount(0)
     await expect(page.getByTestId('tutorial-message')).toContainText('Press Go')
     await page.getByRole('button', { name: 'Flip piece' }).focus()
     await page.keyboard.press('f')
