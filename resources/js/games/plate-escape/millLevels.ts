@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { Plate, PuzzleLevel, Screw, ScrewColor } from './level'
 import { windmillRotor, windmillSails } from './villageLevels'
 
@@ -22,15 +24,15 @@ export function createMillLevels(plates: readonly Plate[], screws: readonly Scre
   const back = -1.25
 
   const waterwheel: PuzzleLevel = {
-    id: 6, name: 'Waterwheel', spareCapacity: 3, overflowLoses: true, trayColors: ['coral', 'mint', 'amber', 'blue'], theme: 'millrace',
+    id: 6, name: msg('Waterwheel'), spareCapacity: 3, overflowLoses: true, trayColors: ['coral', 'mint', 'amber', 'blue'], theme: 'millrace',
     // A disc covers the gate behind it at every angle, so the wheel can turn too.
     rotor: { plates: ['wheel'], center: [0, -0.45, 1.95], axis: [0, 0, 1], period: 24 },
-    introduction: 'The axle runs through the wheel into the wall, so one screw holds both. It waits until the wheel’s own screw is out, then both let go together. The sluice gate behind the wheel comes last.',
+    introduction: msg('The axle runs through the wheel into the wall, so one screw holds both. It waits until the wheel’s own screw is out, then both let go together. The sluice gate behind the wheel comes last.'),
     plates: [
       ...shell('#6f7f5c', '#ead6b3'),
       // The gate stands in the millrace below the axle, not on the wall.
-      { id: 'sluice-hatch', name: 'Sluice gate', position: [0, -0.95, front + PROUD], size: [1.4, 0.7], normal: [0, 0, 1], up: [0, 1, 0], finish: 'plank', color: '#8a6a48' },
-      { id: 'wheel', name: 'Waterwheel', position: [0, -0.45, 1.95], size: [2.3, 2.3], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['front'], finish: 'wheel', color: '#9a7046' },
+      { id: 'sluice-hatch', name: msg('Sluice gate'), position: [0, -0.95, front + PROUD], size: [1.4, 0.7], normal: [0, 0, 1], up: [0, 1, 0], finish: 'plank', color: '#8a6a48' },
+      { id: 'wheel', name: msg('Waterwheel'), position: [0, -0.45, 1.95], size: [2.3, 2.3], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['front'], finish: 'wheel', color: '#9a7046' },
     ],
     screws: [
       ...screws,
@@ -41,12 +43,12 @@ export function createMillLevels(plates: readonly Plate[], screws: readonly Scre
   }
 
   const barn: PuzzleLevel = {
-    id: 7, name: 'Barn Doors', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'amber', 'blue'], theme: 'barn',
+    id: 7, name: msg('Barn Doors'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'amber', 'blue'], theme: 'barn',
     plates: [
       ...shell('#8c4a3c', '#c8664f'),
-      { id: 'door-left', name: 'Left barn door', position: [-0.85, -0.6, front + PROUD], size: [1.6, 1.9], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['front'], finish: 'plank', color: '#b4523f' },
-      { id: 'door-right', name: 'Right barn door', position: [0.85, -0.6, front + PROUD], size: [1.6, 1.9], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['front'], finish: 'plank', color: '#b4523f' },
-      { id: 'door-bar', name: 'Door crossbar', position: [0, -0.45, front + PROUD * 2], size: [3.4, 0.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'beam', color: '#7a4f30' },
+      { id: 'door-left', name: msg('Left barn door'), position: [-0.85, -0.6, front + PROUD], size: [1.6, 1.9], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['front'], finish: 'plank', color: '#b4523f' },
+      { id: 'door-right', name: msg('Right barn door'), position: [0.85, -0.6, front + PROUD], size: [1.6, 1.9], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['front'], finish: 'plank', color: '#b4523f' },
+      { id: 'door-bar', name: msg('Door crossbar'), position: [0, -0.45, front + PROUD * 2], size: [3.4, 0.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'beam', color: '#7a4f30' },
     ],
     screws: [
       ...moved(recolor(screws, { 'front-1': 'amber', 'front-2': 'mint', 'left-roof-2': 'amber', 'right-1': 'blue' }), {
@@ -60,11 +62,11 @@ export function createMillLevels(plates: readonly Plate[], screws: readonly Scre
   }
 
   const sawmill: PuzzleLevel = {
-    id: 8, name: 'Sawmill', spareCapacity: 2, overflowLoses: true, trayColors: ['amber', 'coral', 'mint', 'blue'], theme: 'sawmill',
+    id: 8, name: msg('Sawmill'), spareCapacity: 2, overflowLoses: true, trayColors: ['amber', 'coral', 'mint', 'blue'], theme: 'sawmill',
     plates: [
       ...shell('#5d6b74', '#e2cba4'),
-      { id: 'saw-guard', name: 'Saw guard', position: [0, -0.5, back - PROUD - 0.03], size: [2.6, 1.3], normal: [0, 0, -1], up: [0, 1, 0], restsOn: ['back'], finish: 'guard', color: '#8e9ba3' },
-      { id: 'log-rack', name: 'Log rack', position: [0, -0.85, back - PROUD * 2 - 0.06], size: [3.2, 0.7], normal: [0, 0, -1], up: [0, 1, 0], restsOn: ['saw-guard'], finish: 'rack', color: '#8a5d38' },
+      { id: 'saw-guard', name: msg('Saw guard'), position: [0, -0.5, back - PROUD - 0.03], size: [2.6, 1.3], normal: [0, 0, -1], up: [0, 1, 0], restsOn: ['back'], finish: 'guard', color: '#8e9ba3' },
+      { id: 'log-rack', name: msg('Log rack'), position: [0, -0.85, back - PROUD * 2 - 0.06], size: [3.2, 0.7], normal: [0, 0, -1], up: [0, 1, 0], restsOn: ['saw-guard'], finish: 'rack', color: '#8a5d38' },
     ],
     screws: [
       ...recolor(screws, { 'back-1': 'amber', 'front-2': 'blue', 'left-roof-1': 'amber' }, ['front-1']),
@@ -78,13 +80,13 @@ export function createMillLevels(plates: readonly Plate[], screws: readonly Scre
   }
 
   const loft: PuzzleLevel = {
-    id: 9, name: 'Mill Loft', spareCapacity: 3, overflowLoses: true, trayColors: ['coral', 'blue', 'mint', 'amber'],
-    introduction: 'Doors and hatches hang on hinges. Take out their screws and they swing open instead of falling, so you can reach the screws behind them.',
+    id: 9, name: msg('Mill Loft'), spareCapacity: 3, overflowLoses: true, trayColors: ['coral', 'blue', 'mint', 'amber'],
+    introduction: msg('Doors and hatches hang on hinges. Take out their screws and they swing open instead of falling, so you can reach the screws behind them.'),
     plates: [
       ...shell('#7a5a44', '#efdcb8'),
-      { id: 'loft-door', name: 'Loft door', position: [0, 0.35, front + PROUD], size: [1.2, 1.1], normal: [0, 0, 1], up: [0, 1, 0], hinge: 'left', host: 'front', restsOn: ['front'], finish: 'plank', color: '#a0703f' },
-      { id: 'hoist-beam', name: 'Hoist beam', position: [0, 1.2, front + PROUD], size: [1.6, 0.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'beam', color: '#6e4a2c' },
-      { id: 'back-hatch', name: 'Back hatch', position: [0, -0.7, back - PROUD], size: [1.4, 1.0], normal: [0, 0, -1], up: [0, 1, 0], hinge: 'top', host: 'back', restsOn: ['back'], finish: 'plank', color: '#a0703f' },
+      { id: 'loft-door', name: msg('Loft door'), position: [0, 0.35, front + PROUD], size: [1.2, 1.1], normal: [0, 0, 1], up: [0, 1, 0], hinge: 'left', host: 'front', restsOn: ['front'], finish: 'plank', color: '#a0703f' },
+      { id: 'hoist-beam', name: msg('Hoist beam'), position: [0, 1.2, front + PROUD], size: [1.6, 0.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'beam', color: '#6e4a2c' },
+      { id: 'back-hatch', name: msg('Back hatch'), position: [0, -0.7, back - PROUD], size: [1.4, 1.0], normal: [0, 0, -1], up: [0, 1, 0], hinge: 'top', host: 'back', restsOn: ['back'], finish: 'plank', color: '#a0703f' },
     ],
     screws: [
       ...moved(recolor(screws, { 'back-1': 'amber', 'front-2': 'amber', 'left-1': 'blue' }, ['front-1']), {
@@ -100,12 +102,12 @@ export function createMillLevels(plates: readonly Plate[], screws: readonly Scre
 
   const sails = windmillSails()
   const hill: PuzzleLevel = {
-    id: 10, name: 'Windmill Hill', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'amber', 'blue', 'mint'], theme: 'windmill', rotor: windmillRotor(sails),
+    id: 10, name: msg('Windmill Hill'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'amber', 'blue', 'mint'], theme: 'windmill', rotor: windmillRotor(sails),
     plates: [
       ...shell('#5f6f7d', '#efe1c4'),
       ...sails,
       // On the side wall: the turning sails sweep most of the front gable.
-      { id: 'mill-door', name: 'Mill door', position: [1.8 + PROUD, -0.3, 0.55], size: [1.0, 1.6], normal: [1, 0, 0], up: [0, 1, 0], hinge: 'right', host: 'right', restsOn: ['right'], finish: 'plank', color: '#7a5a3c' },
+      { id: 'mill-door', name: msg('Mill door'), position: [1.8 + PROUD, -0.3, 0.55], size: [1.0, 1.6], normal: [1, 0, 0], up: [0, 1, 0], hinge: 'right', host: 'right', restsOn: ['right'], finish: 'plank', color: '#7a5a3c' },
     ],
     screws: [
       // front-1 sits outside the swept disc, so a passing sail never hides it.

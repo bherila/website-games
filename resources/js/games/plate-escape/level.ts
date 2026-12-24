@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { createClockworkLevels } from './clockworkLevels'
 import type { Dial } from './dial'
 import { createFairLevels } from './fairLevels'
@@ -11,13 +13,13 @@ import { createVillageLevels } from './villageLevels'
 export type ScrewColor = 'coral' | 'mint' | 'blue' | 'amber' | 'pearl'
 export type Point3 = readonly [number, number, number]
 
-export const COLORS: Record<ScrewColor, { name: string, hex: string }> = {
-  coral: { name: 'Coral', hex: '#ed775c' },
-  mint: { name: 'Mint', hex: '#50b49b' },
-  blue: { name: 'Blue', hex: '#598dda' },
-  amber: { name: 'Amber', hex: '#d9a132' },
+export const COLORS: Record<ScrewColor, { name: string, screw: string, hex: string }> = {
+  coral: { name: msg('Coral'), screw: msg('Coral screw'), hex: '#ed775c' },
+  mint: { name: msg('Mint'), screw: msg('Mint screw'), hex: '#50b49b' },
+  blue: { name: msg('Blue'), screw: msg('Blue screw'), hex: '#598dda' },
+  amber: { name: msg('Amber'), screw: msg('Amber screw'), hex: '#d9a132' },
   // The fifth color, from level 18: clear of every other color for common color-vision differences.
-  pearl: { name: 'Pearl', hex: '#ece6d6' },
+  pearl: { name: msg('Pearl'), screw: msg('Pearl screw'), hex: '#ece6d6' },
 }
 
 export interface Plate {
@@ -90,12 +92,12 @@ const GABLES = ['front', 'back'] as const
 
 /** Local X/Y describe each panel; its normal points toward the screw heads. */
 export const PLATES: readonly Plate[] = [
-  { id: 'front', name: 'Front gable wall', position: [0, -0.25, 1.25], size: [3.6, 2.6], normal: [0, 0, 1], up: [0, 1, 0], gableRise: 1.15, finish: 'front', color: '#f2dfbc' },
-  { id: 'back', name: 'Back gable wall', position: [0, -0.25, -1.25], size: [3.6, 2.6], normal: [0, 0, -1], up: [0, 1, 0], gableRise: 1.15, finish: 'back', color: '#efdbb7' },
-  { id: 'left', name: 'Left wall', position: [-1.8, -0.25, 0], size: [2.5, 2.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'side', color: '#e9d3ad' },
-  { id: 'right', name: 'Right wall', position: [1.8, -0.25, 0], size: [2.5, 2.6], normal: [1, 0, 0], up: [0, 1, 0], finish: 'side', color: '#f2dfbc' },
-  { id: 'left-roof', name: 'Left roof slope', position: [-1.05, 1.6, 0], size: [3.05, roofLength], normal: [-roofSin, roofCos, 0], up: [roofCos, roofSin, 0], restsOn: GABLES, finish: 'roof', color: '#a95145' },
-  { id: 'right-roof', name: 'Right roof slope', position: [1.05, 1.6, 0], size: [3.05, roofLength], normal: [roofSin, roofCos, 0], up: [-roofCos, roofSin, 0], restsOn: GABLES, finish: 'roof', color: '#b6614e' },
+  { id: 'front', name: msg('Front gable wall'), position: [0, -0.25, 1.25], size: [3.6, 2.6], normal: [0, 0, 1], up: [0, 1, 0], gableRise: 1.15, finish: 'front', color: '#f2dfbc' },
+  { id: 'back', name: msg('Back gable wall'), position: [0, -0.25, -1.25], size: [3.6, 2.6], normal: [0, 0, -1], up: [0, 1, 0], gableRise: 1.15, finish: 'back', color: '#efdbb7' },
+  { id: 'left', name: msg('Left wall'), position: [-1.8, -0.25, 0], size: [2.5, 2.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'side', color: '#e9d3ad' },
+  { id: 'right', name: msg('Right wall'), position: [1.8, -0.25, 0], size: [2.5, 2.6], normal: [1, 0, 0], up: [0, 1, 0], finish: 'side', color: '#f2dfbc' },
+  { id: 'left-roof', name: msg('Left roof slope'), position: [-1.05, 1.6, 0], size: [3.05, roofLength], normal: [-roofSin, roofCos, 0], up: [roofCos, roofSin, 0], restsOn: GABLES, finish: 'roof', color: '#a95145' },
+  { id: 'right-roof', name: msg('Right roof slope'), position: [1.05, 1.6, 0], size: [3.05, roofLength], normal: [roofSin, roofCos, 0], up: [-roofCos, roofSin, 0], restsOn: GABLES, finish: 'roof', color: '#b6614e' },
 ]
 
 export const SCREWS: readonly Screw[] = [
@@ -147,14 +149,14 @@ export interface PuzzleLevel {
 }
 
 const introductoryLevels: readonly PuzzleLevel[] = [
-  { id: 1, name: 'Little Cottage', plates: PLATES, screws: SCREWS, trayColors: ['coral', 'mint', 'blue'], spareCapacity: SPARE_CAPACITY, overflowLoses: false },
+  { id: 1, name: msg('Little Cottage'), plates: PLATES, screws: SCREWS, trayColors: ['coral', 'mint', 'blue'], spareCapacity: SPARE_CAPACITY, overflowLoses: false },
   {
-    id: 2, name: 'Garden Workshop', spareCapacity: 2, overflowLoses: true,
+    id: 2, name: msg('Garden Workshop'), spareCapacity: 2, overflowLoses: true,
     trayColors: ['coral', 'mint', 'blue', 'amber'],
     plates: [
       ...PLATES.map((plate) => ({ ...plate, color: plate.finish === 'roof' ? '#728e8b' : '#efd9b6' })),
-      { id: 'front-brace', name: 'Front timber brace', position: [0, 0.56, 1.85], size: [3.6, 1.05], normal: [0, 0, 1], up: [0, 1, 0], finish: 'brace', color: '#b98958' },
-      { id: 'back-brace', name: 'Back timber brace', position: [0, 0.56, -1.85], size: [3.6, 1.05], normal: [0, 0, -1], up: [0, 1, 0], finish: 'brace', color: '#b98958' },
+      { id: 'front-brace', name: msg('Front timber brace'), position: [0, 0.56, 1.85], size: [3.6, 1.05], normal: [0, 0, 1], up: [0, 1, 0], finish: 'brace', color: '#b98958' },
+      { id: 'back-brace', name: msg('Back timber brace'), position: [0, 0.56, -1.85], size: [3.6, 1.05], normal: [0, 0, -1], up: [0, 1, 0], finish: 'brace', color: '#b98958' },
     ],
     screws: [
       ...SCREWS.map((screw): Screw => ({

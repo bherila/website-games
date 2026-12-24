@@ -2,6 +2,8 @@ import { type ReactElement, useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
+import { t } from '@/i18n/translate'
+
 import { cordPoints, createCord, createPulleys, placeCord } from './counterweight'
 import { dialAngle } from './dial'
 import { bearingLock, type PuzzleState, screwLock } from './engine'
@@ -76,7 +78,7 @@ export function PlateEscapeScene({ state, view, motion, onTargets, onError, onRe
       if (disposed) return
       cleanup()
       latestRef.current.onTargets([])
-      latestRef.current.onError('The 3D view is unavailable. Retry graphics to continue this puzzle.')
+      latestRef.current.onError(t('The 3D view is unavailable. Retry graphics to continue this puzzle.'))
     }
     try {
       const scene = new THREE.Scene()

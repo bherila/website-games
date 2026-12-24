@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { Plate, Point3, PuzzleLevel } from './level'
 
 /** A part mounted on the outside of another: one panel thickness out, so their faces just clear. */
@@ -63,21 +65,21 @@ export function createFairLevels(): PuzzleLevel[] {
   const spread = 1.6
   const horseY = -0.6
   const carousel: PuzzleLevel = {
-    id: 26, name: 'Carousel', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'fairground', rack: 'rack',
-    introduction: 'The staging rack on the drum is screwed shut. Take its screw out and the rack opens a third spare slot, marked with its peg rail, for the rest of this attempt. Undo or Retry shuts it again.',
+    id: 26, name: msg('Carousel'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'fairground', rack: 'rack',
+    introduction: msg('The staging rack on the drum is screwed shut. Take its screw out and the rack opens a third spare slot, marked with its peg rail, for the rest of this attempt. Undo or Retry shuts it again.'),
     plates: [
-      { id: 'canopy-front', name: 'Front canopy', ...pyramidFace('front', apex, eave, spread), restsOn: ['board-front'], finish: 'canopy', color: '#c8463d' },
-      { id: 'canopy-back', name: 'Back canopy', ...pyramidFace('back', apex, eave, spread), restsOn: ['board-back'], finish: 'canopy', color: '#c8463d' },
-      { id: 'canopy-left', name: 'Left canopy', ...pyramidFace('left', apex, eave, spread), restsOn: ['board-front', 'board-back'], finish: 'canopy', color: '#2f6f8f' },
-      { id: 'canopy-right', name: 'Right canopy', ...pyramidFace('right', apex, eave, spread), restsOn: ['board-front', 'board-back'], finish: 'canopy', color: '#2f6f8f' },
-      { id: 'board-front', name: 'Front rounding board', ...wall('front', 1.25, 0.75), size: [2.6, 0.7], finish: 'rounding', color: '#e9c46a' },
-      { id: 'board-back', name: 'Back rounding board', ...wall('back', 1.25, 0.75), size: [2.6, 0.7], finish: 'rounding', color: '#e9c46a' },
+      { id: 'canopy-front', name: msg('Front canopy'), ...pyramidFace('front', apex, eave, spread), restsOn: ['board-front'], finish: 'canopy', color: '#c8463d' },
+      { id: 'canopy-back', name: msg('Back canopy'), ...pyramidFace('back', apex, eave, spread), restsOn: ['board-back'], finish: 'canopy', color: '#c8463d' },
+      { id: 'canopy-left', name: msg('Left canopy'), ...pyramidFace('left', apex, eave, spread), restsOn: ['board-front', 'board-back'], finish: 'canopy', color: '#2f6f8f' },
+      { id: 'canopy-right', name: msg('Right canopy'), ...pyramidFace('right', apex, eave, spread), restsOn: ['board-front', 'board-back'], finish: 'canopy', color: '#2f6f8f' },
+      { id: 'board-front', name: msg('Front rounding board'), ...wall('front', 1.25, 0.75), size: [2.6, 0.7], finish: 'rounding', color: '#e9c46a' },
+      { id: 'board-back', name: msg('Back rounding board'), ...wall('back', 1.25, 0.75), size: [2.6, 0.7], finish: 'rounding', color: '#e9c46a' },
       // Each horse hangs from its rounding board on a brass pole.
-      { id: 'horse-front', name: 'Front horse', ...wall('front', 1.0, horseY), size: [2.4, 2.0], outline: HORSE, restsOn: ['board-front'], finish: 'horse', color: '#f4efe4' },
-      { id: 'horse-back', name: 'Back horse', ...wall('back', 1.0, horseY), size: [2.4, 2.0], outline: HORSE, restsOn: ['board-back'], finish: 'horse', color: '#f1d9a6' },
-      { id: 'drum-front', name: 'Front mirror panel', ...wall('front', 0.55, horseY), size: [1.2, 1.0], finish: 'mirror', color: '#2f6f8f' },
-      { id: 'drum-back', name: 'Back mirror panel', ...wall('back', 0.55, horseY), size: [1.2, 1.0], finish: 'mirror', color: '#2f6f8f' },
-      { id: 'rack', name: 'Staging rack', ...wall('right', 0.58, horseY), size: [0.84, 1.0], finish: 'rack-door', color: '#e07a2f' },
+      { id: 'horse-front', name: msg('Front horse'), ...wall('front', 1.0, horseY), size: [2.4, 2.0], outline: HORSE, restsOn: ['board-front'], finish: 'horse', color: '#f4efe4' },
+      { id: 'horse-back', name: msg('Back horse'), ...wall('back', 1.0, horseY), size: [2.4, 2.0], outline: HORSE, restsOn: ['board-back'], finish: 'horse', color: '#f1d9a6' },
+      { id: 'drum-front', name: msg('Front mirror panel'), ...wall('front', 0.55, horseY), size: [1.2, 1.0], finish: 'mirror', color: '#2f6f8f' },
+      { id: 'drum-back', name: msg('Back mirror panel'), ...wall('back', 0.55, horseY), size: [1.2, 1.0], finish: 'mirror', color: '#2f6f8f' },
+      { id: 'rack', name: msg('Staging rack'), ...wall('right', 0.58, horseY), size: [0.84, 1.0], finish: 'rack-door', color: '#e07a2f' },
     ],
     screws: [
       { id: 'canopy-front-1', plate: 'canopy-front', color: 'coral', position: [0, -0.3] },
@@ -104,19 +106,19 @@ export function createFairLevels(): PuzzleLevel[] {
   const front = 0.9
   const basket = { x: 1.3, y: -0.6, height: 1.8 }
   const balloon: PuzzleLevel = {
-    id: 27, name: 'Balloon Basket', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'balloon-field', rack: 'rack',
+    id: 27, name: msg('Balloon Basket'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'balloon-field', rack: 'rack',
     plates: [
-      { id: 'burner', name: 'Burner deck', position: [0, basket.y + basket.height / 2 + 0.13, 0], size: [2.7, 1.9], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['basket-left', 'basket-right'], finish: 'plank', color: '#8a6040' },
-      { id: 'basket-front', name: 'Basket front', ...wall('front', front, basket.y), size: [basket.x * 2, basket.height], finish: 'wicker', color: '#c9965a' },
-      { id: 'basket-back', name: 'Basket back', ...wall('back', front, basket.y), size: [basket.x * 2, basket.height], finish: 'wicker', color: '#c9965a' },
-      { id: 'basket-left', name: 'Basket left side', ...wall('left', basket.x, basket.y), size: [front * 2, basket.height], finish: 'wicker', color: '#bd8a50' },
-      { id: 'basket-right', name: 'Basket right side', ...wall('right', basket.x, basket.y), size: [front * 2, basket.height], finish: 'wicker', color: '#bd8a50' },
-      { id: 'sandbag-left', name: 'Left sandbag', ...wall('left', basket.x + PROUD, basket.y), size: [0.92, 1.1], outline: SANDBAG, restsOn: ['basket-left'], finish: 'sandbag', color: '#d8c7a0' },
-      { id: 'sandbag-right', name: 'Right sandbag', ...wall('right', basket.x + PROUD, basket.y), size: [0.92, 1.1], outline: SANDBAG, restsOn: ['basket-right'], finish: 'sandbag', color: '#d8c7a0' },
-      { id: 'rack', name: 'Staging rack', ...wall('front', front + PROUD, -0.1, 0.2), size: [1.1, 0.8], finish: 'rack-door', color: '#e07a2f' },
-      { id: 'skid', name: 'Basket skid', ...wall('front', front + PROUD, -1.15), size: [2.4, 0.6], finish: 'beam', color: '#6b4428' },
+      { id: 'burner', name: msg('Burner deck'), position: [0, basket.y + basket.height / 2 + 0.13, 0], size: [2.7, 1.9], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['basket-left', 'basket-right'], finish: 'plank', color: '#8a6040' },
+      { id: 'basket-front', name: msg('Basket front'), ...wall('front', front, basket.y), size: [basket.x * 2, basket.height], finish: 'wicker', color: '#c9965a' },
+      { id: 'basket-back', name: msg('Basket back'), ...wall('back', front, basket.y), size: [basket.x * 2, basket.height], finish: 'wicker', color: '#c9965a' },
+      { id: 'basket-left', name: msg('Basket left side'), ...wall('left', basket.x, basket.y), size: [front * 2, basket.height], finish: 'wicker', color: '#bd8a50' },
+      { id: 'basket-right', name: msg('Basket right side'), ...wall('right', basket.x, basket.y), size: [front * 2, basket.height], finish: 'wicker', color: '#bd8a50' },
+      { id: 'sandbag-left', name: msg('Left sandbag'), ...wall('left', basket.x + PROUD, basket.y), size: [0.92, 1.1], outline: SANDBAG, restsOn: ['basket-left'], finish: 'sandbag', color: '#d8c7a0' },
+      { id: 'sandbag-right', name: msg('Right sandbag'), ...wall('right', basket.x + PROUD, basket.y), size: [0.92, 1.1], outline: SANDBAG, restsOn: ['basket-right'], finish: 'sandbag', color: '#d8c7a0' },
+      { id: 'rack', name: msg('Staging rack'), ...wall('front', front + PROUD, -0.1, 0.2), size: [1.1, 0.8], finish: 'rack-door', color: '#e07a2f' },
+      { id: 'skid', name: msg('Basket skid'), ...wall('front', front + PROUD, -1.15), size: [2.4, 0.6], finish: 'beam', color: '#6b4428' },
       // The ride sign stands over the rack; freed, it slides down its rail onto the skid.
-      { id: 'sign', name: 'Ride sign', ...wall('front', front + PROUD * 2, -0.1, 0.2), size: [1.2, 1.0], rail: { along: [0, -1, 0], travel: 0.95 }, host: 'basket-front', finish: 'banner', color: '#2f6f8f' },
+      { id: 'sign', name: msg('Ride sign'), ...wall('front', front + PROUD * 2, -0.1, 0.2), size: [1.2, 1.0], rail: { along: [0, -1, 0], travel: 0.95 }, host: 'basket-front', finish: 'banner', color: '#2f6f8f' },
     ],
     screws: [
       { id: 'burner-1', plate: 'burner', color: 'blue', position: [-0.7, 0.3] },
@@ -149,20 +151,20 @@ export function createFairLevels(): PuzzleLevel[] {
   // The window starts at nine o'clock, clear of the red stop at the top that rests against the pin.
   const collar = { stops: 4, windows: [3], windowRadius: 0.6, pins: ['header-pin'] }
   const theater: PuzzleLevel = {
-    id: 28, name: 'Puppet Theater', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'showground', rack: 'rack',
+    id: 28, name: msg('Puppet Theater'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'showground', rack: 'rack',
     plates: [
-      { id: 'post-left', name: 'Left post', ...wall('front', face, 0.05, -1.85), size: [0.7, 3.1], finish: 'proscenium', color: '#a8323a' },
-      { id: 'post-right', name: 'Prompt board', ...wall('front', face, 0.05, 1.275), size: [1.85, 3.1], finish: 'proscenium', color: '#a8323a' },
-      { id: 'header', name: 'Theater header', ...wall('front', face + PROUD, 1.2), size: [4.6, 1.2], finish: 'proscenium', color: '#8e2a33' },
+      { id: 'post-left', name: msg('Left post'), ...wall('front', face, 0.05, -1.85), size: [0.7, 3.1], finish: 'proscenium', color: '#a8323a' },
+      { id: 'post-right', name: msg('Prompt board'), ...wall('front', face, 0.05, 1.275), size: [1.85, 3.1], finish: 'proscenium', color: '#a8323a' },
+      { id: 'header', name: msg('Theater header'), ...wall('front', face + PROUD, 1.2), size: [4.6, 1.2], finish: 'proscenium', color: '#8e2a33' },
       {
-        id: 'collar', name: 'Collar', position: [collarCentre[0], collarCentre[1], face + PROUD + DIAL_PROUD], size: [1.94, 1.94], normal: [0, 0, 1], up: [0, 1, 0],
+        id: 'collar', name: msg('Collar'), position: [collarCentre[0], collarCentre[1], face + PROUD + DIAL_PROUD], size: [1.94, 1.94], normal: [0, 0, 1], up: [0, 1, 0],
         host: 'header', dial: collar, finish: 'dial', color: '#c9a64b',
       },
-      { id: 'rack', name: 'Staging rack', ...wall('front', face + PROUD, -0.87, 1.3), size: [0.6, 1.1], finish: 'rack-door', color: '#e07a2f' },
-      { id: 'curtain-left', name: 'Left curtain', ...wall('front', 0.62, -0.4, -1.17), size: [0.55, 2.1], restsOn: ['header'], finish: 'curtain', color: '#7a1f2b' },
-      { id: 'curtain-right', name: 'Right curtain', ...wall('front', 0.62, -0.4, 0.025), size: [0.55, 2.1], restsOn: ['header'], finish: 'curtain', color: '#7a1f2b' },
-      { id: 'backdrop', name: 'Backdrop', ...wall('front', 0.2, -0.45, -0.6), size: [1.8, 2.1], finish: 'backdrop', color: '#8fc3d9' },
-      { id: 'roof', name: 'Theater roof', position: [0, 2.1, 0.35], size: [4.6, Math.hypot(1.7, 0.5)], normal: [0, 1.7 / Math.hypot(1.7, 0.5), 0.5 / Math.hypot(1.7, 0.5)], up: [0, 0.5 / Math.hypot(1.7, 0.5), -1.7 / Math.hypot(1.7, 0.5)], restsOn: ['header', 'backdrop'], finish: 'tent', color: '#2f6f8f' },
+      { id: 'rack', name: msg('Staging rack'), ...wall('front', face + PROUD, -0.87, 1.3), size: [0.6, 1.1], finish: 'rack-door', color: '#e07a2f' },
+      { id: 'curtain-left', name: msg('Left curtain'), ...wall('front', 0.62, -0.4, -1.17), size: [0.55, 2.1], restsOn: ['header'], finish: 'curtain', color: '#7a1f2b' },
+      { id: 'curtain-right', name: msg('Right curtain'), ...wall('front', 0.62, -0.4, 0.025), size: [0.55, 2.1], restsOn: ['header'], finish: 'curtain', color: '#7a1f2b' },
+      { id: 'backdrop', name: msg('Backdrop'), ...wall('front', 0.2, -0.45, -0.6), size: [1.8, 2.1], finish: 'backdrop', color: '#8fc3d9' },
+      { id: 'roof', name: msg('Theater roof'), position: [0, 2.1, 0.35], size: [4.6, Math.hypot(1.7, 0.5)], normal: [0, 1.7 / Math.hypot(1.7, 0.5), 0.5 / Math.hypot(1.7, 0.5)], up: [0, 0.5 / Math.hypot(1.7, 0.5), -1.7 / Math.hypot(1.7, 0.5)], restsOn: ['header', 'backdrop'], finish: 'tent', color: '#2f6f8f' },
     ],
     screws: [
       // The frame bolts: each runs through the header into a post.
@@ -199,16 +201,16 @@ export function createFairLevels(): PuzzleLevel[] {
   const rackAt = rim(135, 1.4)
   const radial = [Math.cos(135 * Math.PI / 180), Math.sin(135 * Math.PI / 180), 0] as const
   const ferris: PuzzleLevel = {
-    id: 29, name: 'Ferris Wheel', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'midway', rack: 'rack',
+    id: 29, name: msg('Ferris Wheel'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'midway', rack: 'rack',
     plates: [
-      { id: 'tower', name: 'Front frame', position: [0, -0.05, tower], size: [3.4, 3.1], normal: [0, 0, 1], up: [0, 1, 0], outline: A_FRAME, finish: 'girder', color: '#c9ccd1' },
-      { id: 'tower-back', name: 'Back frame', position: [0, -0.05, -tower], size: [3.4, 3.1], normal: [0, 0, -1], up: [0, 1, 0], outline: A_FRAME, finish: 'girder', color: '#c9ccd1' },
-      { id: 'wheel', name: 'Wheel', position: [hub[0], hub[1], wheelZ], size: [3.64, 3.64], normal: [0, 0, 1], up: [0, 1, 0], outline: WHEEL, restsOn: ['tower', 'tower-back'], finish: 'ferris', color: '#e8e2d4' },
-      { id: 'collar', name: 'Hub collar', position: [hub[0], hub[1], wheelZ + DIAL_PROUD], size: [1.74, 1.74], normal: [0, 0, 1], up: [0, 1, 0], host: 'wheel', dial: { stops: 4, windows: [2], windowRadius: 0.5, pins: ['wheel-pin'] }, finish: 'dial', color: '#d9a441' },
-      { id: 'car-a', name: 'Right gondola', position: [carA[0], carA[1] - 0.3, gondolaZ], size: [1.05, 1.15], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['wheel'], finish: 'gondola', color: '#2f8f83' },
-      { id: 'car-b', name: 'Left gondola', position: [carB[0], carB[1] - 0.3, gondolaZ], size: [0.9, 1.15], normal: [0, 0, 1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: 1.2 }, host: 'wheel', finish: 'gondola', color: '#d9473b' },
+      { id: 'tower', name: msg('Front frame'), position: [0, -0.05, tower], size: [3.4, 3.1], normal: [0, 0, 1], up: [0, 1, 0], outline: A_FRAME, finish: 'girder', color: '#c9ccd1' },
+      { id: 'tower-back', name: msg('Back frame'), position: [0, -0.05, -tower], size: [3.4, 3.1], normal: [0, 0, -1], up: [0, 1, 0], outline: A_FRAME, finish: 'girder', color: '#c9ccd1' },
+      { id: 'wheel', name: msg('Wheel'), position: [hub[0], hub[1], wheelZ], size: [3.64, 3.64], normal: [0, 0, 1], up: [0, 1, 0], outline: WHEEL, restsOn: ['tower', 'tower-back'], finish: 'ferris', color: '#e8e2d4' },
+      { id: 'collar', name: msg('Hub collar'), position: [hub[0], hub[1], wheelZ + DIAL_PROUD], size: [1.74, 1.74], normal: [0, 0, 1], up: [0, 1, 0], host: 'wheel', dial: { stops: 4, windows: [2], windowRadius: 0.5, pins: ['wheel-pin'] }, finish: 'dial', color: '#d9a441' },
+      { id: 'car-a', name: msg('Right gondola'), position: [carA[0], carA[1] - 0.3, gondolaZ], size: [1.05, 1.15], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['wheel'], finish: 'gondola', color: '#2f8f83' },
+      { id: 'car-b', name: msg('Left gondola'), position: [carB[0], carB[1] - 0.3, gondolaZ], size: [0.9, 1.15], normal: [0, 0, 1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: 1.2 }, host: 'wheel', finish: 'gondola', color: '#d9473b' },
       // Mounted across the rim, its top toward the rim's edge.
-      { id: 'rack', name: 'Staging rack', position: [rackAt[0], rackAt[1], gondolaZ], size: [1.1, 0.95], normal: [0, 0, 1], up: radial, finish: 'rack-door', color: '#e07a2f' },
+      { id: 'rack', name: msg('Staging rack'), position: [rackAt[0], rackAt[1], gondolaZ], size: [1.1, 0.95], normal: [0, 0, 1], up: radial, finish: 'rack-door', color: '#e07a2f' },
     ],
     screws: [
       // The spoke bolts run through the wheel into the front frame, behind the collar at three and nine.
@@ -242,25 +244,25 @@ export function createFairLevels(): PuzzleLevel[] {
   const sash = 0.7
   const clock = { stops: 4, windows: [2], windowRadius: 0.42, pins: ['clock-pin'] }
   const float: PuzzleLevel = {
-    id: 30, name: 'Festival Float', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'parade', rack: 'rack',
+    id: 30, name: msg('Festival Float'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber', 'pearl'], stage: 'parade', rack: 'rack',
     plates: [
-      { id: 'canopy-left', name: 'Left canopy', position: [-archRun / 2, 1.5 + archRise / 2, 0], size: [2.7, slope], normal: [-archRise / slope, archRun / slope, 0], up: [archRun / slope, archRise / slope, 0], restsOn: ['arch-front', 'arch-back'], finish: 'tent', color: '#7b4fa0' },
-      { id: 'canopy-right', name: 'Right canopy', position: [archRun / 2, 1.5 + archRise / 2, 0], size: [2.7, slope], normal: [archRise / slope, archRun / slope, 0], up: [-archRun / slope, archRise / slope, 0], restsOn: ['arch-front', 'arch-back'], finish: 'tent', color: '#7b4fa0' },
-      { id: 'arch-front', name: 'Front arch', ...wall('front', 1.1, 0.3), size: [2.6, 2.4], outline: ARCH, finish: 'arch', color: '#2f8f83' },
-      { id: 'arch-back', name: 'Back arch', ...wall('back', 1.1, 0.3), size: [2.6, 2.4], outline: ARCH, finish: 'arch', color: '#2f8f83' },
+      { id: 'canopy-left', name: msg('Left canopy'), position: [-archRun / 2, 1.5 + archRise / 2, 0], size: [2.7, slope], normal: [-archRise / slope, archRun / slope, 0], up: [archRun / slope, archRise / slope, 0], restsOn: ['arch-front', 'arch-back'], finish: 'tent', color: '#7b4fa0' },
+      { id: 'canopy-right', name: msg('Right canopy'), position: [archRun / 2, 1.5 + archRise / 2, 0], size: [2.7, slope], normal: [archRise / slope, archRun / slope, 0], up: [-archRun / slope, archRise / slope, 0], restsOn: ['arch-front', 'arch-back'], finish: 'tent', color: '#7b4fa0' },
+      { id: 'arch-front', name: msg('Front arch'), ...wall('front', 1.1, 0.3), size: [2.6, 2.4], outline: ARCH, finish: 'arch', color: '#2f8f83' },
+      { id: 'arch-back', name: msg('Back arch'), ...wall('back', 1.1, 0.3), size: [2.6, 2.4], outline: ARCH, finish: 'arch', color: '#2f8f83' },
       // Bolted through the front arch's lintel; the flap on it drops open over the arch's right leg.
-      { id: 'garland', name: 'Garland board', ...wall('front', 1.1 + PROUD, 1.1), size: [2.6, 0.7], finish: 'banner', color: '#d9473b' },
+      { id: 'garland', name: msg('Garland board'), ...wall('front', 1.1 + PROUD, 1.1), size: [2.6, 0.7], finish: 'banner', color: '#d9473b' },
       // The back arch's local X runs toward world -X: the weight is on its left leg as seen from behind.
-      { id: 'weight', name: 'Counterweight', ...wall('back', 1.1 + PROUD, 0.35, 1.05), size: [0.56, 0.6], rail: { along: [0, -1, 0], travel: sash }, host: 'arch-back', finish: 'weight', color: '#4a4f55' },
+      { id: 'weight', name: msg('Counterweight'), ...wall('back', 1.1 + PROUD, 0.35, 1.05), size: [0.56, 0.6], rail: { along: [0, -1, 0], travel: sash }, host: 'arch-back', finish: 'weight', color: '#4a4f55' },
       {
-        id: 'hatch', name: 'Float hatch', ...wall('back', 1.1 + PROUD, -0.45, -1.05), size: [0.56, 0.6], rail: { along: [0, 1, 0], travel: sash }, host: 'arch-back', drivenBy: 'weight',
+        id: 'hatch', name: msg('Float hatch'), ...wall('back', 1.1 + PROUD, -0.45, -1.05), size: [0.56, 0.6], rail: { along: [0, 1, 0], travel: sash }, host: 'arch-back', drivenBy: 'weight',
         cord: [[-1.05, 0.85, -1.1 - PROUD], [1.05, 0.85, -1.1 - PROUD]], finish: 'plank', color: '#e9c46a',
       },
-      { id: 'clock-board', name: 'Clock board', ...wall('right', 1.4, 0), size: [2.2, 1.8], finish: 'proscenium', color: '#2f6f8f' },
-      { id: 'clock', name: 'Clock face', position: [1.4 + DIAL_PROUD, -0.1, 0], size: [1.58, 1.58], normal: [1, 0, 0], up: [0, 1, 0], host: 'clock-board', dial: clock, finish: 'dial', color: '#f1e3c0' },
-      { id: 'rack', name: 'Staging rack', ...wall('left', 1.45, -0.4), size: [1.2, 0.8], finish: 'rack-door', color: '#e07a2f' },
-      { id: 'skirt-left', name: 'Left skirt', ...wall('left', 1.45, -1.25), size: [2.4, 0.6], finish: 'curtain', color: '#e9c46a' },
-      { id: 'skirt-right', name: 'Right skirt', ...wall('right', 1.45, -1.25), size: [2.4, 0.6], finish: 'curtain', color: '#e9c46a' },
+      { id: 'clock-board', name: msg('Clock board'), ...wall('right', 1.4, 0), size: [2.2, 1.8], finish: 'proscenium', color: '#2f6f8f' },
+      { id: 'clock', name: msg('Clock face'), position: [1.4 + DIAL_PROUD, -0.1, 0], size: [1.58, 1.58], normal: [1, 0, 0], up: [0, 1, 0], host: 'clock-board', dial: clock, finish: 'dial', color: '#f1e3c0' },
+      { id: 'rack', name: msg('Staging rack'), ...wall('left', 1.45, -0.4), size: [1.2, 0.8], finish: 'rack-door', color: '#e07a2f' },
+      { id: 'skirt-left', name: msg('Left skirt'), ...wall('left', 1.45, -1.25), size: [2.4, 0.6], finish: 'curtain', color: '#e9c46a' },
+      { id: 'skirt-right', name: msg('Right skirt'), ...wall('right', 1.45, -1.25), size: [2.4, 0.6], finish: 'curtain', color: '#e9c46a' },
     ],
     screws: [
       { id: 'canopy-left-1', plate: 'canopy-left', color: 'pearl', position: [0, 0] },

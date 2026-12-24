@@ -1,10 +1,18 @@
 import { ArrowUpCircle, Coins, Trash2, X } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { formatNumber, t } from '@/i18n/translate'
+
 import { ELEMENTS, HERO_UPGRADES, MAX_TIER, TOWERS, towerStats, upgradeCost } from '../catalog'
 import { sellValue } from '../gameEngine'
 import type { Building, HeroUpgrade, HudSnapshot } from '../gameTypes'
+import { ElementName } from './ElementName'
 import { GameIcon, INLINE_ICON } from './GameIcon'
+
+function formatRange(range: number): string {
+  return formatNumber(range, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
 
 function PanelShell({ title, onClose, children, testId }: { title: ReactNode; onClose: () => void; children: ReactNode; testId: string }): ReactElement {
   return (
@@ -14,7 +22,7 @@ function PanelShell({ title, onClose, children, testId }: { title: ReactNode; on
     >
       <div className="mb-2 flex items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-sm font-black">{title}</h2>
-        <button aria-label="Close" className="grid size-9 place-items-center rounded-full bg-white/10 active:scale-95" type="button" onClick={onClose}>
+        <button aria-label={t('Close')} className="grid size-9 place-items-center rounded-full bg-white/10 active:scale-95" type="button" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
         </button>
       </div>
@@ -41,15 +49,15 @@ export function BuildingPanel({ building, gold, upgradeQueued, onUpgrade, onSell
   const element = def.element ? ELEMENTS[def.element] : null
 
   return (
-    <PanelShell title={<><GameIcon className={INLINE_ICON} name={building.tower} /> {def.name} · tier {building.tier}/{MAX_TIER}</>} testId="building-panel" onClose={onClose}>
+    <PanelShell title={<><GameIcon className={INLINE_ICON} name={building.tower} /> {t(':name · tier :tier/:max', { name: t(def.name), tier: building.tier, max: MAX_TIER })}</>} testId="building-panel" onClose={onClose}>
       <p className="mb-2 text-xs text-slate-300">
-        {def.blurb}
-        {element && <> Strong against <GameIcon className={INLINE_ICON} name={element.strongAgainst} /> {ELEMENTS[element.strongAgainst].name}.</>}
+        {t(def.blurb)}
+        {element && <>{' '}{tRich('Strong against :element.', { element: <ElementName element={element.strongAgainst} /> })}</>}
       </p>
       <dl className="mb-2 flex gap-3 text-xs font-bold tabular-nums">
-        <div><dt className="text-slate-400">Health</dt><dd>{Math.ceil(building.hp)}/{building.maxHp}{next && <span className="text-emerald-300"> → {next.hp}</span>}</dd></div>
-        {def.damage > 0 && <div><dt className="text-slate-400">Damage</dt><dd>{stats.damage}{next && <span className="text-emerald-300"> → {next.damage}</span>}</dd></div>}
-        {def.range > 0 && <div><dt className="text-slate-400">Range</dt><dd>{stats.range.toFixed(1)}{next && <span className="text-emerald-300"> → {next.range.toFixed(1)}</span>}</dd></div>}
+        <div><dt className="text-slate-400">{t('Health')}</dt><dd>{Math.ceil(building.hp)}/{building.maxHp}{next && <span className="text-emerald-300"> → {next.hp}</span>}</dd></div>
+        {def.damage > 0 && <div><dt className="text-slate-400">{t('Damage')}</dt><dd>{stats.damage}{next && <span className="text-emerald-300"> → {next.damage}</span>}</dd></div>}
+        {def.range > 0 && <div><dt className="text-slate-400">{t('Range')}</dt><dd>{formatRange(stats.range)}{next && <span className="text-emerald-300"> → {formatRange(next.range)}</span>}</dd></div>}
       </dl>
       <div className="flex gap-2">
         <button
@@ -60,7 +68,7 @@ export function BuildingPanel({ building, gold, upgradeQueued, onUpgrade, onSell
           onClick={onUpgrade}
         >
           <ArrowUpCircle aria-hidden="true" className="size-4" />
-          {cost === null ? 'Top tier' : upgradeQueued ? 'Hero on the way' : `Upgrade · ${cost}`}
+          {cost === null ? t('Top tier') : upgradeQueued ? t('Hero on the way') : t('Upgrade · :cost', { cost })}
         </button>
         <button
           className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-sm font-black text-white active:scale-95"
@@ -69,7 +77,7 @@ export function BuildingPanel({ building, gold, upgradeQueued, onUpgrade, onSell
           onClick={onSell}
         >
           <Trash2 aria-hidden="true" className="size-4" />
-          Sell · {building.progress < 1 ? building.invested : sellValue(building)}
+          {t('Sell · :value', { value: building.progress < 1 ? building.invested : sellValue(building) })}
         </button>
       </div>
     </PanelShell>
@@ -84,7 +92,7 @@ interface HeroPanelProps {
 
 export function HeroPanel({ hud, onBuy, onClose }: HeroPanelProps): ReactElement {
   return (
-    <PanelShell title={<><GameIcon className={INLINE_ICON} name="boots" /> Hero upgrades</>} testId="hero-panel" onClose={onClose}>
+    <PanelShell title={<><GameIcon className={INLINE_ICON} name="boots" /> {t('Hero upgrades')}</>} testId="hero-panel" onClose={onClose}>
       <div className="flex flex-col gap-2">
         {(Object.keys(HERO_UPGRADES) as HeroUpgrade[]).map((id) => {
           const def = HERO_UPGRADES[id]
@@ -102,11 +110,11 @@ export function HeroPanel({ hud, onBuy, onClose }: HeroPanelProps): ReactElement
             >
               <GameIcon className="size-9" name={id} />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-black">{def.name} · level {level}/{def.costs.length}</span>
-                <span className="block truncate text-xs text-slate-300">{def.blurb}</span>
+                <span className="block text-sm font-black">{t(':name · level :level/:max', { name: t(def.name), level, max: def.costs.length })}</span>
+                <span className="block truncate text-xs text-slate-300">{t(def.blurb)}</span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-sm font-black tabular-nums text-amber-300">
-                {cost === undefined ? 'Max' : <><Coins aria-hidden="true" className="size-4" />{cost}</>}
+                {cost === undefined ? t('Max') : <><Coins aria-hidden="true" className="size-4" />{cost}</>}
               </span>
             </button>
           )

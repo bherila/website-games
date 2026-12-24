@@ -89,9 +89,9 @@ Route::get('/marble-works', function () {
 
 Route::get('/tower-defense', function () {
     return view('games.tower-defense');
-})->name('games.tower-defense');
+})->middleware('locale')->name('games.tower-defense');
 
-Route::view('/plate-escape', 'games.plate-escape')->name('games.plate-escape');
+Route::view('/plate-escape', 'games.plate-escape')->middleware('locale')->name('games.plate-escape');
 
 Route::get('/block-blaster', function () {
     return view('games.block-blaster');

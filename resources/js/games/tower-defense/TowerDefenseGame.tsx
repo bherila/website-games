@@ -2,6 +2,7 @@ import { FastForward, Grid3x3, Pause, Play, SkipForward } from 'lucide-react'
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { msg, t } from '@/i18n/translate'
 
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
@@ -46,10 +47,10 @@ const mute = createMuteStorage(MUTED_STORAGE_KEY, 'flag')
 type Phase = 'select' | 'playing' | 'paused' | 'won' | 'lost'
 
 const PLACEMENT_MESSAGE = {
-  terrain: 'You can\'t build there.',
-  occupied: 'That spot is taken.',
-  gold: 'Not enough gold. Collect more coins!',
-  locked: 'That tower is locked.',
+  terrain: msg('You can’t build there.'),
+  occupied: msg('That spot is taken.'),
+  gold: msg('Not enough gold. Collect more coins!'),
+  locked: msg('That tower is locked.'),
 } as const
 
 function tutorialSeen(): boolean {
@@ -140,8 +141,8 @@ export function TowerDefenseGame(): ReactElement {
       setSaveError(null)
     } else {
       setSaveError(result.reason === 'conflict'
-        ? 'Another tab or device changed this run. Reload before saving.'
-        : 'Your latest changes could not be saved. The previous saved run is unchanged.')
+        ? t('Another tab or device changed this run. Reload before saving.')
+        : t('Your latest changes could not be saved. The previous saved run is unchanged.'))
     }
   }, [])
 
@@ -188,7 +189,7 @@ export function TowerDefenseGame(): ReactElement {
     const next = createGameState(level)
     const result = saveRun(next)
     if (!result.ok && (retainedRun || recovery.snapshot || recovery.problem === 'invalid')) {
-      setSaveError('The new run could not be saved. Your previous saved run is unchanged.')
+      setSaveError(t('The new run could not be saved. Your previous saved run is unchanged.'))
       return false
     }
     if (result.ok) {
@@ -196,7 +197,7 @@ export function TowerDefenseGame(): ReactElement {
       setRecovery({ snapshot: result.snapshot, problem: null })
       setSaveError(null)
     } else {
-      setSaveError('Saving is unavailable. You can play, but this run may be lost when you leave.')
+      setSaveError(t('Saving is unavailable. You can play, but this run may be lost when you leave.'))
     }
     graphicsReadyRef.current = false
     setGraphicsReady(false)
@@ -279,7 +280,7 @@ export function TowerDefenseGame(): ReactElement {
         setRecovery({ snapshot: null, problem: null })
         setSaveError(null)
       } else {
-        setSaveError('The completed run could not be removed from saved games.')
+        setSaveError(t('The completed run could not be removed from saved games.'))
       }
     }
     clearSelections()
@@ -320,7 +321,7 @@ export function TowerDefenseGame(): ReactElement {
     if (problem) {
       if (!quiet) {
         playSfx('deny')
-        flash(PLACEMENT_MESSAGE[problem])
+        flash(t(PLACEMENT_MESSAGE[problem]))
       }
 
       return
@@ -407,7 +408,7 @@ export function TowerDefenseGame(): ReactElement {
     const bonus = callNextWave(game)
     if (bonus !== null) {
       if (bonus > 0) {
-        flash(`Called early: +${bonus} gold`)
+        flash(t('Called early: +:bonus gold', { bonus }))
       }
       refreshHud(game)
     }
@@ -507,23 +508,27 @@ export function TowerDefenseGame(): ReactElement {
         <div className="flex min-h-0 flex-1 flex-col" ref={selectRef}>
           {pendingLevel === null && (saveError || recovery.problem) && (
             <p className="mx-auto mt-3 max-w-md px-4 text-center text-sm font-bold text-amber-200" role="alert">
-              {saveError ?? (recovery.problem === 'invalid' ? 'The saved run is damaged or from an incompatible version. You can start a new level; your stars are safe.' : 'Saving is unavailable in this browser.')}
+              {saveError ?? (recovery.problem === 'invalid' ? t('The saved run is damaged or from an incompatible version. You can start a new level; your stars are safe.') : t('Saving is unavailable in this browser.'))}
             </p>
           )}
           {(retainedRun || recovery.snapshot) && (
             <div className="mx-auto mt-3 flex max-w-md flex-wrap items-center justify-center gap-3 px-4 text-sm text-white">
-              <span>Level {retainedRun?.level.id ?? recovery.snapshot?.levelId} · wave {retainedRun?.waveNumber ?? recovery.snapshot?.waveNumber}/{retainedRun?.level.waves ?? levelById(recovery.snapshot?.levelId ?? 0)?.waves}</span>
-              <button type="button" data-testid="resume-run" className="min-h-12 rounded-full bg-amber-400 px-5 font-black text-amber-950" onClick={resumeRun}>{retainedRun ? 'Resume current run' : 'Resume saved run'}</button>
+              <span>{t('Level :level · wave :wave/:total', {
+                level: retainedRun?.level.id ?? recovery.snapshot?.levelId ?? 0,
+                wave: retainedRun?.waveNumber ?? recovery.snapshot?.waveNumber ?? 0,
+                total: retainedRun?.level.waves ?? levelById(recovery.snapshot?.levelId ?? 0)?.waves ?? 0,
+              })}</span>
+              <button type="button" data-testid="resume-run" className="min-h-12 rounded-full bg-amber-400 px-5 font-black text-amber-950" onClick={resumeRun}>{retainedRun ? t('Resume current run') : t('Resume saved run')}</button>
             </div>
           )}
           <div className="min-h-0 flex-1">
         <LevelSelectGrid
           emoji="🏰"
           exitHref="/"
-          footer="Build a maze, collect the gold, and hold the keep."
+          footer={t('Build a maze, collect the gold, and hold the keep.')}
           levelIds={LEVELS.map((level) => level.id)}
           progress={progress}
-          title="Tower Defense"
+          title={t('Tower Defense')}
           onSelectLevel={requestLevel}
         />
           </div>
@@ -535,12 +540,12 @@ export function TowerDefenseGame(): ReactElement {
             finalFocus={replacementOriginRef}
             onOpenAutoFocus={(event) => { event.preventDefault(); keepRunRef.current?.focus() }}
           >
-            <DialogTitle className="text-xl font-black">Replace saved run</DialogTitle>
-            <DialogDescription className="text-sm text-slate-200">{recovery.problem === 'invalid' ? 'This saved run cannot be loaded by this version. Starting a new run permanently replaces it.' : 'Starting a new run replaces your saved run. Your earned stars stay safe.'}</DialogDescription>
+            <DialogTitle className="text-xl font-black">{t('Replace saved run')}</DialogTitle>
+            <DialogDescription className="text-sm text-slate-200">{recovery.problem === 'invalid' ? t('This saved run cannot be loaded by this version. Starting a new run permanently replaces it.') : t('Starting a new run replaces your saved run. Your earned stars stay safe.')}</DialogDescription>
             {saveError && <p role="alert" className="text-sm text-amber-200">{saveError}</p>}
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="min-h-12 rounded-full bg-amber-400 px-4 font-black text-amber-950" onClick={() => { if (pendingLevel !== null) startLevel(pendingLevel) }}>Start new run</button>
-              <button ref={keepRunRef} type="button" className="min-h-12 rounded-full bg-white/10 px-4 font-bold" onClick={() => setPendingLevel(null)}>Keep saved run</button>
+              <button type="button" className="min-h-12 rounded-full bg-amber-400 px-4 font-black text-amber-950" onClick={() => { if (pendingLevel !== null) startLevel(pendingLevel) }}>{t('Start new run')}</button>
+              <button ref={keepRunRef} type="button" className="min-h-12 rounded-full bg-white/10 px-4 font-bold" onClick={() => setPendingLevel(null)}>{t('Keep saved run')}</button>
             </div>
           </DialogContent>
         </Dialog>
@@ -565,9 +570,9 @@ export function TowerDefenseGame(): ReactElement {
       >
         <div className="contents" inert={!graphicsReady}>
           {saveError && <p className="absolute inset-x-3 top-16 z-40 rounded-xl bg-amber-950/95 p-2 text-center text-xs font-bold text-amber-100" role="alert">{saveError}</p>}
-          <GameHud hud={hud} title={`${level.id}. ${level.title}`} />
+          <GameHud hud={hud} title={`${level.id}. ${t(level.title)}`} />
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            <section aria-label="Battlefield" className="relative min-h-0 flex-1 overflow-hidden md:order-2">
+            <section aria-label={t('Battlefield')} className="relative min-h-0 flex-1 overflow-hidden md:order-2">
               <TowerDefenseScene
                 active={active}
                 key={`${level.id}-${attempt}`}
@@ -583,7 +588,7 @@ export function TowerDefenseGame(): ReactElement {
 
               {hud.pathBlocked && (
                 <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex justify-center" data-testid="path-blocked" role="status">
-                  <span className="rounded-full bg-rose-600/95 px-3 py-1 text-xs font-black text-white shadow-lg">Path blocked: enemies will smash through!</span>
+                  <span className="rounded-full bg-rose-600/95 px-3 py-1 text-xs font-black text-white shadow-lg">{t('Path blocked: enemies will smash through!')}</span>
                 </div>
               )}
               {(notice ?? hint) && (
@@ -632,11 +637,11 @@ export function TowerDefenseGame(): ReactElement {
           </div>
 
           <GameBottomToolbar>
-            <BottomControlButton disabled={!graphicsReady} icon={<Grid3x3 />} label="Level select" variant="ghost" onClick={toSelect} />
+            <BottomControlButton disabled={!graphicsReady} icon={<Grid3x3 />} label={t('Level select')} variant="ghost" onClick={toSelect} />
             <BottomControlButton
               disabled={!graphicsReady || (phase !== 'playing' && phase !== 'paused')}
               icon={phase === 'paused' ? <Play /> : <Pause />}
-              label={phase === 'paused' ? 'Resume' : 'Pause'}
+              label={phase === 'paused' ? t('Resume') : t('Pause')}
               variant="ghost"
               onClick={togglePause}
             />
@@ -645,14 +650,14 @@ export function TowerDefenseGame(): ReactElement {
               {...(hud.nextWaveIn !== null ? { count: Math.ceil(hud.nextWaveIn) } : {})}
               disabled={!graphicsReady || hud.nextWaveIn === null || phase !== 'playing' || needsPick}
               icon={<SkipForward className="fill-current" />}
-              label="Send next wave"
+              label={t('Send next wave')}
               onClick={handleCallWave}
             />
             <BottomControlButton
               active={speed > 1}
               disabled={!graphicsReady}
               icon={<FastForward />}
-              label={speed > 1 ? 'Normal speed' : 'Double speed'}
+              label={speed > 1 ? t('Normal speed') : t('Double speed')}
               variant="ghost"
               onClick={() => { if (graphicsReadyRef.current) setSpeed((current) => (current > 1 ? 1 : 2)) }}
             />
@@ -689,7 +694,7 @@ export function TowerDefenseGame(): ReactElement {
             onExit={toSelect}
             onRestoreFocus={() => {
               if (activeRunRef.current === game) {
-                playRef.current?.querySelector<HTMLButtonElement>('[aria-label="Game paused"] button')?.focus()
+                playRef.current?.querySelector<HTMLButtonElement>('[data-testid="pause-overlay"] button')?.focus()
               } else if (!activeRunRef.current) {
                 selectRef.current?.querySelector<HTMLButtonElement>('[data-testid="resume-run"], [data-testid="level-tile-1"]')?.focus()
               }
@@ -704,13 +709,13 @@ export function TowerDefenseGame(): ReactElement {
 /** Teaches the first level by what the player has not done yet. */
 function firstLevelHint(hud: HudSnapshot, tool: TowerId | null): string | null {
   if (hud.buildingCount === 0 && hud.plans === 0) {
-    return tool ? 'Now tap the ground beside the arrows.' : 'Pick the Arrow tower, then tap the ground beside the arrows.'
+    return tool ? t('Now tap the ground beside the arrows.') : t('Pick the Arrow tower, then tap the ground beside the arrows.')
   }
   if (hud.coinsOnGround > 0) {
-    return 'Tap near the coins so your hero collects them.'
+    return t('Tap near the coins so your hero collects them.')
   }
   if (hud.waveNumber === 0 && hud.plans === 0) {
-    return 'Ready? Press the green button to send the first wave early.'
+    return t('Ready? Press the green button to send the first wave early.')
   }
 
   return null
