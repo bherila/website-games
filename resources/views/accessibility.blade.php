@@ -6,7 +6,7 @@
 <article class="mx-auto max-w-2xl px-4 py-12 text-foreground" aria-labelledby="accessibility-title">
     <a href="{{ route('games.index') }}" class="mb-4 inline-flex text-sm font-medium text-muted-foreground hover:text-foreground hover:no-underline">← All games</a>
     <h1 id="accessibility-title" class="text-3xl font-bold">Accessibility</h1>
-    <p class="mt-1 text-sm text-muted-foreground">Last reviewed October 25, 2026</p>
+    <p class="mt-1 text-sm text-muted-foreground">Last reviewed December 24, 2026</p>
 
     <div class="mt-8 flex flex-col gap-8 text-sm leading-relaxed">
         <section aria-labelledby="commitment">
@@ -17,7 +17,8 @@
         <section aria-labelledby="done">
             <h2 id="done" class="text-lg font-semibold">What we do</h2>
             <ul class="mt-2 list-disc pl-5">
-                <li>The home, sign-in, account, privacy and accessibility pages work with a keyboard, show a visible focus indicator, and are checked automatically against WCAG 2.1 AA rules on every change.</li>
+                <li>The home, sign-in, account, privacy and accessibility pages work with a keyboard, show a visible focus indicator, and are checked automatically against WCAG 2.1 AA rules on every change. So is the opening screen of every game.</li>
+                <li>Screens that interrupt a game, such as pause and level complete, take keyboard and screen reader focus when they open.</li>
                 <li>Controls and game pieces you can act on have text labels for screen readers, and game status changes are announced where the game supports it.</li>
                 <li>Light and dark themes follow your system setting, and many games tone down animation when your system asks for reduced motion.</li>
                 <li>Puzzle games have no time limit, and most let you undo or retry; only the action games depend on speed.</li>

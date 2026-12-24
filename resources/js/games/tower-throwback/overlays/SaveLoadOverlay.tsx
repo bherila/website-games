@@ -169,7 +169,7 @@ function CloudSlotStatusRow({ slotId, view, onCloudRestore, onTakeOver, onCloudR
         </button>
       )}
       {detail && (
-        <span className="w-full text-[10px] text-white/45" data-testid={`cloud-detail-${slotId}`}>
+        <span className="w-full text-[10px] text-white/60" data-testid={`cloud-detail-${slotId}`}>
           {detail}
         </span>
       )}
@@ -530,6 +530,7 @@ export function SaveLoadOverlay({
           <textarea
             ref={exportRef}
             readOnly
+            aria-label="Exported tower JSON"
             data-testid="export-payload"
             value={exportText}
             className="h-28 w-full resize-none rounded bg-slate-950/70 p-2 font-mono text-[11px] text-white/75"
@@ -561,6 +562,7 @@ export function SaveLoadOverlay({
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
             <div className="text-[10px] font-bold tracking-widest text-white/50">IMPORT JSON</div>
             <select
+              aria-label="Import into slot"
               data-testid="import-slot"
               value={importSlotId}
               onChange={(event) => setImportSlotId(event.target.value as SandboxSlotId)}
@@ -574,6 +576,7 @@ export function SaveLoadOverlay({
             </select>
           </div>
           <textarea
+            aria-label="Tower JSON to import"
             data-testid="import-payload"
             value={importPayload}
             onChange={(event) => setImportPayload(event.target.value)}
@@ -581,7 +584,7 @@ export function SaveLoadOverlay({
             placeholder="Paste exported tower JSON."
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20">
+            <label className="inline-flex cursor-pointer rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky-300">
               Choose JSON file
               <input
                 type="file"

@@ -55,7 +55,6 @@ export function BuildTray({ hud, tool, heroOpen, disabled, onTool, onHero }: Bui
 
         return (
           <button
-            aria-label={`${def.name}, ${cost} gold${affordable ? '' : ', not enough gold'}`}
             aria-pressed={selected}
             className={cn(
               CARD,
@@ -68,9 +67,10 @@ export function BuildTray({ hud, tool, heroOpen, disabled, onTool, onHero }: Bui
             type="button"
             onClick={() => onTool(tower)}
           >
+            <span className="sr-only">{`${def.name}, ${cost} gold${affordable ? '' : ', not enough gold'}`}</span>
             <GameIcon className={cn('size-9 md:size-11', !affordable && 'opacity-40 grayscale')} name={tower} />
-            <span className="w-full truncate text-center text-[10px] font-bold leading-tight md:text-xs">{def.name.replace(' Tower', '')}</span>
-            <span className={cn('rounded-full px-1.5 text-[11px] font-black leading-4 tabular-nums', affordable ? 'bg-amber-400 text-amber-950' : 'bg-slate-600 text-slate-200')}>{cost}</span>
+            <span aria-hidden="true" className="w-full truncate text-center text-[10px] font-bold leading-tight md:text-xs">{def.name.replace(' Tower', '')}</span>
+            <span aria-hidden="true" className={cn('rounded-full px-1.5 text-[11px] font-black leading-4 tabular-nums', affordable ? 'bg-amber-400 text-amber-950' : 'bg-slate-600 text-slate-200')}>{cost}</span>
           </button>
         )
       })}

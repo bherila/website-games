@@ -3,6 +3,8 @@ import type { ReactElement } from 'react'
 
 import { cn } from '@/lib/utils'
 
+import { OverlayDialog } from '../_shared/OverlayDialog'
+
 interface LevelCompleteOverlayProps {
   isFinalLevel: boolean
   stars: 1 | 2 | 3
@@ -12,10 +14,9 @@ interface LevelCompleteOverlayProps {
 
 export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: LevelCompleteOverlayProps): ReactElement {
   return (
-    <div
+    <OverlayDialog
       aria-label="Level complete"
       className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]"
-      role="dialog"
     >
       <style>{`
         @keyframes block-blaster-star-enter {
@@ -43,7 +44,7 @@ export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: 
       </style>
 
       <div className="flex flex-col items-center gap-6">
-        <div aria-label={`${stars} stars`} className="flex gap-2" data-stars={stars} data-testid="level-complete-stars">
+        <div aria-label={`${stars} stars`} className="flex gap-2" data-stars={stars} data-testid="level-complete-stars" role="img">
           {([1, 2, 3] as const).map((starPosition) => (
             <Star
               aria-hidden="true"
@@ -70,14 +71,15 @@ export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: 
           {isFinalLevel ? (
             <div
               aria-label="All levels complete"
-              className="flex size-14 items-center justify-center rounded-full bg-gradient-to-b from-amber-400 to-amber-600 text-white shadow-xl"
+              className="flex size-14 items-center justify-center rounded-full bg-gradient-to-b from-amber-600 to-amber-700 text-white shadow-xl"
+              role="img"
             >
               <Trophy aria-hidden="true" className="size-6" />
             </div>
           ) : (
             <button
               aria-label="Next level"
-              className="flex size-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-xl transition-transform active:scale-95"
+              className="flex size-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-b from-emerald-600 to-emerald-700 text-white shadow-xl transition-transform active:scale-95"
               type="button"
               onClick={onNext}
             >
@@ -86,6 +88,6 @@ export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: 
           )}
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

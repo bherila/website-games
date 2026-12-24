@@ -34,6 +34,7 @@ export function HudOverlay({ hud, muted, minimapCanvasRef, minimapSizePx, hideCo
           width: `min(${MIRROR_LAYOUT.widthFrac * 100}%, ${MIRROR_LAYOUT.maxWidthPx}px)`,
           height: `${MIRROR_LAYOUT.heightFrac * 100}%`,
         }}
+        role="img"
         aria-label="Rear-view mirror"
       />
 

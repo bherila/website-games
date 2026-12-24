@@ -91,11 +91,11 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <GameButton variant="quiet" className="min-h-10 px-2" onClick={() => game.navigate({ name: 'home' })} aria-label="Home">
+          <GameButton variant="quiet" className="min-h-10 px-2" onClick={() => game.navigate({ name: 'home' })} aria-label="MQ, Home">
             <span aria-hidden="true" className="text-base font-black tracking-tight">MQ</span>
           </GameButton>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold leading-tight">{title ?? 'Mandarin Quest'}</p>
+            <h1 className="truncate text-sm font-bold leading-tight">{title ?? 'Mandarin Quest'}</h1>
             <div className="hidden sm:block"><SaveStatusChip state={game.saveState} notAccepted={game.deadLetterCount} /></div>
           </div>
         </div>
@@ -103,7 +103,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
           {inLesson && (
             <GameButton variant="quiet" className="min-h-11" onClick={() => game.setOverlay(game.overlay === 'map' ? null : 'map')} aria-pressed={game.overlay === 'map'}>
               <MapIcon aria-hidden="true" className="size-5" />
-              <span className="hidden sm:inline">Map</span>
+              <span className="sr-only sm:not-sr-only">Map</span>
             </GameButton>
           )}
           {inLesson && (
@@ -118,7 +118,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
               data-glossary-help={glossaryLocked ? 'locked' : glossaryCostsHelp ? 'costs-help' : 'free'}
             >
               <span className="text-base" aria-hidden="true">词</span>
-              <span className="hidden sm:inline">Words</span>
+              <span className="sr-only sm:not-sr-only">Words</span>
               {glossaryCostsHelp && <span className="sr-only">(counts as help on this question)</span>}
             </GameButton>
           )}
@@ -170,7 +170,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#e6dfcf] bg-[#f5efe3] px-3 py-1.5 lg:hidden">
                 {/* Neutral by construction: a scene summary or node title can
                     disclose what an unanswered question is asking. */}
-                <p className="text-xs font-semibold text-[#6d7a86]">{stripLabel(game)}</p>
+                <p className="text-xs font-semibold text-[#5b6470]">{stripLabel(game)}</p>
                 <GameButton
                   variant="quiet"
                   className="min-h-11 px-2 text-[13px]"

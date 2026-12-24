@@ -5,6 +5,7 @@ import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
+import { OverlayDialog } from '../_shared/OverlayDialog'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
 import { buildHudSnapshot, computeStars, createGameState, setTargetX } from './gameEngine'
@@ -375,7 +376,7 @@ function WonOverlay({ finalLevel, stars, survivors, onExit, onNext, onRetry }: W
   return (
     <Overlay label="Level complete">
       <div className="flex flex-col items-center gap-5 text-white">
-        <div aria-label={`${stars} stars`} className="flex gap-2">
+        <div aria-label={`${stars} stars`} className="flex gap-2" role="img">
           {([1, 2, 3] as const).map((position) => <Star aria-hidden="true" className={`size-12 ${position <= stars ? 'fill-amber-400 text-amber-400' : 'text-white/20'}`} key={position} />)}
         </div>
         <h2 className="text-3xl font-black">SECTOR CLEAR</h2>
@@ -392,7 +393,7 @@ function WonOverlay({ finalLevel, stars, survivors, onExit, onNext, onRetry }: W
 }
 
 function Overlay({ children, label }: { children: ReactElement, label: string }): ReactElement {
-  return <div aria-label={label} className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/70 p-5 backdrop-blur-sm" role="dialog">{children}</div>
+  return <OverlayDialog aria-label={label} className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/70 p-5 backdrop-blur-sm">{children}</OverlayDialog>
 }
 
 function RoundButton({ children, label, onClick, primary = false, autoFocus = false }: { children: ReactElement, label: string, onClick: () => void, primary?: boolean, autoFocus?: boolean }): ReactElement {

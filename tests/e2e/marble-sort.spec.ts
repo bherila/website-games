@@ -123,7 +123,7 @@ test.describe('Marble Sort', () => {
     await page.getByRole('button', { name: 'Retry graphics' }).press('Enter')
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Extra Belt', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /^Extra Belt, \d+$/ })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeEnabled()
     expect(await savedState(page)).toEqual(original)
 

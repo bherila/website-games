@@ -1,6 +1,8 @@
 import { Grid3x3, RotateCcw, StarOff } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { OverlayDialog } from '../_shared/OverlayDialog'
+
 interface GameOverOverlayProps {
   onLevelSelect: () => void
   onReplay: () => void
@@ -8,10 +10,9 @@ interface GameOverOverlayProps {
 
 export function GameOverOverlay({ onLevelSelect, onReplay }: GameOverOverlayProps): ReactElement {
   return (
-    <div
+    <OverlayDialog
       aria-label="Level failed"
       className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/50 backdrop-blur-[2px]"
-      role="dialog"
     >
       <div className="flex flex-col items-center gap-6">
         <StarOff aria-hidden="true" className="size-14 text-slate-400" />
@@ -35,6 +36,6 @@ export function GameOverOverlay({ onLevelSelect, onReplay }: GameOverOverlayProp
           </button>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

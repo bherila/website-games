@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactElement } from 'react'
 
 import { Button } from '@/components/ui/button'
 
+import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
 import { type CompletedLevel, type FailedLevel, type GameState, getLevelDifficulty, labelForPowerUp, TOTAL_LEVELS } from './gameEngine'
 
@@ -49,7 +50,7 @@ export function LevelCompleteOverlay({ state, onBackToMenu, onNextLevel, onResta
   const failedLevel = state.failedLevel
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-3 pb-24 pt-6 sm:p-6" role="dialog" aria-labelledby={failedLevel ? 'cars-level-failed-title' : 'cars-level-complete-title'}>
+    <OverlayDialog className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-3 pb-24 pt-6 sm:p-6" aria-labelledby={failedLevel ? 'cars-level-failed-title' : 'cars-level-complete-title'}>
       <style>{`
         @keyframes cars-level-complete-enter {
           from {
@@ -125,7 +126,7 @@ export function LevelCompleteOverlay({ state, onBackToMenu, onNextLevel, onResta
               />
             )
           : null}
-    </div>
+    </OverlayDialog>
   )
 }
 
@@ -223,11 +224,11 @@ function LevelCompleteSummary({ completedLevel }: { completedLevel: CompletedLev
       </h2>
       <div className="mt-3 grid grid-cols-2 gap-2 text-left">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Score</div>
+          <div className="text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Score</div>
           <div className="mt-1 text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50">{completedLevel.score.toLocaleString()}</div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Power-up</div>
+          <div className="text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Power-up</div>
           <div className="mt-1 text-lg font-bold text-slate-950 dark:text-slate-50">{labelForPowerUp(completedLevel.awardedPowerUp)}</div>
         </div>
       </div>

@@ -74,7 +74,7 @@ export function CollectionTrays({ state }: { state: PuzzleState }): ReactElement
           <ChevronRight size={16} className="text-slate-400 dark:text-slate-500" aria-hidden="true" />
           {state.queue.length ? state.queue.map((color) => <ScrewHead key={color} color={color} size={23} />) : <Check size={20} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />}
         </div>
-        <span className="text-[10px] font-bold tabular-nums text-slate-500 dark:text-slate-400">{state.completed.length} / {level.trayColors.length} collected</span>
+        <span className="text-[10px] font-bold tabular-nums text-slate-600 dark:text-slate-400">{state.completed.length} / {level.trayColors.length} collected</span>
       </div>
       <div className="plate-tray-row" style={{ '--tray-count': state.trays.length } as CSSProperties}>
         {state.trays.map((tray, index) => <ColorTray key={tray.id} tray={tray} inverted={index % 2 === 1} />)}

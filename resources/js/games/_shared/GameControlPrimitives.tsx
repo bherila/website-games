@@ -35,7 +35,7 @@ export function ColorblindToggle({ checked, className, id, onCheckedChange }: Co
   return (
     <div className={cn('flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-white/60 px-2.5 py-1.5 shadow-xs dark:border-white/10 dark:bg-white/5', className)}>
       <Label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200" htmlFor={id}>
-        <Accessibility aria-hidden="true" className="size-4 text-slate-500 dark:text-slate-400" />
+        <Accessibility aria-hidden="true" className="size-4 text-slate-600 dark:text-slate-400" />
         Colorblind mode
       </Label>
       <Switch aria-label="Colorblind mode" checked={checked} id={id} onCheckedChange={onCheckedChange} />
@@ -53,7 +53,7 @@ interface MetricProps {
 export function Metric({ className, emphasis = false, label, value }: MetricProps): ReactElement {
   return (
     <div className={cn('min-w-16 rounded-lg border border-slate-200/70 bg-white/55 px-2.5 py-1.5 shadow-xs dark:border-white/10 dark:bg-white/5', className)}>
-      <div className="text-[10px] font-bold uppercase leading-none text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="text-[10px] font-bold uppercase leading-none text-slate-600 dark:text-slate-400">{label}</div>
       <div className={cn('mt-1 font-black leading-none tabular-nums text-slate-950 dark:text-slate-50', emphasis ? 'text-2xl' : 'text-base')}>{value}</div>
     </div>
   )
@@ -84,7 +84,7 @@ export function BottomControlButton({
 }: BottomControlButtonProps): ReactElement {
   const button = (
     <Button
-      aria-label={label}
+      aria-label={count === undefined ? label : `${label}, ${count}`}
       aria-pressed={active ? true : undefined}
       className={cn(
         'relative size-12 min-w-0 rounded-2xl border-slate-200 bg-white/90 p-0 text-slate-800 shadow-md shadow-slate-950/10 transition-transform hover:-translate-y-0.5 hover:bg-white active:scale-95 disabled:opacity-40 sm:size-14 dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15 [&_svg]:size-5 sm:[&_svg]:size-6',

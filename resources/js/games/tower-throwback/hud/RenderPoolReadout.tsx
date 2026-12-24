@@ -34,7 +34,7 @@ export function RenderPoolReadout({ metrics = null, utilization }: RenderPoolRea
 
   return (
     <div className="rounded-lg bg-slate-950/75 px-3 py-2 text-[11px] text-white/70 shadow-lg backdrop-blur-sm" data-testid="render-pool-utilization">
-      <div className="pb-1 text-[10px] font-bold tracking-widest text-white/45">RENDER POOLS</div>
+      <div className="pb-1 text-[10px] font-bold tracking-widest text-white/60">RENDER POOLS</div>
       {hasRenderPoolPressure(utilization) && (
         <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 tabular-nums">
           <span>{poolLine('People', utilization.persons)}</span>

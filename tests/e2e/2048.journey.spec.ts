@@ -104,7 +104,7 @@ test.describe('2048 gameplay and resume', () => {
     await expect(page.getByTestId('score-readout')).toHaveText('Score 4, best 4, 3 undos left')
     await expect.poll(() => savedRun(page)).toEqual(moved)
 
-    await page.getByRole('button', { name: 'Undo', exact: true }).click()
+    await page.getByRole('button', { name: /^Undo, \d+$/ }).click()
     await expect(page.getByTestId('score-readout')).toHaveText('Score 0, best 4, 2 undos left')
     await expectRenderedBoard(page, INITIAL_RUN)
     await expect.poll(() => savedRun(page)).toMatchObject({ moves: 0, undosRemaining: 2, history: [] })
@@ -146,7 +146,7 @@ test.describe('2048 gameplay and resume', () => {
     await page.reload()
     await expect(page.getByTestId('board-size-5')).toHaveAttribute('aria-pressed', 'true')
     await expectRenderedBoard(page, fresh)
-    await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /^Undo, \d+$/ })).toBeDisabled()
     await expect.poll(() => savedRun(page)).toEqual(fresh)
   })
 })

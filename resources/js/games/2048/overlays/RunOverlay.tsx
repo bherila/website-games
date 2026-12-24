@@ -2,6 +2,8 @@ import { type ReactElement, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
+
 interface RunOverlayProps {
   children: ReactNode
   label: string
@@ -11,17 +13,16 @@ interface RunOverlayProps {
 /** Dimmed modal layer shared by the win, game-over, and confirm overlays. */
 export function RunOverlay({ children, label, testId }: RunOverlayProps): ReactElement {
   return (
-    <div
+    <OverlayDialog
       aria-label={label}
       aria-modal="true"
       className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-5 backdrop-blur-sm"
       data-testid={testId}
-      role="dialog"
     >
       <div className="w-full max-w-xs rounded-3xl border border-white/70 bg-white/95 p-6 text-center shadow-2xl dark:border-white/10 dark:bg-slate-900/95">
         {children}
       </div>
-    </div>
+    </OverlayDialog>
   )
 }
 

@@ -186,7 +186,7 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
             placeholder="Paste a code to replay someone else's tower"
             aria-invalid={challengeInvalid}
             aria-describedby="challenge-code-status"
-            className={`w-full rounded bg-slate-950/70 px-2 py-1.5 font-mono text-[12px] uppercase text-white/85 placeholder:normal-case placeholder:font-sans placeholder:text-white/35 ${
+            className={`w-full rounded bg-slate-950/70 px-2 py-1.5 font-mono text-[12px] uppercase text-white/85 placeholder:normal-case placeholder:font-sans placeholder:text-white/60 ${
               challengeInvalid ? 'ring-1 ring-red-400/70' : ''
             }`}
           />
@@ -198,7 +198,7 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
                 Ready — {getMap(decodedChallenge.mapId).name}, {decodedChallenge.lobbyHeight === 1 ? 'standard' : decodedChallenge.lobbyHeight === 2 ? 'grand' : 'super'} lobby. Map and lobby choices are locked to this code.
               </span>
             ) : (
-              <span className="text-white/45">Leave blank for a fresh random tower.</span>
+              <span className="text-white/60">Leave blank for a fresh random tower.</span>
             )}
           </div>
         </div>
@@ -233,6 +233,7 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
             <div className="text-[10px] font-bold tracking-widest text-white/50">IMPORT JSON</div>
             <select
+              aria-label="Import into slot"
               data-testid="title-import-slot"
               value={importSlotId}
               onChange={(event) => setImportSlotId(event.target.value as SandboxSlotId)}
@@ -246,13 +247,14 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
             </select>
           </div>
           <textarea
+            aria-label="Tower JSON to import"
             data-testid="title-import-payload"
             value={importPayload}
             onChange={(event) => setImportPayload(event.target.value)}
             className="h-20 w-full resize-none rounded bg-slate-950/70 p-2 font-mono text-[11px] text-white/75"
             placeholder="Paste exported tower JSON."
           />
-          <label className="mt-2 inline-flex cursor-pointer rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20">
+          <label className="mt-2 inline-flex cursor-pointer rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky-300">
             Choose JSON file
             <input
               type="file"

@@ -65,7 +65,7 @@ describe('scenery height by route', () => {
 
     // Expanding is a look, not a stored preference that reinstates the defect.
     // The node is introduced now, so Continue re-enters its questions directly.
-    click(screen.getByLabelText('Home'))
+    click(screen.getByLabelText('MQ, Home'))
     click(within(await screen.findByTestId('home-screen')).getByTestId('continue-button'))
     await screen.findByTestId('lesson-screen')
     expect(dioramaTakesPhoneHeight()).toBe(false)

@@ -1,6 +1,7 @@
 import { ArrowRight, Grid3x3, RotateCcw } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
 import { StarRow } from '../../_shared/StarRow'
 
 interface LevelCompleteOverlayProps {
@@ -28,10 +29,9 @@ export function LevelCompleteOverlay({
   onMenu,
 }: LevelCompleteOverlayProps): ReactElement {
   return (
-    <div
+    <OverlayDialog
       aria-label="Level complete"
       className="pointer-events-auto absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-slate-950/40 backdrop-blur-[2px]"
-      role="dialog"
     >
       <style>{`
         @keyframes chips-star-row-enter {
@@ -79,7 +79,7 @@ export function LevelCompleteOverlay({
             {hasNextLevel && (
               <button
                 aria-label="Next level"
-                className="flex size-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-xl transition-transform active:scale-95"
+                className="flex size-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-b from-emerald-600 to-emerald-700 text-white shadow-xl transition-transform active:scale-95"
                 type="button"
                 onClick={onNext}
               >
@@ -98,6 +98,6 @@ export function LevelCompleteOverlay({
           </div>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

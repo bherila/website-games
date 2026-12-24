@@ -164,7 +164,7 @@ it('keeps gameplay gated until the first populated retry draw completes', () => 
   expect(screen.getByLabelText('1 of 16 moves')).toBeInTheDocument()
 })
 
-it.each(['Restart level', 'Undo move', 'Board rotation: automatic', 'Mute sound'])(
+it.each(['Restart level', 'Undo move', 'Board rotation: auto', 'Mute sound'])(
   'keeps game shortcuts working with the healthy %s button focused', (name) => {
     render(<ChicksGame />)
     press('ArrowDown')

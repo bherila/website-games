@@ -125,7 +125,7 @@ export function MandarinAudioDashboard({ api: suppliedApi, panel }: AudioDashboa
       )}
 
       {summary && (
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" data-testid="audio-summary">
+        <div aria-label="Audio sources by state" role="group" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" data-testid="audio-summary">
           {AUDIO_STATES.map((state) => (
             <button
               key={state}
@@ -134,11 +134,11 @@ export function MandarinAudioDashboard({ api: suppliedApi, panel }: AudioDashboa
               type="button"
               onClick={() => setFilters((current) => ({ ...current, state: current.state === state ? '' : state, page: 1 }))}
             >
-              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{state}</dt>
-              <dd className="text-2xl font-bold" data-testid={`summary-${state}`}>{summary[state]}</dd>
+              <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground">{state}</span>
+              <span className="block text-2xl font-bold" data-testid={`summary-${state}`}>{summary[state]}</span>
             </button>
           ))}
-        </dl>
+        </div>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ export function MandarinAudioDashboard({ api: suppliedApi, panel }: AudioDashboa
 
       {data && (
         <>
-          <div className="overflow-x-auto">
+          <div aria-label="Audio sources" className="relative overflow-x-auto" role="region" tabIndex={0}>
             <table className="w-full min-w-[48rem] text-left text-sm">
               <thead className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>

@@ -29,7 +29,7 @@ export function JourneyMap({ course, progress, onOpenNode, compact = false }: Jo
         return (
           <li
             key={scene.id}
-            className={cn('overflow-hidden rounded-2xl border bg-white/95', isCurrent ? 'border-[#5d8a70] ring-2 ring-[#5d8a70]/30' : 'border-[#e2dccd]', status === 'locked' && 'opacity-70')}
+            className={cn('overflow-hidden rounded-2xl border bg-white/95', isCurrent ? 'border-[#5d8a70] ring-2 ring-[#5d8a70]/30' : 'border-[#e2dccd]', status === 'locked' && 'bg-[#f7f4ec]')}
             data-testid="scene-card"
             data-scene-id={scene.id}
             data-scene-status={status}

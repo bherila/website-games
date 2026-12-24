@@ -31,11 +31,11 @@
       </dl>
 
       <p class="mt-3 text-sm text-muted-foreground">
-        <span class="font-medium {{ $nativeReviewed ? 'text-foreground' : 'text-amber-600 dark:text-amber-400' }}">
+        <span class="font-medium {{ $nativeReviewed ? 'text-foreground' : 'text-amber-800 dark:text-amber-400' }}">
           {{ $nativeReviewed ? 'Native-reviewed' : 'Not native-reviewed' }}
         </span>
         &middot;
-        <span class="font-medium {{ $audioAuditioned ? 'text-foreground' : 'text-amber-600 dark:text-amber-400' }}">
+        <span class="font-medium {{ $audioAuditioned ? 'text-foreground' : 'text-amber-800 dark:text-amber-400' }}">
           {{ $audioAuditioned ? 'Audio auditioned' : 'Audio not auditioned' }}
         </span>
       </p>

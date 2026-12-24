@@ -780,7 +780,7 @@ export function MarbleWorksGame(): ReactElement {
             <BottomControlButton
               accentClassName={phase === 'running'
                 ? 'border-rose-600 bg-rose-500 text-white hover:bg-rose-500 dark:border-rose-500 dark:bg-rose-500 dark:text-white sm:size-16 size-14'
-                : 'border-emerald-600 bg-emerald-500 text-white hover:bg-emerald-500 dark:border-emerald-500 dark:bg-emerald-500 dark:text-white sm:size-16 size-14'}
+                : 'border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-600 dark:border-emerald-600 dark:bg-emerald-600 dark:text-white sm:size-16 size-14'}
               disabled={!graphicsReady || phase === 'won'}
               icon={phase === 'running' ? <Square className="fill-current" /> : <Play className="fill-current" />}
               label={phase === 'running' ? 'Stop' : 'Go'}

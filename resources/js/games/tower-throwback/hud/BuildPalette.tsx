@@ -88,7 +88,7 @@ function verticalDescription(def: ItemDef): string {
 function DetailRow({ label, value }: DetailRowProps): ReactElement {
   return (
     <>
-      <dt className="text-white/45">{label}</dt>
+      <dt className="text-white/60">{label}</dt>
       <dd className="text-right tabular-nums text-white/80">{value}</dd>
     </>
   )
@@ -455,7 +455,7 @@ export function BuildPalette({ maxStarReached, mapId, selectedTool, onSelectTool
               setOpenFamilyId(null)
             }}
             placeholder="Search tools"
-            className="w-full rounded-md border border-white/10 bg-slate-950/80 px-2 py-1.5 text-[12px] text-white outline-none placeholder:text-white/35 focus:border-sky-300"
+            className="w-full rounded-md border border-white/10 bg-slate-950/80 px-2 py-1.5 text-[12px] text-white outline-none placeholder:text-white/60 focus:border-sky-300"
           />
         </label>
         <div className="grid grid-cols-3 gap-1" data-testid="build-tool-grid">

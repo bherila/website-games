@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 
 import { cn } from '@/lib/utils'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { StarBreakdown } from '../board/grid'
 import { MARBLE_KINDS, type MarbleKind } from '../physics/marbles'
 import type { FailStatus } from '../physics/runOutcome'
@@ -40,7 +41,7 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
   const { stars, pieces, parPieces, gemsCollected, gemsTotal } = summary
 
   return (
-    <div aria-label="Level complete" className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]" role="dialog">
+    <OverlayDialog aria-label="Level complete" className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]">
       <style>{`
         @keyframes marble-works-star-enter {
           from { opacity: 0; transform: scale(0.3) rotate(-25deg); }
@@ -52,7 +53,7 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
       </style>
       <div className="flex flex-col items-center gap-5">
         <p className="text-2xl font-black tracking-tight text-white drop-shadow">Into the basket!</p>
-        <div aria-label={`${stars} stars`} className="flex gap-2" data-stars={stars} data-testid="level-complete-stars">
+        <div aria-label={`${stars} stars`} className="flex gap-2" data-stars={stars} data-testid="level-complete-stars" role="img">
           {([1, 2, 3] as const).map((position) => (
             <Star
               aria-hidden="true"
@@ -80,17 +81,17 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
             <RotateCcw aria-hidden="true" className="size-6" />
           </button>
           {isFinalLevel ? (
-            <div aria-label="All levels complete" className={cn(ROUND, 'bg-gradient-to-b from-amber-400 to-amber-600 text-white')}>
+            <div aria-label="All levels complete" className={cn(ROUND, 'bg-gradient-to-b from-amber-600 to-amber-700 text-white')} role="img">
               <Trophy aria-hidden="true" className="size-6" />
             </div>
           ) : (
-            <button aria-label="Next level" className={cn(ROUND, 'bg-gradient-to-b from-emerald-400 to-emerald-600 text-white motion-safe:animate-pulse')} type="button" onClick={onNext}>
+            <button aria-label="Next level" className={cn(ROUND, 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white motion-safe:animate-pulse')} type="button" onClick={onNext}>
               <ArrowRight aria-hidden="true" className="size-6" />
             </button>
           )}
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }
 

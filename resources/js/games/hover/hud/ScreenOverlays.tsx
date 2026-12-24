@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { GamePhase, HudSnapshot } from '../gameTypes'
 import { MAX_LOSSES_PER_MAP } from '../gameTypes'
 
@@ -20,13 +21,16 @@ interface ScreenOverlaysProps {
   onPlayAgain: (levelIndex: number) => void
 }
 
-function Panel({ children }: { children: React.ReactNode }): ReactElement {
+/** With a label it interrupts play as a dialog; the start screen is the page itself. */
+function Panel({ children, label }: { children: React.ReactNode, label?: string }): ReactElement {
+  const Layer = label ? OverlayDialog : 'div'
+
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm">
+    <Layer aria-label={label} className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm">
       <div className="mx-4 max-w-md rounded-2xl border border-white/15 bg-slate-900/90 px-8 py-7 text-center text-white shadow-2xl">
         {children}
       </div>
-    </div>
+    </Layer>
   )
 }
 
@@ -77,7 +81,7 @@ function LevelSelect({
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-white/40">Starting at a later level gives no score advantage.</p>
+      <p className="mt-2 text-[11px] text-white/60">Starting at a later level gives no score advantage.</p>
     </div>
   )
 }
@@ -119,11 +123,11 @@ export function ScreenOverlays({
         <button
           type="button"
           onClick={() => onStart(0)}
-          className="mt-6 w-full rounded-xl bg-sky-500 py-3 text-lg font-bold text-white shadow-lg hover:bg-sky-400"
+          className="mt-6 w-full rounded-xl bg-sky-700 py-3 text-lg font-bold text-white shadow-lg hover:bg-sky-800"
         >
           Start Engine
         </button>
-        {touchMode ? null : <p className="mt-3 text-[11px] text-white/40">Best played on desktop with a keyboard.</p>}
+        {touchMode ? null : <p className="mt-3 text-[11px] text-white/60">Best played on desktop with a keyboard.</p>}
         <LevelSelect levels={levels} onSelect={onStart} />
       </Panel>
     )
@@ -145,12 +149,12 @@ export function ScreenOverlays({
 
   if (phase === 'paused') {
     return (
-      <Panel>
+      <Panel label="Game paused">
         <h2 className="text-2xl font-black tracking-widest text-white">PAUSED</h2>
         <button
           type="button"
           onClick={onResume}
-          className="mt-5 w-full rounded-xl bg-sky-500 py-2.5 font-bold text-white hover:bg-sky-400"
+          className="mt-5 w-full rounded-xl bg-sky-700 py-2.5 font-bold text-white hover:bg-sky-800"
         >
           Resume
         </button>
@@ -189,14 +193,14 @@ export function ScreenOverlays({
 
   if (phase === 'gameOver' && hud) {
     return (
-      <Panel>
+      <Panel label="Game over">
         <h2 className="text-3xl font-black tracking-widest text-red-300">GAME OVER</h2>
         <p className="mt-3 text-lg font-bold text-white">Final score: {hud.score.toLocaleString()}</p>
         <p className="mt-1 text-sm text-white/60">Best: {Math.max(bestScore, hud.score).toLocaleString()}</p>
         <button
           type="button"
           onClick={() => onPlayAgain(0)}
-          className="mt-6 w-full rounded-xl bg-sky-500 py-3 text-lg font-bold text-white shadow-lg hover:bg-sky-400"
+          className="mt-6 w-full rounded-xl bg-sky-700 py-3 text-lg font-bold text-white shadow-lg hover:bg-sky-800"
         >
           Play Again
         </button>

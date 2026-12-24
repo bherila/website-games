@@ -225,7 +225,7 @@ function BottomControls({
           onClick={onShuffle}
         />
         <BottomControlButton
-          accentClassName="bg-gradient-to-b from-sky-400 to-sky-600 text-white hover:from-sky-400 hover:to-sky-600"
+          accentClassName="bg-gradient-to-b from-sky-600 to-sky-700 text-white hover:from-sky-600 hover:to-sky-700"
           confirmation={POWER_UP_CONFIRMATIONS.extraBelt}
           count={state.powerUps.extraBelt}
           disabled={state.powerUps.extraBelt < 1 || actionDisabled}
@@ -264,13 +264,14 @@ function BottomControls({
 function LevelPill({ level, onClick }: { level: number, onClick: () => void }): ReactElement {
   return (
     <button
-      aria-label="Back to level select"
-      className="flex items-center gap-2 rounded-2xl bg-gradient-to-b from-violet-500 to-indigo-600 px-3 py-1.5 text-white shadow-md shadow-indigo-950/25 transition-transform hover:-translate-y-0.5 active:scale-95"
+      className="flex items-center gap-2 rounded-2xl bg-gradient-to-b from-violet-600 to-indigo-700 px-3 py-1.5 text-white shadow-md shadow-indigo-950/25 transition-transform hover:-translate-y-0.5 active:scale-95"
       type="button"
       onClick={onClick}
     >
-      <span className="text-[10px] font-bold uppercase leading-none text-white/70">Level</span>
+      <span className="text-[10px] font-bold uppercase leading-none text-white">Level</span>
+      {' '}
       <span className="text-2xl font-black leading-none tabular-nums">{level}</span>
+      <span className="sr-only">, back to level select</span>
     </button>
   )
 }

@@ -96,7 +96,7 @@ describe('Game2048', () => {
     expect(screen.getAllByTestId(/^tile-/)).toHaveLength(2)
     expect(renderedValues(4)).toEqual(boardValues(startRun(4, SEED).board))
     expect(within(screen.getByTestId('score-readout')).getByText(/Score 0, best 0, 3 undos left/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Undo, \d+$/ })).toBeDisabled()
   })
 
   it('moves with the arrow keys exactly as the engine does', () => {
@@ -200,7 +200,7 @@ describe('Game2048', () => {
     // 4 + 8 + 16 + 32 from the four row merges.
     expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 60, best 60, 3 undos left')
 
-    const undo = screen.getByRole('button', { name: 'Undo' })
+    const undo = screen.getByRole('button', { name: /^Undo, \d+$/ })
     expect(undo).toBeEnabled()
     fireEvent.click(undo)
 

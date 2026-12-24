@@ -117,7 +117,7 @@ export function ListeningQuestion({ course, exercise, state, dispatch, strict = 
                 isWrong && 'border-[#c98a8a] bg-[#fbeaea]',
               )}
             >
-              <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-bold', selected ? 'border-[#5d8a70] bg-[#5d8a70] text-white' : 'border-[#cfd6d1] text-[#5b6470]')} aria-hidden="true">
+              <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-bold', selected ? 'border-[#4f7a62] bg-[#4f7a62] text-white' : 'border-[#cfd6d1] text-[#5b6470]')} aria-hidden="true">
                 {isCorrect ? <Check className="size-4" /> : index + 1}
               </span>
               <span>{option.label}</span>

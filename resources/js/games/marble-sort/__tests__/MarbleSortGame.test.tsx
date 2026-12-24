@@ -123,9 +123,9 @@ describe('MarbleSortGame', () => {
     fireEvent.click(screen.getByTestId('level-tile-1'))
 
     expect(screen.getAllByText('Level').length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: 'Magnet' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Shuffle' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Extra Belt' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Magnet, \d+$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Shuffle, \d+$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Extra Belt, \d+$/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Level select' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tutorial' })).toBeInTheDocument()
@@ -148,7 +148,7 @@ describe('MarbleSortGame', () => {
     render(<MarbleSortGame />)
     fireEvent.click(screen.getByTestId('level-tile-1'))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Extra Belt' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Extra Belt, \d+$/ }))
 
     expect(screen.getByText('Use Extra Belt?')).toBeInTheDocument()
     expect(screen.getByText(/adds room for one more opened box/i)).toBeInTheDocument()
@@ -181,7 +181,7 @@ describe('MarbleSortGame', () => {
       unlockedLevel: 3,
       version: 2,
     }))
-    fireEvent.click(screen.getByRole('button', { name: 'Extra Belt' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Extra Belt, \d+$/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Use Extra Belt' }))
 
     expect(JSON.parse(window.localStorage.getItem(MARBLE_SORT_PROGRESS_STORAGE_KEY) ?? '{}')).toMatchObject({

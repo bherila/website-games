@@ -60,7 +60,7 @@ export function ChallengeCodeCard({ code }: ChallengeCodeCardProps): ReactElemen
           {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Select & copy' : 'Copy'}
         </button>
       </div>
-      <p className="mt-1 text-[10px] text-white/45">
+      <p className="mt-1 text-[10px] text-white/60">
         Share this to let someone start an identical tower — same seed, same lobby. It does not include your progress.
       </p>
     </div>
