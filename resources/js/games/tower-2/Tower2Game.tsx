@@ -414,7 +414,6 @@ export function Tower2Game(): ReactElement {
                 key={candidate.id}
                 type="button"
                 aria-pressed={active}
-                aria-label={`${candidate.label} ${candidate.key}`}
                 title={`${candidate.hint} (${candidate.key})`}
                 onClick={() => chooseTool(candidate.id)}
                 className={`relative flex min-w-14 shrink-0 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold md:min-w-0 md:flex-row md:gap-2 md:px-2.5 ${active ? 'bg-white text-slate-950' : 'text-white/85 hover:bg-white/10'}`}
@@ -422,8 +421,8 @@ export function Tower2Game(): ReactElement {
                 <Icon size={18} aria-hidden="true" style={swatch ? { color: active ? swatch : undefined } : undefined} />
                 {swatch && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full md:static md:order-last md:ml-auto" style={{ background: swatch }} />}
                 <span className="whitespace-nowrap">{candidate.label}</span>
-                {' '}
-                <kbd className="hidden rounded bg-black/20 px-1 text-[10px] font-medium md:inline">{candidate.key}</kbd>
+                <span className="sr-only">{` (${candidate.key})`}</span>
+                <kbd aria-hidden="true" className="hidden rounded bg-black/20 px-1 text-[10px] font-medium md:inline">{candidate.key}</kbd>
               </button>
             )
           })}
