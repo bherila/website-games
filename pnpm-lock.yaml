@@ -245,8 +245,8 @@ importers:
         specifier: ^3.7.3
         version: 3.7.3
       three:
-        specifier: ^0.187.0
-        version: 0.187.0
+        specifier: ^0.188.0
+        version: 0.188.0
       ts-fsrs:
         specifier: 6.0.1
         version: 6.0.1
@@ -271,7 +271,7 @@ importers:
         version: 0.5.20(tailwindcss@4.3.5)
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
+        version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -298,7 +298,7 @@ importers:
         version: 0.187.0
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -334,7 +334,7 @@ importers:
         version: 30.5.2(supports-color@11.0.0)
       laravel-vite-plugin:
         specifier: ^3.2.1
-        version: 3.2.1(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
+        version: 3.2.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.1.2000)
@@ -357,11 +357,11 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
       vite-plugin-pwa:
         specifier: ^2.0.0
-        version: 2.0.0(supports-color@11.0.0)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1)
+        version: 2.0.0(supports-color@11.0.0)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1)
 
 packages:
 
@@ -4317,8 +4317,8 @@ packages:
     resolution: {integrity: sha512-u9E6A+ZDYdp7a4WnarkXPZOx8Ilz46+kby6p1yZ8zsGTz9gYa6FIS7lj2oezzNKmtdyyJNNmmXDppga5GB7kSw==}
     engines: {node: '>=18'}
 
-  three@0.187.0:
-    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -4470,8 +4470,8 @@ packages:
       '@vite-pwa/assets-generator':
         optional: true
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -6361,12 +6361,12 @@ snapshots:
       postcss-selector-parser: 7.1.8
       tailwindcss: 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -6676,10 +6676,10 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
 
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
@@ -8126,11 +8126,11 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  laravel-vite-plugin@3.2.1(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)):
+  laravel-vite-plugin@3.2.1(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)):
     dependencies:
       picocolors: 1.1.1
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
       vite-plugin-full-reload: 1.2.0
 
   leven@3.1.0: {}
@@ -8845,7 +8845,7 @@ snapshots:
       glob: 14.0.6
       minimatch: 11.0.10
 
-  three@0.187.0: {}
+  three@0.188.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -9027,18 +9027,18 @@ snapshots:
       picocolors: 1.1.1
       picomatch: 2.3.2
 
-  vite-plugin-pwa@2.0.0(supports-color@11.0.0)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1):
+  vite-plugin-pwa@2.0.0(supports-color@11.0.0)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0))(workbox-window@7.4.1):
     dependencies:
       debug: 4.4.3(supports-color@11.0.0)
       pretty-bytes: 6.1.1
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
       workbox-build: 7.4.1(@types/babel__core@7.20.5)(supports-color@11.0.0)
       workbox-window: 7.4.1
     transitivePeerDependencies:
       - supports-color
 
-  vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4):
+  vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
