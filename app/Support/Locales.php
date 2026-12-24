@@ -38,6 +38,7 @@ final class Locales
     /**
      * The supported language for a language tag, or null when there is none. Chinese is matched by
      * script: Taiwan, Hong Kong and Macau read Traditional, everywhere else Simplified.
+     * The browser half uses `matchLocale` from `bwh-ui/locale`, which has the same rules.
      */
     public static function match(string $tag): ?string
     {

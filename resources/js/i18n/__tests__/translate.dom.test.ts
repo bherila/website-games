@@ -1,4 +1,4 @@
-import { currentLocale, matchLocale } from '../locale'
+import { currentLocale } from '../locale'
 import { formatNumber, loadMessages, type Messages, t, tn } from '../translate'
 
 const SENTENCES: Record<string, Messages> = {
@@ -15,19 +15,14 @@ async function show(lang: string): Promise<void> {
 afterEach(() => show('en'))
 
 it.each([
-  ['fr', 'fr'],
   ['es-MX', 'es'],
-  ['da', null],
-  ['', null],
-  ['zh', 'zh-Hans'],
-  ['zh-CN', 'zh-Hans'],
   ['zh_SG', 'zh-Hans'],
   ['zh-TW', 'zh-Hant'],
-  ['zh_HK', 'zh-Hant'],
-  ['zh-Hant', 'zh-Hant'],
-  ['zh-Hans-HK', 'zh-Hans'],
-])('matches %p to %p', (tag, locale) => {
-  expect(matchLocale(tag)).toBe(locale)
+  ['da', 'en'],
+  ['', 'en'],
+])('reads a page marked %p in %p', (tag, locale) => {
+  document.documentElement.lang = tag
+  expect(currentLocale()).toBe(locale)
 })
 
 it('translates into the page language and keeps English for a missing sentence', async () => {

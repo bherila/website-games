@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 
-import { chooseLocale, currentLocale, LOCALE_NAMES, LOCALES } from '@/i18n/locale'
+import { chooseLocale, currentLocale, LANGUAGES } from '@/i18n/locale'
 import { tRich } from '@/i18n/rich'
 import { formatNumber, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
@@ -45,8 +45,8 @@ export function SettingsScreen(): ReactElement {
           <legend className="text-lg font-bold tracking-tight sm:text-xl">{t('Language')}</legend>
           <p className={cn('text-sm', MUTED)}>{t('Changes the buttons and instructions. The story, the questions and the meanings of words stay in English, so Chinese buttons never give away an answer. Your progress is kept.')}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {LOCALES.map((locale) => (
-              <GameButton key={locale} lang={locale} aria-current={locale === currentLocale() ? 'true' : undefined} className="aria-[current]:border-[#5d8a70] aria-[current]:bg-[#e4efe8]" onClick={() => chooseLocale(locale)}>{LOCALE_NAMES[locale]}</GameButton>
+            {LANGUAGES.map(({ locale, name }) => (
+              <GameButton key={locale} lang={locale} aria-current={locale === currentLocale() ? 'true' : undefined} className="aria-[current]:border-[#5d8a70] aria-[current]:bg-[#e4efe8]" onClick={() => chooseLocale(locale)}>{name}</GameButton>
             ))}
           </div>
         </fieldset>

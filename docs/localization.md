@@ -16,6 +16,10 @@ Mandarin can put the whole site in Chinese.
 Only translated pages use it: any other page stays in English and says so, because a screen
 reader picks its voice from `<html lang>`. Game code reads the language with `currentLocale()`.
 
+The list of languages, their names and the matching rules (`zh-TW` reads Traditional) are the ones
+the BWH sites share, from `bwh-ui/locale`. Laravel's half is `App\Support\Locales`; `LocalesTest`
+covers the same cases.
+
 The service worker keeps one copy of each page. Changing the language refreshes the copies, and
 a script in the layout corrects `<html lang>` on a copy made before the change.
 

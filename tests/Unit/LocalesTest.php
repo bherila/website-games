@@ -23,6 +23,7 @@ class LocalesTest extends TestCase
             'Taiwan' => ['zh-TW', 'zh_Hant'],
             'Hong Kong' => ['zh_HK', 'zh_Hant'],
             'Traditional' => ['zh-Hant', 'zh_Hant'],
+            'Traditional in Hong Kong' => ['zh-Hant-HK', 'zh_Hant'],
             'script over region' => ['zh-Hans-HK', 'zh_Hans'],
         ];
     }
