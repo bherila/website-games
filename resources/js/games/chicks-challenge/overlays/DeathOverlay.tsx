@@ -1,6 +1,7 @@
 import { Grid3x3, RotateCcw, Undo2 } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { DeathCause } from '../engine/types'
 
 interface DeathOverlayProps {
@@ -20,10 +21,9 @@ const CAUSE_EMOJI: Readonly<Record<DeathCause, string>> = {
 /** Death overlay: cause icon plus restart/menu. Restarting resets the level and move counter. */
 export function DeathOverlay({ cause, onRestart, onMenu, onUndo = null }: DeathOverlayProps): ReactElement {
   return (
-    <div
+    <OverlayDialog
       aria-label="You died"
       className="pointer-events-auto absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-slate-950/50 backdrop-blur-[2px]"
-      role="dialog"
     >
       {/* m-auto + min-h-full on the child (never items-center on the scroll
           container, per games/_shared/LevelSelectGrid.tsx) so a dialog taller
@@ -63,6 +63,6 @@ export function DeathOverlay({ cause, onRestart, onMenu, onUndo = null }: DeathO
           </button>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

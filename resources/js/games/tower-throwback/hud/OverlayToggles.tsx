@@ -40,7 +40,7 @@ export function OverlayToggles({ overlay, onSetOverlay, paletteMode = 'classic' 
         aria-label="Heatmap overlay, shortcut O cycles choices"
         title="Shortcut: O"
       >
-        <span className="flex items-center bg-white/5 px-2 text-[10px] font-bold text-white/45">O</span>
+        <span className="flex items-center bg-white/5 px-2 text-[10px] font-bold text-white/60">O</span>
         {OPTIONS.map((option) => (
           <button
             key={option.label}

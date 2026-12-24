@@ -13,7 +13,7 @@ type Variant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'choice'
 type Size = 'md' | 'lg'
 
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-[#5d8a70] text-white hover:bg-[#4f7a62] active:bg-[#476f59] border-transparent',
+  primary: 'bg-[#4f7a62] text-white hover:bg-[#476f59] active:bg-[#3f6450] border-transparent',
   secondary: 'bg-white text-[#2f3a44] border-[#cfd6d1] hover:bg-[#f2f5f2] active:bg-[#e7ece8]',
   quiet: 'bg-transparent text-[#3f5169] border-transparent hover:bg-[#e8eef2] active:bg-[#dbe4ea]',
   danger: 'bg-white text-[#9b3a3a] border-[#e0bcbc] hover:bg-[#fbf1f1]',
@@ -83,7 +83,7 @@ export function SectionTitle({ children, className }: { children: ReactNode; cla
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }): ReactElement {
-  return <p className={cn('text-[11px] font-bold uppercase tracking-[0.14em] text-[#6d7a86]', className)}>{children}</p>
+  return <p className={cn('text-[11px] font-bold uppercase tracking-[0.14em] text-[#5b6470]', className)}>{children}</p>
 }
 
 export function VisuallyHidden({ children }: { children: ReactNode }): ReactElement {

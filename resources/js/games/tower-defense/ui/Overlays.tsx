@@ -1,15 +1,16 @@
 import { ArrowRight, ArrowUpCircle, Grid3x3, Play, RotateCcw, Star, Trophy, X } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
 import { ELEMENT_IDS, ELEMENTS, elementWeakTo, TOWERS } from '../catalog'
 import type { ElementId, WaveDef } from '../gameTypes'
 import { GameIcon, INLINE_ICON } from './GameIcon'
 
 function Overlay({ children, label }: { children: ReactNode; label: string }): ReactElement {
   return (
-    <div aria-label={label} aria-modal="true" className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm" role="dialog">
+    <OverlayDialog aria-label={label} aria-modal="true" className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm">
       {children}
-    </div>
+    </OverlayDialog>
   )
 }
 

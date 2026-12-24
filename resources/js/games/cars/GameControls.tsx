@@ -66,14 +66,15 @@ export function MobileStatsOverlay({
     <header className="pointer-events-none absolute inset-x-2 top-2 z-30 sm:hidden">
       <div className="pointer-events-auto flex min-h-12 w-full items-stretch gap-1.5 rounded-xl border border-white/70 bg-white/85 p-1.5 shadow-sm shadow-slate-950/5 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/80 dark:shadow-slate-950/25">
         <button
-          aria-label="Back to level select"
-          className="flex min-w-14 flex-col items-center justify-center rounded-lg bg-gradient-to-b from-violet-500 to-indigo-600 px-2 py-1 text-white shadow-sm shadow-indigo-950/25 active:scale-95"
+          className="flex min-w-14 flex-col items-center justify-center rounded-lg bg-gradient-to-b from-violet-600 to-indigo-700 px-2 py-1 text-white shadow-sm shadow-indigo-950/25 active:scale-95"
           type="button"
           onClick={onBackToMenu}
         >
-          <span className="block text-[10px] font-semibold uppercase text-white/70">Level</span>
+          <span className="block text-[10px] font-semibold uppercase text-white">Level</span>
+          {' '}
           <span className="block text-xl font-bold leading-none">{state.level}</span>
           <DifficultyBadge level={state.level} compact />
+          <span className="sr-only">, back to level select</span>
         </button>
         <button
           className="flex flex-1 items-center justify-between gap-3 rounded-lg px-1.5 text-left"
@@ -82,11 +83,11 @@ export function MobileStatsOverlay({
         >
           <span className="flex items-center gap-3">
             <span>
-              <span className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Score</span>
+              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Score</span>
               <span className="block text-xl font-bold leading-none tabular-nums">{state.levelScore.toLocaleString()}</span>
             </span>
             <span>
-              <span className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">Queue</span>
+              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Queue</span>
               <span className="block text-xl font-bold leading-none tabular-nums">{state.passengerQueue.length.toLocaleString()}</span>
             </span>
           </span>
@@ -112,14 +113,15 @@ export function DesktopStatsHeader({ colorblindMode, state, onBackToMenu, onColo
     <header className="hidden items-center justify-between gap-4 rounded-xl border border-white/70 bg-white/75 px-3 py-2 shadow-sm shadow-slate-950/5 backdrop-blur-md sm:flex dark:border-white/10 dark:bg-slate-900/75 dark:shadow-slate-950/25">
       <div className="flex min-w-0 items-center gap-3">
         <button
-          aria-label="Back to level select"
-          className="flex min-w-24 flex-col items-center rounded-2xl bg-gradient-to-b from-violet-500 to-indigo-600 px-3 py-2 text-white shadow-md shadow-indigo-950/25 transition-transform hover:-translate-y-0.5 active:scale-95"
+          className="flex min-w-24 flex-col items-center rounded-2xl bg-gradient-to-b from-violet-600 to-indigo-700 px-3 py-2 text-white shadow-md shadow-indigo-950/25 transition-transform hover:-translate-y-0.5 active:scale-95"
           type="button"
           onClick={onBackToMenu}
         >
-          <span className="text-[10px] font-bold uppercase leading-none text-white/70">Level</span>
+          <span className="text-[10px] font-bold uppercase leading-none text-white">Level</span>
+          {' '}
           <span className="text-2xl font-black leading-none tabular-nums">{state.level}</span>
           <DifficultyBadge level={state.level} />
+          <span className="sr-only">, back to level select</span>
         </button>
         <div className="flex items-center gap-1.5">
           <Metric label="Score" value={state.levelScore.toLocaleString()} />
@@ -196,7 +198,7 @@ export function BottomControls({
           onClick={onShuffle}
         />
         <BottomControlButton
-          accentClassName="bg-gradient-to-b from-sky-400 to-sky-600 text-white hover:from-sky-400 hover:to-sky-600"
+          accentClassName="bg-gradient-to-b from-sky-600 to-sky-700 text-white hover:from-sky-600 hover:to-sky-700"
           confirmation={POWER_UP_CONFIRMATIONS.fill}
           count={state.powerUps.fill}
           disabled={gameplayPaused || state.powerUps.fill < 1 || stats.parkedCars < 1 || levelEnded}

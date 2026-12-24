@@ -90,7 +90,7 @@ function TrendStrip({ days }: { days: DayLedger[] }): ReactElement {
     <div className="mb-3 border-b border-white/15 pb-2">
       <div className="flex items-baseline justify-between pb-1">
         <span className="text-[10px] font-bold tracking-widest text-white/50">NET / DAY · {nets.length}D</span>
-        <span className="text-[10px] tabular-nums text-white/40">peak ±{money(maxAbs)}</span>
+        <span className="text-[10px] tabular-nums text-white/60">peak ±{money(maxAbs)}</span>
       </div>
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}

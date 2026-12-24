@@ -3,6 +3,11 @@ import { expect, type Page, test } from '@playwright/test'
 
 // The accessibility statement promises these pages are checked against WCAG 2.1 AA on every change.
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+const SITE_PAGES = ['/', '/login', '/privacy', '/accessibility']
+const GAME_PAGES = [
+  '/2048', '/block-blaster', '/chicks-challenge', '/hover', '/mandarin', '/marble-sort', '/marble-works',
+  '/math-horde', '/parking-pickup', '/plate-escape', '/tower-2', '/tower-defense', '/tower-throwback',
+]
 
 async function expectNoViolations(page: Page, path: string): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(WCAG_21_AA).analyze()
@@ -14,7 +19,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test.describe(`site pages meet WCAG 2.1 AA (${scheme})`, () => {
     test.use({ colorScheme: scheme })
 
-    for (const path of ['/', '/login', '/privacy', '/accessibility']) {
+    for (const path of SITE_PAGES) {
       test(path, async ({ page }) => {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
@@ -34,6 +39,34 @@ for (const scheme of ['light', 'dark'] as const) {
     })
   })
 }
+
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`game opening screens meet WCAG 2.1 AA (${scheme})`, () => {
+    test.use({ colorScheme: scheme, contextOptions: { reducedMotion: 'reduce' } })
+
+    for (const path of GAME_PAGES) {
+      test(path, async ({ page }) => {
+        await page.goto(path)
+        await expect(page.getByRole('main').getByRole('button').first()).toBeVisible()
+        await expectNoViolations(page, path)
+      })
+    }
+  })
+}
+
+test.describe('site pages at 400% zoom', () => {
+  // WCAG 1.4.10: a 1280px window at 400% leaves 320 CSS pixels.
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  for (const path of SITE_PAGES) {
+    test(`${path} needs no sideways scrolling`, async ({ page }) => {
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+      await expectNoViolations(page, path)
+    })
+  }
+})
 
 test('a game page keeps a single main landmark around its playfield', async ({ page }) => {
   await page.goto('/plate-escape')

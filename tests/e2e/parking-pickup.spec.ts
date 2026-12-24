@@ -69,7 +69,7 @@ test.describe('Parking Pickup visual smoke', () => {
     await page.getByTestId('level-tile-1').click()
 
     await expect(page.getByText(LEVEL_ONE_INTRO)).toBeVisible()
-    for (const name of ['VIP', 'Shuffle', 'Fill', 'Open Spot', 'Reset', 'Level select', 'Tutorial']) {
+    for (const name of [/^VIP, \d+$/, /^Shuffle, \d+$/, /^Fill, \d+$/, 'Open Spot', 'Reset', 'Level select', 'Tutorial']) {
       await expect(page.getByRole('button', { exact: true, name })).toBeVisible()
     }
   })
@@ -86,7 +86,7 @@ test.describe('Parking Pickup visual smoke', () => {
     await page.getByRole('button', { name: 'Retry graphics' }).press('Enter')
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(0)
-    for (const name of ['VIP', 'Shuffle', 'Fill', 'Open Spot', 'Reset']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
+    for (const name of [/^VIP, \d+$/, /^Shuffle, \d+$/, /^Fill, \d+$/, 'Open Spot', 'Reset']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Mute sound' })).toBeEnabled()
     await page.getByRole('button', { name: 'Level select', exact: true }).click()
     await expect(page.getByTestId('level-tile-1')).toBeVisible()
@@ -147,7 +147,7 @@ test.describe('Parking Pickup visual smoke', () => {
       contentType: 'image/png',
     })
 
-    await page.getByRole('button', { name: 'Fill' }).click()
+    await page.getByRole('button', { name: /^Fill, \d+$/ }).click()
     await expect(page.getByRole('heading', { name: 'Use Fill power-up?' })).toBeVisible()
     await page.getByRole('button', { name: 'Use Fill' }).click()
     await expect(page.getByRole('heading', { name: 'Level 1 Complete' })).toBeVisible({ timeout: 45_000 })

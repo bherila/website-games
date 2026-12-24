@@ -35,7 +35,7 @@ export function Dashboard({ speed, speedEffect, hasJumpPower, muted, onToggleMut
       </div>
 
       <div className="flex flex-col items-center gap-1">
-        <div aria-label={`Jump power: ${hasJumpPower ? 'ready' : 'not collected'}`}>
+        <div aria-label={`Jump power: ${hasJumpPower ? 'ready' : 'not collected'}`} role="img">
           <span
             data-testid="jump-power"
             data-active={hasJumpPower}
@@ -54,7 +54,7 @@ export function Dashboard({ speed, speedEffect, hasJumpPower, muted, onToggleMut
             {speedEffect.kind === 'boost' ? 'SPEED UP' : 'SLOWED'} {Math.ceil(speedEffect.remainingSec)}s
           </div>
         ) : (
-          <div className="text-center text-[11px] font-semibold text-white/35">no powerup</div>
+          <div className="text-center text-[11px] font-semibold text-white/60">no powerup</div>
         )}
       </div>
 

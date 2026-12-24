@@ -653,7 +653,7 @@ function ShaftInspect({
       <div className="grid grid-cols-2 gap-2 text-[11px] text-white/60">
         <label className="flex flex-col gap-0.5">
           <span>Idle answer (floors)</span>
-          <span className="text-[10px] text-white/40">Lower values let idle cars answer closer calls.</span>
+          <span className="text-[10px] text-white/60">Lower values let idle cars answer closer calls.</span>
           <input
             type="number"
             data-testid="idle-threshold"
@@ -666,7 +666,7 @@ function ShaftInspect({
         </label>
         <label className="flex flex-col gap-0.5">
           <span>Door dwell (sec)</span>
-          <span className="text-[10px] text-white/40">Longer dwell gives riders more time to board.</span>
+          <span className="text-[10px] text-white/60">Longer dwell gives riders more time to board.</span>
           <input
             type="number"
             data-testid="door-dwell"

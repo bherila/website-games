@@ -21,7 +21,7 @@ function OverlayFrame({ title, children, onClose, testId }: { title: string; chi
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-[#2f3a44]/50 sm:items-center" onClick={onClose} data-testid={testId}>
+    <div className="mandarin-root fixed inset-0 z-40 flex items-end justify-center bg-[#2f3a44]/50 text-[#2f3a44] sm:items-center" onClick={onClose} data-testid={testId}>
       <div
         role="dialog"
         aria-modal="true"

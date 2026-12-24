@@ -80,6 +80,9 @@
 }
 
 @media print, (prefers-reduced-motion: reduce) {
+  .animate-bounce,
+  .animate-ping,
+  .animate-pulse,
   .animate__animated,
   .scroll-highlight-flash,
   .twenty48-tile,
@@ -303,6 +306,16 @@
   p,
   li {
     @apply text-muted-foreground;
+  }
+
+  /* Mandarin Quest stays light in the dark theme, so its text and links must not take the dark
+     theme's gray and bright cyan. */
+  .mandarin-root :is(p, li) {
+    color: inherit;
+  }
+
+  .mandarin-root a {
+    color: hsl(199 95% 30%);
   }
 
   a {

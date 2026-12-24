@@ -414,7 +414,7 @@ export function Tower2Game(): ReactElement {
                 key={candidate.id}
                 type="button"
                 aria-pressed={active}
-                aria-label={`${candidate.label} (${candidate.key})`}
+                aria-label={`${candidate.label} ${candidate.key}`}
                 title={`${candidate.hint} (${candidate.key})`}
                 onClick={() => chooseTool(candidate.id)}
                 className={`relative flex min-w-14 shrink-0 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold md:min-w-0 md:flex-row md:gap-2 md:px-2.5 ${active ? 'bg-white text-slate-950' : 'text-white/85 hover:bg-white/10'}`}
@@ -422,6 +422,7 @@ export function Tower2Game(): ReactElement {
                 <Icon size={18} aria-hidden="true" style={swatch ? { color: active ? swatch : undefined } : undefined} />
                 {swatch && <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full md:static md:order-last md:ml-auto" style={{ background: swatch }} />}
                 <span className="whitespace-nowrap">{candidate.label}</span>
+                {' '}
                 <kbd className="hidden rounded bg-black/20 px-1 text-[10px] font-medium md:inline">{candidate.key}</kbd>
               </button>
             )
@@ -461,7 +462,7 @@ export function Tower2Game(): ReactElement {
                   aria-label={`${floorName(floor)}${empty ? ', empty: paint or copy a floor here to add it' : ''}`}
                   title={empty ? `${floorName(floor)}: empty. Paint or copy a floor here to add it.` : floorName(floor)}
                   onClick={() => setActiveFloor(floor)}
-                  className={`relative grid h-9 w-10 shrink-0 place-items-center rounded-lg text-sm font-bold tabular-nums ${floor === activeFloor ? 'bg-white text-slate-950' : empty ? 'text-white/45 outline-1 -outline-offset-4 outline-dashed outline-white/25 hover:bg-white/10' : 'text-white/80 hover:bg-white/10'}`}
+                  className={`relative grid h-9 w-10 shrink-0 place-items-center rounded-lg text-sm font-bold tabular-nums ${floor === activeFloor ? 'bg-white text-slate-950' : empty ? 'text-white/60 not-focus-visible:outline-1 not-focus-visible:-outline-offset-4 not-focus-visible:outline-dashed not-focus-visible:outline-white/25 hover:bg-white/10' : 'text-white/80 hover:bg-white/10'}`}
                 >
                   {floorLabel(floor)}
                   {!empty && <span aria-hidden="true" className={`absolute right-1 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full ${floor === activeFloor ? 'bg-fuchsia-500' : 'bg-cyan-300/80'}`} />}

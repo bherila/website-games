@@ -31,7 +31,7 @@ const ORIENTATION_LABEL: Readonly<Record<BoardOrientationPreference, string>> = 
 }
 
 const ORIENTATION_ARIA: Readonly<Record<BoardOrientationPreference, string>> = {
-  auto: 'Board rotation: automatic',
+  auto: 'Board rotation: auto',
   rotated: 'Board rotation: locked turned',
   upright: 'Board rotation: locked upright',
 }

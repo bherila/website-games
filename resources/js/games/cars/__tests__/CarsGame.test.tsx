@@ -186,9 +186,9 @@ describe('CarsGame', () => {
     enterLevel(1)
 
     expect(screen.getAllByText('Level').length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: 'VIP' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Shuffle' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Fill' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^VIP, \d+$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Shuffle, \d+$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Fill, \d+$/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open Spot' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tutorial' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mute sound' })).toBeInTheDocument()
@@ -220,7 +220,7 @@ describe('CarsGame', () => {
     render(<CarsGame />)
     enterLevel(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'VIP' }))
+    fireEvent.click(screen.getByRole('button', { name: /^VIP, \d+$/ }))
 
     expect(screen.getByText('Use VIP power-up?')).toBeInTheDocument()
     expect(screen.getByText(/bypassing normal blocking/i)).toBeInTheDocument()
@@ -271,7 +271,7 @@ describe('CarsGame', () => {
     enterLevel(1)
 
     // Desktop header and mobile bar each render a level badge; either works.
-    const levelBadges = screen.getAllByRole('button', { name: 'Back to level select' })
+    const levelBadges = screen.getAllByRole('button', { name: /^Level 1 ?, back to level select$/ })
     expect(levelBadges.length).toBeGreaterThan(0)
     fireEvent.click(levelBadges[0]!)
 
@@ -343,7 +343,7 @@ describe('CarsGame', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pause mock graphics' }))
     fireEvent.click(screen.getByRole('button', { name: 'Move mock car' }))
     fireEvent.click(screen.getByRole('button', { name: 'Board all mock passengers' }))
-    for (const name of ['VIP', 'Shuffle', 'Fill', 'Open Spot', 'Reset']) expect(screen.getByRole('button', { name })).toBeDisabled()
+    for (const name of [/^VIP, \d+$/, /^Shuffle, \d+$/, /^Fill, \d+$/, 'Open Spot', 'Reset']) expect(screen.getByRole('button', { name })).toBeDisabled()
     expect(localStorage.getItem(LEVEL_SNAPSHOT_STORAGE_KEY)).toBe(saved)
     expect(playSfx).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Resume mock graphics' }))

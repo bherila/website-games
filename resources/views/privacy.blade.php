@@ -52,7 +52,7 @@
             <p class="mt-2">If you live in California, the California Consumer Privacy Act (as amended by the California Privacy Rights Act) gives you the rights below. We extend them to everyone.</p>
 
             <h3 class="mt-4 font-semibold">Notice at collection</h3>
-            <div class="mt-2 overflow-x-auto">
+            <div class="mt-2 overflow-x-auto" role="region" aria-label="Notice at collection table" tabindex="0">
                 <table class="w-full border-collapse text-left">
                     <caption class="sr-only">Categories of personal information we collect, where they come from, why, and how long we keep them</caption>
                     <thead>

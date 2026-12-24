@@ -62,7 +62,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, fo
             />
           ))}
         </div>
-        {footer && <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{footer}</p>}
+        {footer && <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{footer}</p>}
       </div>
     </div>
   )
@@ -84,6 +84,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
         className="flex size-14 items-center justify-center rounded-xl border border-slate-300/70 bg-slate-200/70 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-600"
         data-testid={`level-tile-${levelId}`}
         data-unlocked="false"
+        role="img"
       >
         <Lock aria-hidden="true" className="size-5" />
       </div>

@@ -118,7 +118,7 @@ export function FloorNavigator({ className = '', floorRange = DEFAULT_RANGE, inc
       <output className="text-[11px] font-black tabular-nums" aria-label="Current camera floor">
         {floorLabel(currentFloor)}
       </output>
-      <span className="text-[9px] font-bold text-white/45" aria-hidden="true">{floorRange.max}</span>
+      <span className="text-[9px] font-bold text-white/60" aria-hidden="true">{floorRange.max}</span>
       <div
         role="slider"
         tabIndex={0}
@@ -156,7 +156,7 @@ export function FloorNavigator({ className = '', floorRange = DEFAULT_RANGE, inc
         ))}
         <span className="absolute inset-x-0 top-1/2 h-px bg-white/20" aria-hidden="true" />
       </div>
-      <span className="text-[9px] font-bold text-white/45" aria-hidden="true">{floorLabel(floorRange.min)}</span>
+      <span className="text-[9px] font-bold text-white/60" aria-hidden="true">{floorLabel(floorRange.min)}</span>
     </div>
   )
 }

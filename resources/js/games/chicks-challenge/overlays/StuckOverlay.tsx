@@ -1,6 +1,8 @@
 import { Grid3x3, RotateCcw, Undo2 } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { OverlayDialog } from '../../_shared/OverlayDialog'
+
 interface StuckOverlayProps {
   onRestart: () => void
   onMenu: () => void
@@ -15,10 +17,9 @@ interface StuckOverlayProps {
  */
 export function StuckOverlay({ onRestart, onMenu, onUndo = null }: StuckOverlayProps): ReactElement {
   return (
-    <div
+    <OverlayDialog
       aria-label="No way to finish"
       className="pointer-events-auto absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-slate-950/50 backdrop-blur-[2px]"
-      role="dialog"
     >
       {/* m-auto + min-h-full on the child (never items-center on the scroll
           container, per games/_shared/LevelSelectGrid.tsx) so a dialog taller
@@ -59,6 +60,6 @@ export function StuckOverlay({ onRestart, onMenu, onUndo = null }: StuckOverlayP
           </button>
         </div>
       </div>
-    </div>
+    </OverlayDialog>
   )
 }

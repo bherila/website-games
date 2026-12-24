@@ -46,7 +46,7 @@ export function SaveHealthReadout({ health, now }: SaveHealthReadoutProps): Reac
           · {health.error}
         </span>
       ) : (
-        <span className="text-white/40" data-testid="save-health-time">
+        <span className="text-white/60" data-testid="save-health-time">
           · {describeLastSaved(health.lastSavedAt, now)}
         </span>
       )}
