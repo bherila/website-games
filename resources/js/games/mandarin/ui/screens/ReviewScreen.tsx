@@ -9,6 +9,7 @@
  */
 import { type ReactElement, useEffect, useMemo, useState } from 'react'
 
+import { t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { summarizeOpportunity } from '../../domain/assessment'
@@ -86,7 +87,7 @@ export function ReviewScreen({ kind }: { kind: 'scheduled' | 'extra' }): ReactEl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done])
 
-  const title = kind === 'scheduled' ? 'Review' : 'Extra practice'
+  const title = kind === 'scheduled' ? t('Review') : t('Extra practice')
   const state = !scheduleReady ? 'loading' : plan.items.length === 0 ? 'empty' : done ? 'completed' : plan.backlog > 0 ? 'backlogged' : 'loaded'
 
   return (
@@ -95,24 +96,24 @@ export function ReviewScreen({ kind }: { kind: 'scheduled' | 'extra' }): ReactEl
       <Panel className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <Eyebrow>{kind === 'scheduled' ? 'Scheduled from your earlier answers' : 'Not scheduled · does not change your review plan'}</Eyebrow>
+            <Eyebrow>{kind === 'scheduled' ? t('Scheduled from your earlier answers') : t('Not scheduled · does not change your review plan')}</Eyebrow>
             <SectionTitle>{title}</SectionTitle>
           </div>
-          <Chip tone={kind === 'scheduled' ? 'slate' : 'amber'}>{kind === 'scheduled' ? 'Review' : 'Extra practice'}</Chip>
+          <Chip tone={kind === 'scheduled' ? 'slate' : 'amber'}>{title}</Chip>
         </div>
 
         {state === 'loading' && (
-          <p className={cn('text-sm', MUTED)} data-testid="review-loading" aria-live="polite">Checking what is due…</p>
+          <p className={cn('text-sm', MUTED)} data-testid="review-loading" aria-live="polite">{t('Checking what is due…')}</p>
         )}
 
         {state === 'empty' && (
           <div className="flex flex-col gap-2" data-testid="review-empty">
-            <p>{!taughtAnything ? 'Finish your first lesson to unlock review.' : kind === 'scheduled' ? 'Nothing is due right now. Come back after your next lesson, or do a short round of extra practice.' : 'Nothing to practise yet.'}</p>
+            <p>{!taughtAnything ? t('Finish your first lesson to unlock review.') : kind === 'scheduled' ? t('Nothing is due right now. Come back after your next lesson, or do a short round of extra practice.') : t('Nothing to practise yet.')}</p>
             <div className="flex flex-wrap gap-2">
               {kind === 'scheduled' && taughtAnything && (
-                <GameButton variant="primary" size="lg" onClick={() => game.navigate({ name: 'review', kind: 'extra' })}>Extra practice instead</GameButton>
+                <GameButton variant="primary" size="lg" onClick={() => game.navigate({ name: 'review', kind: 'extra' })}>{t('Extra practice instead')}</GameButton>
               )}
-              <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'home' })}>Back to journey</GameButton>
+              <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'home' })}>{t('Back to journey')}</GameButton>
             </div>
           </div>
         )}
@@ -120,9 +121,9 @@ export function ReviewScreen({ kind }: { kind: 'scheduled' | 'extra' }): ReactEl
         {(state === 'loaded' || state === 'backlogged') && item && (
           <>
             <div className="flex items-center justify-between gap-2">
-              <p className={cn('text-xs font-semibold', MUTED)} aria-live="polite">{index + 1} of {plan.items.length}</p>
+              <p className={cn('text-xs font-semibold', MUTED)} aria-live="polite">{t(':current of :total', { current: index + 1, total: plan.items.length })}</p>
               {plan.backlog > 0 && (
-                <p className={cn('text-xs', MUTED)} data-testid="review-backlog">{plan.backlog} more due after this session (sessions stop at {REVIEW_SESSION_LIMIT}).</p>
+                <p className={cn('text-xs', MUTED)} data-testid="review-backlog">{t(':count more due after this session (sessions stop at :limit).', { count: plan.backlog, limit: REVIEW_SESSION_LIMIT })}</p>
               )}
             </div>
             {item.exercise.kind === 'say_check' ? <RecallQuestion
@@ -145,16 +146,16 @@ export function ReviewScreen({ kind }: { kind: 'scheduled' | 'extra' }): ReactEl
 
         {state === 'completed' && (
           <div className="flex flex-col gap-2" data-testid="review-complete">
-            <p className="font-bold">Session finished.</p>
-            <p className={cn('text-sm', MUTED)}>{correctCount} of {plan.items.filter((entry) => entry.exercise.kind === 'audio_choice').length} listening questions resolved correctly. {kind === 'scheduled' ? 'Your answers decide when each item comes back. Speaking ratings are your own assessment.' : 'Extra practice is logged but does not move any review dates.'}</p>
-            {plan.backlog > 0 && <p className={cn('text-sm', MUTED)}>{plan.backlog} items are still due.</p>}
+            <p className="font-bold">{t('Session finished.')}</p>
+            <p className={cn('text-sm', MUTED)}>{t('Listening questions answered correctly: :correct of :total.', { correct: correctCount, total: plan.items.filter((entry) => entry.exercise.kind === 'audio_choice').length })} {kind === 'scheduled' ? t('Your answers decide when each item comes back. Speaking ratings are your own assessment.') : t('Extra practice is logged but does not move any review dates.')}</p>
+            {plan.backlog > 0 && <p className={cn('text-sm', MUTED)}>{tn(':count item is still due.|:count items are still due.', plan.backlog)}</p>}
             <div className="flex flex-wrap gap-2">
               {plan.backlog > 0 && <GameButton variant="primary" size="lg" onClick={() => {
                 setPresented((current) => new Set([...current, ...plan.items.map((entry) => entry.cardKey)]))
                 setIndex(0)
                 setCorrectCount(0)
-              }}>Another session</GameButton>}
-              <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'home' })}>Back to journey</GameButton>
+              }}>{t('Another session')}</GameButton>}
+              <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'home' })}>{t('Back to journey')}</GameButton>
             </div>
           </div>
         )}
@@ -173,7 +174,7 @@ function ReviewQuestion({ exercise, mode, sessionKind, onDone }: { exercise: Cho
       state={state}
       dispatch={dispatch}
       showPinyin={game.settings.pinyinAssist === 'always'}
-      continueLabel="Next"
+      continueLabel={t('Next')}
       onContinue={() => {
         const outcome = summarizeOpportunity({ ...state, phase: 'resolved' })
         game.updateProgress((progress) => recordOpportunity(progress, outcome, exercise.nodeId))

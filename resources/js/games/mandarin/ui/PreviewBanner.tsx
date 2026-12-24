@@ -5,13 +5,14 @@ import { useRuntime } from './RuntimeContext'
 
 export const PREVIEW_BANNER_TEXT = 'Preview build: progress is kept only in this browser, in a separate preview partition. Cloud persistence and provider audio are not connected yet.'
 
-/** Always visible while the runtime is a preview. Says exactly what is and is not real. */
+/** A test tool, never on the live game, so it isn't translated. Always visible while the runtime is a preview. Says exactly what is and is not real. */
 export function PreviewBanner({ compact = false }: { compact?: boolean }): ReactElement | null {
   const { scenario } = useRuntime()
   if (!scenario) return null
   return (
     <div
       role="status"
+      lang="en"
       data-testid="preview-banner"
       className="rounded-xl border border-[#ead7a4] bg-[#fbf3df] px-3 py-2 text-[13px] leading-snug text-[#5c4510]"
     >

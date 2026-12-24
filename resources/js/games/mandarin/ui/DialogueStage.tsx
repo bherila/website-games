@@ -14,9 +14,12 @@
  */
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { SlotImage } from '../assets/SlotImage'
 import { isVisualSlotId } from '../assets/visualRegistry'
 import type { CourseIndex } from '../domain/course'
+import { CourseText } from './primitives'
 import { useSpeakingSource } from './useAudioSource'
 
 export function DialogueStage({ course }: { course: CourseIndex }): ReactElement | null {
@@ -40,8 +43,8 @@ export function DialogueStage({ course }: { course: CourseIndex }): ReactElement
           <SlotImage slotId={slotId} className="size-10 shrink-0 rounded-full border border-[#e2dccd] object-cover" />
         )}
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5b6470]">{role?.name ?? utterance.roleId}</p>
-          <p className="text-sm text-[#2f3a44]">Speaking · listen to the exchange</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#5b6470]"><CourseText>{role?.name ?? utterance.roleId}</CourseText></p>
+          <p className="text-sm text-[#2f3a44]">{t('Speaking · listen to the exchange')}</p>
         </div>
       </div>
     </div>

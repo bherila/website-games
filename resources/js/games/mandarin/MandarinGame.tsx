@@ -3,7 +3,10 @@
  * progress/settings/outbox, routes between screens, and derives the diorama
  * setting + beat. Persists only to the `mandarin.preview.*` partition.
  */
-import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactElement, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import { tRich } from '@/i18n/rich'
+import { t } from '@/i18n/translate'
 
 import type { Bootstrap, PracticeEvent, ProgressProjection, SaveState } from './contracts/mandarin'
 import type { Course } from './domain/courseSchema'
@@ -18,7 +21,8 @@ import type { DioramaBeat } from './scene/sceneConfigs'
 import { type ActiveAssessment, type GameApi, GameContext, type Overlay, type Route } from './ui/GameContext'
 import { GameShell } from './ui/GameShell'
 import { GlossaryOverlay, MapOverlay } from './ui/Overlays'
-import { GameButton, MUTED, Panel, SectionTitle } from './ui/primitives'
+import { CourseText, GameButton, MUTED, Panel, SectionTitle } from './ui/primitives'
+import { loadErrorText } from './ui/renderLoadError'
 import { RuntimeProvider } from './ui/RuntimeContext'
 import { HomeScreen } from './ui/screens/HomeScreen'
 import { LessonScreen } from './ui/screens/LessonScreen'
@@ -109,7 +113,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
         setLoaded({ bootstrap, projection, progress })
         setRoute(progress.onboardingComplete ? { name: 'home' } : { name: 'onboarding' })
       } catch (error) {
-        if (!cancelled) setLoadError(error instanceof Error ? error.message : 'Could not load the course.')
+        if (!cancelled) setLoadError(loadErrorText(error))
       }
     })()
     return () => {
@@ -276,9 +280,9 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#f5efe3] p-4">
         <Panel className="max-w-md">
-          <SectionTitle>Could not start the preview</SectionTitle>
+          <SectionTitle>{t('Could not start the game')}</SectionTitle>
           <p className={`mt-2 text-sm ${MUTED}`}>{loadError}</p>
-          <GameButton variant="primary" className="mt-3" onClick={() => setReloadKey((key) => key + 1)}>Try again</GameButton>
+          <GameButton variant="primary" className="mt-3" onClick={() => setReloadKey((key) => key + 1)}>{t('Try again')}</GameButton>
         </Panel>
       </div>
     )
@@ -286,7 +290,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
   if (!loaded || !progress) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#f5efe3] p-4" role="status" data-testid="loading-screen">
-        <p className="text-sm font-semibold text-[#5b6470]">Loading the course…</p>
+        <p className="text-sm font-semibold text-[#5b6470]">{t('Loading the course…')}</p>
       </div>
     )
   }
@@ -331,19 +335,19 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
   )
 }
 
-function shellTitle(route: Route, api: GameApi): string {
+function shellTitle(route: Route, api: GameApi): ReactNode {
   switch (route.name) {
     case 'teaching':
     case 'lesson': {
       const scene = api.course.sceneForNode(route.nodeId)
-      return `Scene ${scene.order} · ${scene.title}`
+      return tRich('Scene :order · :title', { order: scene.order, title: <CourseText>{scene.title}</CourseText> })
     }
-    case 'review': return route.kind === 'scheduled' ? 'Review' : 'Extra practice'
-    case 'checkpoint': return 'Listening check'
-    case 'settings': return 'Settings'
-    case 'sceneComplete': return 'Scene complete'
-    case 'onboarding': return 'Welcome'
-    default: return 'Mandarin Quest'
+    case 'review': return route.kind === 'scheduled' ? t('Review') : t('Extra practice')
+    case 'checkpoint': return t('Listening check')
+    case 'settings': return t('Settings')
+    case 'sceneComplete': return t('Scene complete')
+    case 'onboarding': return t('Welcome')
+    default: return t('Mandarin Quest')
   }
 }
 

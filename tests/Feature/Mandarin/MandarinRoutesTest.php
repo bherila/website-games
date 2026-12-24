@@ -16,8 +16,8 @@ class MandarinRoutesTest extends TestCase
     public static function expectedRoutes(): array
     {
         return [
-            'games.mandarin' => ['GET', '/mandarin', ['web'], []],
-            'games.mandarin.preview' => ['GET', '/mandarin/preview', ['web'], []],
+            'games.mandarin' => ['GET', '/mandarin', ['web', 'locale'], []],
+            'games.mandarin.preview' => ['GET', '/mandarin/preview', ['web', 'locale'], []],
             'games.mandarin.qa' => ['GET', '/mandarin/qa', ['web', 'auth', 'identity-provider-session'], []],
             'games.mandarin.media' => ['GET', '/media/games/mandarin/{asset}/{hash}.{extension}', ['web'], [
                 'asset' => '[0-9]+',

@@ -4,6 +4,8 @@ import { expect, type Page, test } from '@playwright/test'
 // The accessibility statement promises these pages are checked against WCAG 2.1 AA on every change.
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const SITE_PAGES = ['/', '/login', '/privacy', '/accessibility']
+/** Games with a `lang` folder; docs/localization.md says how to add one. */
+const TRANSLATED_GAMES = ['/2048', '/mandarin']
 const GAME_PAGES = [
   '/2048', '/block-blaster', '/chicks-challenge', '/hover', '/mandarin', '/marble-sort', '/marble-works',
   '/math-horde', '/parking-pickup', '/plate-escape', '/tower-2', '/tower-defense', '/tower-throwback',
@@ -110,6 +112,19 @@ test.describe('interface languages', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     })
   }
+
+  test.describe('in the browser\'s language', () => {
+    test.use({ locale: 'zh-CN', contextOptions: { reducedMotion: 'reduce' } })
+
+    for (const path of TRANSLATED_GAMES) {
+      test(`${path} opens in Chinese`, async ({ page }) => {
+        await page.goto(path)
+        await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+        await expect(page.getByRole('main').getByRole('button', { name: /\p{Script=Han}/u }).first()).toBeVisible()
+        await expectNoViolations(page, `${path} in Chinese`)
+      })
+    }
+  })
 
   test.describe('at 400% zoom', () => {
     test.use({ viewport: { width: 320, height: 640 }, locale: 'fr-FR' })

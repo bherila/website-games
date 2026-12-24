@@ -25,9 +25,9 @@ const ROOT = process.cwd()
 const GAMES = path.join(ROOT, 'resources/js/games')
 const TRANSLATED = LOCALES.filter((locale) => locale !== 'en')
 /** Attributes a player reads or hears. */
-const TEXT_PROPS = new Set(['alt', 'aria-description', 'aria-label', 'aria-roledescription', 'aria-valuetext', 'description', 'label', 'placeholder', 'title'])
+const TEXT_PROPS = new Set(['alt', 'aria-description', 'aria-label', 'aria-roledescription', 'aria-valuetext', 'body', 'description', 'hint', 'label', 'message', 'placeholder', 'title'])
 /** Text that is the same in every language. */
-const UNTRANSLATED = new Set(['2048'])
+const UNTRANSLATED = new Set(['2048', 'MQ'])
 
 type Node = Record<string, unknown> & { type?: string }
 
@@ -41,6 +41,18 @@ function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { recursive: true, encoding: 'utf8' })
     .filter((file) => /\.tsx?$/.test(file) && !file.includes('__tests__'))
     .map((file) => path.join(directory, file))
+}
+
+function isTextProp(name: string): boolean {
+  return TEXT_PROPS.has(name) || name.endsWith('Label')
+}
+
+/** Whether an element says it is English, as test tools and a game's English content do. */
+function isMarkedEnglish(node: Node): boolean {
+  const attributes = (node.opening as Node | undefined)?.attributes as Node[] | undefined
+
+  return node.type === 'JSXElement' && !!attributes?.some((attribute) => attribute.type === 'JSXAttribute'
+    && (attribute.name as Node).value === 'lang' && literalText(attribute.value) === 'en')
 }
 
 function isNode(value: unknown): value is Node {
@@ -78,12 +90,12 @@ function readSourceText(files: readonly string[]): SourceText {
 
         return
       }
-      if (!isNode(node)) return
+      if (!isNode(node) || isMarkedEnglish(node)) return
 
       if (node.type === 'CallExpression') {
         const callee = node.callee as Node
         const argument = (node.arguments as { expression: Node }[])[0]?.expression
-        if (callee.type === 'Identifier' && ['t', 'tn', 'msg'].includes(callee.value as string) && argument) {
+        if (callee.type === 'Identifier' && ['t', 'tn', 'tRich', 'msg'].includes(callee.value as string) && argument) {
           const key = literalText(argument)
           if (argument.type === 'TemplateLiteral') found.raw.push(`${path.relative(ROOT, file)}: use a placeholder, not a template: ${key}`)
           else if (key !== null) found.keys.add(key)
@@ -92,7 +104,7 @@ function readSourceText(files: readonly string[]): SourceText {
         reportRaw(node.value as string)
       } else if (node.type === 'JSXElement' || node.type === 'JSXFragment') {
         (node.children as Node[]).filter((child) => child.type === 'JSXExpressionContainer').forEach(checkShown)
-      } else if (node.type === 'JSXAttribute' && TEXT_PROPS.has((node.name as Node).value as string)) {
+      } else if (node.type === 'JSXAttribute' && isTextProp((node.name as Node).value as string)) {
         checkShown(node.value)
       }
 

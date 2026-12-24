@@ -57,7 +57,7 @@ describe('teaching dialogue stage', () => {
     await act(async () => { click(play) })
     const stage = await screen.findByTestId('dialogue-stage')
     expect(stage.getAttribute('data-utterance-id')).toBe(line.getAttribute('data-utterance-id'))
-    expect(stage.querySelector('[lang]')).toBeNull()
+    expect(stage.querySelector('[lang^="zh"]')).toBeNull()
     expect(stage).toHaveTextContent('Speaking')
     runtime.dispose()
   })

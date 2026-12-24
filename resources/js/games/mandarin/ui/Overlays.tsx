@@ -2,12 +2,14 @@
 import { X } from 'lucide-react'
 import { type ReactElement, useEffect, useRef } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { learnerVisibleVocabulary, nodeStatus } from '../domain/progress'
 import { useGame } from './GameContext'
 import { JourneyMap } from './JourneyMap'
-import { GameButton, MUTED, SectionTitle } from './primitives'
+import { GameButton, MUTED, SectionTitle, WordList } from './primitives'
 import { PromptPlayer } from './PromptPlayer'
 
 function OverlayFrame({ title, children, onClose, testId }: { title: string; children: ReactElement; onClose: () => void; testId: string }): ReactElement {
@@ -32,7 +34,7 @@ function OverlayFrame({ title, children, onClose, testId }: { title: string; chi
       >
         <div className="flex items-center justify-between border-b border-[#e6dfcf] px-4 py-3">
           <SectionTitle>{title}</SectionTitle>
-          <GameButton ref={closeRef} variant="quiet" onClick={onClose} aria-label="Close" className="min-h-11 px-2"><X aria-hidden="true" className="size-5" /></GameButton>
+          <GameButton ref={closeRef} variant="quiet" onClick={onClose} aria-label={t('Close')} className="min-h-11 px-2"><X aria-hidden="true" className="size-5" /></GameButton>
         </div>
         <div className="overflow-y-auto px-4 py-3">{children}</div>
       </div>
@@ -43,7 +45,7 @@ function OverlayFrame({ title, children, onClose, testId }: { title: string; chi
 export function MapOverlay(): ReactElement {
   const game = useGame()
   return (
-    <OverlayFrame title="Journey map" onClose={() => game.setOverlay(null)} testId="map-overlay">
+    <OverlayFrame title={t('Journey map')} onClose={() => game.setOverlay(null)} testId="map-overlay">
       <JourneyMap
         compact
         course={game.course}
@@ -64,9 +66,9 @@ export function GlossaryOverlay(): ReactElement {
   const vocabulary = learnerVisibleVocabulary(progress, course)
   const showPinyin = settings.pinyinAssist === 'always'
   return (
-    <OverlayFrame title="Words so far" onClose={() => game.setOverlay(null)} testId="glossary-overlay">
+    <OverlayFrame title={t('Words so far')} onClose={() => game.setOverlay(null)} testId="glossary-overlay">
       <div className="flex flex-col gap-3">
-        {vocabulary.targetIds.length === 0 && <p className={cn('text-sm', MUTED)}>No words yet. They appear here as each lesson introduces them.</p>}
+        {vocabulary.targetIds.length === 0 && <p className={cn('text-sm', MUTED)}>{t('No words yet. They appear here as each lesson introduces them.')}</p>}
         <ul className="flex flex-col gap-2">
           {vocabulary.targetIds.map((id) => {
             const target = course.targetById.get(id)
@@ -76,16 +78,16 @@ export function GlossaryOverlay(): ReactElement {
                 <div>
                   <p lang="zh-Hans" className="text-xl font-medium">{target.zh}</p>
                   {showPinyin && <p lang="zh-Latn-pinyin" className={cn('text-sm', MUTED)}>{target.pinyin}</p>}
-                  <p className="text-sm">{target.en}</p>
+                  <p lang="en" className="text-sm">{target.en}</p>
                 </div>
-                <PromptPlayer source={{ sourceKind: 'target', sourceId: target.id, variant: 'normal' }} size="md" playLabel="Play" />
+                <PromptPlayer source={{ sourceKind: 'target', sourceId: target.id, variant: 'normal' }} size="md" />
               </li>
             )
           })}
         </ul>
         {vocabulary.supportIds.length > 0 && (
           <p className={cn('text-sm', MUTED)}>
-            Context words: {vocabulary.supportIds.map((id) => course.supportById.get(id)).filter((item) => item !== undefined).map((item) => `${item.zh} · ${item.en}`).join('; ')}
+            {tRich('Context words: :words', { words: <WordList words={vocabulary.supportIds.map((id) => course.supportById.get(id)).filter((item) => item !== undefined)} /> })}
           </p>
         )}
       </div>

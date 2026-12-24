@@ -2,6 +2,7 @@
 import { Check, Lock } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { msg, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { SlotImage } from '../assets/SlotImage'
@@ -17,7 +18,7 @@ interface JourneyMapProps {
   compact?: boolean
 }
 
-const STATUS_LABEL = { locked: 'Locked', available: 'Ready', in_progress: 'In progress', complete: 'Complete' } as const
+const STATUS_LABEL = { locked: msg('Locked'), available: msg('Ready'), in_progress: msg('In progress'), complete: msg('Complete') } as const
 const STATUS_TONE = { locked: 'neutral', available: 'slate', in_progress: 'amber', complete: 'jade' } as const
 
 export function JourneyMap({ course, progress, onOpenNode, compact = false }: JourneyMapProps): ReactElement {
@@ -41,16 +42,16 @@ export function JourneyMap({ course, progress, onOpenNode, compact = false }: Jo
             <div className="space-y-2 p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className={cn('text-xs font-bold uppercase tracking-wide', MUTED)}>Scene {scene.order}</p>
-                  <h3 className="text-base font-bold leading-tight">{scene.title}</h3>
+                  <p className={cn('text-xs font-bold uppercase tracking-wide', MUTED)}>{t('Scene :order', { order: scene.order })}</p>
+                  <h3 lang="en" className="text-base font-bold leading-tight">{scene.title}</h3>
                 </div>
                 <Chip tone={STATUS_TONE[status]}>
                   {status === 'complete' && <Check aria-hidden="true" className="size-3" />}
                   {status === 'locked' && <Lock aria-hidden="true" className="size-3" />}
-                  {STATUS_LABEL[status]}
+                  {t(STATUS_LABEL[status])}
                 </Chip>
               </div>
-              <p className={cn('text-sm', MUTED)}>{scene.objective}</p>
+              <p lang="en" className={cn('text-sm', MUTED)}>{scene.objective}</p>
               <ul className="flex flex-col gap-1">
                 {scene.nodeIds.map((nodeId) => {
                   const node = course.nodeById.get(nodeId)
@@ -71,9 +72,9 @@ export function JourneyMap({ course, progress, onOpenNode, compact = false }: Jo
                         data-node-status={nStatus}
                         aria-current={current ? 'true' : undefined}
                       >
-                        <span>{node?.title ?? nodeId}</span>
+                        <span lang="en">{node?.title ?? nodeId}</span>
                         <span className={cn('text-xs font-normal', MUTED)}>
-                          {nStatus === 'complete' ? 'Done' : nStatus === 'introduced' ? 'Started' : nStatus === 'locked' ? 'Locked' : current ? 'Next up' : 'Open'}
+                          {nStatus === 'complete' ? t('Done') : nStatus === 'introduced' ? t('Started') : nStatus === 'locked' ? t('Locked') : current ? t('Next up') : t('Open')}
                         </span>
                       </button>
                     </li>

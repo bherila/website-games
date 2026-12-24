@@ -37,14 +37,24 @@ const TITLE = msg('Plate Escape')               // marks text defined away from 
 - Never call `t` or `tn` while a module loads: the translations arrive just before the first render.
 - Translate whole sentences. Never join translated pieces, since word order differs.
 - Use `formatNumber` instead of `toLocaleString`, which follows the browser rather than the page.
+- A sentence with an element in it, such as a link: `tRich('Sign in at :link.', { link: <a …/> })`
+  from `@/i18n/rich`.
 - Text a game *teaches* is content, not interface. Don't put it through `t`; give it its own `lang`.
+  The completeness test skips anything inside `lang="en"`, which also suits test-only tools.
+
+## Mandarin Quest
+
+The buttons and instructions follow the language; the course (story, questions, answers and word
+meanings) stays in English. The questions ask what the Chinese means, so a Chinese interface must
+never turn the meanings into Chinese too. Course text is wrapped in `CourseText` or `lang="en"`.
 
 ## Translating a game
 
 1. Put its text through `t`, `tn` or `msg`, including `aria-label`s and text from the engine.
 2. Add `lang/es.json`, `fr.json`, `zh-Hans.json` and `zh-Hant.json`, and pass
    `` (locale) => import(`./lang/${locale}.json`) `` as the last argument of `mountPersistedGame`.
-3. Put the page title in `__()` and add the `locale` middleware to its route.
+3. Put the page title in `__()` and add the `locale` middleware to its route. Add the
+   route to `TRANSLATED_GAMES` in `tests/e2e/site-accessibility.spec.ts`.
 4. Run `pnpm exec jest tests-ts/translations.test.ts`. It lists missing and unused sentences,
    placeholders that don't match, and visible text that skips translation.
 5. Play it in the longest language (French) and in Chinese on a phone-sized screen.

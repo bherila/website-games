@@ -5,6 +5,8 @@
  * a fresh unaided attempt. Components dispatch actions; nothing here touches
  * audio, storage or the network.
  */
+import { t } from '@/i18n/translate'
+
 import type { AudioEvidence, PracticeEvent } from '../contracts/mandarin'
 import type { ChoiceExercise } from './courseSchema'
 import { seededShuffle } from './random'
@@ -99,11 +101,11 @@ export function assistanceLevel(state: AssessmentState): AssistanceLevel {
 
 export function assistanceLabel(level: AssistanceLevel): string {
   switch (level) {
-    case 'unaided': return 'Unaided, first listen'
-    case 'replay': return 'With a replay'
-    case 'slow': return 'With slower audio'
-    case 'text': return 'With text help'
-    case 'unscored': return 'Not scored: no Mandarin audio completed'
+    case 'unaided': return t('Unaided, first listen')
+    case 'replay': return t('With a replay')
+    case 'slow': return t('With slower audio')
+    case 'text': return t('With text help')
+    case 'unscored': return t('Not scored: no Mandarin audio completed')
   }
 }
 

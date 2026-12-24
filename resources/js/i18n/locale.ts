@@ -26,3 +26,17 @@ export function matchLocale(tag: string): Locale | null {
 export function currentLocale(): Locale {
   return typeof document === 'undefined' ? 'en' : matchLocale(document.documentElement.lang) ?? 'en'
 }
+
+/** Each language's own name, for a menu. */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  'zh-Hans': '简体中文',
+  'zh-Hant': '繁體中文',
+}
+
+/** Saves the player's choice and reloads the page in it. The layout script owns the cookie. */
+export function chooseLocale(locale: Locale): void {
+  (window as Window & { bwhLocale?: { choose: (locale: string) => void } }).bwhLocale?.choose(locale)
+}
