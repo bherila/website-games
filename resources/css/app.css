@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/space-grotesk/wght.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+/* The colors shared by the BWH sites (https://github.com/bherila/ui). The layout picks Ocean. */
+@import 'bwh-ui/ui.css';
 @plugin "tailwindcss-animate";
 @plugin "@tailwindcss/typography";
 
@@ -112,8 +114,9 @@
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
+  /* Shared Ocean colors, light and dark. */
+  --color-accent: var(--ui-tint);
+  --color-accent-foreground: var(--ui-tint-fg);
 
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
@@ -124,8 +127,8 @@
   --color-warning: hsl(var(--warning));
   --color-warning-foreground: hsl(var(--warning-foreground));
 
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
+  --color-border: var(--ui-side-line);
+  --color-input: var(--ui-side-line);
   --color-ring: hsl(var(--ring));
 
   --color-card: hsl(var(--card));
@@ -137,12 +140,15 @@
   --color-info: hsl(var(--info));
   --color-info-foreground: hsl(var(--info-foreground));
 
-  --color-table-border: hsl(var(--table-border));
+  --color-table-border: var(--ui-side-line);
 }
 
 /* ----------------------------- */
 /* Light Mode                    */
 /* ----------------------------- */
+
+/* This site's own colors, here and under .dark: bwh-ui leaves the page background, cards and
+   buttons to each site. Borders and accents are the shared ones in @theme above. */
 
 :root {
   --cost-chart-advisory: #2a78d6;
@@ -168,9 +174,6 @@
   --muted: 214 45% 92%;
   --muted-foreground: 218 20% 32%;
 
-  --accent: 197 85% 92%;         /* Soft cyan background */
-  --accent-foreground: 199 95% 24%;
-
   --destructive: 0 65% 45%;      /* Darker Red */
   --destructive-foreground: 0 0% 98%;
 
@@ -183,8 +186,6 @@
   --info: 155 35% 40%;           /* Darker Teal */
   --info-foreground: 0 0% 98%;
 
-  --border: 215 35% 84%;
-  --input: 215 35% 84%;
   --ring: 199 95% 30%;
 
   --card: 0 0% 100%;
@@ -192,8 +193,6 @@
 
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 0%;
-
-  --table-border: 215 35% 84%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -240,9 +239,6 @@
   --muted: 220 40% 14%;
   --muted-foreground: 217 18% 72%;
 
-  --accent: 197 80% 14%;         /* Faint cyan background for active states */
-  --accent-foreground: 192 91% 60%;
-
   --destructive: 0 67% 62%;      /* #e05a5a - Red */
   --destructive-foreground: 0 0% 10%;
 
@@ -255,8 +251,6 @@
   --info: 155 31% 61%;           /* #7eb8a0 - Teal */
   --info-foreground: 0 0% 10%;
 
-  --border: 220 32% 19%;
-  --input: 220 32% 19%;
   --ring: 192 91% 55%;
 
   --card: 222 43% 10%;           /* navy, one step above the background */
@@ -264,8 +258,6 @@
 
   --popover: 222 43% 10%;
   --popover-foreground: 0 0% 100%;
-
-  --table-border: 220 32% 19%;   /* match border for muted card/table chrome */
 }
 
 /* ----------------------------- */
@@ -316,7 +308,7 @@
   tr,
   th,
   td {
-    border-color: hsl(var(--table-border));
+    border-color: var(--ui-side-line);
   }
 }
 
