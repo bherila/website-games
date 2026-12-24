@@ -6,7 +6,7 @@
 <article class="mx-auto max-w-2xl px-4 py-12 text-foreground" aria-labelledby="privacy-title">
     <a href="{{ route('games.index') }}" class="mb-4 inline-flex text-sm font-medium text-muted-foreground hover:text-foreground hover:no-underline">← All games</a>
     <h1 id="privacy-title" class="text-3xl font-bold">Privacy</h1>
-    <p class="mt-1 text-sm text-muted-foreground">Last updated October 25, 2026</p>
+    <p class="mt-1 text-sm text-muted-foreground">Last updated December 24, 2026</p>
 
     <div class="mt-8 flex flex-col gap-8 text-sm leading-relaxed">
         <section aria-labelledby="anonymous">
