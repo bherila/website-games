@@ -1,5 +1,7 @@
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactElement, useRef } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { TOWER_SHORTCUT_BINDINGS } from '../useTowerKeyboardShortcuts'
 import { useDialogFocus } from './dialogFocus'
 
@@ -48,15 +50,15 @@ export function ShortcutHelpOverlay({ onClose }: ShortcutHelpOverlayProps): Reac
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between pb-3">
-          <h2 id="shortcut-help-title" className="text-sm font-bold tracking-widest text-white/80">KEYBOARD SHORTCUTS</h2>
+          <h2 id="shortcut-help-title" className="text-sm font-bold tracking-widest text-white/80">{t('KEYBOARD SHORTCUTS')}</h2>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close shortcuts"
+            aria-label={t('Close shortcuts')}
             className="rounded-md bg-white/10 px-2 py-1 text-xs font-semibold text-white hover:bg-white/20"
           >
-            Esc
+            {t('Esc')}
           </button>
         </div>
         <dl className="space-y-1.5">
@@ -64,21 +66,21 @@ export function ShortcutHelpOverlay({ onClose }: ShortcutHelpOverlayProps): Reac
             <div key={binding.keys} className="flex items-start gap-3" data-testid="shortcut-row">
               <dt className="w-24 shrink-0">
                 <kbd className="rounded bg-black/40 px-1.5 py-0.5 text-[11px] font-semibold text-white/90">
-                  {binding.keys}
+                  {t(binding.keys)}
                 </kbd>
               </dt>
               <dd className="min-w-0 text-[12px]">
-                <span className="font-semibold text-white/90">{binding.label}</span>
-                <span className="block text-white/55">{binding.description}</span>
+                <span className="font-semibold text-white/90">{t(binding.label)}</span>
+                <span className="block text-white/55">{t(binding.description)}</span>
               </dd>
             </div>
           ))}
         </dl>
-        <section aria-label="Playfield controls" className="mt-4 space-y-1 border-t border-white/15 pt-3 text-xs text-white/80">
-          <h3 className="font-bold text-white">With the playfield focused</h3>
-          <p>Pan with the arrow keys or WASD. Hold Shift for larger steps.</p>
-          <p>Use + and − to zoom. Enter inspects the center tile or places the selected tool there.</p>
-          <p>Press Esc to cancel a drag before releasing.</p>
+        <section aria-label={t('Playfield controls')} className="mt-4 space-y-1 border-t border-white/15 pt-3 text-xs text-white/80">
+          <h3 className="font-bold text-white">{t('With the playfield focused')}</h3>
+          <p>{t('Pan with the arrow keys or WASD. Hold Shift for larger steps.')}</p>
+          <p>{t('Use + and − to zoom. Enter inspects the center tile or places the selected tool there.')}</p>
+          <p>{t('Press Esc to cancel a drag before releasing.')}</p>
         </section>
       </section>
     </div>

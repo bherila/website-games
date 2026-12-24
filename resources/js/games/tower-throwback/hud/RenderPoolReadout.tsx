@@ -1,5 +1,8 @@
 import type { ReactElement } from 'react'
 
+import { formatNumber, t } from '@/i18n/translate'
+
+import { oneDecimal } from '../floorLabels'
 import type { DynamicPoolUtilization, PoolUsage } from '../scene/dynamicPools'
 import type { RenderMetrics } from '../scene/sceneController'
 
@@ -13,8 +16,8 @@ function stressed(usage: PoolUsage): boolean {
 }
 
 function poolLine(label: string, usage: PoolUsage): string {
-  const overflow = usage.overflow > 0 ? ` +${usage.overflow.toLocaleString()} clipped` : ''
-  return `${label} ${usage.used.toLocaleString()}/${usage.cap.toLocaleString()}${overflow}`
+  const overflow = usage.overflow > 0 ? ` ${t('+:count clipped', { count: usage.overflow })}` : ''
+  return `${label} ${formatNumber(usage.used)}/${formatNumber(usage.cap)}${overflow}`
 }
 
 export function hasRenderPoolPressure(utilization: DynamicPoolUtilization): boolean {
@@ -34,21 +37,21 @@ export function RenderPoolReadout({ metrics = null, utilization }: RenderPoolRea
 
   return (
     <div className="rounded-lg bg-slate-950/75 px-3 py-2 text-[11px] text-white/70 shadow-lg backdrop-blur-sm" data-testid="render-pool-utilization">
-      <div className="pb-1 text-[10px] font-bold tracking-widest text-white/60">RENDER POOLS</div>
+      <div className="pb-1 text-[10px] font-bold tracking-widest text-white/60">{t('RENDER POOLS')}</div>
       {hasRenderPoolPressure(utilization) && (
         <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 tabular-nums">
-          <span>{poolLine('People', utilization.persons)}</span>
-          <span>{poolLine('Cars', utilization.cars)}</span>
-          <span>{poolLine('Badges', utilization.badges)}</span>
-          <span>{poolLine('Full flags', utilization.fullBadges)}</span>
-          <span>{poolLine('Bars', utilization.bars)}</span>
+          <span>{poolLine(t('People'), utilization.persons)}</span>
+          <span>{poolLine(t('Cars'), utilization.cars)}</span>
+          <span>{poolLine(t('Badges'), utilization.badges)}</span>
+          <span>{poolLine(t('Full flags'), utilization.fullBadges)}</span>
+          <span>{poolLine(t('Bars'), utilization.bars)}</span>
         </div>
       )}
       {metrics && (
         <div className="flex flex-wrap gap-x-3 tabular-nums text-white/55" data-testid="render-cost-metrics">
-          <span>{metrics.drawCalls.toLocaleString()} calls</span>
-          <span>{metrics.triangles.toLocaleString()} tris</span>
-          <span>{metrics.frameMs.toFixed(1)} ms render</span>
+          <span>{t(':count calls', { count: metrics.drawCalls })}</span>
+          <span>{t(':count tris', { count: metrics.triangles })}</span>
+          <span>{t(':time ms render', { time: oneDecimal(metrics.frameMs) })}</span>
         </div>
       )}
     </div>

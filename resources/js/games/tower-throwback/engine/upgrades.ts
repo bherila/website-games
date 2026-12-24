@@ -10,6 +10,8 @@
  * retints the scene.
  */
 
+import { t } from '@/i18n/translate'
+
 import type { EngineEvent, EngineState, PlacementResult, Unit } from '../gameTypes'
 import { itemDef, UPGRADE_PATHS } from './catalog'
 
@@ -24,26 +26,26 @@ function findUnit(state: EngineState, unitId: number): Unit | undefined {
 export function validateUpgrade(state: EngineState, unitId: number, upgradeId: string): PlacementResult {
   const unit = findUnit(state, unitId)
   if (!unit) {
-    return err('No such unit')
+    return err(t('No such unit'))
   }
   const path = UPGRADE_PATHS.find((p) => p.id === upgradeId)
   if (!path) {
-    return err('Unknown upgrade')
+    return err(t('Unknown upgrade'))
   }
   if (!path.appliesTo.includes(unit.kind)) {
-    return err(`${path.label} does not apply to ${itemDef(unit.kind).name}`)
+    return err(t(':upgrade does not apply to :name', { upgrade: t(path.label), name: t(itemDef(unit.kind).name) }))
   }
   if (path.starRequired > state.maxStarReached) {
-    return err(`${path.label} requires ${path.starRequired}★`)
+    return err(t(':name requires :stars★', { name: t(path.label), stars: path.starRequired }))
   }
   if (path.toGrade !== undefined && unit.grade === path.toGrade) {
-    return err('Already upgraded')
+    return err(t('Already upgraded'))
   }
   if (unit.offline) {
-    return err('Repair the unit first')
+    return err(t('Repair the unit first'))
   }
   if (unit.infested) {
-    return err('Clear the infestation first')
+    return err(t('Clear the infestation first'))
   }
   return { ok: true, cost: path.cost }
 }

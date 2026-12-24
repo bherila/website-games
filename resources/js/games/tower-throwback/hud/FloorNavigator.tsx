@@ -1,5 +1,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import { floorLabel } from '../floorLabels'
 import type { EngineState } from '../gameTypes'
 import { FLOOR_MAX, FLOOR_MIN } from '../gameTypes'
@@ -115,21 +117,21 @@ export function FloorNavigator({ className = '', floorRange = DEFAULT_RANGE, inc
 
   return (
     <div className={`flex w-12 flex-col items-center gap-1 rounded-lg border border-white/10 bg-slate-950/80 p-1.5 text-white shadow-lg backdrop-blur-sm ${className}`}>
-      <output className="text-[11px] font-black tabular-nums" aria-label="Current camera floor">
+      <output className="text-[11px] font-black tabular-nums" aria-label={t('Current camera floor')}>
         {floorLabel(currentFloor)}
       </output>
       <span className="text-[9px] font-bold text-white/60" aria-hidden="true">{floorRange.max}</span>
       <div
         role="slider"
         tabIndex={0}
-        aria-label="Tower floor navigator"
+        aria-label={t('Tower floor navigator')}
         aria-orientation="vertical"
         aria-valuemin={floorRange.min}
         aria-valuemax={floorRange.max}
         aria-valuenow={currentFloor}
         aria-valuetext={floorLabel(currentFloor)}
         className="relative h-56 w-7 overflow-hidden rounded bg-white/10 ring-1 ring-inset ring-white/15 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-        title="Jump to floor"
+        title={t('Jump to floor')}
         onClick={handleStripClick}
         onKeyDown={handleStripKeyDown}
       >
@@ -151,7 +153,7 @@ export function FloorNavigator({ className = '', floorRange = DEFAULT_RANGE, inc
               incident.kind === 'bomb' ? 'bg-red-400' : 'bg-orange-400'
             }`}
             style={{ top: `${floorStripPercent(incident.floor, floorRange)}%` }}
-            title={`${incident.kind === 'bomb' ? 'Bomb threat' : 'Fire'} on ${floorLabel(incident.floor)}`}
+            title={t(incident.kind === 'bomb' ? msg('Bomb threat on :floor') : msg('Fire on :floor'), { floor: floorLabel(incident.floor) })}
           />
         ))}
         <span className="absolute inset-x-0 top-1/2 h-px bg-white/20" aria-hidden="true" />

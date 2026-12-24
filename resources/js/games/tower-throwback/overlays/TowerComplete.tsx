@@ -1,6 +1,8 @@
 import currency from 'currency.js'
 import { type ReactElement, useRef } from 'react'
 
+import { formatNumber, t } from '@/i18n/translate'
+
 import type { ItemKind } from '../gameTypes'
 import { useDialogFocus } from './dialogFocus'
 
@@ -34,28 +36,28 @@ export function TowerComplete({ daysElapsed, population, funds, endgameKind, onD
       >
         <div className="text-6xl leading-none">👑</div>
         <div className="mt-2 text-5xl leading-none">🏙️</div>
-        <h1 id="tower-complete-title" className="mt-4 text-4xl font-black tracking-[0.3em] text-amber-300">TOWER</h1>
+        <h1 id="tower-complete-title" className="mt-4 text-4xl font-black tracking-[0.3em] text-amber-300">{t('TOWER')}</h1>
         <p className="mt-2 text-sm text-white/70">
           {endgameKind === 'observationDeck'
-            ? 'The Observation Deck opens above the gorge — Niagara has earned the highest honor.'
-            : 'The cathedral bells ring out — your skyscraper has earned the highest honor.'}
+            ? t('The Observation Deck opens above the gorge — Niagara has earned the highest honor.')
+            : t('The cathedral bells ring out — your skyscraper has earned the highest honor.')}
         </p>
 
         <dl className="mt-5 grid grid-cols-3 gap-2 text-sm">
           <div className="rounded-lg bg-white/5 p-2">
-            <dt className="text-[10px] tracking-widest text-white/50">DAYS</dt>
+            <dt className="text-[10px] tracking-widest text-white/50">{t('DAYS')}</dt>
             <dd className="font-bold tabular-nums" data-testid="stat-days">
-              {daysElapsed.toLocaleString()}
+              {formatNumber(daysElapsed)}
             </dd>
           </div>
           <div className="rounded-lg bg-white/5 p-2">
-            <dt className="text-[10px] tracking-widest text-white/50">POPULATION</dt>
+            <dt className="text-[10px] tracking-widest text-white/50">{t('POPULATION')}</dt>
             <dd className="font-bold tabular-nums" data-testid="stat-population">
-              {population.toLocaleString()}
+              {formatNumber(population)}
             </dd>
           </div>
           <div className="rounded-lg bg-white/5 p-2">
-            <dt className="text-[10px] tracking-widest text-white/50">FUNDS</dt>
+            <dt className="text-[10px] tracking-widest text-white/50">{t('FUNDS')}</dt>
             <dd className="font-bold tabular-nums" data-testid="stat-funds">
               {currency(funds, { precision: 0 }).format()}
             </dd>
@@ -69,7 +71,7 @@ export function TowerComplete({ daysElapsed, population, funds, endgameKind, onD
           onClick={onDismiss}
           className="mt-6 w-full rounded-lg bg-amber-500/85 px-4 py-2 font-bold text-slate-950 hover:bg-amber-400"
         >
-          Keep building
+          {t('Keep building')}
         </button>
       </section>
     </div>

@@ -5,7 +5,8 @@ import { loadMessages, type MessageLoader, t } from '@/i18n/translate'
 
 import { type GameDataDefinition, initializeGameDataPersistence } from './gameDataPersistence'
 
-const loadSharedMessages: MessageLoader = (locale) => import(`./lang/${locale}.json`)
+/** The text shared by every game; `mountPersistedGame` loads it, a game that mounts itself has to. */
+export const loadSharedMessages: MessageLoader = (locale) => import(`./lang/${locale}.json`)
 
 export function mountPersistedGame(
   mountId: string,

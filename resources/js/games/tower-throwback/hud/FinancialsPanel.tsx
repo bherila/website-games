@@ -1,6 +1,8 @@
 import currency from 'currency.js'
 import { type ReactElement, useId, useState } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import type { DayLedger, LedgerLine, Loan } from '../gameTypes'
 import { TUNING } from '../gameTypes'
 
@@ -11,26 +13,26 @@ interface FinancialsPanelProps {
 }
 
 const LINE_LABELS: Record<LedgerLine, string> = {
-  'rent.office': 'Office rent',
-  'rent.residential': 'Residential rent',
-  'sales.commerce': 'Commerce sales',
-  'sales.amenity': 'Amenity sales',
-  'sales.medical': 'Medical',
-  'hotel.nights': 'Hotel nights',
-  'events.income': 'Events',
-  'maint.transit': 'Transit upkeep',
-  'maint.commerce': 'Commerce upkeep',
-  'maint.hotel': 'Hotel upkeep',
-  'maint.services': 'Services upkeep',
-  'maint.structure': 'Structure upkeep',
-  construction: 'Construction',
-  'demolition.refund': 'Demolition refunds',
-  repairs: 'Repairs',
-  'loan.principal': 'Loan principal',
-  'loan.repayment': 'Loan repayment',
-  'bonus.star': 'Star bonus',
-  'bonus.vip': 'VIP bonus',
-  'incident.cost': 'Incidents',
+  'rent.office': msg('Office rent'),
+  'rent.residential': msg('Residential rent'),
+  'sales.commerce': msg('Commerce sales'),
+  'sales.amenity': msg('Amenity sales'),
+  'sales.medical': msg('Medical'),
+  'hotel.nights': msg('Hotel nights'),
+  'events.income': msg('Events'),
+  'maint.transit': msg('Transit upkeep'),
+  'maint.commerce': msg('Commerce upkeep'),
+  'maint.hotel': msg('Hotel upkeep'),
+  'maint.services': msg('Services upkeep'),
+  'maint.structure': msg('Structure upkeep'),
+  construction: msg('Construction'),
+  'demolition.refund': msg('Demolition refunds'),
+  repairs: msg('Repairs'),
+  'loan.principal': msg('Loan principal'),
+  'loan.repayment': msg('Loan repayment'),
+  'bonus.star': msg('Star bonus'),
+  'bonus.vip': msg('VIP bonus'),
+  'incident.cost': msg('Incidents'),
 }
 
 const INCOME_LINES: LedgerLine[] = [
@@ -89,19 +91,19 @@ function TrendStrip({ days }: { days: DayLedger[] }): ReactElement {
   return (
     <div className="mb-3 border-b border-white/15 pb-2">
       <div className="flex items-baseline justify-between pb-1">
-        <span className="text-[10px] font-bold tracking-widest text-white/50">NET / DAY · {nets.length}D</span>
-        <span className="text-[10px] tabular-nums text-white/60">peak ±{money(maxAbs)}</span>
+        <span className="text-[10px] font-bold tracking-widest text-white/50">{t('NET / DAY · :days D', { days: nets.length })}</span>
+        <span className="text-[10px] tabular-nums text-white/60">{t('peak ±:amount', { amount: money(maxAbs) })}</span>
       </div>
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}
         preserveAspectRatio="none"
         className="h-11 w-full"
         role="img"
-        aria-label={`Net income per day over the last ${nets.length} days`}
+        aria-label={t('Net income per day over the last :count days', { count: nets.length })}
         aria-describedby={descriptionId}
         data-testid="financials-trend"
       >
-        <desc id={descriptionId}>{nets.map(({ day, net }) => `Day ${day} ${money(net)}`).join(', ')}</desc>
+        <desc id={descriptionId}>{nets.map(({ day, net }) => t('Day :day :amount', { day, amount: money(net) })).join(', ')}</desc>
         <line x1={0} y1={mid} x2={viewW} y2={mid} stroke="currentColor" strokeWidth={0.4} className="text-white/25" />
         {nets.map((point, i) => {
           const magnitude = (Math.abs(point.net) / Math.max(1, maxAbs)) * (mid - 1)
@@ -151,7 +153,7 @@ export function FinancialsPanel({ ledgerHistory, ledgerToday, loans }: Financial
         </tr>
         {rows.map((line) => (
           <tr key={line} data-testid={`row-${line}`}>
-            <td className="pr-2 text-white/70">{LINE_LABELS[line]}</td>
+            <td className="pr-2 text-white/70">{t(LINE_LABELS[line])}</td>
             {days.map((day) => (
               <td key={day.day} className="px-1 text-right tabular-nums">
                 {(day.lines[line] ?? 0) === 0 ? '·' : money(day.lines[line] ?? 0)}
@@ -181,29 +183,29 @@ export function FinancialsPanel({ ledgerHistory, ledgerToday, loans }: Financial
       <TrendStrip days={trendDays} />
 
       <div className="flex items-center justify-between pb-1">
-        <span className="text-[10px] font-bold tracking-widest text-white/50">DAILY LEDGER</span>
-        <div className="flex gap-1" role="group" aria-label="Ledger table span">
-          {spanButton(DAYS_SHOWN, '7d')}
-          {spanButton(DAYS_SHOWN_FULL, '30d')}
+        <span className="text-[10px] font-bold tracking-widest text-white/50">{t('DAILY LEDGER')}</span>
+        <div className="flex gap-1" role="group" aria-label={t('Ledger table span')}>
+          {spanButton(DAYS_SHOWN, t(':days d', { days: DAYS_SHOWN }))}
+          {spanButton(DAYS_SHOWN_FULL, t(':days d', { days: DAYS_SHOWN_FULL }))}
         </div>
       </div>
 
       <table className="w-full">
         <thead>
           <tr className="text-white/50">
-            <th className="pr-2 text-left font-normal">Line</th>
+            <th className="pr-2 text-left font-normal">{t('Line')}</th>
             {days.map((day, i) => (
               <th key={day.day} className="px-1 text-right font-normal tabular-nums">
-                {i === days.length - 1 ? 'Today' : `D${day.day}`}
+                {i === days.length - 1 ? t('Today') : t('D:day', { day: day.day })}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {section('INCOME', incomeRows, 'text-emerald-300/80')}
-          {section('EXPENSES', expenseRows, 'text-red-300/80')}
+          {section(t('INCOME'), incomeRows, 'text-emerald-300/80')}
+          {section(t('EXPENSES'), expenseRows, 'text-red-300/80')}
           <tr className="border-t border-white/20 font-bold" data-testid="totals-row">
-            <td className="pr-2 pt-1">Net</td>
+            <td className="pr-2 pt-1">{t('Net')}</td>
             {days.map((day) => {
               const net = netOf(day)
               return (
@@ -218,13 +220,15 @@ export function FinancialsPanel({ ledgerHistory, ledgerToday, loans }: Financial
 
       {loans.length > 0 && (
         <div className="mt-3 border-t border-white/20 pt-2">
-          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">ACTIVE LOANS</div>
+          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('ACTIVE LOANS')}</div>
           {loans.map((loan) => (
             <div key={loan.id} className="flex justify-between tabular-nums" data-testid={`loan-${loan.id}`}>
-              <span className="text-white/70">Loan #{loan.id}</span>
+              <span className="text-white/70">{t('Loan #:id', { id: String(loan.id) })}</span>
               <span>
-                {money(loan.outstanding)} outstanding · {money(Math.round(loan.outstanding * TUNING.economy.loanDailyRepayRate))}
-                /day
+                {t(':amount outstanding · :payment/day', {
+                  amount: money(loan.outstanding),
+                  payment: money(Math.round(loan.outstanding * TUNING.economy.loanDailyRepayRate)),
+                })}
               </span>
             </div>
           ))}

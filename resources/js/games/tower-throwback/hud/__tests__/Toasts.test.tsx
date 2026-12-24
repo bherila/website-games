@@ -18,7 +18,7 @@ describe('toastsFromEvents', () => {
     const toasts = toastsFromEvents(events, CLOCK)
 
     expect(toasts).toHaveLength(4)
-    expect(toasts[0]).toMatchObject({ type: 'starUp', unlocked: ['officeM', 'escalator'] })
+    expect(toasts[0]).toMatchObject({ type: 'starUp', unlocked: ['Office (M)', 'Escalator'] })
     expect(toasts[0]?.title).toContain('2-star')
     expect(toasts[0]?.body).toContain('$200,000')
     expect(toasts[1]?.type).toBe('vip')

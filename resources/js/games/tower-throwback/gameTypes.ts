@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 /**
  * Tower Throwback — the shared contract.
  *
@@ -20,10 +22,10 @@ export const SANDBOX_SLOT_IDS = ['autosave', 'slot-a', 'slot-b', 'slot-c'] as co
 export type SandboxSlotId = (typeof SANDBOX_SLOT_IDS)[number]
 
 export const SANDBOX_SLOT_LABELS: Record<SandboxSlotId, string> = {
-  autosave: 'Autosave',
-  'slot-a': 'Slot A',
-  'slot-b': 'Slot B',
-  'slot-c': 'Slot C',
+  autosave: msg('Autosave'),
+  'slot-a': msg('Slot A'),
+  'slot-b': msg('Slot B'),
+  'slot-c': msg('Slot C'),
 }
 
 // ── Catalog-card milestones ────────────────────────────────────────────────

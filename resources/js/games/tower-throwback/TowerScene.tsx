@@ -8,6 +8,8 @@
 import currency from 'currency.js'
 import { type ReactElement, useEffect, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import {
   normalizeWheelPx,
   type PinchSnapshot,
@@ -377,7 +379,7 @@ export function TowerScene({
     try {
       controller = createSceneController(canvas)
     } catch (error) {
-      setRendererError(error instanceof Error ? error.message : 'WebGL could not be initialised.')
+      setRendererError(error instanceof Error ? error.message : t('WebGL could not be initialised.'))
       return
     }
     setRendererError(null)
@@ -1007,7 +1009,7 @@ export function TowerScene({
       <canvas
         ref={canvasRef}
         tabIndex={0}
-        aria-label="Tower playfield. Use arrow keys or WASD to pan, plus and minus to zoom, and Enter to inspect or build at the center."
+        aria-label={t('Tower playfield. Use arrow keys or WASD to pan, plus and minus to zoom, and Enter to inspect or build at the center.')}
         className="h-full w-full touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300"
       />
       {rendererError !== null && (
@@ -1023,7 +1025,7 @@ export function TowerScene({
           data-testid="context-recovering"
           role="status"
         >
-          Renderer recovering…
+          {t('Renderer recovering…')}
         </div>
       )}
       {resizeReadout && (
@@ -1037,8 +1039,8 @@ export function TowerScene({
         >
           {resizeReadout.reason ??
             (resizeReadout.cost > resizeReadout.refund
-              ? `${currency(currency(resizeReadout.cost).subtract(resizeReadout.refund).value, { precision: 0 }).format()} cost`
-              : `${currency(currency(resizeReadout.refund).subtract(resizeReadout.cost).value, { precision: 0 }).format()} refund`)}
+              ? t(':amount cost', { amount: currency(currency(resizeReadout.cost).subtract(resizeReadout.refund).value, { precision: 0 }).format() })
+              : t(':amount refund', { amount: currency(currency(resizeReadout.refund).subtract(resizeReadout.cost).value, { precision: 0 }).format() }))}
         </div>
       )}
     </>

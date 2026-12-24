@@ -1,10 +1,12 @@
 import currency from 'currency.js'
 import { type FocusEvent, type ReactElement, useCallback, useEffect, useRef } from 'react'
 
-import { itemDef, UPGRADE_PATHS } from '../engine/catalog'
+import { msg, t, tn } from '@/i18n/translate'
+
+import { ITEM_DEFS, itemDef, SHAFT_DEFS, UPGRADE_PATHS } from '../engine/catalog'
 import { floorLabel } from '../floorLabels'
-import type { EngineEvent, GameClock, VacancyReason, VipTarget } from '../gameTypes'
-import { vipFlavorFor, vipReportLine, vipVisitIdForTarget } from '../vipFlavor'
+import type { EngineEvent, GameClock, ItemKind, ShaftKind, VacancyReason, VipTarget } from '../gameTypes'
+import { vipFlavorFor, vipReportLine, vipReportText, vipVisitIdForTarget } from '../vipFlavor'
 
 export type ToastType = 'starUp' | 'vip' | 'warning' | 'info'
 
@@ -20,28 +22,36 @@ export interface ToastItem {
 
 const AUTO_DISMISS_MS = 5000
 
+function toolName(kind: ItemKind | ShaftKind): string {
+  return t(Object.hasOwn(ITEM_DEFS, kind) ? ITEM_DEFS[kind as ItemKind].name : SHAFT_DEFS[kind as ShaftKind].name)
+}
+
 function vipVisitId(target: VipTarget): string {
   return vipVisitIdForTarget(target)
 }
 
 const VACANCY_REASON_LABEL: Record<VacancyReason, string> = {
-  elevatorCrowded: 'Elevator congestion',
-  tooNoisy: 'Too noisy',
-  noRestroom: 'No nearby restroom',
-  rentTooHigh: 'Rent too high',
-  noRoute: 'No route to the lobby',
-  hotelDirty: 'Room left dirty',
-  noReception: 'No hotel reception',
-  lowEval: 'Poor conditions',
-  incidentDamage: 'Incident damage',
+  elevatorCrowded: msg('Elevator congestion'),
+  tooNoisy: msg('Too noisy'),
+  noRestroom: msg('No nearby restroom'),
+  rentTooHigh: msg('Rent too high'),
+  noRoute: msg('No route to the lobby'),
+  hotelDirty: msg('Room left dirty'),
+  noReception: msg('No hotel reception'),
+  lowEval: msg('Poor conditions'),
+  incidentDamage: msg('Incident damage'),
 }
 
 type VacancyEvent = Extract<EngineEvent, { type: 'unitVacated' }>
 
 function vacancyToast(event: VacancyEvent, allVacancies: readonly VacancyEvent[], id: string): ToastItem {
-  const firstContext = `${itemDef(event.unitKind).name} on ${floorLabel(event.floor)} — ${VACANCY_REASON_LABEL[event.reason]}`
+  const firstContext = t(':name on :floor — :reason', {
+    name: t(itemDef(event.unitKind).name),
+    floor: floorLabel(event.floor),
+    reason: t(VACANCY_REASON_LABEL[event.reason]),
+  })
   if (allVacancies.length === 1) {
-    return { id, type: 'warning', title: 'Tenant moved out', body: firstContext }
+    return { id, type: 'warning', title: t('Tenant moved out'), body: firstContext }
   }
 
   const reasonCounts = new Map<VacancyReason, number>()
@@ -49,14 +59,14 @@ function vacancyToast(event: VacancyEvent, allVacancies: readonly VacancyEvent[]
     reasonCounts.set(vacancy.reason, (reasonCounts.get(vacancy.reason) ?? 0) + 1)
   }
   const reasonSummary = [...reasonCounts]
-    .map(([reason, count]) => `${VACANCY_REASON_LABEL[reason]} ×${count}`)
+    .map(([reason, count]) => `${t(VACANCY_REASON_LABEL[reason])} ×${count}`)
     .join(' · ')
   return {
     id,
     type: 'warning',
-    title: `${allVacancies.length.toLocaleString()} tenants moved out`,
-    body: `${firstContext}; +${(allVacancies.length - 1).toLocaleString()} more`,
-    details: [`First loss: ${firstContext} (unit #${event.unitId})`, `Reasons: ${reasonSummary}`],
+    title: t(':count tenants moved out', { count: allVacancies.length }),
+    body: t(':first; +:count more', { first: firstContext, count: allVacancies.length - 1 }),
+    details: [t('First loss: :first (unit #:id)', { first: firstContext, id: String(event.unitId) }), t('Reasons: :reasons', { reasons: reasonSummary })],
   }
 }
 
@@ -81,22 +91,22 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'starUp'),
           type: 'starUp',
-          title: `${'★'.repeat(event.star)} ${event.star}-star tower!`,
-          body: `Bonus ${currency(event.bonus, { precision: 0 }).format()}`,
-          unlocked: [...event.unlocked],
+          title: t(':stars :count-star tower!', { stars: '★'.repeat(event.star), count: event.star }),
+          body: t('Bonus :amount', { amount: currency(event.bonus, { precision: 0 }).format() }),
+          unlocked: event.unlocked.map(toolName),
         })
         return
       case 'starLost':
         toasts.push({
           id: id(index, 'starLost'),
           type: 'warning',
-          title: `Star lost — back to ${'★'.repeat(event.star)}`,
-          body: event.report[0],
-          details: event.report.slice(1),
+          title: t('Star lost — back to :stars', { stars: '★'.repeat(event.star) }),
+          body: event.report[0] === undefined ? undefined : vipReportText(event.report[0]),
+          details: event.report.slice(1).map(vipReportText),
         })
         return
       case 'towerAchieved':
-        toasts.push({ id: id(index, 'tower'), type: 'starUp', title: '👑 TOWER status achieved!' })
+        toasts.push({ id: id(index, 'tower'), type: 'starUp', title: t('👑 TOWER status achieved!') })
         return
       case 'vipArrived': {
         const visitId = vipVisitId(event.target)
@@ -104,7 +114,7 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'vipArrived'),
           type: 'vip',
-          title: `${flavor.name} has arrived`,
+          title: t(':name has arrived', { name: flavor.name }),
           body: `${flavor.title} - ${flavor.arrivalLine}`,
         })
         return
@@ -115,10 +125,10 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'vipResult'),
           type: 'vip',
-          title: event.success ? `${flavor.name} approved the visit` : `${flavor.name} left unimpressed`,
+          title: t(event.success ? msg(':name approved the visit') : msg(':name left unimpressed'), { name: flavor.name }),
           body: event.success
-            ? `${flavor.title} - Score ${event.score} - Bonus ${currency(event.bonus, { precision: 0 }).format()}`
-            : vipReportLine(event.target, visitId, event.report[0] ?? 'No report filed'),
+            ? t(':title - Score :score - Bonus :amount', { title: flavor.title, score: event.score, amount: currency(event.bonus, { precision: 0 }).format() })
+            : vipReportLine(event.target, visitId, event.report[0] ?? msg('No report filed')),
           details: event.success
             ? undefined
             : event.report.slice(1).map((line) => vipReportLine(event.target, visitId, line)),
@@ -128,7 +138,7 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
       case 'vipMovedIn': {
         const visitId = vipVisitId(event.target)
         const flavor = vipFlavorFor(event.target, visitId)
-        toasts.push({ id: id(index, 'vipMovedIn'), type: 'vip', title: `${flavor.name} moved in`, body: `${flavor.title} is now a resident.` })
+        toasts.push({ id: id(index, 'vipMovedIn'), type: 'vip', title: t(':name moved in', { name: flavor.name }), body: t(':title is now a resident.', { title: flavor.title }) })
         return
       }
       case 'vipMovedOut': {
@@ -137,18 +147,18 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'vipMovedOut'),
           type: 'vip',
-          title: `${flavor.name} moved out`,
-          body: vipReportLine(event.target, visitId, event.report[0] ?? 'No report filed'),
+          title: t(':name moved out', { name: flavor.name }),
+          body: vipReportLine(event.target, visitId, event.report[0] ?? msg('No report filed')),
           details: event.report.slice(1).map((line) => vipReportLine(event.target, visitId, line)),
         })
         return
       }
       case 'upgraded': {
-        const label = UPGRADE_PATHS.find((path) => path.id === event.upgradeId)?.label ?? 'Upgrade'
+        const label = UPGRADE_PATHS.find((path) => path.id === event.upgradeId)?.label ?? msg('Upgrade')
         toasts.push({
           id: id(index, 'upgraded'),
           type: 'info',
-          title: `${label} complete`,
+          title: t(':name complete', { name: t(label) }),
           body: currency(event.cost, { precision: 0 }).format(),
         })
         return
@@ -157,29 +167,29 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'loanTaken'),
           type: 'info',
-          title: `Loan taken: ${currency(event.amount, { precision: 0 }).format()}`,
+          title: t('Loan taken: :amount', { amount: currency(event.amount, { precision: 0 }).format() }),
         })
         return
       case 'requestFulfilled':
         toasts.push({
           id: id(index, 'request'),
           type: 'info',
-          title: `Tenant request fulfilled · +${currency(event.reward, { precision: 0 }).format()}`,
+          title: t('Tenant request fulfilled · +:amount', { amount: currency(event.reward, { precision: 0 }).format() }),
         })
         return
       case 'incidentStarted':
         toasts.push({
           id: id(index, 'incident'),
           type: 'warning',
-          title: event.kind === 'bombThreat' ? 'Bomb threat!' : event.kind === 'fire' ? 'Fire!' : 'Cockroach infestation!',
-          body: `Floor ${floorLabel(event.floor)}`,
+          title: event.kind === 'bombThreat' ? t('Bomb threat!') : event.kind === 'fire' ? t('Fire!') : t('Cockroach infestation!'),
+          body: t('Floor :floor', { floor: floorLabel(event.floor) }),
         })
         return
       case 'incidentResolved':
         toasts.push({
           id: id(index, 'incidentResolved'),
           type: 'info',
-          title: event.kind === 'bombThreat' ? 'Bomb threat resolved' : event.kind === 'fire' ? 'Fire extinguished' : 'Infestation cleared',
+          title: event.kind === 'bombThreat' ? t('Bomb threat resolved') : event.kind === 'fire' ? t('Fire extinguished') : t('Infestation cleared'),
           body: event.outcome,
         })
         return
@@ -188,8 +198,8 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'explosion'),
           type: 'warning',
-          title: '💥 Explosion!',
-          body: `Floor ${floorLabel(event.floor)} — ${damagedCount} ${damagedCount === 1 ? 'unit' : 'units'} damaged`,
+          title: t('💥 Explosion!'),
+          body: tn('Floor :floor — :count unit damaged|Floor :floor — :count units damaged', damagedCount, { floor: floorLabel(event.floor) }),
         })
         return
       }
@@ -197,12 +207,12 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
         toasts.push({
           id: id(index, 'tenantRequest'),
           type: 'info',
-          title: 'Tenant request',
-          body: event.request.description,
+          title: t('Tenant request'),
+          body: t(event.request.description),
         })
         return
       case 'requestExpired':
-        toasts.push({ id: id(index, 'requestExpired'), type: 'warning', title: 'A tenant request expired' })
+        toasts.push({ id: id(index, 'requestExpired'), type: 'warning', title: t('A tenant request expired') })
         return
       case 'placementRejected': {
         const tally = rejectionsByReason.get(event.reason)
@@ -227,7 +237,7 @@ export function toastsFromEvents(events: EngineEvent[], clock: GameClock, batchI
     toasts.push({
       id: id(tally.firstIndex, 'placementRejected'),
       type: 'warning',
-      title: tally.count > 1 ? `Action rejected ×${tally.count}` : 'Action rejected',
+      title: tally.count > 1 ? t('Action rejected ×:count', { count: tally.count }) : t('Action rejected'),
       body: reason,
     })
   }
@@ -339,12 +349,12 @@ function Toast({ toast, onDismiss, historyOpen }: Omit<ToastsProps, 'toasts'> & 
         <div className={`font-bold ${toast.type === 'starUp' ? 'text-base' : ''}`}>{toast.title}</div>
         {toast.body && <div className="text-[12px] opacity-80">{toast.body}</div>}
         {toast.unlocked && toast.unlocked.length > 0 && (
-          <div className="mt-1 text-[11px] opacity-80">Unlocked: {toast.unlocked.join(', ')}</div>
+          <div className="mt-1 text-[11px] opacity-80">{t('Unlocked: :names', { names: toast.unlocked.join(', ') })}</div>
         )}
       </div>
       <button
         type="button"
-        aria-label={`Dismiss ${toast.title}`}
+        aria-label={t('Dismiss :title', { title: toast.title })}
         onClick={() => onDismiss(toast.id)}
         className="absolute right-2 top-1.5 rounded px-1.5 py-0.5 text-sm font-bold opacity-70 hover:bg-white/10 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
       >

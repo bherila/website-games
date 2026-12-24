@@ -47,7 +47,7 @@ describe('SaveHealthReadout', () => {
   it('shows the last successful save time when healthy', () => {
     render(<SaveHealthReadout health={health({ status: 'saved', lastSavedAt: 0 })} now={90_000} />)
 
-    expect(screen.getByTestId('save-health-time')).toHaveTextContent('1m ago')
+    expect(screen.getByTestId('save-health-time')).toHaveTextContent('1 min ago')
     expect(screen.getByTestId('save-health')).toHaveAttribute('role', 'status')
   })
 })

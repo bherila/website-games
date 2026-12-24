@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', 'Tower Throwback')
+@section('title', __('Tower Throwback'))
 
 @section('content')
   <div id="tower-game-root"></div>

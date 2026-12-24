@@ -8,6 +8,8 @@
  */
 import { type ReactElement, useCallback, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { DestructiveActionConfirmation } from '../overlays/DestructiveActionConfirmation'
 
 interface DemolishControlProps {
@@ -39,9 +41,9 @@ export function DemolishControl({ name, refund, location, onDemolish }: Demolish
   if (armed) {
     return (
       <DestructiveActionConfirmation
-        title={`Demolish ${name}?`}
-        description={`${location} · this cannot be undone. You get back ${refund} of the build cost.`}
-        confirmLabel={`Demolish · refund ${refund}`}
+        title={t('Demolish :name?', { name })}
+        description={t(':location · this cannot be undone. You get back :refund of the build cost.', { location, refund })}
+        confirmLabel={t('Demolish · refund :refund', { refund })}
         onCancel={cancel}
         onConfirm={confirm}
       />
@@ -54,10 +56,10 @@ export function DemolishControl({ name, refund, location, onDemolish }: Demolish
       type="button"
       data-testid="demolish"
       onClick={() => setArmed(true)}
-      aria-label={`Demolish ${name} on ${location}, refund ${refund}`}
+      aria-label={t('Demolish :name on :location, refund :refund', { name, location, refund })}
       className="w-full rounded bg-red-500/25 px-2 py-1 text-[12px] font-bold text-red-200 hover:bg-red-500/40"
     >
-      Demolish · refund {refund}
+      {t('Demolish · refund :refund', { refund })}
     </button>
   )
 }

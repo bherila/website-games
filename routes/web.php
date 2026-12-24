@@ -111,7 +111,7 @@ Route::get('/chicks-challenge', function () {
 
 Route::get('/tower-throwback', function () {
     return view('games.tower-throwback');
-})->name('games.tower-throwback');
+})->middleware('locale')->name('games.tower-throwback');
 
 // Unlisted prototype: not in the catalog, the PWA shell list or the sitemap.
 Route::view('/tower-2', 'games.tower-2')->name('games.tower-2');

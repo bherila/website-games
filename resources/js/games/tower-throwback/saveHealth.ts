@@ -1,3 +1,5 @@
+import { t } from '@/i18n/translate'
+
 /**
  * Save-health policy for the dirty autosave loop.
  *
@@ -75,19 +77,19 @@ export function msUntilAutosave(schedule: AutosaveSchedule, now: number): number
 /** Human-readable "last saved" for the HUD readout. */
 export function describeLastSaved(lastSavedAt: number | null, now: number): string {
   if (lastSavedAt === null) {
-    return 'not yet saved'
+    return t('not yet saved')
   }
   const seconds = Math.max(0, Math.round((now - lastSavedAt) / 1000))
   if (seconds < 10) {
-    return 'just now'
+    return t('just now')
   }
   if (seconds < 60) {
-    return `${seconds}s ago`
+    return t(':count s ago', { count: seconds })
   }
   const minutes = Math.floor(seconds / 60)
   if (minutes < 60) {
-    return `${minutes}m ago`
+    return t(':count min ago', { count: minutes })
   }
 
-  return `${Math.floor(minutes / 60)}h ago`
+  return t(':count h ago', { count: Math.floor(minutes / 60) })
 }

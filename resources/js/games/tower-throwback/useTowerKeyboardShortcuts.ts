@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+import { msg } from '@/i18n/translate'
+
 import type { GameSpeed } from './gameTypes'
 import type { OverlayChoice } from './hud/OverlayToggles'
 
@@ -35,15 +37,15 @@ export interface TowerShortcutBinding {
  * and ShortcutHelpOverlay renders this same table, so the two cannot drift.
  */
 export const TOWER_SHORTCUT_BINDINGS: readonly TowerShortcutBinding[] = [
-  { keys: 'Space', label: 'Pause / resume', description: 'Toggle between paused and the last running speed' },
-  { keys: '1 / 2 / 4 / 8 / 6', label: 'Game speed', description: 'Set speed to 1×, 2×, 4×, 8×, or 16×' },
-  { keys: 'B', label: 'Build mode', description: 'Toggle the build palette' },
-  { keys: 'F', label: 'Financials', description: 'Open or close the financials panel' },
-  { keys: 'O', label: 'Cycle overlay', description: 'Step through noise, congestion, and eval overlays' },
-  { keys: 'R', label: 'Recent events', description: 'Open or close the toast history drawer' },
-  { keys: 'M', label: 'Mute', description: 'Toggle all game audio' },
-  { keys: 'Esc', label: 'Cancel', description: 'Close this help, drop the build tool, or clear the selection' },
-  { keys: '?', label: 'Shortcuts', description: 'Show or hide this shortcut cheat-sheet' },
+  { keys: msg('Space'), label: msg('Pause / resume'), description: msg('Toggle between paused and the last running speed') },
+  { keys: '1 / 2 / 4 / 8 / 6', label: msg('Game speed'), description: msg('Set speed to 1×, 2×, 4×, 8×, or 16×') },
+  { keys: 'B', label: msg('Build mode'), description: msg('Toggle the build palette') },
+  { keys: 'F', label: msg('Financials'), description: msg('Open or close the financials panel') },
+  { keys: 'O', label: msg('Cycle overlay'), description: msg('Step through noise, congestion, and eval overlays') },
+  { keys: 'R', label: msg('Recent events'), description: msg('Open or close the toast history drawer') },
+  { keys: 'M', label: msg('Mute'), description: msg('Toggle all game audio') },
+  { keys: 'Esc', label: msg('Cancel'), description: msg('Close this help, drop the build tool, or clear the selection') },
+  { keys: '?', label: msg('Shortcuts'), description: msg('Show or hide this shortcut cheat-sheet') },
 ]
 
 const OVERLAY_ORDER: readonly OverlayChoice[] = [null, 'noise', 'congestion', 'eval']

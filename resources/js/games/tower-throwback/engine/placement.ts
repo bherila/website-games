@@ -28,6 +28,8 @@
 
 import currency from 'currency.js'
 
+import { t } from '@/i18n/translate'
+
 import type {
   Car,
   EngineCommand,
@@ -106,7 +108,7 @@ function observationDeckFacing(map: MapDefinition, fp: Footprint): Unit['facing'
 
 function validateHorizontalBuildGeometry(map: MapDefinition, cmd: PlaceCommand, fp: Footprint): string | null {
   if (cmd.kind === 'observationDeck' && map.horizontalBuildExclusions && observationDeckFacing(map, fp) === null) {
-    return 'Observation Deck must cantilever toward the Waterfall gap'
+    return t('Observation Deck must cantilever toward the Waterfall gap')
   }
   const exclusion = intersectingBuildExclusion(map, fp.xLo, fp.xHi + 1)
   if (!exclusion) {
@@ -118,7 +120,7 @@ function validateHorizontalBuildGeometry(map: MapDefinition, cmd: PlaceCommand, 
   if (cmd.kind === 'observationDeck' && observationDeckFacing(map, fp) !== null) {
     return null
   }
-  return `${exclusion.label} — use a Skybridge to cross`
+  return t(':obstacle — use a Skybridge to cross', { obstacle: t(exclusion.label) })
 }
 
 function glassColumnAt(state: EngineState, floor: number, x: number): boolean {
@@ -146,39 +148,39 @@ function validateVertical(map: MapDefinition, cmd: PlaceCommand): string | null 
     const floors = endgamePlacementFloors(map)
     return floors.includes(cmd.floor)
       ? null
-      : `${def.name} may only be placed on ${floors.map((floor) => `floor ${floorLabelFor(map, floor)}`).join(' or ')}`
+      : t(':name may only be placed on :floors', { name: t(def.name), floors: floors.map((floor) => t('floor :floor', { floor: floorLabelFor(map, floor) })).join(` ${t('or')} `) })
   }
   if (cmd.kind === 'skylobby') {
     // A distance FROM THE LOBBY, not an absolute floor — "five floors out"
     // survives the build axis flipping.
     if (!meetsMinimumDepth(map, cmd.floor, TUNING.grid.skylobbyMinFloor)) {
-      return `Skylobby must be on floor ${TUNING.grid.skylobbyMinFloor} or higher`
+      return t('Skylobby must be on floor :floor or higher', { floor: TUNING.grid.skylobbyMinFloor })
     }
     return null
   }
   switch (def.vertical) {
     case 'groundOnly':
-      return isAnchorFloor(map, cmd.floor) ? null : `${def.name} may only be placed on the lobby floor`
+      return isAnchorFloor(map, cmd.floor) ? null : t(':name may only be placed on the lobby floor', { name: t(def.name) })
     case 'undergroundOnly':
       // Geometric, not economic: parking and recycling belong below the lobby
       // whether or not that counts as excavation on this map.
-      return isBelowAnchor(map, cmd.floor) ? null : `${def.name} may only be placed underground`
+      return isBelowAnchor(map, cmd.floor) ? null : t(':name may only be placed underground', { name: t(def.name) })
     case 'b10Only':
-      return cmd.floor === excavationExtreme(map) ? null : `${def.name} may only be placed on floor ${floorLabelFor(map, excavationExtreme(map))}`
+      return cmd.floor === excavationExtreme(map) ? null : t(':name may only be placed on :floors', { name: t(def.name), floors: t('floor :floor', { floor: floorLabelFor(map, excavationExtreme(map)) }) })
     case 'terminalFloor':
-      return cmd.floor === terminalFloor(map) ? null : `${def.name} may only be placed on floor ${floorLabelFor(map, terminalFloor(map))}`
+      return cmd.floor === terminalFloor(map) ? null : t(':name may only be placed on :floors', { name: t(def.name), floors: t('floor :floor', { floor: floorLabelFor(map, terminalFloor(map)) }) })
     case 'undergroundAllowed':
     case 'anyFloor':
       return null
     default:
-      return isOnBuildSide(map, cmd.floor) ? null : `${def.name} may only be placed above ground`
+      return isOnBuildSide(map, cmd.floor) ? null : t(':name may only be placed above ground', { name: t(def.name) })
   }
 }
 
 function validateSupport(map: MapDefinition, state: EngineState, cmd: PlaceCommand, fp: Footprint): string | null {
   if (cmd.kind === 'skybridge') {
     if (!slabAt(state, cmd.floor, fp.xLo - 1) || !slabAt(state, cmd.floor, fp.xHi + 1)) {
-      return 'Skybridge must connect a structure at each end'
+      return t('Skybridge must connect a structure at each end')
     }
     return null
   }
@@ -198,8 +200,8 @@ function validateSupport(map: MapDefinition, state: EngineState, cmd: PlaceComma
         // "Below"/"above" describe where the support SITS, which is always the
         // side nearer the anchor.
         return supportFloor < cmd.floor
-          ? 'Needs a floor directly below for support'
-          : 'Needs a floor directly above for support'
+          ? t('Needs a floor directly below for support')
+          : t('Needs a floor directly above for support')
       }
     }
     return null
@@ -217,19 +219,19 @@ function validateSupport(map: MapDefinition, state: EngineState, cmd: PlaceComma
         // Direction-neutral: the supported span is the LAST N tiles for a
         // left-facing deck and the first N for a right-facing one.
         return cantileverTiles > 0
-          ? `${def.name} needs floor beneath its ${fp.width - cantileverTiles} anchored tiles`
-          : 'Needs a floor beneath every tile'
+          ? t(':name needs floor beneath its :tiles anchored tiles', { name: t(def.name), tiles: fp.width - cantileverTiles })
+          : t('Needs a floor beneath every tile')
       }
       const owner = slabOwnerAt(state, floor, x)
       if (!connector && owner !== null && owner.kind !== 'slab') {
-        return 'Can only be built on plain floor space'
+        return t('Can only be built on plain floor space')
       }
     }
     const cantileverXLo = facing === 'left' ? fp.xLo : supportXHi + 1
     const cantileverXHi = facing === 'left' ? supportXLo - 1 : fp.xHi
     for (let x = cantileverXLo; x <= cantileverXHi; x++) {
       if (slabAt(state, floor, x)) {
-        return `${def.name}'s ${cantileverTiles} cantilevered tiles must extend beyond the building edge`
+        return t(":name's :tiles cantilevered tiles must extend beyond the building edge", { name: t(def.name), tiles: cantileverTiles })
       }
     }
   }
@@ -244,20 +246,20 @@ function validateOverlap(state: EngineState, cmd: PlaceCommand, fp: Footprint): 
   for (const { floor, x } of cells) {
     if (slabFamily) {
       if (slabAt(state, floor, x)) {
-        return 'Overlaps an existing floor'
+        return t('Overlaps an existing floor')
       }
       if (unitIdAt(state, floor, x) !== 0) {
-        return 'Overlaps an existing unit'
+        return t('Overlaps an existing unit')
       }
       if (glassColumnAt(state, floor, x)) {
-        return 'Blocked by a glass elevator column'
+        return t('Blocked by a glass elevator column')
       }
     } else {
       if (unitIdAt(state, floor, x) !== 0) {
-        return 'Overlaps an existing unit'
+        return t('Overlaps an existing unit')
       }
       if (shaftIdAt(state, floor, x) !== 0) {
-        return 'Overlaps an elevator shaft'
+        return t('Overlaps an elevator shaft')
       }
     }
   }
@@ -271,19 +273,19 @@ function validateItemPlacement(state: EngineState, cmd: PlaceCommand): Placement
 
   if (!isItemAvailable(cmd.kind, state.maxStarReached, map)) {
     if (map.disallowedItems.includes(cmd.kind)) {
-      return err(`${def.name} is not available on this map`)
+      return err(t(':name is not available on this map', { name: t(def.name) }))
     }
-    return err(`${def.name} requires ${def.starRequired}★`)
+    return err(t(':name requires :stars★', { name: t(def.name), stars: def.starRequired }))
   }
 
   if (cmd.x < 0 || fp.xHi >= GRID_WIDTH) {
-    return err('Out of bounds')
+    return err(t('Out of bounds'))
   }
   if (fp.floorLo < map.floorRange.min) {
-    return err('Out of bounds')
+    return err(t('Out of bounds'))
   }
   if (fp.floorHi > map.floorRange.max && !def.allowsFloorRangeOverhang) {
-    return err('Out of bounds')
+    return err(t('Out of bounds'))
   }
 
   const horizontalReason = validateHorizontalBuildGeometry(map, cmd, fp)
@@ -297,22 +299,22 @@ function validateItemPlacement(state: EngineState, cmd: PlaceCommand): Placement
   }
 
   if (cmd.kind === 'skylobby' && fp.width < TUNING.grid.skylobbyMinWidth) {
-    return err(`Skylobby must be at least ${TUNING.grid.skylobbyMinWidth} tiles wide`)
+    return err(t('Skylobby must be at least :tiles tiles wide', { tiles: TUNING.grid.skylobbyMinWidth }))
   }
 
   if (isExcavated(map, fp.floorLo) && !map.undergroundAllowed) {
-    return err('Underground building is not available on this map')
+    return err(t('Underground building is not available on this map'))
   }
   if (isExcavated(map, fp.floorLo) && state.maxStarReached < TUNING.stars.undergroundStar) {
-    return err(`Underground building unlocks at ${TUNING.stars.undergroundStar}★`)
+    return err(t('Underground building unlocks at :stars★', { stars: TUNING.stars.undergroundStar }))
   }
 
   if (cmd.kind === map.endgameItem) {
     if (state.star < 5 || state.maxStarReached < 5) {
-      return err(`${def.name} requires a full 5★ rating`)
+      return err(t(':name requires a full 5★ rating', { name: t(def.name) }))
     }
     if (state.units.some((u) => u.kind === map.endgameItem)) {
-      return err(`Only one ${def.name.toLowerCase()} may be built`)
+      return err(t('Only one :name may be built', { name: t(def.name).toLowerCase() }))
     }
   }
 
@@ -328,7 +330,7 @@ function validateItemPlacement(state: EngineState, cmd: PlaceCommand): Placement
     && isSlabFamily(cmd.kind)
     && isBeyond(map, fp.floorLo, endgameStructure.floor)
   ) {
-    return err(`Building above the ${itemDef(endgameStructure.kind).name.toLowerCase()} is locked`)
+    return err(t('Building above the :name is locked', { name: t(itemDef(endgameStructure.kind).name).toLowerCase() }))
   }
 
   const supportReason = validateSupport(map, state, cmd, fp)
@@ -432,7 +434,7 @@ function validateAddedFloorLandings(state: EngineState, cmd: PlaceCommand, fp: F
     // Refresh preserves existing physical stops, including those in an older
     // save; validate the same union it will apply rather than just new stops.
     const stops = new Set([...shaft.stops, ...required])
-    if (def.maxStops !== undefined && stops.size > def.maxStops) return `${def.name} can serve at most ${def.maxStops} stops`
+    if (def.maxStops !== undefined && stops.size > def.maxStops) return t(':name can serve at most :stops stops', { name: t(def.name), stops: def.maxStops })
   }
   return null
 }
@@ -443,55 +445,55 @@ function validateShaftPlacement(state: EngineState, cmd: PlaceShaftCommand, igno
 
   if (!isShaftAvailable(cmd.kind, state.maxStarReached, map)) {
     if (map.disallowedItems.includes(cmd.kind)) {
-      return err(`${def.name} is not available on this map`)
+      return err(t(':name is not available on this map', { name: t(def.name) }))
     }
-    return err(`${def.name} is not available yet`)
+    return err(t(':name is not available yet', { name: t(def.name) }))
   }
 
   if (cmd.x < 0 || cmd.x + def.width > GRID_WIDTH) {
-    return err('Out of bounds')
+    return err(t('Out of bounds'))
   }
   if (cmd.bottomFloor < map.floorRange.min || cmd.topFloor > map.floorRange.max) {
-    return err('Out of bounds')
+    return err(t('Out of bounds'))
   }
   const exclusion = intersectingBuildExclusion(map, cmd.x, cmd.x + def.width)
   if (exclusion) {
-    return err(`${exclusion.label} — use a Skybridge to cross`)
+    return err(t(':obstacle — use a Skybridge to cross', { obstacle: t(exclusion.label) }))
   }
   if (cmd.bottomFloor >= cmd.topFloor) {
-    return err('Shaft must span at least two floors')
+    return err(t('Shaft must span at least two floors'))
   }
   if (isExcavated(map, cmd.bottomFloor) && !map.undergroundAllowed) {
-    return err('Underground building is not available on this map')
+    return err(t('Underground building is not available on this map'))
   }
   if (isExcavated(map, cmd.bottomFloor) && state.maxStarReached < TUNING.stars.undergroundStar) {
-    return err(`Underground building unlocks at ${TUNING.stars.undergroundStar}★`)
+    return err(t('Underground building unlocks at :stars★', { stars: TUNING.stars.undergroundStar }))
   }
 
   const span = cmd.topFloor - cmd.bottomFloor
   if (def.maxReachFloors !== undefined && span > def.maxReachFloors) {
-    return err(`${def.name} can span at most ${def.maxReachFloors} floors`)
+    return err(t(':name can span at most :floors floors', { name: t(def.name), floors: def.maxReachFloors }))
   }
 
   for (let floor = cmd.bottomFloor; floor <= cmd.topFloor; floor++) {
     for (let x = cmd.x; x < cmd.x + def.width; x++) {
       const crossedKind = unitKindAt(state, floor, x)
       if (crossedKind !== null && !isSlabFamily(crossedKind)) {
-        return err('Shaft would run through a unit')
+        return err(t('Shaft would run through a unit'))
       }
       const overlappingShaftId = shaftIdAt(state, floor, x) - 1
       if (overlappingShaftId >= 0 && overlappingShaftId !== ignoreShaftId) {
-        return err('Overlaps an existing shaft')
+        return err(t('Overlaps an existing shaft'))
       }
     }
   }
 
   const stops = computeShaftStops(state, cmd)
   if (stops.length === 0) {
-    return err('Shaft needs at least one landing')
+    return err(t('Shaft needs at least one landing'))
   }
   if (def.maxStops !== undefined && stops.length > def.maxStops) {
-    return err(`${def.name} can serve at most ${def.maxStops} stops`)
+    return err(t(':name can serve at most :stops stops', { name: t(def.name), stops: def.maxStops }))
   }
 
   return ok(shaftCost(cmd))
@@ -504,7 +506,7 @@ export type ShaftResizeResult =
 export function validateShaftResize(state: EngineState, cmd: ResizeShaftCommand): ShaftResizeResult {
   const shaft = state.shafts.find((candidate) => candidate.id === cmd.shaftId)
   if (!shaft) {
-    return { ok: false, reason: 'No such shaft' }
+    return { ok: false, reason: t('No such shaft') }
   }
   const placementCommand: PlaceShaftCommand = {
     type: 'placeShaft',
@@ -523,7 +525,7 @@ export function validateShaftResize(state: EngineState, cmd: ResizeShaftCommand)
   // player's choices for landings it keeps are preserved as they were.
   const enabledStops = stops.filter((floor) => shaft.enabledStops.includes(floor) || !shaft.stops.includes(floor))
   if (enabledStops.length === 0) {
-    return { ok: false, reason: 'A resized elevator must keep at least one enabled stop' }
+    return { ok: false, reason: t('A resized elevator must keep at least one enabled stop') }
   }
 
   let addedFloors = 0
@@ -751,22 +753,22 @@ export function validateDemolish(state: EngineState, cmd: DemolishCommand): Plac
   if (cmd.type === 'demolishUnit') {
     const unit = state.units.find((u) => u.id === cmd.unitId)
     if (!unit) {
-      return err('No such unit')
+      return err(t('No such unit'))
     }
     if (isSlabFamily(unit.kind) && unitRestsOnSlab(state, unit)) {
-      return err('Cannot demolish a floor while a unit rests on it')
+      return err(t('Cannot demolish a floor while a unit rests on it'))
     }
     if (isSlabFamily(unit.kind) && slabHasDependents(state, unit)) {
-      return err('Cannot demolish a floor that supports another')
+      return err(t('Cannot demolish a floor that supports another'))
     }
     if (isSlabFamily(unit.kind) && slabSupportsLanding(state, unit)) {
-      return err('Shorten the elevator first')
+      return err(t('Shorten the elevator first'))
     }
     return ok(refundOf(unitBuildCost(state, unit.kind, unit.floor, unit.width)))
   }
   const shaft = state.shafts.find((s) => s.id === cmd.shaftId)
   if (!shaft) {
-    return err('No such shaft')
+    return err(t('No such shaft'))
   }
   return ok(refundOf(shaftSpanCost(shaft.kind, shaft.bottomFloor, shaft.topFloor)))
 }

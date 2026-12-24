@@ -9,6 +9,8 @@
  */
 import { type ReactElement, useRef } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { useDialogFocus } from './dialogFocus'
 
 interface RendererUnavailableProps {
@@ -39,12 +41,11 @@ export function RendererUnavailable({ detail, onRetry, onExit }: RendererUnavail
         onKeyDown={onDialogKeyDown}
         className="max-w-md rounded-xl border border-amber-400/40 bg-slate-900/90 p-5 text-white shadow-xl"
       >
-        <h2 id="renderer-unavailable-title" className="text-lg font-bold text-amber-100">Graphics unavailable</h2>
+        <h2 id="renderer-unavailable-title" className="text-lg font-bold text-amber-100">{t('Graphics unavailable')}</h2>
         <p className="mt-2 text-sm text-white/75">
-          Tower Throwback needs WebGL, and this browser could not start it. Hardware acceleration may be turned off, or
-          too many other 3D tabs may be open.
+          {t('Tower Throwback needs WebGL, and this browser could not start it. Hardware acceleration may be turned off, or too many other 3D tabs may be open.')}
         </p>
-        <p className="mt-2 text-sm text-white/75">Your saved tower is safe — nothing was overwritten.</p>
+        <p className="mt-2 text-sm text-white/75">{t('Your saved tower is safe — nothing was overwritten.')}</p>
         {detail && (
           <p className="mt-2 break-words rounded bg-black/30 px-2 py-1 font-mono text-[11px] text-white/50" data-testid="renderer-unavailable-detail">
             {detail}
@@ -58,7 +59,7 @@ export function RendererUnavailable({ detail, onRetry, onExit }: RendererUnavail
             onClick={onRetry}
             className="rounded bg-sky-500/85 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-sky-400"
           >
-            Try again
+            {t('Try again')}
           </button>
           <button
             type="button"
@@ -66,7 +67,7 @@ export function RendererUnavailable({ detail, onRetry, onExit }: RendererUnavail
             onClick={onExit}
             className="rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20"
           >
-            Back to games
+            {t('Back to games')}
           </button>
         </div>
       </section>

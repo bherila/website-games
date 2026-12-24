@@ -1,5 +1,7 @@
 import { type ReactElement, useCallback, useRef, useState } from 'react'
 
+import { t, tn } from '@/i18n/translate'
+
 import { itemDef, shaftDef } from '../engine/catalog'
 import { shaftIssues } from '../engine/shaftIssues'
 import { unitIssues } from '../engine/unitIssues'
@@ -33,16 +35,18 @@ function population(unit: Unit): number {
 function unitOccupancy(unit: Unit): string {
   const definition = itemDef(unit.kind)
   if (definition.capacity === undefined) {
-    return 'Built'
+    return t('Built')
   }
   return unit.occupied
-    ? `Occupied · ${population(unit).toLocaleString()} ${population(unit) === 1 ? 'person' : 'people'}`
-    : 'Vacant'
+    ? tn('Occupied · :count person|Occupied · :count people', population(unit))
+    : t('Vacant')
 }
 
 function shaftOccupancy(shaft: Shaft): string {
-  const cars = shaft.cars.length
-  return `${floorLabel(shaft.bottomFloor)}–${floorLabel(shaft.topFloor)} · ${cars.toLocaleString()} ${cars === 1 ? 'car' : 'cars'}`
+  return tn(':bottom–:top · :count car|:bottom–:top · :count cars', shaft.cars.length, {
+    bottom: floorLabel(shaft.bottomFloor),
+    top: floorLabel(shaft.topFloor),
+  })
 }
 
 /**
@@ -66,7 +70,7 @@ export function deriveTowerInventory(units: readonly Unit[], shafts: readonly Sh
       id: unit.id,
       floor: unit.floor,
       x: unit.x,
-      label: itemDef(unit.kind).name,
+      label: t(itemDef(unit.kind).name),
       occupancy: unitOccupancy(unit),
       issue: unitIssues(unit)[0]?.label ?? null,
       iconUrl: BUILD_TOOL_ICON_URLS[unit.kind],
@@ -78,7 +82,7 @@ export function deriveTowerInventory(units: readonly Unit[], shafts: readonly Sh
       id: shaft.id,
       floor: shaft.bottomFloor,
       x: shaft.x,
-      label: shaftDef(shaft.kind).name,
+      label: t(shaftDef(shaft.kind).name),
       occupancy: shaftOccupancy(shaft),
       issue: shaftIssues(shaft)[0]?.label ?? null,
       iconUrl: BUILD_TOOL_ICON_URLS[shaft.kind],
@@ -166,25 +170,25 @@ export function TowerInventory({
       >
         <div className="flex items-start justify-between gap-4 border-b border-white/10 p-5">
           <div>
-            <h2 id="tower-inventory-title" className="text-xl font-black tracking-tight">Tower inventory</h2>
+            <h2 id="tower-inventory-title" className="text-xl font-black tracking-tight">{t('Tower inventory')}</h2>
             <p className="pt-1 text-sm text-white/60">
-              {units.length.toLocaleString()} units · {shafts.length.toLocaleString()} shafts
+              {t(':units units · :shafts shafts', { units: units.length, shafts: shafts.length })}
             </p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
-            aria-label="Close tower inventory"
+            aria-label={t('Close tower inventory')}
             onClick={close}
             className="rounded-md bg-white/10 px-2.5 py-1 text-sm font-bold text-white/80 hover:bg-white/20"
           >
-            Close
+            {t('Close')}
           </button>
         </div>
 
         <div className="overflow-y-auto p-3">
           {groups.length === 0 ? (
-            <p className="rounded-lg bg-white/5 p-4 text-sm text-white/60">Nothing has been built yet.</p>
+            <p className="rounded-lg bg-white/5 p-4 text-sm text-white/60">{t('Nothing has been built yet.')}</p>
           ) : (
             <div className="flex flex-col gap-2">
               {groups.map((group) => {
@@ -204,18 +208,18 @@ export function TowerInventory({
                       >
                         <span>{label}</span>
                         <span className="text-xs font-medium text-white/55">
-                          {group.entries.length.toLocaleString()} {group.entries.length === 1 ? 'item' : 'items'}
+                          {tn(':count item|:count items', group.entries.length)}
                         </span>
                       </button>
                     </h3>
                     {expanded && (
                       <div id={`inventory-floor-items-${group.floor}`} className="px-2 pb-2">
-                        <ul aria-label={`Items on ${label}`} className="divide-y divide-white/10">
+                        <ul aria-label={t('Items on :floor', { floor: label })} className="divide-y divide-white/10">
                           {visibleEntries.map((entry) => (
                             <li key={`${entry.type}-${entry.id}`} data-testid="tower-inventory-entry" className="py-2">
                               <button
                                 type="button"
-                                aria-label={`Select ${entry.label} on ${label}`}
+                                aria-label={t('Select :name on :floor', { name: entry.label, floor: label })}
                                 onClick={() => choose(entry)}
                                 className="w-full rounded px-2 py-1 text-left hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-sky-300"
                               >
@@ -232,7 +236,7 @@ export function TowerInventory({
                           ))}
                         </ul>
                         <div className="flex items-center justify-between gap-3 pt-2 text-xs text-white/55">
-                          <span>Showing {visibleCount.toLocaleString()} of {group.entries.length.toLocaleString()}</span>
+                          <span>{t('Showing :shown of :total', { shown: visibleCount, total: group.entries.length })}</span>
                           {visibleCount < group.entries.length && (
                             <button
                               type="button"
@@ -242,7 +246,7 @@ export function TowerInventory({
                               }))}
                               className="rounded bg-white/10 px-2 py-1 font-semibold text-white/80 hover:bg-white/20"
                             >
-                              Show next {Math.min(INVENTORY_PAGE_SIZE, group.entries.length - visibleCount).toLocaleString()} items
+                              {t('Show next :count items', { count: Math.min(INVENTORY_PAGE_SIZE, group.entries.length - visibleCount) })}
                             </button>
                           )}
                         </div>

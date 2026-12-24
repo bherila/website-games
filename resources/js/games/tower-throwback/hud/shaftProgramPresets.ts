@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { shaftDef } from '../engine/catalog'
 import { defaultShaftProgram, type Shaft, type ShaftProgram } from '../gameTypes'
 
@@ -12,18 +14,18 @@ export interface ShaftProgramPreset {
 export const SHAFT_PROGRAM_PRESETS: readonly ShaftProgramPreset[] = [
   {
     id: 'rush',
-    label: 'Morning up / Evening down',
-    summary: 'Weekday rush hours bias empty cars toward arrivals in the morning and exits in the evening.',
+    label: msg('Morning up / Evening down'),
+    summary: msg('Weekday rush hours bias empty cars toward arrivals in the morning and exits in the evening.'),
   },
   {
     id: 'balanced',
-    label: 'Balanced',
-    summary: 'All time slots answer calls evenly.',
+    label: msg('Balanced'),
+    summary: msg('All time slots answer calls evenly.'),
   },
   {
     id: 'offHoursLobby',
-    label: 'Off-hours to lobby',
-    summary: 'Night service favors downward calls so idle traffic returns toward the lobby.',
+    label: msg('Off-hours to lobby'),
+    summary: msg('Night service favors downward calls so idle traffic returns toward the lobby.'),
   },
 ]
 
