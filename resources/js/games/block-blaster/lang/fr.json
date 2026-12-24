@@ -1,0 +1,17 @@
+{
+  ":count star|:count stars": ":count étoile|:count étoiles",
+  "All levels complete": "Tous les niveaux terminés",
+  "Balls remaining :count": "Balles restantes : :count",
+  "Block Blaster": "Block Blaster",
+  "Graphics unavailable": "Graphismes indisponibles",
+  "Level :level": "Niveau :level",
+  "Level complete": "Niveau terminé",
+  "Level failed": "Niveau échoué",
+  "Level menu": "Menu des niveaux",
+  "Level select": "Choix du niveau",
+  "Next level": "Niveau suivant",
+  "Replay level": "Rejouer le niveau",
+  "Retry": "Réessayer",
+  "Retry graphics": "Relancer les graphismes",
+  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "Les graphismes n’ont pas pu démarrer. Le niveau n’a pas commencé. Réessaie ou reviens au menu des niveaux."
+}

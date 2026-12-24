@@ -1,5 +1,8 @@
 import type { ReactElement } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { t, tn } from '@/i18n/translate'
+
 import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { GamePhase, HudSnapshot } from '../gameTypes'
 import { MAX_LOSSES_PER_MAP } from '../gameTypes'
@@ -34,16 +37,16 @@ function Panel({ children, label }: { children: React.ReactNode, label?: string 
   )
 }
 
-const TOUCH_CONTROLS_HINT = (
+const touchControlsHint = (): ReactElement => (
   <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-left text-sm text-white/75">
     <span className="rounded bg-white/10 px-2 py-0.5 text-center text-xs">🕹️</span>
-    <span>left stick — drive &amp; strafe</span>
-    <span className="rounded bg-white/10 px-2 py-0.5 text-center text-xs">drag</span>
-    <span>anywhere else — rotate &amp; glance</span>
-    <span className="rounded bg-white/10 px-2 py-0.5 text-center text-xs">JUMP</span>
-    <span>hop low walls (needs a spring powerup)</span>
+    <span>{t('left stick — drive & strafe')}</span>
+    <span className="rounded bg-white/10 px-2 py-0.5 text-center text-xs">{t('drag')}</span>
+    <span>{t('anywhere else — rotate & glance')}</span>
+    <span className="rounded bg-white/10 px-2 py-0.5 text-center text-xs">{t('JUMP')}</span>
+    <span>{t('hop low walls (needs a spring powerup)')}</span>
     <span className="rounded bg-white/10 px-2 py-0.5 text-center text-xs">⏸</span>
-    <span>pause</span>
+    <span>{t('pause')}</span>
   </div>
 )
 
@@ -60,7 +63,7 @@ function LevelSelect({
 
   return (
     <div className="mt-5 border-t border-white/10 pt-4">
-      <div className="text-xs font-bold tracking-[0.3em] text-white/50">LEVEL SELECT</div>
+      <div className="text-xs font-bold tracking-[0.3em] text-white/50">{t('LEVEL SELECT')}</div>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         {levels.map((level) => (
           <button
@@ -68,7 +71,7 @@ function LevelSelect({
             type="button"
             data-testid={`level-select-${level.index}`}
             disabled={!level.unlocked}
-            title={level.unlocked ? level.name : 'Locked'}
+            title={level.unlocked ? t(level.name) : t('Locked')}
             onClick={() => onSelect(level.index)}
             className={`flex w-16 flex-col items-center rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-white ${
               level.unlocked ? 'hover:bg-white/15' : 'cursor-not-allowed opacity-40'
@@ -76,26 +79,26 @@ function LevelSelect({
           >
             <span className="text-sm font-bold">{level.index + 1}</span>
             <span className="mt-0.5 truncate text-[10px] leading-tight text-white/70">
-              {level.unlocked ? level.name : '🔒'}
+              {level.unlocked ? t(level.name) : '🔒'}
             </span>
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-white/60">Starting at a later level gives no score advantage.</p>
+      <p className="mt-2 text-[11px] text-white/60">{t('Starting at a later level gives no score advantage.')}</p>
     </div>
   )
 }
 
-const CONTROLS_HINT = (
+const controlsHint = (): ReactElement => (
   <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-left text-sm text-white/75">
     <kbd className="rounded bg-white/10 px-2 py-0.5 text-center font-mono text-xs">W/S + A/D</kbd>
-    <span>drive forward/back and strafe left/right</span>
+    <span>{t('drive forward/back and strafe left/right')}</span>
     <kbd className="rounded bg-white/10 px-2 py-0.5 text-center font-mono text-xs">← ↑ ↓ →</kbd>
-    <span>rotate left/right and glance slightly up/down</span>
-    <kbd className="rounded bg-white/10 px-2 py-0.5 text-center font-mono text-xs">Space</kbd>
-    <span>jump low walls (needs a spring powerup)</span>
-    <kbd className="rounded bg-white/10 px-2 py-0.5 text-center font-mono text-xs">Esc</kbd>
-    <span>pause</span>
+    <span>{t('rotate left/right and glance slightly up/down')}</span>
+    <kbd className="rounded bg-white/10 px-2 py-0.5 text-center font-mono text-xs">{t('Space')}</kbd>
+    <span>{t('jump low walls (needs a spring powerup)')}</span>
+    <kbd className="rounded bg-white/10 px-2 py-0.5 text-center font-mono text-xs">{t('Esc')}</kbd>
+    <span>{t('pause')}</span>
   </div>
 )
 
@@ -113,21 +116,23 @@ export function ScreenOverlays({
   if (phase === 'attract') {
     return (
       <Panel>
-        <h1 className="text-5xl font-black tracking-[0.3em] text-sky-300">HOVER</h1>
+        <h1 className="text-5xl font-black tracking-[0.3em] text-sky-300">{t('HOVER')}</h1>
         <p className="mt-2 text-sm text-white/70">
-          Grab every <span className="font-bold text-blue-400">blue flag</span> before the drone takes the{' '}
-          <span className="font-bold text-red-400">red ones</span>.
+          {tRich('Grab every :blueFlag before the drone takes the :redOnes.', {
+            blueFlag: <span className="font-bold text-blue-400">{t('blue flag')}</span>,
+            redOnes: <span className="font-bold text-red-400">{t('red ones')}</span>,
+          })}
         </p>
-        {bestScore > 0 ? <p className="mt-2 text-xs text-white/50">Best score: {bestScore.toLocaleString()}</p> : null}
-        {touchMode ? TOUCH_CONTROLS_HINT : CONTROLS_HINT}
+        {bestScore > 0 ? <p className="mt-2 text-xs text-white/50">{t('Best score: :score', { score: bestScore })}</p> : null}
+        {touchMode ? touchControlsHint() : controlsHint()}
         <button
           type="button"
           onClick={() => onStart(0)}
           className="mt-6 w-full rounded-xl bg-sky-700 py-3 text-lg font-bold text-white shadow-lg hover:bg-sky-800"
         >
-          Start Engine
+          {t('Start Engine')}
         </button>
-        {touchMode ? null : <p className="mt-3 text-[11px] text-white/60">Best played on desktop with a keyboard.</p>}
+        {touchMode ? null : <p className="mt-3 text-[11px] text-white/60">{t('Best played on desktop with a keyboard.')}</p>}
         <LevelSelect levels={levels} onSelect={onStart} />
       </Panel>
     )
@@ -137,10 +142,10 @@ export function ScreenOverlays({
     return (
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
         <div className="rounded-2xl bg-slate-950/75 px-10 py-6 text-center text-white shadow-2xl backdrop-blur-sm">
-          <div className="text-xs font-bold tracking-[0.35em] text-white/50">CYCLE {hud.cycle}</div>
-          <div className="mt-1 text-3xl font-black tracking-wide text-sky-200">{hud.mapName}</div>
+          <div className="text-xs font-bold tracking-[0.35em] text-white/50">{t('CYCLE :cycle', { cycle: hud.cycle })}</div>
+          <div className="mt-1 text-3xl font-black tracking-wide text-sky-200">{t(hud.mapName)}</div>
           <div className="mt-2 text-sm text-white/70">
-            Collect {hud.blueTotal} blue flags — beat the drone!
+            {tn('Collect :count blue flag — beat the drone!|Collect :count blue flags — beat the drone!', hud.blueTotal)}
           </div>
         </div>
       </div>
@@ -149,16 +154,16 @@ export function ScreenOverlays({
 
   if (phase === 'paused') {
     return (
-      <Panel label="Game paused">
-        <h2 className="text-2xl font-black tracking-widest text-white">PAUSED</h2>
+      <Panel label={t('Game paused')}>
+        <h2 className="text-2xl font-black tracking-widest text-white">{t('PAUSED')}</h2>
         <button
           type="button"
           onClick={onResume}
           className="mt-5 w-full rounded-xl bg-sky-700 py-2.5 font-bold text-white hover:bg-sky-800"
         >
-          Resume
+          {t('Resume')}
         </button>
-        <p className="mt-2 text-xs text-white/50">or press Esc</p>
+        <p className="mt-2 text-xs text-white/50">{t('or press Esc')}</p>
       </Panel>
     )
   }
@@ -167,11 +172,11 @@ export function ScreenOverlays({
     return (
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
         <div className="rounded-2xl bg-emerald-950/80 px-10 py-6 text-center text-white shadow-2xl backdrop-blur-sm">
-          <div className="text-3xl font-black text-emerald-300">MAP CLEAR!</div>
+          <div className="text-3xl font-black text-emerald-300">{t('MAP CLEAR!')}</div>
           <div className="mt-2 text-sm text-white/80">
-            +{hud.mapScore.toLocaleString()} points · total {hud.score.toLocaleString()}
+            {t('+:points points · total :total', { points: hud.mapScore, total: hud.score })}
           </div>
-          <div className="mt-1 text-xs text-white/50">Next arena incoming…</div>
+          <div className="mt-1 text-xs text-white/50">{t('Next arena incoming…')}</div>
         </div>
       </div>
     )
@@ -182,9 +187,9 @@ export function ScreenOverlays({
     return (
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
         <div className="rounded-2xl bg-red-950/80 px-10 py-6 text-center text-white shadow-2xl backdrop-blur-sm">
-          <div className="text-3xl font-black text-red-300">THE DRONE BEAT YOU!</div>
+          <div className="text-3xl font-black text-red-300">{t('THE DRONE BEAT YOU!')}</div>
           <div className="mt-2 text-sm text-white/80">
-            {attemptsLeft > 0 ? `Same map, new flags — ${attemptsLeft} ${attemptsLeft === 1 ? 'try' : 'tries'} left.` : 'No tries left…'}
+            {attemptsLeft > 0 ? tn('Same map, new flags — :count try left.|Same map, new flags — :count tries left.', attemptsLeft) : t('No tries left…')}
           </div>
         </div>
       </div>
@@ -193,16 +198,16 @@ export function ScreenOverlays({
 
   if (phase === 'gameOver' && hud) {
     return (
-      <Panel label="Game over">
-        <h2 className="text-3xl font-black tracking-widest text-red-300">GAME OVER</h2>
-        <p className="mt-3 text-lg font-bold text-white">Final score: {hud.score.toLocaleString()}</p>
-        <p className="mt-1 text-sm text-white/60">Best: {Math.max(bestScore, hud.score).toLocaleString()}</p>
+      <Panel label={t('Game over')}>
+        <h2 className="text-3xl font-black tracking-widest text-red-300">{t('GAME OVER')}</h2>
+        <p className="mt-3 text-lg font-bold text-white">{t('Final score: :score', { score: hud.score })}</p>
+        <p className="mt-1 text-sm text-white/60">{t('Best: :score', { score: Math.max(bestScore, hud.score) })}</p>
         <button
           type="button"
           onClick={() => onPlayAgain(0)}
           className="mt-6 w-full rounded-xl bg-sky-700 py-3 text-lg font-bold text-white shadow-lg hover:bg-sky-800"
         >
-          Play Again
+          {t('Play Again')}
         </button>
         <LevelSelect levels={levels} onSelect={onPlayAgain} />
       </Panel>

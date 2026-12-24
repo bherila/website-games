@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -34,7 +36,7 @@ export const castleMap: MapDef = createMapDef({
     '#############################',
   ],
   theme: {
-    name: 'Medieval Castle',
+    name: msg('Medieval Castle'),
     skyTopColor: 0x6db3f2,
     skyBottomColor: 0xffe0b0,
     fogColor: 0xd8c8a8,

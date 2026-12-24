@@ -1,6 +1,8 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
 import { type PointerEvent as ReactPointerEvent, type ReactElement, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { MoveIntent } from '../engine/types'
 import { createHoldRepeat } from '../input/holdRepeat'
 import { useInputActivity } from '../input/useInputActivity'
@@ -91,11 +93,11 @@ export function TouchDpad({ onIntent, waitEnabled = true }: TouchDpadProps): Rea
       data-testid="touch-dpad"
       style={{ gridTemplateAreas: '". up ." "left wait right" ". down ."' }}
     >
-      {padButton('up', 'Step up', <ChevronUp aria-hidden="true" className="size-5" />, 'up')}
-      {padButton('left', 'Step left', <ChevronLeft aria-hidden="true" className="size-5" />, 'left')}
-      {padButton('wait', 'Wait', <span aria-hidden="true" className="size-2.5 rounded-full bg-slate-500 dark:bg-white/70" />, 'wait')}
-      {padButton('right', 'Step right', <ChevronRight aria-hidden="true" className="size-5" />, 'right')}
-      {padButton('down', 'Step down', <ChevronDown aria-hidden="true" className="size-5" />, 'down')}
+      {padButton('up', t('Step up'), <ChevronUp aria-hidden="true" className="size-5" />, 'up')}
+      {padButton('left', t('Step left'), <ChevronLeft aria-hidden="true" className="size-5" />, 'left')}
+      {padButton('wait', t('Wait'), <span aria-hidden="true" className="size-2.5 rounded-full bg-slate-500 dark:bg-white/70" />, 'wait')}
+      {padButton('right', t('Step right'), <ChevronRight aria-hidden="true" className="size-5" />, 'right')}
+      {padButton('down', t('Step down'), <ChevronDown aria-hidden="true" className="size-5" />, 'down')}
     </div>
   )
 }

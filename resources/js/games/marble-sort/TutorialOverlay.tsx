@@ -10,14 +10,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { msg, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 export const MARBLE_SORT_TUTORIAL_STEPS = [
-  'Pop exposed tiles on the edge of the cluster. Tiles with 3x3 marbles are ready.',
-  'Mystery ? tiles must be revealed before they can be popped.',
-  'Plain solid color tiles are blocked. Clear any neighboring tile first.',
-  'Each pop releases nine marbles that sort into matching 3-slot blocks.',
-  'Dispensers refill the tile next to them until their counters reach zero. Clear every box, dispenser, marble, and block.',
+  msg('Pop exposed tiles on the edge of the cluster. Tiles with 3x3 marbles are ready.'),
+  msg('Mystery ? tiles must be revealed before they can be popped.'),
+  msg('Plain solid color tiles are blocked. Clear any neighboring tile first.'),
+  msg('Each pop releases nine marbles that sort into matching 3-slot blocks.'),
+  msg('Dispensers refill the tile next to them until their counters reach zero. Clear every box, dispenser, marble, and block.'),
 ] as const
 
 interface TutorialOverlayProps {
@@ -59,9 +60,9 @@ export function TutorialOverlay({ open, onOpenChange }: TutorialOverlayProps): R
               <Gem className="size-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl text-slate-950 dark:text-slate-50">Marble Sort</DialogTitle>
+              <DialogTitle className="text-xl text-slate-950 dark:text-slate-50">{t('Marble Sort')}</DialogTitle>
               <DialogDescription className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                Learn the tile rules in five quick steps.
+                {t('Learn the tile rules in five quick steps.')}
               </DialogDescription>
             </div>
           </div>
@@ -73,14 +74,14 @@ export function TutorialOverlay({ open, onOpenChange }: TutorialOverlayProps): R
               {currentStep + 1}
             </div>
             <p className="min-h-20 text-lg font-semibold leading-7 text-slate-950 dark:text-slate-50">
-              {MARBLE_SORT_TUTORIAL_STEPS[currentStep]}
+              {t(MARBLE_SORT_TUTORIAL_STEPS[currentStep] ?? '')}
             </p>
           </div>
 
-          <div className="mt-5 flex items-center justify-center gap-2" aria-label="Tutorial progress">
+          <div className="mt-5 flex items-center justify-center gap-2" aria-label={t('Tutorial progress')}>
             {MARBLE_SORT_TUTORIAL_STEPS.map((step, index) => (
               <span className="sr-only" key={step}>
-                Step {index + 1} of {MARBLE_SORT_TUTORIAL_STEPS.length}
+                {t('Step :step of :total', { step: index + 1, total: MARBLE_SORT_TUTORIAL_STEPS.length })}
               </span>
             ))}
             {MARBLE_SORT_TUTORIAL_STEPS.map((step, index) => (
@@ -109,12 +110,12 @@ export function TutorialOverlay({ open, onOpenChange }: TutorialOverlayProps): R
 
 function primaryActionLabel(currentStep: number): string {
   if (currentStep === 0) {
-    return 'Got it'
+    return t('Got it')
   }
 
   if (currentStep === MARBLE_SORT_TUTORIAL_STEPS.length - 1) {
-    return 'Start playing'
+    return t('Start playing')
   }
 
-  return 'Next'
+  return t('Next')
 }

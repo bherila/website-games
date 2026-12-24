@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { CarColor, Direction } from '../gameTypes'
 import { lengthForCapacity } from '../gameTypes'
 import type { CarCapacity, LevelCarDef, LevelDef } from './levelTypes'
@@ -55,7 +57,7 @@ function seats(color: CarColor, count: number): CarColor[] {
 export const PARKING_LEVELS: readonly LevelDef[] = [
   {
     id: 1,
-    intro: 'Tap a car with a clear road to park it — matching passengers hop aboard!',
+    intro: msg('Tap a car with a clear road to park it — matching passengers hop aboard!'),
     cars: [
       car(4, 'up', 11, 6, 'red'),
       car(4, 'up', 13, 6, 'red'),
@@ -64,7 +66,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 2,
-    intro: 'Passengers wait in line and only ride their own color.',
+    intro: msg('Passengers wait in line and only ride their own color.'),
     cars: [
       car(4, 'up', 10, 6, 'red'),
       car(4, 'up', 12, 6, 'blue'),
@@ -74,7 +76,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 3,
-    intro: 'Blocked cars bounce back — free the car in front first.',
+    intro: msg('Blocked cars bounce back — free the car in front first.'),
     cars: [
       car(4, 'up', 12, 4, 'blue'),
       car(4, 'up', 12, 7, 'red'),
@@ -85,7 +87,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 4,
-    intro: 'Bigger buses seat more passengers — they hold their space until full.',
+    intro: msg('Bigger buses seat more passengers — they hold their space until full.'),
     cars: [
       car(10, 'up', 12, 4, 'purple'),
       car(6, 'up', 15, 3, 'blue'),
@@ -96,7 +98,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 5,
-    intro: 'Cars drive the way their arrow points — any edge of the lot works.',
+    intro: msg('Cars drive the way their arrow points — any edge of the lot works.'),
     cars: [
       car(4, 'up', 12, 5, 'green'),
       car(4, 'right', 13, 7, 'red'),
@@ -107,7 +109,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 6,
-    intro: 'Garages hide extra cars — send off the door car and the next pops out.',
+    intro: msg('Garages hide extra cars — send off the door car and the next pops out.'),
     cars: [
       car(4, 'up', 14, 4, 'green'),
       car(4, 'up', 16, 8, 'yellow'),
@@ -120,7 +122,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 7,
-    intro: "'?' cars keep their color secret until their lane is clear.",
+    intro: msg("'?' cars keep their color secret until their lane is clear."),
     cars: [
       car(4, 'up', 12, 4, 'blue'),
       car(4, 'up', 12, 7, 'red', true),
@@ -132,7 +134,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 8,
-    intro: 'Diagonal cars drive corner to corner.',
+    intro: msg('Diagonal cars drive corner to corner.'),
     cars: [
       car(4, 'up-right', 11, 6, 'cyan'),
       car(4, 'down-left', 14, 9, 'orange'),
@@ -144,7 +146,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 9,
-    intro: 'Three lanes of traffic — peel each lane from the front.',
+    intro: msg('Three lanes of traffic — peel each lane from the front.'),
     cars: [
       ...column(9, 2, [4, 4, 6]),
       ...column(12, 2, [6, 4, 4]),
@@ -155,7 +157,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   {
     id: 10,
     difficulty: 'hard',
-    intro: 'Gridlock! Every car is stuck behind the next — find the loose end.',
+    intro: msg('Gridlock! Every car is stuck behind the next — find the loose end.'),
     cars: [
       ...rowRun(4, 9, [4, 4, 4], 'right'),
       ...column(16, 5, [4, 4], 'down'),
@@ -166,7 +168,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 11,
-    intro: 'A herringbone lot — diagonals weave between the straights.',
+    intro: msg('A herringbone lot — diagonals weave between the straights.'),
     cars: [
       car(4, 'up-right', 8, 3),
       car(4, 'up-right', 11, 3),
@@ -182,7 +184,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 12,
-    intro: 'Four corners, four exits — work every direction at once.',
+    intro: msg('Four corners, four exits — work every direction at once.'),
     cars: [
       ...column(8, 2, [4, 6]),
       ...column(15, 2, [6, 4]),
@@ -195,7 +197,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 13,
-    intro: 'A chevron of buses — the point of the V leads the way.',
+    intro: msg('A chevron of buses — the point of the V leads the way.'),
     cars: [
       car(4, 'up', 12, 2),
       car(4, 'up', 10, 4),
@@ -212,7 +214,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 14,
-    intro: 'Two garages feed the jam from inside.',
+    intro: msg('Two garages feed the jam from inside.'),
     cars: [
       ...column(8, 3, [4, 4, 4]),
       ...column(16, 3, [4, 4, 4]),
@@ -229,7 +231,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   {
     id: 15,
     difficulty: 'hard',
-    intro: 'An arrow pointing home — but the shaft is packed tight.',
+    intro: msg('An arrow pointing home — but the shaft is packed tight.'),
     cars: [
       car(4, 'up', 12, 2),
       car(4, 'up-left', 10, 3),
@@ -245,7 +247,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 16,
-    intro: 'Rush hour at the depot — garages on every side.',
+    intro: msg('Rush hour at the depot — garages on every side.'),
     cars: [
       ...column(10, 2, [4, 4]),
       ...column(13, 2, [4, 4]),
@@ -261,7 +263,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 17,
-    intro: 'A diamond lattice — every diagonal has exactly one way out.',
+    intro: msg('A diamond lattice — every diagonal has exactly one way out.'),
     cars: [
       car(4, 'up-left', 10, 4),
       car(4, 'up-right', 13, 4),
@@ -281,7 +283,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 18,
-    intro: 'Show the lot some love.',
+    intro: msg('Show the lot some love.'),
     cars: [
       car(4, 'up', 9, 3),
       car(4, 'up', 14, 3),
@@ -303,7 +305,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 19,
-    intro: 'Serpentine parking — every row flows the opposite way.',
+    intro: msg('Serpentine parking — every row flows the opposite way.'),
     cars: [
       ...rowRun(2, 8, [4, 4, 4], 'right'),
       ...rowRun(4, 8, [4, 4, 4], 'left'),
@@ -318,7 +320,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   {
     id: 20,
     difficulty: 'super-hard',
-    intro: 'The fortress: crack the outer wall to reach the couriers inside.',
+    intro: msg('The fortress: crack the outer wall to reach the couriers inside.'),
     cars: [
       ...rowRun(3, 8, [4, 4, 4], 'right'),
       ...column(16, 4, [4, 4, 4], 'down'),
@@ -334,7 +336,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 21,
-    intro: 'Twin spirals — unwind them from the outside in.',
+    intro: msg('Twin spirals — unwind them from the outside in.'),
     cars: [
       ...rowRun(2, 6, [4, 4], 'right'),
       ...column(11, 3, [4, 4], 'down'),
@@ -352,7 +354,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 22,
-    intro: 'Half this lot is a mystery — reveal colors by clearing lanes.',
+    intro: msg('Half this lot is a mystery — reveal colors by clearing lanes.'),
     cars: [
       ...column(9, 2, [4, 4]),
       car(4, 'up', 9, 6, undefined, true),
@@ -370,7 +372,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 23,
-    intro: 'The interchange: five lanes merge and nobody signals.',
+    intro: msg('The interchange: five lanes merge and nobody signals.'),
     cars: [
       ...rowRun(2, 7, [4, 4, 4, 4], 'right'),
       ...rowRun(4, 7, [6, 6, 4], 'left'),
@@ -385,7 +387,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   {
     id: 24,
-    intro: 'Full jam. Every trick you know, all at once.',
+    intro: msg('Full jam. Every trick you know, all at once.'),
     cars: [
       ...column(7, 2, [4, 4, 4]),
       ...column(10, 2, [4, 6]),
@@ -406,7 +408,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   {
     id: 25,
     difficulty: 'super-hard',
-    intro: 'The trophy run. Earn it.',
+    intro: msg('The trophy run. Earn it.'),
     cars: [
       ...rowRun(2, 8, [4, 4, 4], 'right'),
       car(4, 'up', 7, 3),

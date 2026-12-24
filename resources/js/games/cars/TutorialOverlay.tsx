@@ -10,12 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { msg, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 export const CARS_TUTORIAL_STEPS = [
-  'Click a car — it drives into a parking space.',
-  'Passengers walk around the loop. They board when their color matches a parked car.',
-  'When a car fills up, it departs. Clear all the cars to win.',
+  msg('Click a car — it drives into a parking space.'),
+  msg('Passengers walk around the loop. They board when their color matches a parked car.'),
+  msg('When a car fills up, it departs. Clear all the cars to win.'),
 ] as const
 
 export interface TutorialOverlayProps {
@@ -58,9 +59,9 @@ export function TutorialOverlay({ open, onOpenChange }: TutorialOverlayProps): R
                 <CarFront className="size-5" />
               </div>
               <div>
-                <DialogTitle className="text-xl text-slate-950 dark:text-slate-50">Parking Pickup</DialogTitle>
+                <DialogTitle className="text-xl text-slate-950 dark:text-slate-50">{t('Parking Pickup')}</DialogTitle>
                 <DialogDescription className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Learn the loop in three quick steps.
+                  {t('Learn the loop in three quick steps.')}
                 </DialogDescription>
               </div>
             </div>
@@ -72,14 +73,14 @@ export function TutorialOverlay({ open, onOpenChange }: TutorialOverlayProps): R
                 {currentStep + 1}
               </div>
               <p className="min-h-20 text-lg font-semibold leading-7 text-slate-950 dark:text-slate-50">
-                {CARS_TUTORIAL_STEPS[currentStep]}
+                {t(CARS_TUTORIAL_STEPS[currentStep] ?? '')}
               </p>
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2" aria-label="Tutorial progress">
+            <div className="mt-5 flex items-center justify-center gap-2" aria-label={t('Tutorial progress')}>
               {CARS_TUTORIAL_STEPS.map((step, index) => (
                 <span className="sr-only" key={step}>
-                  Step {index + 1} of {CARS_TUTORIAL_STEPS.length}
+                  {t('Step :step of :total', { step: index + 1, total: CARS_TUTORIAL_STEPS.length })}
                 </span>
               ))}
               {CARS_TUTORIAL_STEPS.map((step, index) => (
@@ -109,12 +110,12 @@ export function TutorialOverlay({ open, onOpenChange }: TutorialOverlayProps): R
 
 function primaryActionLabel(currentStep: number): string {
   if (currentStep === 0) {
-    return 'Got it'
+    return t('Got it')
   }
 
   if (currentStep === CARS_TUTORIAL_STEPS.length - 1) {
-    return 'Start playing'
+    return t('Start playing')
   }
 
-  return 'Next'
+  return t('Next')
 }

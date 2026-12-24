@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', "Chick's Challenge")
+@section('title', __("Chick's Challenge"))
 
 {{-- The HUD, toolbar and D-pad pad themselves with env(safe-area-inset-*), so the
      playfield can safely extend under a notch / home indicator. --}}

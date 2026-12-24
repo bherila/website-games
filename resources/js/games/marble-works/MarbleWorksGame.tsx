@@ -2,6 +2,8 @@ import { Eraser, Grid3x3, Play, Square } from 'lucide-react'
 import { type PointerEvent as ReactPointerEvent, type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { t } from '@/i18n/translate'
+
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } from '../_shared/GameControlPrimitives'
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
@@ -659,15 +661,15 @@ export function MarbleWorksGame(): ReactElement {
     : null
 
   const tutorialMessage = tutorialStep === 'pick'
-    ? 'Tap the ramp to pick it up.'
+    ? t('Tap the ramp to pick it up.')
     : tutorialStep === 'place'
-      ? 'Now tap the glowing spot to place it.'
+      ? t('Now tap the glowing spot to place it.')
       : tutorialStep === 'fix'
-        ? 'Almost! Drag your ramp onto the glowing spot.'
+        ? t('Almost! Drag your ramp onto the glowing spot.')
         : tutorialStep === 'flip'
-          ? 'Almost! Tap your ramp and use Flip so it slopes toward the basket.'
+          ? t('Almost! Tap your ramp and use Flip so it slopes toward the basket.')
           : tutorialStep === 'go'
-            ? 'Press Go and let it roll!'
+            ? t('Press Go and let it roll!')
             : null
 
   return (
@@ -695,7 +697,7 @@ export function MarbleWorksGame(): ReactElement {
 
           <GameHud gemsCollected={liveGems} hintOpen={hintOpen} level={level} piecesUsed={placements.length} onToggleHint={() => setHintOpen((open) => !open)} />
 
-          {hintOpen && level.hint && <HintBubble text={level.hint} onClose={() => setHintOpen(false)} />}
+          {hintOpen && level.hint && <HintBubble text={t(level.hint)} onClose={() => setHintOpen(false)} />}
 
           {tutorialMessage && (
             <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center" data-testid="tutorial-message" role="status">
@@ -767,12 +769,12 @@ export function MarbleWorksGame(): ReactElement {
         </div>
 
         <GameBottomToolbar>
-          <BottomControlButton disabled={false} icon={<Grid3x3 />} label="Level select" variant="ghost" onClick={goToSelect} />
+          <BottomControlButton disabled={false} icon={<Grid3x3 />} label={t('Level select')} variant="ghost" onClick={goToSelect} />
           <BottomControlButton
-            confirmation={{ title: 'Clear the board?', description: 'Every piece you placed goes back in the tray.', actionLabel: 'Clear' }}
+            confirmation={{ title: t('Clear the board?'), description: t('Every piece you placed goes back in the tray.'), actionLabel: t('Clear') }}
             disabled={!editing || placements.length === 0}
             icon={<Eraser />}
-            label="Clear board"
+            label={t('Clear board')}
             variant="ghost"
             onClick={handleClear}
           />
@@ -783,7 +785,7 @@ export function MarbleWorksGame(): ReactElement {
                 : 'border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-600 dark:border-emerald-600 dark:bg-emerald-600 dark:text-white sm:size-16 size-14'}
               disabled={!graphicsReady || phase === 'won'}
               icon={phase === 'running' ? <Square className="fill-current" /> : <Play className="fill-current" />}
-              label={phase === 'running' ? 'Stop' : 'Go'}
+              label={phase === 'running' ? t('Stop') : t('Go')}
               onClick={handleGo}
             />
           </div>

@@ -1,11 +1,12 @@
 import { ArrowRight, Check, Gem, Grid3x3, Puzzle, RotateCcw, Star, Trophy, X } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { msg, t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { StarBreakdown } from '../board/grid'
-import { MARBLE_KINDS, type MarbleKind } from '../physics/marbles'
+import type { MarbleKind } from '../physics/marbles'
 import type { FailStatus } from '../physics/runOutcome'
 
 export interface WinSummary extends StarBreakdown {
@@ -41,7 +42,7 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
   const { stars, pieces, parPieces, gemsCollected, gemsTotal } = summary
 
   return (
-    <OverlayDialog aria-label="Level complete" className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]">
+    <OverlayDialog aria-label={t('Level complete')} className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]">
       <style>{`
         @keyframes marble-works-star-enter {
           from { opacity: 0; transform: scale(0.3) rotate(-25deg); }
@@ -52,8 +53,8 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
       `}
       </style>
       <div className="flex flex-col items-center gap-5">
-        <p className="text-2xl font-black tracking-tight text-white drop-shadow">Into the basket!</p>
-        <div aria-label={`${stars} stars`} className="flex gap-2" data-stars={stars} data-testid="level-complete-stars" role="img">
+        <p className="text-2xl font-black tracking-tight text-white drop-shadow">{t('Into the basket!')}</p>
+        <div aria-label={tn(':count star|:count stars', stars)} className="flex gap-2" data-stars={stars} data-testid="level-complete-stars" role="img">
           {([1, 2, 3] as const).map((position) => (
             <Star
               aria-hidden="true"
@@ -66,26 +67,26 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
         <ul className="flex flex-col gap-1.5" data-testid="level-complete-goals">
           {gemsTotal > 0 && (
             <Goal icon={<Gem aria-hidden="true" className="size-4 text-rose-300" />} met={summary.gems}>
-              {`Gems ${gemsCollected} of ${gemsTotal}`}
+              {t('Gems :count of :total', { count: gemsCollected, total: gemsTotal })}
             </Goal>
           )}
           <Goal icon={<Puzzle aria-hidden="true" className="size-4 text-amber-200" />} met={summary.par}>
-            {`${pieces === 1 ? '1 piece' : `${pieces} pieces`} (par ${parPieces})`}
+            {tn(':count piece (par :par)|:count pieces (par :par)', pieces, { par: parPieces })}
           </Goal>
         </ul>
         <div className="flex items-center gap-4">
-          <button aria-label="Level select" className={cn(ROUND, 'size-12 border border-white/70 bg-white/90 text-slate-800 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100')} type="button" onClick={onLevels}>
+          <button aria-label={t('Level select')} className={cn(ROUND, 'size-12 border border-white/70 bg-white/90 text-slate-800 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100')} type="button" onClick={onLevels}>
             <Grid3x3 aria-hidden="true" className="size-5" />
           </button>
-          <button aria-label="Replay level" className={cn(ROUND, 'border border-white/70 bg-white/90 text-slate-800 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100')} type="button" onClick={onReplay}>
+          <button aria-label={t('Replay level')} className={cn(ROUND, 'border border-white/70 bg-white/90 text-slate-800 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100')} type="button" onClick={onReplay}>
             <RotateCcw aria-hidden="true" className="size-6" />
           </button>
           {isFinalLevel ? (
-            <div aria-label="All levels complete" className={cn(ROUND, 'bg-gradient-to-b from-amber-600 to-amber-700 text-white')} role="img">
+            <div aria-label={t('All levels complete')} className={cn(ROUND, 'bg-gradient-to-b from-amber-600 to-amber-700 text-white')} role="img">
               <Trophy aria-hidden="true" className="size-6" />
             </div>
           ) : (
-            <button aria-label="Next level" className={cn(ROUND, 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white motion-safe:animate-pulse')} type="button" onClick={onNext}>
+            <button aria-label={t('Next level')} className={cn(ROUND, 'bg-gradient-to-b from-emerald-600 to-emerald-700 text-white motion-safe:animate-pulse')} type="button" onClick={onNext}>
               <ArrowRight aria-hidden="true" className="size-6" />
             </button>
           )}
@@ -95,16 +96,23 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
   )
 }
 
-const FAIL_MESSAGES: Record<FailStatus, (marble: string) => string> = {
-  out: (marble) => `The ${marble} fell off the board.`,
-  stuck: (marble) => `The ${marble} got stuck.`,
-  timeout: () => 'The marbles never made it.',
-  wrong: (marble) => `That basket doesn’t take the ${marble}.`,
-  full: (marble) => `That basket was already full when the ${marble} arrived.`,
+const FAIL_MESSAGES: Record<FailStatus, string> = {
+  out: msg('The :marble fell off the board.'),
+  stuck: msg('The :marble got stuck.'),
+  timeout: msg('The marbles never made it.'),
+  wrong: msg('That basket doesn’t take the :marble.'),
+  full: msg('That basket was already full when the :marble arrived.'),
+}
+
+/** Marble names as they read inside a sentence. */
+const MARBLE_NOUNS: Record<MarbleKind, string> = {
+  glass: msg('glass marble'),
+  mini: msg('mini marble'),
+  steel: msg('steel ball'),
 }
 
 export function RunFailedToast({ status, kind }: { status: FailStatus; kind: MarbleKind | null }): ReactElement {
-  const marble = kind ? MARBLE_KINDS[kind].label.toLowerCase() : 'marble'
+  const marble = t(kind ? MARBLE_NOUNS[kind] : 'marble')
 
   return (
     <div
@@ -113,7 +121,7 @@ export function RunFailedToast({ status, kind }: { status: FailStatus; kind: Mar
       role="status"
     >
       <div className="rounded-2xl bg-slate-900/85 px-4 py-2 text-center text-sm font-bold text-white shadow-lg">
-        {FAIL_MESSAGES[status](marble)} <span className="font-medium text-white/75">The dots show where it went.</span>
+        {t(FAIL_MESSAGES[status], { marble })} <span className="font-medium text-white/75">{t('The dots show where it went.')}</span>
       </div>
     </div>
   )

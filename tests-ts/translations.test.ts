@@ -27,7 +27,7 @@ const TRANSLATED = LOCALES.filter((locale) => locale !== 'en')
 /** Attributes a player reads or hears. */
 const TEXT_PROPS = new Set(['alt', 'aria-description', 'aria-label', 'aria-roledescription', 'aria-valuetext', 'body', 'description', 'hint', 'label', 'message', 'placeholder', 'title'])
 /** Text that is the same in every language. */
-const UNTRANSLATED = new Set(['2048', 'MQ'])
+const UNTRANSLATED = new Set(['2048', 'MQ', 'VIP'])
 
 type Node = Record<string, unknown> & { type?: string }
 
@@ -53,6 +53,11 @@ function isMarkedEnglish(node: Node): boolean {
 
   return node.type === 'JSXElement' && !!attributes?.some((attribute) => attribute.type === 'JSXAttribute'
     && (attribute.name as Node).value === 'lang' && literalText(attribute.value) === 'en')
+}
+
+/** `<style>` holds CSS, not text. */
+function isStyleSheet(node: Node): boolean {
+  return node.type === 'JSXElement' && ((node.opening as Node).name as Node).value === 'style'
 }
 
 function isNode(value: unknown): value is Node {
@@ -90,7 +95,7 @@ function readSourceText(files: readonly string[]): SourceText {
 
         return
       }
-      if (!isNode(node) || isMarkedEnglish(node)) return
+      if (!isNode(node) || isMarkedEnglish(node) || isStyleSheet(node)) return
 
       if (node.type === 'CallExpression') {
         const callee = node.callee as Node

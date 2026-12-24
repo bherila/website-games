@@ -1,6 +1,8 @@
 import { Grid3x3, RotateCcw, Undo2 } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { DeathCause } from '../engine/types'
 
@@ -22,7 +24,7 @@ const CAUSE_EMOJI: Readonly<Record<DeathCause, string>> = {
 export function DeathOverlay({ cause, onRestart, onMenu, onUndo = null }: DeathOverlayProps): ReactElement {
   return (
     <OverlayDialog
-      aria-label="You died"
+      aria-label={t('You died')}
       className="pointer-events-auto absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-slate-950/50 backdrop-blur-[2px]"
     >
       {/* m-auto + min-h-full on the child (never items-center on the scroll
@@ -37,7 +39,7 @@ export function DeathOverlay({ cause, onRestart, onMenu, onUndo = null }: DeathO
         <div className="flex items-center gap-4">
           {onUndo && (
             <button
-              aria-label="Undo move"
+              aria-label={t('Undo move')}
               className="flex size-14 items-center justify-center rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-slate-900 shadow-xl transition-transform active:scale-95"
               type="button"
               onClick={onUndo}
@@ -46,7 +48,7 @@ export function DeathOverlay({ cause, onRestart, onMenu, onUndo = null }: DeathO
             </button>
           )}
           <button
-            aria-label="Restart level"
+            aria-label={t('Restart level')}
             className="flex size-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-b from-rose-400 to-rose-600 text-white shadow-xl transition-transform active:scale-95"
             type="button"
             onClick={onRestart}
@@ -54,7 +56,7 @@ export function DeathOverlay({ cause, onRestart, onMenu, onUndo = null }: DeathO
             <RotateCcw aria-hidden="true" className="size-6" />
           </button>
           <button
-            aria-label="Level select"
+            aria-label={t('Level select')}
             className="flex size-14 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-800 shadow-xl transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100"
             type="button"
             onClick={onMenu}

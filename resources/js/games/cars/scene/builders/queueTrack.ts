@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 
+import { t } from '@/i18n/translate'
+
 import { type GameState, loopPassengerCapacity } from '../../gameEngine'
 import { PARKING_SLOT_APPROACH_Z, QUEUE_Z } from '../sceneConstants'
 import { feederCurve, feederFillDistance, feederTrackCurve, queueLayoutForState } from '../sceneGeometry'
@@ -48,7 +50,7 @@ export function createQueueTrack(state: GameState): THREE.Object3D {
   infield.receiveShadow = true
   group.add(infield)
 
-  const label = createTextSprite(`Level ${state.level}`, '#ffffff', 'rgba(15, 23, 42, 0.62)', 46)
+  const label = createTextSprite(t('Level :level', { level: state.level }), '#ffffff', 'rgba(15, 23, 42, 0.62)', 46)
   label.position.set(0, 0.92, QUEUE_Z - capRadius - TRACK_OUTER_PAD - 0.46)
   label.scale.set(1.7, 0.52, 1)
   group.add(label)

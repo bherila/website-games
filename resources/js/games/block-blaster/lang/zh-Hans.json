@@ -1,0 +1,17 @@
+{
+  ":count star|:count stars": ":count 颗星",
+  "All levels complete": "所有关卡已完成",
+  "Balls remaining :count": "剩余球数：:count",
+  "Block Blaster": "积木炮手",
+  "Graphics unavailable": "无法显示画面",
+  "Level :level": "第 :level 关",
+  "Level complete": "过关",
+  "Level failed": "闯关失败",
+  "Level menu": "关卡菜单",
+  "Level select": "选择关卡",
+  "Next level": "下一关",
+  "Replay level": "重玩本关",
+  "Retry": "重试",
+  "Retry graphics": "重新加载画面",
+  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "无法启动游戏画面。本关还没有开始。请重试，或返回关卡菜单。"
+}

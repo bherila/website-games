@@ -1,5 +1,6 @@
 import type { PointerEvent as ReactPointerEvent, ReactElement, Ref } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import type { LevelDef } from '../levels/levelTypes'
@@ -33,7 +34,7 @@ export function PieceTray({ level, remaining, armed, disabled, shakePiece, onArm
 
   return (
     <div
-      aria-label="Piece tray"
+      aria-label={t('Piece tray')}
       className={cn(
         'z-10 shrink-0 select-none border-white/60 bg-white/80 shadow-lg shadow-slate-950/10 backdrop-blur-md transition-opacity dark:border-white/10 dark:bg-slate-900/80',
         // The insets keep every card clear of the screen edge, where a tablet's edge swipes,
@@ -59,9 +60,9 @@ export function PieceTray({ level, remaining, armed, disabled, shakePiece, onArm
       </style>
       {families.map((family, familyIndex) => (
         <div className={cn('flex shrink-0 items-end gap-1.5 md:flex-col md:items-stretch md:gap-2', familyIndex > 0 && 'border-l border-slate-200 pl-1.5 md:border-l-0 md:border-t md:pl-0 md:pt-2 dark:border-white/10')} key={family}>
-          <span className="sr-only">{FAMILY_LABELS[family]}</span>
+          <span className="sr-only">{t(FAMILY_LABELS[family])}</span>
           {/* Dropped on short screens so a full tray fits an iPad in landscape without scrolling. */}
-          <span aria-hidden="true" className="hidden text-center text-[10px] font-black uppercase tracking-wide text-slate-400 [@media(min-width:768px)_and_(min-height:900px)]:block">{FAMILY_LABELS[family]}</span>
+          <span aria-hidden="true" className="hidden text-center text-[10px] font-black uppercase tracking-wide text-slate-400 [@media(min-width:768px)_and_(min-height:900px)]:block">{t(FAMILY_LABELS[family])}</span>
           {pieceIds.filter((pieceId) => PIECES[pieceId].family === family).map((pieceId) => {
             const count = remaining[pieceId] ?? 0
             const selected = armed === pieceId
@@ -69,7 +70,7 @@ export function PieceTray({ level, remaining, armed, disabled, shakePiece, onArm
 
             return (
               <button
-                aria-label={`${PIECES[pieceId].name}, ${count} left`}
+                aria-label={t(':piece, :count left', { piece: t(PIECES[pieceId].name), count })}
                 aria-pressed={selected}
                 className={cn(
                   'relative flex h-20 w-[4.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border bg-white px-1 pb-1 pt-1.5 text-slate-700 shadow-sm transition-transform active:scale-95 md:h-24 md:w-[5.75rem] dark:bg-slate-800 dark:text-slate-100',
@@ -88,7 +89,7 @@ export function PieceTray({ level, remaining, armed, disabled, shakePiece, onArm
                 onPointerDown={(event) => onPiecePointerDown?.(pieceId, event)}
               >
                 <PieceIcon className="size-11 md:size-14" muted={used} pieceId={pieceId} />
-                <span className="w-full truncate text-center text-[10px] font-bold leading-tight md:text-xs">{PIECES[pieceId].name}</span>
+                <span className="w-full truncate text-center text-[10px] font-bold leading-tight md:text-xs">{t(PIECES[pieceId].name)}</span>
                 <span
                   className={cn(
                     'absolute -right-1 -top-1 flex min-w-6 items-center justify-center rounded-full border-2 border-white px-1 text-[11px] font-black leading-5 text-white shadow-sm dark:border-slate-900',

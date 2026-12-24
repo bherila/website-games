@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', 'Hover')
+@section('title', __('Hover'))
 
 @section('content')
   <div id="hover-game-root"></div>

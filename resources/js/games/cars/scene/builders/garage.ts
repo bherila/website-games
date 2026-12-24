@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 
+import { t } from '@/i18n/translate'
+
 import type { Direction } from '../../gameEngine'
 import { CELL_SIZE } from '../sceneConstants'
 import { gridToWorld, rotationForDirection } from '../sceneGeometry'
@@ -49,7 +51,7 @@ export function createGarage(gridX: number, gridY: number, direction: Direction,
   countBadge.position.set(0, 1.06, 0)
   group.add(countBadge)
 
-  const label = createTextSprite('GARAGE', '#cbd5e1', 'rgba(15, 23, 42, 0.78)', 24)
+  const label = createTextSprite(t('GARAGE'), '#cbd5e1', 'rgba(15, 23, 42, 0.78)', 24)
   label.position.set(0, 0.76, CELL_SIZE * 0.35)
   label.scale.set(0.62, 0.2, 1)
   group.add(label)

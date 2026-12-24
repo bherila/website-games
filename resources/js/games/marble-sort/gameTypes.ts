@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 export const MARBLE_SORT_PROGRESS_STORAGE_KEY = 'bwh.marble-sort.progress.v2'
 
 export const GRID_COLUMNS = 3
@@ -7,16 +9,16 @@ export const SORTING_BLOCK_CAPACITY = 3
 export const BASE_CONVEYOR_CAPACITY = 27
 
 export const MARBLE_COLORS = {
-  blue: { label: 'blue', hex: '#2f7bf6' },
-  red: { label: 'red', hex: '#ff4053' },
-  yellow: { label: 'yellow', hex: '#ffce1f' },
-  green: { label: 'green', hex: '#2fce55' },
-  black: { label: 'black', hex: '#333a46' },
-  purple: { label: 'purple', hex: '#b15cff' },
-  orange: { label: 'orange', hex: '#ff9f1c' },
-  cyan: { label: 'cyan', hex: '#35d3e8' },
-  white: { label: 'white', hex: '#f2fbff' },
-  brown: { label: 'brown', hex: '#a2653a' },
+  blue: { label: msg('blue'), hex: '#2f7bf6' },
+  red: { label: msg('red'), hex: '#ff4053' },
+  yellow: { label: msg('yellow'), hex: '#ffce1f' },
+  green: { label: msg('green'), hex: '#2fce55' },
+  black: { label: msg('black'), hex: '#333a46' },
+  purple: { label: msg('purple'), hex: '#b15cff' },
+  orange: { label: msg('orange'), hex: '#ff9f1c' },
+  cyan: { label: msg('cyan'), hex: '#35d3e8' },
+  white: { label: msg('white'), hex: '#f2fbff' },
+  brown: { label: msg('brown'), hex: '#a2653a' },
 } as const
 
 export type MarbleColor = keyof typeof MARBLE_COLORS

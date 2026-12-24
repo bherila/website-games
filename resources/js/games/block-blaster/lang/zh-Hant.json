@@ -1,0 +1,17 @@
+{
+  ":count star|:count stars": ":count 顆星",
+  "All levels complete": "所有關卡已完成",
+  "Balls remaining :count": "剩餘球數：:count",
+  "Block Blaster": "積木砲手",
+  "Graphics unavailable": "無法顯示畫面",
+  "Level :level": "第 :level 關",
+  "Level complete": "過關",
+  "Level failed": "闖關失敗",
+  "Level menu": "關卡選單",
+  "Level select": "選擇關卡",
+  "Next level": "下一關",
+  "Replay level": "重玩本關",
+  "Retry": "重試",
+  "Retry graphics": "重新載入畫面",
+  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "無法啟動遊戲畫面。本關還沒有開始。請重試，或返回關卡選單。"
+}

@@ -1,5 +1,7 @@
 import { type ReactElement, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { TouchInputHandle } from '../input/touchInput'
 
 const STICK_BASE_PX = 128
@@ -130,7 +132,7 @@ export function TouchControls({ handle, onPause, jumpEnabled = true }: TouchCont
       <button
         type="button"
         data-testid="touch-jump"
-        aria-label={jumpEnabled ? 'Jump' : 'Jump (no jump power collected)'}
+        aria-label={jumpEnabled ? t('Jump') : t('Jump (no jump power collected)')}
         className={`pointer-events-auto absolute right-6 bottom-28 size-20 touch-none rounded-full border-2 text-sm font-black tracking-widest backdrop-blur-sm ${jumpPressed ? 'border-yellow-200 bg-yellow-400/60 text-slate-900' : 'border-white/25 bg-slate-950/40 text-white/80'} ${jumpEnabled ? '' : 'opacity-40 saturate-50'}`}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -147,12 +149,12 @@ export function TouchControls({ handle, onPause, jumpEnabled = true }: TouchCont
         }}
         onContextMenu={(event) => event.preventDefault()}
       >
-        JUMP
+        {t('JUMP')}
       </button>
 
       <button
         type="button"
-        aria-label="Pause"
+        aria-label={t('Pause')}
         className="pointer-events-auto absolute top-3 left-1/2 ml-[calc(min(17vw,280px)+16px)] rounded-lg bg-slate-950/50 px-3 py-1.5 text-sm text-white/70 backdrop-blur-sm"
         onClick={onPause}
       >

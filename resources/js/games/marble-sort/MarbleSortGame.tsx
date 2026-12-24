@@ -1,5 +1,6 @@
 import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { GAME_TOOLBAR_PADDING_CLASS } from '../_shared/GameControlPrimitives'
@@ -237,10 +238,10 @@ export function MarbleSortGame(): ReactElement {
             <LevelSelectGrid
               emoji="🎱"
               exitHref="/"
-              footer="More levels coming soon."
+              footer={t('More levels coming soon.')}
               levelIds={MARBLE_LEVELS.map((level) => level.id)}
               progress={progress}
-              title="Marble Sort"
+              title={t('Marble Sort')}
               onSelectLevel={handleSelectLevel}
             />
           </section>

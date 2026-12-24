@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import type { SavedProgress } from './gameTypes'
 import type { LevelDef } from './levels/levelTypes'
@@ -17,7 +19,7 @@ export function LevelSelect({ levels, progress, onSelectLevel }: LevelSelectProp
       exitHref="/"
       levelIds={levels.map((level) => level.id)}
       progress={progress}
-      title="Block Blaster"
+      title={t('Block Blaster')}
       onSelectLevel={onSelectLevel}
     />
   )

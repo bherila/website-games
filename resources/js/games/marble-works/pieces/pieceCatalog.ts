@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 /**
  * Marble Works piece catalog — pure data shared by the physics builder, the mesh
  * builder and the tray icons, so what the player sees is exactly what the marble hits.
@@ -115,7 +117,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'track-short': {
     id: 'track-short',
     family: 'track',
-    name: 'Track',
+    name: msg('Track'),
     material: 'track',
     flippable: false,
     variants: [{ w: 1, h: 1, walls: [{ points: [[0, SURFACE], [1, SURFACE]] }] }],
@@ -123,7 +125,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'track-long': {
     id: 'track-long',
     family: 'track',
-    name: 'Long Track',
+    name: msg('Long Track'),
     material: 'track',
     flippable: false,
     variants: [{ w: 2, h: 1, walls: [{ points: [[0, SURFACE], [2, SURFACE]] }] }],
@@ -131,7 +133,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'ramp-steep': {
     id: 'ramp-steep',
     family: 'ramp',
-    name: 'Steep Ramp',
+    name: msg('Steep Ramp'),
     material: 'track',
     flippable: true,
     // Enters at the surface height of the row above, leaves at this row's surface.
@@ -140,7 +142,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'ramp-gentle': {
     id: 'ramp-gentle',
     family: 'ramp',
-    name: 'Gentle Ramp',
+    name: msg('Gentle Ramp'),
     material: 'track',
     flippable: true,
     variants: [{ w: 2, h: 1, walls: [{ points: [[0, 1 + SURFACE], [2, SURFACE]] }] }],
@@ -148,7 +150,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   curve: {
     id: 'curve',
     family: 'turn',
-    name: 'Curve',
+    name: msg('Curve'),
     material: 'track',
     flippable: true,
     variants: [
@@ -161,7 +163,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   uturn: {
     id: 'uturn',
     family: 'turn',
-    name: 'U-Turn',
+    name: msg('U-Turn'),
     material: 'tube',
     flippable: true,
     // Rolling right into the top half, the marble swings round and leaves left one row lower.
@@ -170,7 +172,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   tube: {
     id: 'tube',
     family: 'tube',
-    name: 'Tube',
+    name: msg('Tube'),
     material: 'tube',
     flippable: false,
     variants: [
@@ -195,7 +197,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'tube-elbow': {
     id: 'tube-elbow',
     family: 'tube',
-    name: 'Elbow Tube',
+    name: msg('Elbow Tube'),
     material: 'tube',
     flippable: true,
     variants: [
@@ -222,7 +224,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   funnel: {
     id: 'funnel',
     family: 'tube',
-    name: 'Funnel',
+    name: msg('Funnel'),
     material: 'tube',
     flippable: false,
     variants: [
@@ -239,7 +241,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   kicker: {
     id: 'kicker',
     family: 'jump',
-    name: 'Jump',
+    name: msg('Jump'),
     material: 'track',
     flippable: true,
     variants: [
@@ -253,7 +255,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   launcher: {
     id: 'launcher',
     family: 'jump',
-    name: 'Launcher',
+    name: msg('Launcher'),
     material: 'spring',
     flippable: true,
     behavior: { kind: 'launcher', angleDeg: LAUNCHER_ANGLE_DEG, speed: LAUNCHER_SPEED },
@@ -262,7 +264,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   bumper: {
     id: 'bumper',
     family: 'bouncer',
-    name: 'Bumper',
+    name: msg('Bumper'),
     material: 'rubber',
     flippable: true,
     variants: [
@@ -273,7 +275,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   trampoline: {
     id: 'trampoline',
     family: 'bouncer',
-    name: 'Trampoline',
+    name: msg('Trampoline'),
     material: 'spring',
     flippable: false,
     behavior: { kind: 'trampoline', keep: 0.9, boost: 1.2 },
@@ -282,7 +284,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   toggle: {
     id: 'toggle',
     family: 'sorter',
-    name: 'Switch',
+    name: msg('Switch'),
     material: 'track',
     flippable: true,
     behavior: { kind: 'toggle' },
@@ -292,7 +294,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   sieve: {
     id: 'sieve',
     family: 'sorter',
-    name: 'Sieve',
+    name: msg('Sieve'),
     material: 'track',
     flippable: false,
     behavior: { kind: 'sieve', maxRadius: SIEVE_MAX_RADIUS },
@@ -304,7 +306,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'glass-track': {
     id: 'glass-track',
     family: 'glass',
-    name: 'Glass Track',
+    name: msg('Glass Track'),
     material: 'glass',
     flippable: false,
     behavior: { kind: 'fragile' },
@@ -314,7 +316,7 @@ export const PIECES: Readonly<Record<PieceId, PieceDef>> = {
   'glass-pane': {
     id: 'glass-pane',
     family: 'glass',
-    name: 'Glass Pane',
+    name: msg('Glass Pane'),
     material: 'glass',
     flippable: false,
     behavior: { kind: 'fragile' },
@@ -328,14 +330,14 @@ export const PIECE_IDS = Object.keys(PIECES) as PieceId[]
 export const FAMILY_ORDER: readonly PieceFamily[] = ['track', 'ramp', 'turn', 'tube', 'jump', 'bouncer', 'sorter', 'glass']
 
 export const FAMILY_LABELS: Readonly<Record<PieceFamily, string>> = {
-  track: 'Track',
-  ramp: 'Ramps',
-  turn: 'Turns',
-  tube: 'Tubes',
-  jump: 'Jumps',
-  bouncer: 'Bouncers',
-  sorter: 'Sorters',
-  glass: 'Glass',
+  track: msg('Track'),
+  ramp: msg('Ramps'),
+  turn: msg('Turns'),
+  tube: msg('Tubes'),
+  jump: msg('Jumps'),
+  bouncer: msg('Bouncers'),
+  sorter: msg('Sorters'),
+  glass: msg('Glass'),
 }
 
 export function pieceVariant(pieceId: PieceId, variant: number): PieceVariant {
