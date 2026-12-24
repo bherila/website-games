@@ -1,0 +1,19 @@
+{
+  ":count of 3 stars": ":count étoile(s) sur 3",
+  ":label, :count": ":label, :count",
+  "All Games": "Tous les jeux",
+  "Cancel": "Annuler",
+  "Close": "Fermer",
+  "Colorblind mode": "Mode daltonien",
+  "Enter fullscreen": "Plein écran",
+  "Exit fullscreen": "Quitter le plein écran",
+  "Game controls": "Commandes du jeu",
+  "Level :level locked": "Niveau :level verrouillé",
+  "Level :level, :count star|Level :level, :count stars": "Niveau :level, :count étoile|Niveau :level, :count étoiles",
+  "Loading saved game…": "Chargement de la partie sauvegardée…",
+  "Mute sound": "Couper le son",
+  "Reload": "Recharger",
+  "Saved game data could not be loaded. Reload the page to try again.": "Impossible de charger les données sauvegardées. Recharge la page pour réessayer.",
+  "This game is active in another tab or device. This tab stopped saving its active game to protect the newer save. Reload to continue from the latest save.": "Ce jeu est ouvert dans un autre onglet ou sur un autre appareil. Cet onglet n’enregistre plus la partie afin de protéger la sauvegarde la plus récente. Recharge la page pour reprendre à partir de celle-ci.",
+  "Unmute sound": "Activer le son"
+}

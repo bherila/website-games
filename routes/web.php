@@ -27,7 +27,7 @@ Route::get('/login', function (Request $request) {
     }
 
     return view('login');
-})->name('login');
+})->middleware('locale')->name('login');
 Route::get('/oauth/redirect', [OAuthLoginController::class, 'redirect'])
     ->middleware('throttle:20,1')
     ->name('oauth.redirect');
@@ -63,6 +63,9 @@ Route::middleware('auth')->group(function (): void {
         ->name('account.email.confirm');
 });
 
+// `locale` shows a page in the player's language; add it once the page's text is translated
+// (docs/localization.md).
+//
 // Routes are root-mounted (no '/games' prefix). Route *names* keep the 'games.'
 // prefix as an internal identifier, separate from the user-facing URL.
 Route::get('/sw.js', [GamePwaController::class, 'serviceWorker'])
@@ -70,7 +73,7 @@ Route::get('/sw.js', [GamePwaController::class, 'serviceWorker'])
 
 Route::get('/', function () {
     return view('games.index');
-})->name('games.index');
+})->middleware('locale')->name('games.index');
 
 Route::get('/parking-pickup', function () {
     return view('games.cars');
@@ -121,4 +124,4 @@ Route::get('/admin', AdminPanelController::class)
 
 Route::get('/2048', function () {
     return view('games.2048');
-})->name('games.2048');
+})->middleware('locale')->name('games.2048');

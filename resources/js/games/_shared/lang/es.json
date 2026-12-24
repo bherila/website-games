@@ -1,0 +1,19 @@
+{
+  ":count of 3 stars": ":count de 3 estrellas",
+  ":label, :count": ":label, :count",
+  "All Games": "Todos los juegos",
+  "Cancel": "Cancelar",
+  "Close": "Cerrar",
+  "Colorblind mode": "Modo para daltónicos",
+  "Enter fullscreen": "Pantalla completa",
+  "Exit fullscreen": "Salir de pantalla completa",
+  "Game controls": "Controles del juego",
+  "Level :level locked": "Nivel :level bloqueado",
+  "Level :level, :count star|Level :level, :count stars": "Nivel :level, :count estrella|Nivel :level, :count estrellas",
+  "Loading saved game…": "Cargando la partida guardada…",
+  "Mute sound": "Silenciar",
+  "Reload": "Recargar",
+  "Saved game data could not be loaded. Reload the page to try again.": "No se pudieron cargar los datos guardados. Recarga la página para volver a intentarlo.",
+  "This game is active in another tab or device. This tab stopped saving its active game to protect the newer save. Reload to continue from the latest save.": "Este juego está abierto en otra pestaña o dispositivo. Esta pestaña dejó de guardar la partida para proteger la más reciente. Recarga para continuar desde la última partida guardada.",
+  "Unmute sound": "Activar el sonido"
+}

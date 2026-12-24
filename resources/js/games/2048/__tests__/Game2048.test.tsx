@@ -267,7 +267,7 @@ describe('Game2048', () => {
     renderGame()
 
     expect(renderedValues(4)).toEqual(boardValues(board))
-    expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 1234, best 1234, 1 undos left')
+    expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 1,234, best 1,234, 1 undo left')
   })
 
   it('offers "keep going" once on reaching 2048 and does not ask again', () => {
@@ -380,12 +380,12 @@ describe('Game2048', () => {
 
     expect(screen.getByTestId('win-overlay')).toBeInTheDocument()
     expect(renderedValues(4).flat()).toContain(2048)
-    expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 2048, best 2048, 3 undos left')
+    expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 2,048, best 2,048, 3 undos left')
 
     // The choice is still the player's, and undo works again once it is made.
     fireEvent.click(screen.getByTestId('keep-going-button'))
     fireEvent.keyDown(window, { key: 'z' })
-    expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 0, best 2048, 2 undos left')
+    expect(screen.getByTestId('score-readout')).toHaveTextContent('Score 0, best 2,048, 2 undos left')
   })
 
   it('keeps the run high-water score across a reload', () => {

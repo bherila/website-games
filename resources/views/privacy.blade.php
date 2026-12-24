@@ -28,7 +28,7 @@
 
         <section aria-labelledby="cookies">
             <h2 id="cookies" class="text-lg font-semibold">Cookies and browser storage</h2>
-            <p class="mt-2">We use a session cookie and a security token to keep you signed in and protect forms, and a remember-me cookie so you stay signed in for up to a year. A theme cookie remembers light or dark mode. Local storage keeps game progress and settings, and your browser keeps an offline copy of the games so they load without a connection. Pages showing your account are never stored offline. There are no advertising or analytics trackers.</p>
+            <p class="mt-2">We use a session cookie and a security token to keep you signed in and protect forms, and a remember-me cookie so you stay signed in for up to a year. Two more cookies, shared with other bherila.net sites, remember light or dark mode and the language you chose. Local storage keeps game progress and settings, and your browser keeps an offline copy of the games so they load without a connection. Pages showing your account are never stored offline. There are no advertising or analytics trackers.</p>
         </section>
 
         <section aria-labelledby="services">

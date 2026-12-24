@@ -5,4 +5,4 @@ import { registerGames } from './registerGames'
 
 registerGames()
 
-mountPersistedGame('game-select-root', () => <GameSelectPage />, DATABASE_GAME_PROGRESS_DATA)
+mountPersistedGame('game-select-root', () => <GameSelectPage />, DATABASE_GAME_PROGRESS_DATA, (locale) => import(`./lang/${locale}.json`))

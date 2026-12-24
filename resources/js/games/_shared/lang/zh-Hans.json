@@ -1,0 +1,19 @@
+{
+  ":count of 3 stars": "3 颗星中的 :count 颗",
+  ":label, :count": ":label，:count",
+  "All Games": "全部游戏",
+  "Cancel": "取消",
+  "Close": "关闭",
+  "Colorblind mode": "色盲模式",
+  "Enter fullscreen": "进入全屏",
+  "Exit fullscreen": "退出全屏",
+  "Game controls": "游戏控制",
+  "Level :level locked": "第 :level 关，未解锁",
+  "Level :level, :count star|Level :level, :count stars": "第 :level 关，:count 颗星",
+  "Loading saved game…": "正在加载存档…",
+  "Mute sound": "静音",
+  "Reload": "重新加载",
+  "Saved game data could not be loaded. Reload the page to try again.": "无法加载存档。请重新加载页面再试一次。",
+  "This game is active in another tab or device. This tab stopped saving its active game to protect the newer save. Reload to continue from the latest save.": "这个游戏正在其他标签页或设备上进行。为了保护较新的存档，本标签页已停止保存。请重新加载，从最新的存档继续。",
+  "Unmute sound": "打开声音"
+}

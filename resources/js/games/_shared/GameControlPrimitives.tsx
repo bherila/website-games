@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 export interface PowerUpConfirmation {
@@ -36,9 +37,9 @@ export function ColorblindToggle({ checked, className, id, onCheckedChange }: Co
     <div className={cn('flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-white/60 px-2.5 py-1.5 shadow-xs dark:border-white/10 dark:bg-white/5', className)}>
       <Label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200" htmlFor={id}>
         <Accessibility aria-hidden="true" className="size-4 text-slate-600 dark:text-slate-400" />
-        Colorblind mode
+        {t('Colorblind mode')}
       </Label>
-      <Switch aria-label="Colorblind mode" checked={checked} id={id} onCheckedChange={onCheckedChange} />
+      <Switch aria-label={t('Colorblind mode')} checked={checked} id={id} onCheckedChange={onCheckedChange} />
     </div>
   )
 }
@@ -84,7 +85,7 @@ export function BottomControlButton({
 }: BottomControlButtonProps): ReactElement {
   const button = (
     <Button
-      aria-label={count === undefined ? label : `${label}, ${count}`}
+      aria-label={count === undefined ? label : t(':label, :count', { label, count })}
       aria-pressed={active ? true : undefined}
       className={cn(
         'relative size-12 min-w-0 rounded-2xl border-slate-200 bg-white/90 p-0 text-slate-800 shadow-md shadow-slate-950/10 transition-transform hover:-translate-y-0.5 hover:bg-white active:scale-95 disabled:opacity-40 sm:size-14 dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15 [&_svg]:size-5 sm:[&_svg]:size-6',
@@ -131,7 +132,7 @@ export function BottomControlButton({
           <AlertDialogDescription>{confirmation.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
           <AlertDialogAction onClick={onClick}>{confirmation.actionLabel}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -147,7 +148,7 @@ export function GameBottomToolbar({ children }: GameBottomToolbarProps): ReactEl
   return (
     <div className="pointer-events-none absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div
-        aria-label="Game controls"
+        aria-label={t('Game controls')}
         className="pointer-events-auto flex items-center gap-1.5 rounded-3xl border border-white/70 bg-white/85 p-1.5 shadow-xl shadow-slate-950/20 backdrop-blur-md sm:gap-2 sm:p-2 dark:border-white/10 dark:bg-slate-950/80"
         data-game-bottom-toolbar="true"
         role="toolbar"

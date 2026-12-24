@@ -3,6 +3,7 @@ import { type ReactElement, useState } from 'react'
 
 import Container from '@/components/container'
 import MainTitle from '@/components/MainTitle'
+import { t, tn } from '@/i18n/translate'
 
 import {
   GAME_CATALOG,
@@ -27,10 +28,10 @@ export function GameSelectPage(): ReactElement {
         <header className="mb-8 flex flex-col gap-2">
           <div className="flex items-center gap-4">
             <img alt="" aria-hidden="true" className="size-14 sm:size-16" src="/mascot.svg" />
-            <MainTitle>Game Select</MainTitle>
+            <MainTitle>{t('Game Select')}</MainTitle>
           </div>
           <p className="text-muted-foreground">
-            Pick a game to play. Progress saves automatically, so you can switch games any time and pick up where you left off.
+            {t('Pick a game to play. Progress saves automatically, so you can switch games any time and pick up where you left off.')}
           </p>
         </header>
         <GameInstallCard />
@@ -59,12 +60,12 @@ function GameCard({ game, summary }: GameCardProps): ReactElement {
       href={game.href}
     >
       <span aria-hidden="true" className="text-5xl">{game.emoji}</span>
-      <h2 className="text-xl font-bold text-card-foreground">{game.title}</h2>
-      <p className="flex-1 text-sm text-muted-foreground">{game.description}</p>
+      <h2 className="text-xl font-bold text-card-foreground">{t(game.title)}</h2>
+      <p className="flex-1 text-sm text-muted-foreground">{t(game.description)}</p>
       {summary && <ProgressSummaryRow summary={summary} />}
       <span className="flex items-center gap-2 text-sm font-semibold text-primary group-hover:underline">
         <Play aria-hidden="true" className="size-4" />
-        {started ? 'Continue playing' : 'Play now'}
+        {started ? t('Continue playing') : t('Play now')}
       </span>
     </a>
   )
@@ -84,14 +85,14 @@ function LevelSummaryRow({ summary }: { summary: GameProgressSummary }): ReactEl
   if (!summary.started) {
     return (
       <span className="text-xs font-medium text-muted-foreground">
-        {summary.totalLevels} levels · not played yet
+        {tn(':count level · not played yet|:count levels · not played yet', summary.totalLevels)}
       </span>
     )
   }
 
   return (
     <span className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-      <span>{summary.levelsCleared} / {summary.totalLevels} levels</span>
+      <span>{tn(':cleared / :count level|:cleared / :count levels', summary.totalLevels, { cleared: summary.levelsCleared })}</span>
       <span className="flex items-center gap-1">
         <Star aria-hidden="true" className="size-3.5 fill-amber-400 text-amber-500" />
         {summary.starsEarned} / {summary.totalStars}
@@ -112,7 +113,7 @@ function ScoreSummaryRow({ summary }: { summary: GameScoreSummary }): ReactEleme
       {summary.stats.map((stat, index) => (
         <span key={stat.label}>
           {index > 0 && <span aria-hidden="true" className="mr-2">·</span>}
-          {stat.label}: <span className="font-bold text-foreground tabular-nums">{stat.value}</span>
+          {t(stat.label)}: <span className="font-bold text-foreground tabular-nums">{stat.value}</span>
         </span>
       ))}
     </span>

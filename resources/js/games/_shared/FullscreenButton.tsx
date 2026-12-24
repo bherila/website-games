@@ -1,6 +1,7 @@
 import { Maximize, Minimize } from 'lucide-react'
 import { type ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { BottomControlButton } from './GameControlPrimitives'
@@ -20,7 +21,7 @@ export function FullscreenBottomControlButton(): ReactElement | null {
         active={active}
         disabled={false}
         icon={active ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
-        label={active ? 'Exit fullscreen' : 'Enter fullscreen'}
+        label={active ? t('Exit fullscreen') : t('Enter fullscreen')}
         onClick={toggle}
       />
     </span>
@@ -43,7 +44,7 @@ export function FullscreenIconButton({ className, iconClassName }: FullscreenIco
   const Icon = active ? Minimize : Maximize
   return (
     <button
-      aria-label={active ? 'Exit fullscreen' : 'Enter fullscreen'}
+      aria-label={active ? t('Exit fullscreen') : t('Enter fullscreen')}
       aria-pressed={active}
       className={cn(
         'flex min-h-11 min-w-11 items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
