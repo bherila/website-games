@@ -1,5 +1,6 @@
 import { clearGamePwaSession } from './cacheCleanup'
 import { isNetworkOnlyNavigation } from './serviceWorkerPolicy'
+import { signOut } from './signOut'
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -42,7 +43,7 @@ document.addEventListener('submit', (event) => {
   }
 
   event.preventDefault()
-  void clearGamePwaSession().finally(() => form.submit())
+  void signOut(form)
 }, { capture: true })
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

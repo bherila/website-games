@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { fetchWrapper } from '@/fetchWrapper'
 
 import { LAST_AUTHENTICATED_USER_KEY } from '../pwa/serviceWorkerPolicy'
+import { withDeadline } from './connection'
 import { safeLocalStorage } from './progressParsers'
 
 export const DATABASE_GAME_SLUGS = [
@@ -173,6 +174,7 @@ let serverRowsPromise: Promise<void> | null = null
 let lifecycleListenersInstalled = false
 let degradedServerMode = false
 let activeShadowKey: string | null = null
+let reconnectTimer: number | undefined
 let reconnectPromise: Promise<void> | null = null
 let writerId = createWriterId()
 let nextWriterSequence = 1
@@ -247,6 +249,7 @@ export async function initializeGameDataPersistence(requestedDefinitions: readon
 
     if (error instanceof NetworkUnavailableError) {
       degradedServerMode = true
+      scheduleReconnect()
       initializeDegradedDefinitions(requestedDefinitions)
       persistDurableState()
 
@@ -345,6 +348,8 @@ export function resetGameDataPersistenceForTests(): void {
   serverRowsPromise = null
   degradedServerMode = false
   activeShadowKey = null
+  window.clearTimeout(reconnectTimer)
+  reconnectTimer = undefined
   reconnectPromise = null
   writerId = createWriterId()
   nextWriterSequence = 1
@@ -491,21 +496,28 @@ function loadServerRows(requestedDefinitions: readonly GameDataDefinition[]): Pr
     const parameters = new URLSearchParams({ include_saves: includesSaves ? '1' : '0' })
     games.forEach((game) => parameters.append('games[]', game))
 
-    let response: Response
-    try {
-      response = await fetchWrapper.getRaw(`/api/games/data?${parameters.toString()}`)
-    } catch (error) {
-      throw new NetworkUnavailableError(error)
-    }
-    if (response.status === 401) {
-      throw new AuthenticationRequiredError('The game-data session has ended.')
-    }
-    if (!response.ok) {
-      throw new GameDataResponseError(`Unable to load game data (${response.status}).`)
-    }
+    const parsed = await withDeadline(4_000, async (signal) => {
+      try {
+        const response = await fetchWrapper.getRaw(`/api/games/data?${parameters.toString()}`, signal)
+        // Captive portals answer even an API request with a login page, sometimes
+        // using 200 or 401. Never take that as proof the account signed out.
+        const type = response.headers.get('Content-Type')
+        if (response.redirected || (type && !type.includes('application/json')) ||
+          response.status >= 500 || [408, 429].includes(response.status)) {
+          throw new NetworkUnavailableError(response.status)
+        }
+        if (response.status === 401) throw new AuthenticationRequiredError('The game-data session has ended.')
+        if (!response.ok) throw new GameDataResponseError(`Unable to load game data (${response.status}).`)
+        const body: unknown = await response.json()
+        const index = gameDataIndexSchema.parse(body)
+        refreshCsrfToken(response)
 
-    refreshCsrfToken(response)
-    const parsed = gameDataIndexSchema.parse(await response.json())
+        return index
+      } catch (error) {
+        if (error instanceof AuthenticationRequiredError || error instanceof GameDataResponseError || error instanceof z.ZodError) throw error
+        throw new NetworkUnavailableError(error)
+      }
+    })
     for (const [key, row] of serverRows) {
       if (games.includes(row.game)) {
         serverRows.delete(key)
@@ -691,9 +703,8 @@ async function persistBatch(
   keepalive: boolean,
 ): Promise<void> {
   const body = { operations: operations.map(toBatchPayload) }
-  const response: unknown = keepalive
-    ? await fetchWrapper.put(`/api/games/${encodeURIComponent(queue.game)}/data`, body, { keepalive: true })
-    : await fetchWrapper.put(`/api/games/${encodeURIComponent(queue.game)}/data`, body)
+  const response: unknown = await withDeadline(12_000, (signal) =>
+    fetchWrapper.put(`/api/games/${encodeURIComponent(queue.game)}/data`, body, { keepalive, signal }))
   const parsed = gameDataBatchSchema.parse(response)
   if (parsed.data.length !== operations.length) {
     throw new Error('The game data API returned an incomplete batch result.')
@@ -963,6 +974,8 @@ function removeLifecycleFlush(): void {
 function handleVisibilityChange(): void {
   if (document.visibilityState === 'hidden') {
     flushPendingWritesNow()
+  } else if (degradedServerMode) {
+    void reconnectServerMode()
   }
 }
 
@@ -1082,11 +1095,22 @@ function initializeDegradedDefinitions(requestedDefinitions: readonly GameDataDe
   }
 }
 
+// Logging in to airplane Wi-Fi rarely produces a second browser online event.
+function scheduleReconnect(): void {
+  window.clearTimeout(reconnectTimer)
+  if (!degradedServerMode) return
+  reconnectTimer = window.setTimeout(() => {
+    if (!document.hidden && navigator.onLine !== false) void reconnectServerMode()
+    else scheduleReconnect()
+  }, 30_000)
+}
+
 async function reconnectServerMode(): Promise<void> {
   if (mode !== 'server' || !degradedServerMode || reconnectPromise) {
     return reconnectPromise ?? Promise.resolve()
   }
 
+  window.clearTimeout(reconnectTimer)
   reconnectPromise = (async () => {
     serverRowsPromise = null
     try {
@@ -1108,6 +1132,7 @@ async function reconnectServerMode(): Promise<void> {
     }
   })().finally(() => {
     reconnectPromise = null
+    scheduleReconnect()
   })
 
   return reconnectPromise
