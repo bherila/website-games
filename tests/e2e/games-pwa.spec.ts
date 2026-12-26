@@ -79,6 +79,35 @@ test.describe('BWH Games PWA offline reload', () => {
     await context.setOffline(false)
   })
 
+  test('detects and repairs a missing game, then survives a Wi-Fi portal and a stalled request', async ({ context, page }) => {
+    await seedPwa(page)
+    const card = page.getByTestId('game-card-block-blaster')
+    await expect(card).toContainText('Available offline')
+    await page.evaluate(async () => {
+      const name = (await caches.keys()).find((key) => key.startsWith('bwh-games-shells-'))
+      if (!name) throw new Error('Missing games cache')
+      await (await caches.open(name)).delete('/block-blaster')
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await expect(card).toContainText('Download needed')
+    await expect(page.getByTestId('game-card-parking-pickup')).toContainText('Available offline')
+    await page.getByRole('button', { name: 'Download all games' }).click()
+    await expect(card).toContainText('Available offline')
+    await context.route('**/block-blaster', (route) => route.fulfill({ contentType: 'text/html', body: '<html>Buy Wi-Fi</html>' }))
+    await page.goto('/block-blaster')
+    await expect(page.locator('#block-blaster-root > *').first()).toBeAttached()
+    expect(await page.evaluate(() => navigator.onLine)).toBe(true)
+    await context.route('**/parking-pickup', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      await route.abort().catch(() => undefined)
+    })
+    await page.goto('/parking-pickup', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('#cars-game-root > *').first()).toBeAttached()
+    await context.setOffline(true)
+    await page.goto('/block-blaster')
+    await expect(page.locator('#block-blaster-root > *').first()).toBeAttached()
+  })
+
   test('changes language offline, and leaves the older stored text marked as its own language', async ({ context, page }) => {
     await seedPwa(page)
     await context.setOffline(true)

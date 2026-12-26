@@ -28,7 +28,7 @@ export const GAME_SHELL_ROUTES = [
   '/tower-throwback',
 ] as const
 
-interface ViteManifestChunk {
+export interface ViteManifestChunk {
   file: string
   css?: string[]
   /** Files a chunk emits alongside it: fonts, sprite sheets, SVG icons. */
@@ -43,7 +43,7 @@ interface ViteManifestChunk {
  * imports, their styles and the files they emit (fonts, sprite sheets, icons), plus the site
  * stylesheet and the translations, which load on demand. The operator panel is left out.
  */
-export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): string[] {
+export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>, route?: string): string[] {
   const files = new Set<string>()
   const visit = (key: string, seen: Set<string>): void => {
     const chunk = manifest[key]
@@ -59,9 +59,14 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): st
       if (/\/lang\/[^/]+\.json$/.test(imported)) visit(imported, seen)
     }
   }
+  const folder = route === '/' ? 'game-select' : route === '/parking-pickup' ? 'cars' : route?.slice(1)
+  const entry = `resources/js/games/${folder}/index.tsx`
+  if (folder && !manifest[entry]?.isEntry) return []
   const seen = new Set<string>()
   for (const [key, chunk] of Object.entries(manifest)) {
-    if (chunk.isEntry && (key.startsWith('resources/js/games/') || key.startsWith('resources/css/'))) visit(key, seen)
+    if (!chunk.isEntry) continue
+    if (key.startsWith('resources/css/') || key === 'resources/js/games/pwa/register.ts'
+      || (folder ? key === entry : key.startsWith('resources/js/games/'))) visit(key, seen)
   }
 
   return [...files].sort().map((file) => `/build/${file}`)
