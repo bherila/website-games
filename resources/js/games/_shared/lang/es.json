@@ -5,6 +5,7 @@
   "Cancel": "Cancelar",
   "Close": "Cerrar",
   "Colorblind mode": "Modo para daltónicos",
+  "Daily challenge · Level :level": "Reto diario · Nivel :level",
   "Enter fullscreen": "Pantalla completa",
   "Exit fullscreen": "Salir de pantalla completa",
   "Game controls": "Controles del juego",
@@ -15,5 +16,7 @@
   "Reload": "Recargar",
   "Saved game data could not be loaded. Reload the page to try again.": "No se pudieron cargar los datos guardados. Recarga la página para volver a intentarlo.",
   "This game is active in another tab or device. This tab stopped saving its active game to protect the newer save. Reload to continue from the latest save.": "Este juego está abierto en otra pestaña o dispositivo. Esta pestaña dejó de guardar la partida para proteger la más reciente. Recarga para continuar desde la última partida guardada.",
+  "Three stars earned today!": "¡Hoy ganaste tres estrellas!",
+  "Today :stars/3 · Best :best": "Hoy :stars/3 · Récord :best",
   "Unmute sound": "Activar el sonido"
 }

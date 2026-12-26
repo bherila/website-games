@@ -1,6 +1,7 @@
 {
   ":cleared of :total blocks cleared": ":cleared de :total bloques derribados",
   ":count star|:count stars": ":count estrella|:count estrellas",
+  ":stars/3 stars": ":stars/3 estrellas",
   "All levels complete": "Todos los niveles completados",
   "Balls remaining :count": "Bolas restantes: :count",
   "Block Blaster": "Block Blaster",
@@ -14,5 +15,6 @@
   "Replay level": "Repetir nivel",
   "Retry": "Reintentar",
   "Retry graphics": "Reintentar los gráficos",
-  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "No se pudieron iniciar los gráficos. El nivel no ha empezado. Vuelve a intentarlo o regresa al menú de niveles."
+  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "No se pudieron iniciar los gráficos. El nivel no ha empezado. Vuelve a intentarlo o regresa al menú de niveles.",
+  "Three stars in :shots shots or fewer.": "Tres estrellas en :shots tiros o menos."
 }

@@ -17,6 +17,7 @@ interface LevelSelectGridProps {
   levelIds: readonly number[]
   progress: LevelSelectProgress
   exitHref?: string
+  challenge?: ReactElement
   footer?: string
   isUnlocked?: (id: number) => boolean
   onSelectLevel: (levelId: number) => void
@@ -26,7 +27,7 @@ interface LevelSelectGridProps {
  * Shared campaign level-select grid: locked tiles past the unlock watermark,
  * best-star rows on unlocked tiles, and a pulse on the next unplayed level.
  */
-export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, footer, isUnlocked, onSelectLevel }: LevelSelectGridProps): ReactElement {
+export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, footer, isUnlocked, onSelectLevel }: LevelSelectGridProps): ReactElement {
   const nextUnplayedLevelId = findNextUnplayedLevelId(isUnlocked ? levelIds.filter(isUnlocked) : levelIds, progress)
 
   return (
@@ -52,6 +53,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, fo
         </div>
         <span aria-hidden="true" className="text-4xl">{emoji}</span>
         <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
+        {challenge}
         <div className="grid gap-1 min-[350px]:gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
           {levelIds.map((levelId) => (
             <LevelTile

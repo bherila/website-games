@@ -3,6 +3,7 @@ import { type ReactElement, type SetStateAction, useCallback, useEffect, useMemo
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
+import { recordDaily } from '../_shared/DailyChallenge'
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { playSfx } from './audio/audioManager'
@@ -100,7 +101,9 @@ export function CarsGame(): ReactElement {
       if (winKey && winKey !== recordedWinKeyRef.current) {
         recordedWinKeyRef.current = winKey
         playSfx('level-complete')
-        commitProgress(recordWin(loadProgress(), state))
+        const previous = loadProgress()
+        recordDaily('parking-pickup', state.completedLevel.level, state.completedLevel.stars, Math.min(PARKING_LEVELS.length, previous.unlockedLevel))
+        commitProgress(recordWin(previous, state))
       }
       // Queue durable progress first; save-slot clears are delayed/coalesced by
       // the shared adapter so a completed board cannot disappear first.

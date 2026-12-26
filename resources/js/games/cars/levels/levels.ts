@@ -6,7 +6,7 @@ import type { CarCapacity, LevelCarDef, LevelDef } from './levelTypes'
 
 /**
  * Hand-authored campaign levels on the standard 24×16 board. Levels 1–8 are
- * self-teaching. Level 9 scripts the first three-lane puzzle. Levels 10–25
+ * self-teaching. Level 9 scripts the first three-lane puzzle. Levels 10–30
  * use the deterministic queue planner for pacing. Every level is
  * proven solvable on the four starting slots by `levels.test.ts` — edit a
  * layout and the suite will tell you if it broke.
@@ -459,6 +459,60 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
     ],
     tunnels: [
       { direction: 'down', x: 11, y: 13, cars: [{ capacity: 6 }, { capacity: 6 }] },
+    ],
+  },
+  // Four exit banks with an alternating central divide.
+  {
+    id: 26, difficulty: 'hard',
+    cars: [
+      ...[2, 4, 6, 8, 10, 12, 14].flatMap((y) => [
+        ...rowRun(y, 4, [6, 4], 'left'), ...rowRun(y, 15, [4, 6], 'right'),
+      ]),
+      ...column(11, 2, [4, 6, 6]), ...column(12, 4, [6, 6, 4], 'down'),
+    ],
+  },
+  // Break through the horizontal gates to reveal the back row.
+  {
+    id: 27, difficulty: 'hard',
+    cars: [
+      ...rowRun(1, 4, [4, 6, 4], 'left'), ...rowRun(1, 13, [4, 6, 4], 'right'),
+      ...[5, 7, 9, 11, 13, 15, 17, 19].flatMap((x) => [
+        ...column(x, 3, [6, 4]), car(4, 'up', x, 8, undefined, true),
+      ]),
+      ...rowRun(12, 6, [6, 4], 'right'), ...rowRun(13, 12, [4, 6], 'left'),
+    ],
+  },
+  // An island between two pairs of stacked garages.
+  {
+    id: 28, difficulty: 'super-hard',
+    cars: [
+      ...[7, 10, 13, 16].flatMap((x) => [...column(x, 2, [4, 6]), ...column(x, 9, [6, 4], 'down')]),
+      ...rowRun(7, 7, [4, 4, 6], 'left'), ...rowRun(8, 10, [6, 4, 4], 'right'),
+    ],
+    tunnels: [
+      { direction: 'up', x: 4, y: 3, cars: [{ capacity: 6 }, { capacity: 6 }] },
+      { direction: 'down', x: 19, y: 9, cars: [{ capacity: 6 }, { capacity: 6 }] },
+      { direction: 'left', x: 3, y: 8, cars: [{ capacity: 4 }, { capacity: 4 }] },
+      { direction: 'right', x: 18, y: 7, cars: [{ capacity: 4 }, { capacity: 4 }] },
+    ],
+  },
+  // Zig-zag bus depot. Adjacent lanes release from opposite ends.
+  {
+    id: 29, difficulty: 'hard',
+    cars: [
+      ...[4, 8, 12, 16].flatMap((x) => [
+        ...column(x, 1, [10, 4, 6]), car(4, 'up', x, 12, undefined, true),
+        car(4, 'down', x + 2, 2, undefined, true), ...column(x + 2, 5, [6, 4, 10], 'down'),
+      ]),
+    ],
+  },
+  // A pinwheel. The middle lanes have to wait for the outer spokes.
+  {
+    id: 30, difficulty: 'super-hard',
+    cars: [
+      ...[4, 6, 8].flatMap((x) => [...column(x, 2, [6, 4, 4]), ...column(23 - x, 7, [4, 4, 6], 'down')]),
+      ...[1, 3, 5].flatMap((y) => [...rowRun(y, 11, [4, 6, 4], 'right'), ...rowRun(15 - y, 6, [4, 6, 4], 'left')]),
+      car(4, 'up', 10, 5), car(4, 'down', 13, 9),
     ],
   },
 ]

@@ -1,7 +1,7 @@
-import type { LevelDef } from './levelTypes'
+import type { BlockPlacement, LevelDef } from './levelTypes'
 
 /**
- * The 25 Block Blaster levels, authored per docs/games/block-blaster.md ("The 25 levels").
+ * The Block Blaster campaign (see docs/games/block-blaster.md).
  * Coordinates are the level author's own; budgets/thresholds/platform shapes/rotation/teaching
  * intent follow the spec table. Every level is checked by `__tests__/levels.test.ts` (placement
  * rules + difficulty curve) and `__tests__/levelStability.test.ts` (8s of real cannon-es
@@ -591,5 +591,85 @@ export const LEVELS: readonly LevelDef[] = [
         ],
       },
     ],
+  },
+  // A row of arches. The top beam spans the two lintels.
+  {
+    id: 26, balls: 9, starThresholds: { twoStar: 2, threeStar: 4 },
+    platforms: [{
+      shape: 'square', radius: 2.9, topY: 2, center: [0, 0],
+      blocks: [
+        ...[-2.45, -0.6, 0.6, 2.45].flatMap((x): BlockPlacement[] => [
+          { type: 'crate', position: [x, 0, 0] }, { type: 'barrel', position: [x, 1, 0] },
+        ]),
+        ...[-1.52, 1.52].flatMap((x): BlockPlacement[] => [
+          { type: 'beam', position: [x, 2, 0] }, { type: 'crate', position: [x, 2.75, 0] },
+        ]),
+        { type: 'beam', position: [0, 3.75, 0] }, { type: 'smallCube', position: [0, 4.5, 0] },
+      ],
+    }],
+  },
+  // Two windmills. Opposite spins take the rear targets into view.
+  {
+    id: 27, balls: 10, starThresholds: { twoStar: 2, threeStar: 4 },
+    platforms: [-1, 1].map((side) => ({
+      shape: 'round', radius: 1.65, topY: side < 0 ? 1.7 : 2.3, center: [side * 1.95, 0],
+      rotation: { mode: 'continuous', speedDegPerSec: side * 14 },
+      blocks: [
+        { type: 'barrel', position: [-0.9, 0, 0] }, { type: 'barrel', position: [0.9, 0, 0] },
+        { type: 'beam', position: [0, 1, 0] }, { type: 'crate', position: [0, 1.75, 0] },
+        { type: 'plank', rotationYDeg: 90, position: [0, 2.75, 0] },
+        { type: 'smallCube', position: [0, 3.05, -0.85] }, { type: 'smallCube', position: [0, 3.05, 0.85] },
+      ],
+    })),
+  },
+  // Staircase. Shoot through the lower steps to topple the rear guard.
+  {
+    id: 28, balls: 10, starThresholds: { twoStar: 2, threeStar: 4 },
+    platforms: [{
+      shape: 'square', radius: 2.4, topY: 1.8, center: [0, 0],
+      blocks: [0, 1, 2].flatMap((step): BlockPlacement[] => [
+        ...[-1, 1].flatMap((x) => Array.from({ length: step + 1 }, (_, y): BlockPlacement => ({
+          type: y === step ? 'barrel' : 'crate', position: [x, y, 1.25 - step * 1.25],
+        }))),
+        { type: 'beam', position: [0, step + 1, 1.25 - step * 1.25] },
+        { type: 'smallCube', position: [0, step + 1.75, 1.25 - step * 1.25] },
+      ]),
+    }],
+  },
+  // A revolving drum with alternating tall and short columns.
+  {
+    id: 29, balls: 11, starThresholds: { twoStar: 2, threeStar: 4 },
+    platforms: [{
+      shape: 'round', radius: 2.55, topY: 2, center: [0, 0],
+      rotation: { mode: 'continuous', speedDegPerSec: -18 },
+      blocks: [
+        ...Array.from({ length: 8 }, (_, i): BlockPlacement[] => {
+          const x = Math.cos(i * Math.PI / 4) * 1.9
+          const z = Math.sin(i * Math.PI / 4) * 1.9
+          return [{ type: 'barrel', position: [x, 0, z] }, { type: i % 2 ? 'smallCube' : 'crate', position: [x, 1, z] }]
+        }).flat(),
+        { type: 'stone', position: [0, 0, 0] }, { type: 'crate', position: [0, 1.2, 0] },
+        { type: 'barrel', position: [0, 2.2, 0] }, { type: 'smallCube', position: [0, 3.2, 0] },
+      ],
+    }],
+  },
+  // A courtyard with two layers of perpendicular bridges.
+  {
+    id: 30, balls: 11, starThresholds: { twoStar: 2, threeStar: 5 },
+    platforms: [{
+      shape: 'square', radius: 2.35, topY: 2, center: [0, 0],
+      rotation: { mode: 'oscillate', speedDegPerSec: 18, maxAngleDeg: 80 },
+      blocks: [
+        ...[-1.15, 1.15].flatMap((z): BlockPlacement[] => [
+          ...[-1.15, 1.15].flatMap((x): BlockPlacement[] => [
+            { type: 'stone', position: [x, 0, z] }, { type: 'crate', position: [x, 1.2, z] },
+            { type: 'smallCube', position: [x, 3.7, z] },
+          ]),
+          { type: 'beam', position: [0, 2.2, z] }, { type: 'beam', position: [z, 2.95, 0], rotationYDeg: 90 },
+        ]),
+        { type: 'barrel', position: [0, 0, 0] }, { type: 'crate', position: [0, 1, 0] },
+        { type: 'crate', position: [0, 2, 0] }, { type: 'smallCube', position: [0, 3, 0] },
+      ],
+    }],
   },
 ]
