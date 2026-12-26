@@ -165,7 +165,7 @@ final class ProviderIdentityTest extends TestCase
         $user = $this->bound();
 
         $this->signedInThroughProvider($user)->get('/account')->assertStatus(503);
-        $this->signedInThroughProvider($user)->post('/logout')->assertRedirect();
+        $this->signedInThroughProvider($user)->post('/logout')->assertOk()->assertSeeText('Continue signing out');
         $this->assertGuest();
     }
 

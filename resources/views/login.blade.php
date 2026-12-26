@@ -29,6 +29,21 @@
             >
                 Sign in with bherila ID
             </a>
+            @guest
+                @if (\BWH\Auth\OAuth\OAuthClient::isConfigured())
+                    <div class="text-center text-sm">
+                        <a
+                            href="{{ app(\BWH\Auth\OAuth\OAuthClient::class)->endSessionUrl(route('oauth.redirect')) }}"
+                            rel="nofollow noreferrer"
+                            class="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+                            aria-describedby="switch-account-note"
+                        >Use another account</a>
+                        <p id="switch-account-note" class="text-muted-foreground">
+                            This signs you out of bherila ID in this browser before you sign in again.
+                        </p>
+                    </div>
+                @endif
+            @endguest
         </div>
         <p class="mt-6 text-center text-xs text-muted-foreground">
             Playing without an account keeps progress in this browser only.
