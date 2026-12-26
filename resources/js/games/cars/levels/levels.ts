@@ -508,7 +508,7 @@ export const PARKING_LEVELS: readonly LevelDef[] = [
   },
   // A pinwheel. The middle lanes have to wait for the outer spokes.
   {
-    id: 30, difficulty: 'super-hard',
+    id: 30, difficulty: 'hard',
     cars: [
       ...[4, 6, 8].flatMap((x) => [...column(x, 2, [6, 4, 4]), ...column(23 - x, 7, [4, 4, 6], 'down')]),
       ...[1, 3, 5].flatMap((y) => [...rowRun(y, 11, [4, 6, 4], 'right'), ...rowRun(15 - y, 6, [4, 6, 4], 'left')]),

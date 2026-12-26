@@ -43,15 +43,13 @@ function saveDaily(game: Game, daily: Daily): void {
 
 export function recordDaily(game: Game, level: number, stars: number, unlocked: number): void {
   const daily = readDaily(game, unlocked)
-  if (level === daily.level && stars > daily.stars) saveDaily(game, { ...daily, stars })
+  saveDaily(game, level === daily.level && stars > daily.stars ? { ...daily, stars } : daily)
 }
 
 export function DailyChallenge({ game, unlocked, objective, best, onPlay }: Props): ReactElement {
   const [day, setDay] = useState(() => today())
   const daily = readDaily(game, unlocked, day)
   useEffect(() => {
-    // Pin the pick even if the player unlocks more levels later in the day.
-    saveDaily(game, readDaily(game, unlocked, day))
     const refresh = () => setDay(today())
     const timer = window.setInterval(refresh, 60_000)
     document.addEventListener('visibilitychange', refresh)
@@ -59,7 +57,7 @@ export function DailyChallenge({ game, unlocked, objective, best, onPlay }: Prop
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [day, game, unlocked])
+  }, [])
 
   const Icon = daily.stars === 3 ? Trophy : CalendarCheck
 
@@ -67,7 +65,10 @@ export function DailyChallenge({ game, unlocked, objective, best, onPlay }: Prop
     <button
       className="flex w-full max-w-72 items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-left text-amber-950 shadow-sm active:scale-95 dark:border-amber-600 dark:bg-amber-950 dark:text-amber-50"
       data-testid="daily-challenge"
-      onClick={() => onPlay(daily.level)}
+      onClick={() => {
+        saveDaily(game, daily)
+        onPlay(daily.level)
+      }}
       type="button"
     >
       <Icon aria-hidden="true" className="size-6 shrink-0" />

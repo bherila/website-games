@@ -15,6 +15,7 @@ describe('offline daily replays', () => {
     const play = jest.fn()
     const { rerender } = render(<DailyChallenge game="block-blaster" unlocked={3} objective={String} best={String} onPlay={play} />)
     const { level } = readDaily('block-blaster', 3)
+    expect(localStorage.length).toBe(0)
     fireEvent.click(screen.getByTestId('daily-challenge'))
     expect(play).toHaveBeenCalledWith(level)
     recordDaily('block-blaster', level, 3, 4)
