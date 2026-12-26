@@ -207,6 +207,11 @@ export function buildLevelWorld(level: LevelDef): LevelWorld {
         }
         const platform = level.platforms[block.platformIndex]
         const topY = platform ? platform.topY : 0
+        // Keep standing dominoes and elevated bridges on their normal material.
+        if (block.type === 'plank') {
+          const flatHeight = topY + BLOCK_CATALOG.plank.size[1] / 2
+          block.body.material = block.body.position.y <= flatHeight + 0.05 ? handles.materials.flatPlank : handles.materials.block
+        }
         if (isBlockCleared(block.body, topY, platforms)) {
           clearedBlockIds.add(block.id)
         }

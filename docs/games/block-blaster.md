@@ -49,30 +49,26 @@ Block Blaster is the third game in this repo and must mirror the existing two:
 
 ## Controls (wordless)
 
-- **Pointer move / touch drag:** aim. Raycast from camera through the pointer onto a vertical aim plane
-  through the platform center; cannon yaw/pitch visually tracks the point. A subtle reticle (small ring)
-  renders at the aim point.
-- **Tap / click (pointer up):** fire one ball, with a ~250 ms cooldown. Firing while a previous ball is in
-  flight is allowed.
-- **Ballistics:** ball leaves the muzzle at fixed speed `BALL_SPEED`. Solve the low-arc launch elevation so
-  the ball's trajectory passes through the 3D aim point (standard projectile elevation solve); if no
-  solution (target out of range), fire straight at the point. The player never sees numbers — the ball just
-  goes where they tapped.
-- **Rim-clearing aim assist:** the cannon pivot sits below the platform tops, so the plain low arc to a
-  block at tabletop level clips the platform's near rim. The solver raises the launch arc in minimal
-  steps until the trajectory clears every rim between the muzzle and the aim point
-  (`solveRimClearingLaunch`), so tapping a block hits that block. The assist skips rims the shot passes
-  beside (twin platforms) and never engages when the player aims below the tabletop.
+- **Aiming** uses the closest uncleared block under the pointer. The ray intersects a plane through
+  that block's center at its actual depth. Tapping empty space uses the platform center plane so
+  players can still lead moving targets.
+- **Hold and drag** to see the dotted flight path. The ring turns gold over a target. Release to
+  fire one ball, with a 250 ms cooldown. Multiple balls can be in flight.
+- **Rim clearance** starts with a low arc from the barrel tip at `BALL_SPEED`. For direct taps,
+  `solveBlockLaunch` tries a small lift, then reduces speed to find a curved path over the near
+  edge that still hits low targets from the side. Free aim uses `solveRimClearingLaunch`, which
+  raises the arc or lobs the ball and leaves deliberate shots below the table alone.
 - No keyboard required. HUD buttons (retry, level select) are icon-only.
 
 ## Physics specification
 
 - **Engine:** cannon-es `World`, fixed timestep `1/60`, `world.step(1/60, dt, 3)` from the rAF loop.
   Gravity `(0, -18, 0)` (≈2× earth for a snappy arcade feel — tuning constant in `sceneConstants.ts`).
-- **Materials/contacts:** one `ballMaterial`, `blockMaterial`, `platformMaterial`, `groundMaterial`.
+- **Materials/contacts:** ball, block, flat plank, platform and ground.
   Contact pairs: block↔platform friction **0.6** (high, so rotating platforms carry their blocks),
   restitution 0.1; ball↔block friction 0.3, restitution 0.25; block↔block friction 0.4; anything↔ground
-  friction 0.5.
+  friction 0.5. Planks lying flat on the table use higher friction against balls (1) and low
+  friction against the slab (0.015) so a grazing hit can slide them off.
 - **Ground:** static plane at `y = 0` (grass).
 - **Platforms:** each platform is a `KINEMATIC` body — a cylinder (round) or box (square) top slab whose
   top surface sits at `topY`, plus a purely visual pedestal column (no physics needed below the slab).
@@ -120,8 +116,8 @@ signal taught in level 6.
   striped big-top tent and a simple ferris-wheel silhouette in the background (static decoration meshes,
   built once in `scene/builders/environment.ts`).
 - Camera: perspective, positioned behind/above the cannon (`~[0, 4.5, 10.5]`, looking at `[0, 2, 0]`),
-  FOV tuned for a 3:4 portrait viewport. Fixed per level (no orbit); a gentle 0.5 s ease-in dolly when a
-  level starts.
+  with zoom that fits the platform edges and tallest blocks with room for the HUD. After a 0.5 s dolly,
+  framing stays fixed until the viewport changes or the level restarts.
 - Cannon: stylized circus cannon (cylinder barrel + sphere body, red with yellow stars) at the bottom
   center on a small round base; barrel visually tracks the aim point; muzzle-flash puff + recoil on fire.
 - Effects: hit puff particles on ball→block impact, confetti burst on win (reuse the approach from
@@ -134,7 +130,8 @@ signal taught in level 6.
   icons; the next unplayed tile pulses; locked tiles show a padlock icon. A small cannon logo up top. No
   instruction text.
 - **In-level HUD:** top-right chip with a cannonball icon and the remaining count (mirrors the "Balls 16"
-  chip in the screenshots); top-left small chip with the level number; bottom-left icon buttons: retry
+  chip in the screenshots), the level number at left, and cleared blocks and available stars in the center.
+  Bottom controls include retry
   (circular arrow) and level-select (grid icon). All buttons ≥ 44 px hit targets.
 - **Win overlay:** dimmed backdrop, 1–3 large stars animate in, then buttons: replay (arrow-loop), next
   (arrow-right, pulsing). Confetti behind.
@@ -222,43 +219,43 @@ the placement rules and the stability/physics tests. `2★/3★` = min balls rem
 | 1 | First Shot | round r2.2 | 1 crate, centered | 5 | 2/4 | tap = fire; hint ring on the crate |
 | 2 | Double Trouble | round r2.4 | 2 crates, 1.6 apart | 5 | 1/3 | one ball per target; hint on first crate |
 | 3 | Three Stack | round r2.2 | 3 crates stacked in a column | 3 | 1/2 | hitting low topples the whole stack; hint at bottom crate |
-| 4 | The Tower | round r2.2 | tower of 5 crates | 4 | 1/2 | aim at the base; hint at base |
-| 5 | Tabletop | square r2.4 | 2 crate pillars (2 high) + 1 plank bridging them | 4 | 1/2 | structures collapse; no hint |
-| 6 | Heavyweight | round r2.4 | 1 stone centered + 2 crates beside it | 5 | 1/3 | gray = heavy, needs solid direct hits |
+| 4 | The Tower | round r1.85 | 2 crates carry a plank with 2 crates at opposite ends | 4 | 1/2 | aim at the base to topple both arms |
+| 5 | Tabletop | square r1.8 | 2 crate legs support a plank and a central crate | 4 | 1/2 | remove either leg to tip the table |
+| 6 | Heavyweight | round r2.2 | a stone in front of 2 crates | 5 | 1/3 | drive the heavy stone through both crates |
 
 **Phase 2 — mechanics (7–12).** Rotation, rolling, walls, multiple platforms.
 
 | # | name | platform | blocks | balls | 2★/3★ | teaches |
 |---|---|---|---|---|---|---|
 | 7 | Carousel | round r2.4, continuous 15°/s | 2×2 crate square | 5 | 1/3 | platform rotates; timing |
-| 8 | Barrel Pyramid | square r2.4 | 6 barrels in a 3-2-1 pyramid (lying on sides, axes aligned) | 4 | 1/2 | barrels roll |
-| 9 | The Wall | square r2.6 | 3×3 crate wall (one crate thick, facing player) | 5 | 1/2 | punch through the middle |
-| 10 | Hidden Treasure | round r2.4, continuous 20°/s | 2 stones side by side front, 3 smallCubes hidden behind | 5 | 1/2 | wait for rotation to expose the light stuff |
+| 8 | Barrel Bowling | square r2.05 | 6 barrels on their sides, single barrel facing the player | 4 | 1/2 | roll the lead barrel into the two rows behind it |
+| 9 | The Wall | square r1.75 | 3×3 crate wall | 5 | 1/2 | hit low to bring down a column |
+| 10 | Hidden Treasure | round r2, continuous 20°/s | 2 stones screen 3 small cubes | 5 | 1/2 | let the turntable reveal the smaller pieces |
 | 11 | Twin Pedestals | 2 round r1.8 at x=±2.4 | 3-crate stack on each | 6 | 2/4 | two platforms; both must be cleared |
-| 12 | The Spire | round r1.6 | crate + crate + smallCube + smallCube column | 3 | 1/2 | small platform, easy knock-offs, economy |
+| 12 | Balancing Act | round r1.4 | a single crate carries a plank and 3 small cubes | 3 | 1/2 | take out the support in a single shot |
 
 **Phase 3 — challenge (13–19).** Combinations, tighter budgets.
 
 | # | name | platform | blocks | balls | 2★/3★ | notes |
 |---|---|---|---|---|---|---|
-| 13 | Cantilever | square r2.4 | stone counterweight + plank overhanging the edge + 2 smallCubes on the overhang | 4 | 1/2 | hit the counterweight, the rest slides off |
+| 13 | Cantilever | square r1.95 | a crate supports a plank with a stone counterweight and 2 small cubes at the edge | 4 | 1/2 | choose between the support and the counterweight |
 | 14 | Domino Run | square r2.8 | 5 planks stood on end in a front-to-back line (0.9 apart, thin faces toward the cannon) so the chain follows the shot | 3 | 1/2 | one low shot chains them all |
-| 15 | Fortress | round r2.6, continuous 18°/s | 8-crate perimeter wall + 1 stone in the middle | 6 | 1/3 | breach then bully the stone |
-| 16 | Barrel Bridge | square r2.6 | 2 barrel pillars (upright) + beam across + 3 smallCubes on the beam | 5 | 1/3 | multi-story |
-| 17 | Fast Spin | round r2.4, continuous 40°/s | 2×2 crates + beam laid across the top | 5 | 1/3 | fast rotation; lead your shots |
-| 18 | Stonehenge | square r2.8 | 3 stone pillar pairs, each pair bridged by a beam | 6 | 1/2 | heavy everything; use beams as levers |
-| 19 | Pendulum | round r2.4, oscillate 35°/s ±90° | stone shield front / 4 smallCubes behind | 5 | 1/3 | oscillation never fully exposes — thread the swing |
+| 15 | Fortress | round r2.2, continuous 18°/s | 8-crate perimeter wall and a stone in the middle | 6 | 1/3 | breach the wall to reach the stone |
+| 16 | Barrel Bridge | square r2 | 2 upright barrels support a beam and 3 small cubes | 5 | 1/3 | topple a pillar to drop the cargo |
+| 17 | Fast Spin | round r2.4, continuous 40°/s | 2 barrels orbit a gate built from crates and a beam | 5 | 1/3 | time a shot through the gate |
+| 18 | Stonehenge | square r2.35 | one stone arch in front of a double-height arch | 6 | 1/2 | drive the front pillars into the rear supports |
+| 19 | Pendulum | round r1.9, oscillate 35°/s ±90° | a stone shields two stacks of small cubes | 5 | 1/3 | wait for the swing to separate the targets |
 
 **Phase 4 — mastery (20–25).**
 
 | # | name | platform | blocks | balls | 2★/3★ | notes |
 |---|---|---|---|---|---|---|
-| 20 | Triple Decker | square r2.6 | 3 stories: 4 crates / plank floor / 2 crates + barrel / plank floor / smallCube | 5 | 1/3 | demolition order matters |
+| 20 | Triple Decker | square r1.95 | two plank floors, barrel between crates, 3 small cubes on the roof | 5 | 1/2 | clear the supports before cleaning up the roof |
 | 21 | Counter-Spin | 2 round r1.8 at x=±2.4, continuous +25°/s and −25°/s | mixed stack on each (crates+barrel; crates+stone) | 7 | 2/4 | two rotating targets |
-| 22 | The Keep | round r2.8, continuous 20°/s | crate perimeter + inner spire (stone base, crate, smallCube) | 6 | 1/3 | fortress + spire combo |
-| 23 | Minimalist | round r1.4 | 4 smallCubes in a 2×2 on a tiny platform | 4 | 1/2 | precision; splash a pair per ball |
-| 24 | Avalanche | square r3.0 | 24-block mixed mountain (crates, barrels, planks, 2 stones) | 12 | 2/4 | spectacle; pick load-bearing shots |
-| 25 | Grand Finale | round r3.0, oscillate 30°/s ±120° | castle: 4 stone corner base, crate walls, beam roof ring, center spire with smallCube crown | 12 | 2/4 | everything at once |
+| 22 | The Keep | round r2.2, continuous 20°/s | two crate arches support a stone arch with a gold crown | 6 | 1/3 | drop the heavy arch onto the lighter pieces |
+| 23 | Double Domino | round r2.15 | 2 parallel lanes of 4 upright planks | 4 | 1/2 | sweep a lane with each shot |
+| 24 | Avalanche | square r2.45 | 24 pieces in a central mountain, two stone towers and a front gate | 10 | 2/4 | shoot the gate supports into the mountain |
+| 25 | Grand Finale | round r2.6, oscillate 30°/s ±120° | 4 stone foundations, two crowned gates and a central barrel tower | 10 | 2/5 | find an angle to hit both gates in one shot |
 
 Authoring guidance: keep total block count ≤ 26 and live balls ≤ budget, so worst-case body count stays
 under ~40 dynamic bodies. Compose "artful" stacks — symmetry, color alternation, silhouettes — not random
@@ -328,11 +325,12 @@ units (blocks may micro-settle but must not slide off or collapse). This is the 
 falls over on its own" guarantee. Keep this file in the default suite (not `.slow.test.ts`) — 25 × 480
 steps of ≤ 40 bodies runs in well under a second per level with SWC/node.
 
-**C2. Playability probe (node test, `playability.probe.test.ts`):** a deterministic greedy bot (target
-the nearest uncleared block, lead rotating platforms by time-of-flight, raise the aim to lob over the
-platform's near rim) must clear a representative set of levels within their ball budgets — a skill FLOOR
-for a competent player. Budgets/thresholds in the table above were tuned against this bot; the level-14
-domino chain must clear in a single shot.
+**C2. Playability probes (node test, `playability.probe.test.ts`).** Every level must clear
+within budget when the bot targets the center of the nearest remaining block with the direct-hit
+solver. The first shot comes after one second, with two seconds between shots. A separate probe
+leads rotating platforms and uses rim-aware shots on a representative set of levels. The level 14
+domino chain must clear in a single shot. These are physics tests. Browser checks cover picking
+the target on screen.
 
 **D. Engine unit tests:** ballistic solve hits the aim point within tolerance at several ranges; cleared
 latch (block below threshold stays cleared even if bodies later intersect); settle detection (lose fires

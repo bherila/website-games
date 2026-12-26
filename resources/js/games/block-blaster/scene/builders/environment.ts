@@ -128,23 +128,23 @@ function createFerrisWheel(): THREE.Group {
 function createBunting(): THREE.Group {
   const group = new THREE.Group()
   const colors = [0xff6f91, 0xf7c948, 0x71d3f0, 0xffffff]
-  const postA = new THREE.Vector3(-4.5, 2.6, 6.5)
-  const postB = new THREE.Vector3(4.5, 2.6, 6.5)
+  const postA = new THREE.Vector3(-6.5, 3.8, -10)
+  const postB = new THREE.Vector3(6.5, 3.8, -10)
 
   const postMaterial = new THREE.MeshLambertMaterial({ color: 0x8a5a2b })
   for (const x of [postA.x, postB.x]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6), postMaterial)
-    post.position.set(x, 1.3, postA.z)
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, postA.y, 6), postMaterial)
+    post.position.set(x, postA.y / 2, postA.z)
     group.add(post)
   }
 
-  const flagCount = 9
+  const flagCount = 21
   for (let i = 0; i < flagCount; i += 1) {
     const t = i / (flagCount - 1)
     const x = THREE.MathUtils.lerp(postA.x, postB.x, t)
     const sag = Math.sin(t * Math.PI) * 0.3
     const flag = new THREE.Mesh(
-      new THREE.ConeGeometry(0.16, 0.26, 3),
+      new THREE.ConeGeometry(0.26, 0.46, 3),
       new THREE.MeshBasicMaterial({ color: colors[i % colors.length] ?? 0xffffff, side: THREE.DoubleSide }),
     )
     flag.rotation.z = Math.PI

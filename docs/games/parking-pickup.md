@@ -8,7 +8,9 @@ The page uses `resources/views/layouts/game.blade.php`, matching the PHR and Fin
 
 - The game ships 25 hand-authored campaign levels defined in `resources/js/games/cars/levels/levels.ts`; the random generator only backs levels beyond the authored set. Add levels by appending to `PARKING_LEVELS` — the level select, unlock watermark, and finale messaging derive from the array length.
 - The game boots to a level-select grid (Block Blaster pattern): locked tiles past the unlock watermark, star ratings on completed tiles, and a pulse on the next unplayed level. A mid-level snapshot resumes directly into the level.
-- Levels 1–8 are self-teaching, one mechanic each (tap-to-park, colors, blocking, capacities, directions, garages, hidden colors, diagonals), with explicit hand-scripted passenger queues and an `intro` message shown at level start. Later levels lean on the deterministic queue planner and named layout motifs (gridlock ring, herringbone, fortress, trophy).
+- Levels 1–8 are self-teaching, one mechanic each (tap-to-park, colors, blocking, capacities, directions, garages, hidden colors, diagonals), with explicit hand-scripted passenger queues and an `intro` message shown at level start. Level 9 scripts the first queue puzzle. Red and blue can leave immediately, while yellow and cyan need passengers from the feeders.
+- Levels 10–25 use the deterministic queue planner. Every post-tutorial board offers both a movable car with passengers in the opening loop and one with none. The scripted route must keep presenting choices between cars that can fill soon and those that will occupy a space longer.
+- The depot (16) has a garage facing each direction. The fortress (20) hides two couriers behind the walls. Half the cars in the mystery lot (22) hide their colors. The interchange (23) has five lanes crossing one central road. The jam (24) rewards clearing the two garages first, because the opening loop already contains passengers for the hidden buses.
 - Stars: 3 for finishing on the starting slots with no power-ups; 2 for one or two assists (extra slots opened + power-ups spent); 1 otherwise. `powerUpsUsed` is tracked on the game state.
 - Difficulty badges are authored per level (`difficulty` on the level def; L10/L15 hard, L20/L25 super-hard) instead of the old every-5th-level cadence, which still applies past the authored range.
 - Every authored level is validated by `levels.test.ts` via `levelValidation.ts`: bounds, cell overlap, a centerline-clearance check that catches visually-brushing diagonal cars the cell check misses, colorHidden-on-unblocked-car mistakes, queue/seat totals, and a solver + scripted-solution proof on the 4 starting slots. A greedy-peel diagnostic names the deadlocked cars when a layout breaks.
@@ -88,10 +90,10 @@ The target look is a casual-mobile "toy render": saturated candy-colored plastic
 
 ## Controls
 
-- On portrait screens, the score and level summary is collapsed into a compact top bar so the play area gets most of the viewport.
+- The header shows the level, score and total queue. A fixed-height row counts riders assigned to the active loop by color, including replacements walking in from a feeder. Colorblind mode uses the car patterns and screen readers get localized color names. Sound and fullscreen sit in the header to keep all seven gameplay actions within reach on narrow phones.
 - The primary action controls overlap the bottom edge of the gameplay area.
 - Bottom controls are icon buttons. VIP, Shuffle, Fill, Open Spot, and Reset expose their text labels through shadcn tooltips on hover or focus instead of inline button text.
-- The bottom bar styling matches the candy look shared with Marble Sort: the power-up buttons (VIP gold, Shuffle violet, Fill sky) are color-coded with a remaining-count badge and sit in a group divided from the Open Spot / Reset / Tutorial actions, and the desktop Level readout is a gradient pill.
+- The bottom bar styling matches the candy look shared with Marble Sort: the power-up buttons (VIP gold, Shuffle violet, Fill sky) are color-coded with a remaining-count badge and sit in a group divided from the Open Spot / Reset / Tutorial actions, and the Level readout is a gradient pill.
 - VIP, Shuffle, and Fill use shadcn confirmation dialogs before the power-up action is committed.
 - Each power-up confirmation dialog includes a short description of the effect and a clear action button such as "Use VIP".
 - Open Spot has a tooltip but does not use the power-up confirmation flow because it is a parking-space action, not an inventory power-up.

@@ -263,6 +263,38 @@ export function solveRimClearingLaunch(
   return raisedLaunch
 }
 
+/**
+ * For a tap on a piece we know its depth. Keep the fastest shallow arc that
+ * clears the rim without sailing over the piece. Reducing speed adds curvature
+ * while retaining a sideways kick, unlike dropping a mortar shot straight down.
+ */
+export function solveBlockLaunch(
+  pivot: Vec3Like,
+  barrelLength: number,
+  target: Vec3Like,
+  speed: number,
+  gravityY: number,
+  rims: readonly RimObstacle[],
+  clearance: number,
+): BarrelTipLaunch {
+  const aim = { ...target }
+  for (const rim of rims) {
+    if (Math.abs(target.x - rim.centerX) <= rim.halfWidth + clearance) {
+      aim.y = Math.max(aim.y, rim.topY + clearance)
+    }
+  }
+  for (let launchSpeed = speed; launchSpeed > 0; launchSpeed -= 1) {
+    for (const lift of [0, RIM_RAISE_STEP]) {
+      const launch = solveFromBarrelTip(pivot, barrelLength, { ...aim, y: aim.y + lift }, launchSpeed, gravityY)
+      if (!launch.solution.usedFallback && !isBlockedByRims(launch, aim, gravityY, rims, clearance)) {
+        return launch
+      }
+    }
+  }
+
+  return solveRimClearingLaunch(pivot, barrelLength, aim, speed, gravityY, rims, clearance)
+}
+
 /** Position of a projectile launched from `origin` with `velocity` under gravity `gravityY` at time `t`. */
 export function trajectoryPositionAt(origin: Vec3Like, velocity: Vec3Like, gravityY: number, t: number): Vec3Like {
   return {

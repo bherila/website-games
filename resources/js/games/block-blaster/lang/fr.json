@@ -1,4 +1,5 @@
 {
+  ":cleared of :total blocks cleared": ":cleared blocs sur :total renversés",
   ":count star|:count stars": ":count étoile|:count étoiles",
   "All levels complete": "Tous les niveaux terminés",
   "Balls remaining :count": "Balles restantes : :count",

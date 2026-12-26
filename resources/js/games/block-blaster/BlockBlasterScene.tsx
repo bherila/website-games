@@ -10,13 +10,13 @@ import { disposeObject } from '../_shared/three/threeUtils'
 import { canvasSizeForContainer, pointerNdcForRect } from '../_shared/three/viewport'
 import type { SceneProps } from './gameTypes'
 import { blockId, type PlatformDef } from './levels/levelTypes'
-import { type BarrelTipLaunch, type CannonAimAngles, cannonAimAngles, intersectAimPlane, type RimObstacle, solveRimClearingLaunch, trajectoryPositionAt, type Vec3Like } from './scene/aiming'
+import { type BarrelTipLaunch, type CannonAimAngles, cannonAimAngles, intersectAimPlane, type RimObstacle, solveBlockLaunch, solveRimClearingLaunch, trajectoryPositionAt, type Vec3Like } from './scene/aiming'
 import { createBallMesh } from './scene/builders/ballMesh'
 import { createBlockMesh } from './scene/builders/blockMesh'
 import { type CannonMesh, createCannonMesh, setCannonAim } from './scene/builders/cannonMesh'
 import { createEnvironment } from './scene/builders/environment'
 import { createPlatformMesh } from './scene/builders/platformMesh'
-import { cameraDollyPosition, createCamera, updateCameraAspect } from './scene/cameraRig'
+import { cameraDollyPosition, createCamera, levelFrame, updateCameraAspect } from './scene/cameraRig'
 import { createHitPuff, disposeHitPuff, type HitPuff, updateHitPuff } from './scene/effects/hitPuff'
 import { buildLevelWorld, type LevelBlockBody, type LevelWorld, platformAngularVelocity } from './scene/physics/levelWorld'
 import {
@@ -181,6 +181,7 @@ export function BlockBlasterScene({
       scene.background = new THREE.Color(0x8fd3ff)
 
       const camera = createCamera(1)
+      const frame = levelFrame(level)
       const cameraElapsed = { value: 0 }
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
@@ -248,8 +249,9 @@ export function BlockBlasterScene({
       scene.add(cannonMesh.group)
 
       const reticleGeometry = new THREE.RingGeometry(RETICLE_RADIUS * 0.65, RETICLE_RADIUS, 24)
-      const reticleMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+      const reticleMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, side: THREE.DoubleSide })
       const reticle = new THREE.Mesh(reticleGeometry, reticleMaterial)
+      reticle.renderOrder = 1
       effectGroup.add(reticle)
 
       const ghostArcPositions = new Float32Array(GHOST_ARC_POINT_COUNT * 3)
@@ -292,17 +294,31 @@ export function BlockBlasterScene({
       }))
       const rimClearance = BALL_RADIUS + 0.05
       // Aim ballistics are only re-solved when the aim point actually moves.
+      const pointer = new THREE.Vector2()
+      let previewingShot = false
+      let aimingAtBlock = false
       const aimDirty = { value: true }
       let cachedAim: { launch: BarrelTipLaunch, angles: CannonAimAngles } | null = null
       const ensureAim = (): { launch: BarrelTipLaunch, angles: CannonAimAngles } => {
         if (aimDirty.value || cachedAim === null) {
-          const launch = solveRimClearingLaunch(PIVOT, CANNON_BARREL_LENGTH, aimPoint, BALL_SPEED, GRAVITY_Y, rims, rimClearance)
+          const solve = aimingAtBlock ? solveBlockLaunch : solveRimClearingLaunch
+          const launch = solve(PIVOT, CANNON_BARREL_LENGTH, aimPoint, BALL_SPEED, GRAVITY_Y, rims, rimClearance)
           cachedAim = { launch, angles: cannonAimAngles(launch.solution.velocity) }
           aimDirty.value = false
         }
         return cachedAim
       }
-      // Ghost-arc target cache: the trajectory VBO is only rebuilt when the hint block moves.
+      function drawArc(launch: BarrelTipLaunch): void {
+        for (let i = 0; i < GHOST_ARC_POINT_COUNT; i += 1) {
+          const time = (i / (GHOST_ARC_POINT_COUNT - 1)) * launch.solution.timeOfFlight
+          const point = trajectoryPositionAt(launch.origin, launch.solution.velocity, GRAVITY_Y, time)
+          ghostArcAttribute.setXYZ(i, point.x, point.y, point.z)
+        }
+        ghostArcAttribute.needsUpdate = true
+        ghostArc.visible = true
+      }
+
+      // Reuse the guide for the tutorial and for press-and-drag aiming.
       const lastArcTarget: Vec3Like = { x: Number.NaN, y: Number.NaN, z: Number.NaN }
       const platformOmegas: number[] = level.platforms.map(() => 0)
       const relativeSpeeds: RelativeSpeeds = { linearSpeed: 0, angularSpeed: 0 }
@@ -385,23 +401,34 @@ export function BlockBlasterScene({
       }
 
       const raycaster = new THREE.Raycaster()
+      const targets = Array.from(blockEntries.values(), (entry) => entry.mesh)
       const pointerNdc = new THREE.Vector2()
       let canvasRect = renderer.domElement.getBoundingClientRect()
 
       function updateAimFromPointer(clientX: number, clientY: number): void {
+        pointer.set(clientX, clientY)
         const ndc = pointerNdcForRect(clientX, clientY, canvasRect)
         if (!ndc) {
           return
         }
         pointerNdc.set(ndc.x, ndc.y)
         raycaster.setFromCamera(pointerNdc, camera)
-        const hit = intersectAimPlane(raycaster.ray.origin, raycaster.ray.direction, aimPlaneZ)
-        if (hit) {
+        // Preserve where the player tapped, but solve at the depth of the
+        // visible block. Empty space still allows leading a moving target.
+        const target = raycaster.intersectObjects(targets, false)[0]
+        const hit = intersectAimPlane(raycaster.ray.origin, raycaster.ray.direction, target?.object.position.z ?? aimPlaneZ)
+        if (hit && (aimingAtBlock !== !!target || hit.x !== aimPoint.x || hit.y !== aimPoint.y || hit.z !== aimPoint.z)) {
+          aimingAtBlock = !!target
           aimPoint.x = hit.x
           aimPoint.y = hit.y
           aimPoint.z = hit.z
           aimDirty.value = true
         }
+      }
+
+      function cancelPreview(): void {
+        previewingShot = false
+        ghostArc.visible = false
       }
 
       function handlePointerMove(event: PointerEvent): void {
@@ -415,6 +442,7 @@ export function BlockBlasterScene({
         if (!active || statusRef.current !== 'playing') {
           return
         }
+        previewingShot = true
         updateAimFromPointer(event.clientX, event.clientY)
       }
 
@@ -422,6 +450,7 @@ export function BlockBlasterScene({
         if (!active || statusRef.current !== 'playing') {
           return
         }
+        cancelPreview()
         updateAimFromPointer(event.clientX, event.clientY)
         const now = performance.now() / 1000
         if (shotsFired.value < levelRef.current.balls && now - lastFireAt.value >= FIRE_COOLDOWN_S) {
@@ -433,7 +462,7 @@ export function BlockBlasterScene({
       const resize = (): void => {
         const { width, height } = canvasSizeForContainer(container.clientWidth, container.clientHeight)
         renderer.setSize(width, height)
-        updateCameraAspect(camera, width, height)
+        updateCameraAspect(camera, width, height, frame)
         canvasSize.width = width
         canvasSize.height = height
         canvasRect = renderer.domElement.getBoundingClientRect()
@@ -450,14 +479,14 @@ export function BlockBlasterScene({
       // Do not report wins, hints, or shots until this succeeds.
       renderer.render(scene, camera)
 
-      cleanups.push(() => {
-        renderer.domElement.removeEventListener('pointermove', handlePointerMove)
-        renderer.domElement.removeEventListener('pointerdown', handlePointerDown)
-        renderer.domElement.removeEventListener('pointerup', handlePointerUp)
-      })
-      renderer.domElement.addEventListener('pointermove', handlePointerMove)
-      renderer.domElement.addEventListener('pointerdown', handlePointerDown)
-      renderer.domElement.addEventListener('pointerup', handlePointerUp)
+      const input = new AbortController()
+      const { signal } = input
+      cleanups.push(() => input.abort())
+      canvas.addEventListener('pointermove', handlePointerMove, { signal })
+      canvas.addEventListener('pointerdown', handlePointerDown, { signal })
+      canvas.addEventListener('pointerup', handlePointerUp, { signal })
+      canvas.addEventListener('pointercancel', cancelPreview, { signal })
+      canvas.addEventListener('pointerleave', cancelPreview, { signal })
 
       let lastTimestamp: number | null = null
 
@@ -492,6 +521,7 @@ export function BlockBlasterScene({
           const entry = blockEntries.get(id)
           if (entry) {
             entry.clearedAt = now
+            targets.splice(targets.indexOf(entry.mesh), 1)
           }
         }
         if (newlyClearedIds.length > 0) {
@@ -598,47 +628,33 @@ export function BlockBlasterScene({
         recoilAmount.value = Math.max(0, recoilAmount.value - (dt / CANNON_RECOIL_DURATION_S))
         cannonMesh.barrel.position.z = recoilAmount.value * CANNON_RECOIL_DEPTH
 
+        // A rotating block can move under a stationary finger before release.
+        if (previewingShot) updateAimFromPointer(pointer.x, pointer.y)
+        const refreshPreview = previewingShot && (aimDirty.value || !ghostArc.visible)
         const aim = ensureAim()
         setCannonAim(cannonMesh, aim.angles.yaw, aim.angles.pitch)
         reticle.position.set(aimPoint.x, aimPoint.y, aimPoint.z)
-        reticle.visible = statusRef.current === 'playing'
+        reticle.visible = previewingShot && statusRef.current === 'playing'
+        reticleMaterial.color.setHex(aimingAtBlock ? 0xffe04a : 0xffffff)
 
         const hintEntry = hintId ? blockEntries.get(hintId) : undefined
-        const showHint = hintVisibleRef.current && !!hintEntry
-        if (showHint && hintEntry) {
-          hintPositionReporter.report({
-            camera,
-            height: canvasSize.height,
-            onChange: onHintPositionRef.current,
-            width: canvasSize.width,
-            worldPosition: hintEntry.mesh.position,
-          })
-
-          const target = hintEntry.mesh.position
-          const targetMoved = Math.abs(target.x - lastArcTarget.x) + Math.abs(target.y - lastArcTarget.y) + Math.abs(target.z - lastArcTarget.z) > 1e-4
-          if (targetMoved || !ghostArc.visible) {
-            lastArcTarget.x = target.x
-            lastArcTarget.y = target.y
-            lastArcTarget.z = target.z
-            const hintLaunch = solveRimClearingLaunch(PIVOT, CANNON_BARREL_LENGTH, lastArcTarget, BALL_SPEED, GRAVITY_Y, rims, rimClearance)
-            for (let i = 0; i < GHOST_ARC_POINT_COUNT; i += 1) {
-              const t = (i / (GHOST_ARC_POINT_COUNT - 1)) * hintLaunch.solution.timeOfFlight
-              const point = trajectoryPositionAt(hintLaunch.origin, hintLaunch.solution.velocity, GRAVITY_Y, t)
-              ghostArcPositions[(i * 3)] = point.x
-              ghostArcPositions[(i * 3) + 1] = point.y
-              ghostArcPositions[(i * 3) + 2] = point.z
-            }
-            ghostArcAttribute.needsUpdate = true
+        const hintTarget = hintVisibleRef.current && !previewingShot ? hintEntry?.mesh.position : undefined
+        hintPositionReporter.report({
+          camera,
+          height: canvasSize.height,
+          onChange: onHintPositionRef.current,
+          width: canvasSize.width,
+          worldPosition: hintTarget ?? null,
+        })
+        if (previewingShot) {
+          if (refreshPreview) drawArc(aim.launch)
+        } else if (hintTarget) {
+          const moved = Math.abs(hintTarget.x - lastArcTarget.x) + Math.abs(hintTarget.y - lastArcTarget.y) + Math.abs(hintTarget.z - lastArcTarget.z) > 1e-4
+          if (moved || !ghostArc.visible) {
+            Object.assign(lastArcTarget, hintTarget)
+            drawArc(solveBlockLaunch(PIVOT, CANNON_BARREL_LENGTH, lastArcTarget, BALL_SPEED, GRAVITY_Y, rims, rimClearance))
           }
-          ghostArc.visible = true
         } else {
-          hintPositionReporter.report({
-            camera,
-            height: canvasSize.height,
-            onChange: onHintPositionRef.current,
-            width: canvasSize.width,
-            worldPosition: null,
-          })
           ghostArc.visible = false
         }
 
