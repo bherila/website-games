@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', 'Plate Escape')
+@section('title', __('Plate Escape'))
 @section('viewport-content', 'width=device-width, initial-scale=1, viewport-fit=cover')
 
 @section('content')

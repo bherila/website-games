@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { LevelSelectProgress } from '../_shared/LevelSelectGrid'
 import { isTouchDevice } from '../_shared/swipeInput'
 import { type SwipePoint, useSwipeGesture } from '../_shared/useSwipeGesture'
@@ -654,17 +656,17 @@ export function ChicksGame(): ReactElement {
               <ChicksScene renderedViewRef={renderedViewRef} graphicsAttempt={graphicsAttempt} onGraphicsStatus={handleGraphicsStatus} bump={bump} events={events} moveSeq={moveSeq} resetKey={sceneResetKey} state={gameState} />
             </BoardRotor>
 
-            {graphicsStatus === 'loading' && <p role="status" className="absolute inset-0 flex items-center justify-center text-slate-800 dark:text-slate-100">Starting graphics…</p>}
+            {graphicsStatus === 'loading' && <p role="status" className="absolute inset-0 flex items-center justify-center text-slate-800 dark:text-slate-100">{t('Starting graphics…')}</p>}
 
-            {graphicsStatus === 'ready' && showHint && gameState.hint !== null && <HintBanner text={gameState.hint} />}
+            {graphicsStatus === 'ready' && showHint && gameState.hint !== null && <HintBanner text={t(gameState.hint)} />}
             {graphicsStatus === 'failed' && (
               <div className="absolute inset-0 z-30 flex overflow-y-auto p-4">
                 <div role="alert" className="m-auto max-w-sm rounded-2xl bg-white p-5 text-center text-slate-900 shadow-xl dark:bg-slate-800 dark:text-white">
-                  <h2 className="text-xl font-bold">Graphics unavailable</h2>
-                  <p className="mt-2">Your puzzle is paused. Try starting the graphics again, or return to level select.</p>
+                  <h2 className="text-xl font-bold">{t('Graphics unavailable')}</h2>
+                  <p className="mt-2">{t('Your puzzle is paused. Try starting the graphics again, or return to level select.')}</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-3">
-                    <button ref={retryButtonRef} className="min-h-11 rounded-lg bg-amber-400 px-4 font-bold text-slate-950" type="button" onClick={handleRetryGraphics}>Retry graphics</button>
-                    <button className="min-h-11 rounded-lg border border-slate-400 px-4 font-bold" type="button" onClick={handleGoToSelect}>Level select</button>
+                    <button ref={retryButtonRef} className="min-h-11 rounded-lg bg-amber-400 px-4 font-bold text-slate-950" type="button" onClick={handleRetryGraphics}>{t('Retry graphics')}</button>
+                    <button className="min-h-11 rounded-lg border border-slate-400 px-4 font-bold" type="button" onClick={handleGoToSelect}>{t('Level select')}</button>
                   </div>
                 </div>
               </div>

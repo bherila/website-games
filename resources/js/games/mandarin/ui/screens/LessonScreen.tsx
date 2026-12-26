@@ -1,6 +1,8 @@
 /** Runs a node's listening questions, then its construction exercises, then completes the node. */
 import { type ReactElement, useEffect, useMemo, useState } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { summarizeOpportunity } from '../../domain/assessment'
@@ -12,7 +14,7 @@ import { ConstructionExercise } from '../ConstructionExercise'
 import { useGame } from '../GameContext'
 import { ListeningQuestion } from '../ListeningQuestion'
 import { PreviewBanner } from '../PreviewBanner'
-import { Eyebrow, GameButton, MUTED, Panel } from '../primitives'
+import { CourseText, Eyebrow, GameButton, MUTED, Panel } from '../primitives'
 import { RecallQuestion } from '../RecallQuestion'
 import { useRuntime } from '../RuntimeContext'
 import { useAssessment } from '../useAssessment'
@@ -59,7 +61,7 @@ export function LessonScreen({ nodeId }: { nodeId: string }): ReactElement {
     audio.ensure([...choiceRefs, ...constructionRefs])
   }, [audio, course, node])
 
-  if (!node) return <Panel>Unknown node.</Panel>
+  if (!node) return <Panel>{t('This lesson could not be found.')}</Panel>
   const step = steps[index]
 
   function advance(): void {
@@ -90,8 +92,8 @@ export function LessonScreen({ nodeId }: { nodeId: string }): ReactElement {
       <PreviewBanner compact />
       <Panel className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <Eyebrow>Scene {scene.order} · {node.title}</Eyebrow>
-          <p className={cn('text-xs font-semibold', MUTED)} aria-live="polite">Question {Math.min(index + 1, steps.length)} of {steps.length}</p>
+          <Eyebrow>{tRich('Scene :order · :title', { order: scene.order, title: <CourseText>{node.title}</CourseText> })}</Eyebrow>
+          <p className={cn('text-xs font-semibold', MUTED)} aria-live="polite">{t('Question :current of :total', { current: Math.min(index + 1, steps.length), total: steps.length })}</p>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e6dfcf]" aria-hidden="true">
           <div className="h-full rounded-full bg-[#5d8a70] transition-[width] duration-300" style={{ width: `${steps.length ? (index / steps.length) * 100 : 0}%` }} />
@@ -118,7 +120,7 @@ export function LessonScreen({ nodeId }: { nodeId: string }): ReactElement {
         })()}
         {step?.kind === 'recall' && <RecallQuestion key={`${runId}-${step.id}`} exercise={course.recallById.get(step.id)!} mode="lesson" onDone={advance} />}
         {!step && (
-          <GameButton variant="primary" size="lg" onClick={advance}>Finish</GameButton>
+          <GameButton variant="primary" size="lg" onClick={advance}>{t('Finish')}</GameButton>
         )}
       </Panel>
     </div>

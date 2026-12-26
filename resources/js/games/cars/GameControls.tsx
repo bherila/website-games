@@ -1,6 +1,7 @@
 import { ChevronDown, Crown, HelpCircle, LayoutGrid, Plus, RotateCcw, Shuffle, Users } from 'lucide-react'
 import { type Dispatch, type ReactElement, type SetStateAction, useEffect, useState } from 'react'
 
+import { formatNumber, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { createMuteStorage } from '../_shared/audio/muteStorage'
@@ -21,23 +22,23 @@ export interface GameStats {
   parkedCars: number
 }
 
-const POWER_UP_CONFIRMATIONS = {
+const powerUpConfirmations = () => ({
   vip: {
-    actionLabel: 'Use VIP',
-    description: 'VIP lets you select one visible car and send it to the VIP space, bypassing normal blocking. It is spent when you choose the car.',
-    title: 'Use VIP power-up?',
+    actionLabel: t('Use VIP'),
+    description: t('VIP lets you select one visible car and send it to the VIP space, bypassing normal blocking. It is spent when you choose the car.'),
+    title: t('Use VIP power-up?'),
   },
   shuffle: {
-    actionLabel: 'Use Shuffle',
-    description: 'Shuffle swaps the active car colors into another solvable setup without moving any cars.',
-    title: 'Use Shuffle power-up?',
+    actionLabel: t('Use Shuffle'),
+    description: t('Shuffle swaps the active car colors into another solvable setup without moving any cars.'),
+    title: t('Use Shuffle power-up?'),
   },
   fill: {
-    actionLabel: 'Use Fill',
-    description: 'Fill pulls passengers from the queue in FIFO order to fill currently parked cars as much as possible.',
-    title: 'Use Fill power-up?',
+    actionLabel: t('Use Fill'),
+    description: t('Fill pulls passengers from the queue in FIFO order to fill currently parked cars as much as possible.'),
+    title: t('Use Fill power-up?'),
   },
-} satisfies Record<string, PowerUpConfirmation>
+}) satisfies Record<string, PowerUpConfirmation>
 
 export const AUDIO_MUTED_STORAGE_KEY = 'bwh.cars-game.audio.v1'
 const mute = createMuteStorage(AUDIO_MUTED_STORAGE_KEY, 'flag')
@@ -70,11 +71,11 @@ export function MobileStatsOverlay({
           type="button"
           onClick={onBackToMenu}
         >
-          <span className="block text-[10px] font-semibold uppercase text-white">Level</span>
+          <span className="block text-[10px] font-semibold uppercase text-white">{t('Level')}</span>
           {' '}
           <span className="block text-xl font-bold leading-none">{state.level}</span>
           <DifficultyBadge level={state.level} compact />
-          <span className="sr-only">, back to level select</span>
+          <span className="sr-only">{t(', back to level select')}</span>
         </button>
         <button
           className="flex flex-1 items-center justify-between gap-3 rounded-lg px-1.5 text-left"
@@ -83,12 +84,12 @@ export function MobileStatsOverlay({
         >
           <span className="flex items-center gap-3">
             <span>
-              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Score</span>
-              <span className="block text-xl font-bold leading-none tabular-nums">{state.levelScore.toLocaleString()}</span>
+              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">{t('Score')}</span>
+              <span className="block text-xl font-bold leading-none tabular-nums">{formatNumber(state.levelScore)}</span>
             </span>
             <span>
-              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Queue</span>
-              <span className="block text-xl font-bold leading-none tabular-nums">{state.passengerQueue.length.toLocaleString()}</span>
+              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">{t('Queue')}</span>
+              <span className="block text-xl font-bold leading-none tabular-nums">{formatNumber(state.passengerQueue.length)}</span>
             </span>
           </span>
           <ChevronDown className={cn('size-5 text-slate-500 transition-transform', statsExpanded && 'rotate-180')} />
@@ -117,15 +118,15 @@ export function DesktopStatsHeader({ colorblindMode, state, onBackToMenu, onColo
           type="button"
           onClick={onBackToMenu}
         >
-          <span className="text-[10px] font-bold uppercase leading-none text-white">Level</span>
+          <span className="text-[10px] font-bold uppercase leading-none text-white">{t('Level')}</span>
           {' '}
           <span className="text-2xl font-black leading-none tabular-nums">{state.level}</span>
           <DifficultyBadge level={state.level} />
-          <span className="sr-only">, back to level select</span>
+          <span className="sr-only">{t(', back to level select')}</span>
         </button>
         <div className="flex items-center gap-1.5">
-          <Metric label="Score" value={state.levelScore.toLocaleString()} />
-          <Metric label="Queue" value={state.passengerQueue.length.toLocaleString()} />
+          <Metric label={t('Score')} value={formatNumber(state.levelScore)} />
+          <Metric label={t('Queue')} value={formatNumber(state.passengerQueue.length)} />
         </div>
       </div>
       <ColorblindToggle
@@ -176,12 +177,14 @@ export function BottomControls({
     void preloadSfx()
   }, [])
 
+  const confirmations = powerUpConfirmations()
+
   return (
     <GameBottomToolbar>
         <BottomControlButton
           accentClassName="bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 hover:from-amber-300 hover:to-amber-500"
           active={vipSelectionActive}
-          confirmation={vipSelectionActive ? undefined : POWER_UP_CONFIRMATIONS.vip}
+          confirmation={vipSelectionActive ? undefined : confirmations.vip}
           count={state.powerUps.vip}
           disabled={gameplayPaused || state.powerUps.vip < 1 || levelEnded}
           icon={<Crown />}
@@ -190,48 +193,48 @@ export function BottomControls({
         />
         <BottomControlButton
           accentClassName="bg-gradient-to-b from-violet-400 to-violet-600 text-white hover:from-violet-400 hover:to-violet-600"
-          confirmation={POWER_UP_CONFIRMATIONS.shuffle}
+          confirmation={confirmations.shuffle}
           count={state.powerUps.shuffle}
           disabled={gameplayPaused || state.powerUps.shuffle < 1 || levelEnded}
           icon={<Shuffle />}
-          label="Shuffle"
+          label={t('Shuffle')}
           onClick={onShuffle}
         />
         <BottomControlButton
           accentClassName="bg-gradient-to-b from-sky-600 to-sky-700 text-white hover:from-sky-600 hover:to-sky-700"
-          confirmation={POWER_UP_CONFIRMATIONS.fill}
+          confirmation={confirmations.fill}
           count={state.powerUps.fill}
           disabled={gameplayPaused || state.powerUps.fill < 1 || stats.parkedCars < 1 || levelEnded}
           icon={<Users />}
-          label="Fill"
+          label={t('Fill')}
           onClick={onFill}
         />
         <span className="mx-0.5 h-9 w-px shrink-0 bg-slate-300/70 dark:bg-white/10" />
         <BottomControlButton
           disabled={gameplayPaused || !stats.hasLockedRegularSlot || levelEnded}
           icon={<Plus />}
-          label="Open Spot"
+          label={t('Open Spot')}
           variant="outline"
           onClick={onOpenSlot}
         />
         <BottomControlButton
           disabled={gameplayPaused}
           icon={<RotateCcw />}
-          label="Reset"
+          label={t('Reset')}
           variant="ghost"
           onClick={onReset}
         />
         <BottomControlButton
           disabled={false}
           icon={<LayoutGrid />}
-          label="Level select"
+          label={t('Level select')}
           variant="ghost"
           onClick={onBackToMenu}
         />
         <BottomControlButton
           disabled={false}
           icon={<HelpCircle />}
-          label="Tutorial"
+          label={t('Tutorial')}
           variant="ghost"
           onClick={onTutorialOpen}
         />
@@ -255,7 +258,7 @@ function DifficultyBadge({ compact = false, level }: { compact?: boolean, level:
         difficulty.kind === 'super-hard' && 'bg-red-700 dark:bg-red-600',
       )}
     >
-      {difficulty.label}
+      {t(difficulty.label)}
     </span>
   )
 }

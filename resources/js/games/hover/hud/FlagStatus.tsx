@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 interface FlagRowProps {
   label: string
   collected: number
@@ -42,8 +44,8 @@ interface FlagStatusProps {
 export function FlagStatus({ blueCollected, blueTotal, redCollected, redTotal }: FlagStatusProps): ReactElement {
   return (
     <div className="flex flex-col gap-1.5 rounded-xl bg-slate-950/60 px-3 py-2 backdrop-blur-sm">
-      <FlagRow label="YOU" collected={blueCollected} total={blueTotal} team="blue" />
-      <FlagRow label="DRONE" collected={redCollected} total={redTotal} team="red" />
+      <FlagRow label={t('YOU')} collected={blueCollected} total={blueTotal} team="blue" />
+      <FlagRow label={t('DRONE')} collected={redCollected} total={redTotal} team="red" />
     </div>
   )
 }

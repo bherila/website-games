@@ -1,6 +1,8 @@
 import { ArrowRight, Grid3x3, RotateCcw } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { t, tn } from '@/i18n/translate'
+
 import { OverlayDialog } from '../../_shared/OverlayDialog'
 import { StarRow } from '../../_shared/StarRow'
 
@@ -30,7 +32,7 @@ export function LevelCompleteOverlay({
 }: LevelCompleteOverlayProps): ReactElement {
   return (
     <OverlayDialog
-      aria-label="Level complete"
+      aria-label={t('Level complete')}
       className="pointer-events-auto absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-slate-950/40 backdrop-blur-[2px]"
     >
       <style>{`
@@ -59,16 +61,16 @@ export function LevelCompleteOverlay({
           </div>
 
           <p className="text-sm font-bold tabular-nums text-slate-700 dark:text-slate-200">
-            {moves} / {par} moves
+            {t(':count / :par moves', { count: moves, par })}
           </p>
 
           {isNewBest && (
-            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">New best: {bestMoves} moves!</p>
+            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{tn('New best: :count move!|New best: :count moves!', bestMoves)}</p>
           )}
 
           <div className="flex items-center gap-4">
             <button
-              aria-label="Replay level"
+              aria-label={t('Replay level')}
               className="flex size-14 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-800 shadow-xl transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100"
               type="button"
               onClick={onReplay}
@@ -78,7 +80,7 @@ export function LevelCompleteOverlay({
 
             {hasNextLevel && (
               <button
-                aria-label="Next level"
+                aria-label={t('Next level')}
                 className="flex size-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-b from-emerald-600 to-emerald-700 text-white shadow-xl transition-transform active:scale-95"
                 type="button"
                 onClick={onNext}
@@ -88,7 +90,7 @@ export function LevelCompleteOverlay({
             )}
 
             <button
-              aria-label="Level select"
+              aria-label={t('Level select')}
               className="flex size-14 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-800 shadow-xl transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100"
               type="button"
               onClick={onMenu}

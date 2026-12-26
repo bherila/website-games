@@ -8,6 +8,8 @@
  */
 import { type ReactElement, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { dismissGettingStarted, isGettingStartedDismissed } from '../gameProgress'
 import type { HudSnapshot } from '../gameTypes'
 import { useNarrowHud } from './MoreSheet'
@@ -35,18 +37,18 @@ export function gettingStartedSteps(snapshot: HudSnapshot): GettingStartedStep[]
   return [
     {
       id: 'firstActivity',
-      label: 'Lay a ground-floor lobby, a floor above it, and stairs or an elevator from the lobby',
+      label: t('Lay a ground-floor lobby, a floor above it, and stairs or an elevator from the lobby'),
       done: snapshot.activePeople >= 1 || population >= 1,
     },
     {
       id: 'firstTenants',
-      label: 'Add apartments, or offices with a restroom on their floor; tenants move in at 08:00',
+      label: t('Add apartments, or offices with a restroom on their floor; tenants move in at 08:00'),
       done: population >= 1,
     },
-    { id: 'growPopulation', label: 'Grow halfway to the Star 2 population', done: starProgress !== null && starProgress.progress >= 0.5 },
-    { id: 'reachThreshold', label: 'Reach the Star 2 population goal', done: armed || (starProgress !== null && starProgress.remaining === 0) },
-    { id: 'hostInspector', label: 'Host the Star 2 VIP inspection', done: hosting || star >= 2 },
-    { id: 'reachStar2', label: 'Reach Star 2', done: star >= 2 },
+    { id: 'growPopulation', label: t('Grow halfway to the Star 2 population'), done: starProgress !== null && starProgress.progress >= 0.5 },
+    { id: 'reachThreshold', label: t('Reach the Star 2 population goal'), done: armed || (starProgress !== null && starProgress.remaining === 0) },
+    { id: 'hostInspector', label: t('Host the Star 2 VIP inspection'), done: hosting || star >= 2 },
+    { id: 'reachStar2', label: t('Reach Star 2'), done: star >= 2 },
   ]
 }
 
@@ -85,7 +87,7 @@ export function GettingStarted({ snapshot }: GettingStartedProps): ReactElement 
           onClick={() => setExpanded((visible) => !visible)}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-slate-950/75 px-2 text-xs font-semibold text-amber-200 shadow-lg backdrop-blur-sm"
         >
-          Getting started <span data-testid="getting-started-count">{completed}/{steps.length}</span>
+          {t('Getting started')} <span data-testid="getting-started-count">{completed}/{steps.length}</span>
           <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </button>
       )}
@@ -93,7 +95,7 @@ export function GettingStarted({ snapshot }: GettingStartedProps): ReactElement 
         <div id="getting-started-steps" className={narrow ? 'absolute left-0 top-full z-30 mt-1 w-72 max-w-[calc(100vw-1rem)] rounded-xl bg-slate-950/95 p-3 text-sm shadow-xl' : ''}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-amber-200">Getting started</span>
+              <span className="font-bold text-amber-200">{t('Getting started')}</span>
               {!narrow && (
                 <span className="text-[10px] tabular-nums text-white/50" data-testid="getting-started-count">
                   {completed}/{steps.length}
@@ -103,8 +105,8 @@ export function GettingStarted({ snapshot }: GettingStartedProps): ReactElement 
             <button
               type="button"
               onClick={onDismiss}
-              aria-label="Dismiss getting started"
-              title="Dismiss"
+              aria-label={t('Dismiss getting started')}
+              title={t('Dismiss')}
               className="min-h-11 min-w-11 rounded p-0.5 text-white/60 sm:min-h-0 sm:min-w-0 hover:bg-white/10 hover:text-white"
             >
               ✕

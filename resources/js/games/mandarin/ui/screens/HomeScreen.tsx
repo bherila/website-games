@@ -1,13 +1,15 @@
 import { BookOpen, Headphones, Play, RefreshCw, Settings as SettingsIcon } from 'lucide-react'
 import { type ReactElement, useEffect } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { isCheckpointUnlocked, nodeStatus } from '../../domain/progress'
 import { useGame } from '../GameContext'
 import { JourneyMap } from '../JourneyMap'
 import { PreviewBanner } from '../PreviewBanner'
-import { Chip, Eyebrow, GameButton, MUTED, Panel, SectionTitle } from '../primitives'
+import { Chip, CourseText, Eyebrow, GameButton, MUTED, Panel, SectionTitle } from '../primitives'
 import { useRuntime } from '../RuntimeContext'
 import { saveStateLabel } from '../SaveStatusChip'
 
@@ -43,45 +45,45 @@ export function HomeScreen(): ReactElement {
       <Panel className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <Eyebrow>The Seven-School Supper</Eyebrow>
-            <SectionTitle>{allDone ? 'You made it to the supper.' : `Scene ${currentScene.order}: ${currentScene.title}`}</SectionTitle>
-            <p className={cn('text-sm', MUTED)}>{allDone ? 'Every scene is complete. Review, practice, or take the listening check.' : `Next: ${currentNode?.title ?? ''}. ${currentScene.objective}`}</p>
+            <Eyebrow>{t('The Seven-School Supper')}</Eyebrow>
+            <SectionTitle>{allDone ? t('You made it to the supper.') : tRich('Scene :order: :title', { order: currentScene.order, title: <CourseText>{currentScene.title}</CourseText> })}</SectionTitle>
+            <p className={cn('text-sm', MUTED)}>{allDone ? t('Every scene is complete. Review, practice, or take the listening check.') : tRich('Next: :lesson', { lesson: <CourseText>{currentNode?.title ?? ''}. {currentScene.objective}</CourseText> })}</p>
           </div>
-          <Chip tone={account.tone}>{mock ? (bootstrap.account.signedIn ? 'Mock account' : 'Preview') : bootstrap.account.signedIn ? 'Signed in' : 'Guest'}</Chip>
+          <Chip tone={account.tone}>{mock ? <span lang="en">{bootstrap.account.signedIn ? 'Mock account' : 'Preview'}</span> : bootstrap.account.signedIn ? t('Signed in') : t('Guest')}</Chip>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <GameButton variant="primary" size="lg" onClick={openCurrent} disabled={allDone && !currentNode} data-testid="continue-button">
             <Play aria-hidden="true" className="size-5" />
-            {progress.completedNodeIds.length > 0 || currentStatus === 'introduced' ? 'Continue' : 'Start'}
+            {progress.completedNodeIds.length > 0 || currentStatus === 'introduced' ? t('Continue') : t('Start')}
           </GameButton>
           <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'review', kind: 'scheduled' })} data-testid="review-button">
             <RefreshCw aria-hidden="true" className="size-5" />
-            Review{due > 0 ? ` (${due} due)` : ''}
+            {due > 0 ? t('Review (:count due)', { count: due }) : t('Review')}
           </GameButton>
           <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'review', kind: 'extra' })} data-testid="practice-button">
             <BookOpen aria-hidden="true" className="size-5" />
-            Practice
+            {t('Practice')}
           </GameButton>
-          <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'checkpoint' })} disabled={!checkpointOpen} data-testid="listening-check-button" title={checkpointOpen ? undefined : 'Unlocks after the last scene'}>
+          <GameButton variant="secondary" size="lg" onClick={() => game.navigate({ name: 'checkpoint' })} disabled={!checkpointOpen} data-testid="listening-check-button" title={checkpointOpen ? undefined : t('Unlocks after the last scene')}>
             <Headphones aria-hidden="true" className="size-5" />
-            Listening Check{checkpointOpen ? '' : ' (locked)'}
+            {checkpointOpen ? t('Listening check') : t('Listening check (locked)')}
           </GameButton>
         </div>
         {!mock && !bootstrap.account.signedIn && (
           <p className={cn('text-sm', MUTED)} data-testid="guest-notice">
-            You can play as a guest. <a className="font-semibold underline decoration-dotted underline-offset-2" href="/login">Sign in</a> to save progress across devices.
+            {tRich('You can play as a guest. :signIn to save progress across devices.', { signIn: <a className="font-semibold underline decoration-dotted underline-offset-2" href="/login">{t('Sign in')}</a> })}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className={cn('text-xs', MUTED)}>{account.label}</p>
           <GameButton variant="quiet" onClick={() => game.navigate({ name: 'settings' })}>
-            <SettingsIcon aria-hidden="true" className="size-4" /> Settings
+            <SettingsIcon aria-hidden="true" className="size-4" /> {t('Settings')}
           </GameButton>
         </div>
       </Panel>
-      <details className="rounded-xl border border-[#e2dccd] bg-white/80 p-3"><summary className="cursor-pointer font-bold">The story so far · meet the friends</summary><p className="mt-2 text-sm">{course.course.synopsis}</p><ul className="mt-2 space-y-2 text-sm">{course.course.roles.map((role) => <li key={role.id}><strong>{role.name}</strong> — {role.description}</li>)}</ul></details>
+      <details className="rounded-xl border border-[#e2dccd] bg-white/80 p-3"><summary className="cursor-pointer font-bold">{t('The story so far · meet the friends')}</summary><p lang="en" className="mt-2 text-sm">{course.course.synopsis}</p><ul lang="en" className="mt-2 space-y-2 text-sm">{course.course.roles.map((role) => <li key={role.id}><strong>{role.name}</strong> — {role.description}</li>)}</ul></details>
       <section aria-labelledby="journey-heading" className="flex flex-col gap-2">
-        <h2 id="journey-heading" className="text-base font-bold">Journey</h2>
+        <h2 id="journey-heading" className="text-base font-bold">{t('Journey')}</h2>
         <JourneyMap
           course={course}
           progress={progress}

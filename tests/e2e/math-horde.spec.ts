@@ -83,7 +83,7 @@ test.describe('Math Horde gameplay', () => {
     await page.getByRole('button', { name: 'Level select', exact: true }).click()
     await expect(page.getByTestId('level-tile-2')).toHaveAttribute('data-unlocked', 'true')
     await page.reload()
-    await expect(page.getByTestId('level-tile-1')).toHaveAttribute('aria-label', `Level 1, ${progress.results[1].stars} stars`)
+    await expect(page.getByTestId('level-tile-1')).toHaveAttribute('aria-label', `Level 1, ${progress.results[1].stars} ${progress.results[1].stars === 1 ? 'star' : 'stars'}`)
     await expect(page.getByTestId('level-tile-2')).toHaveAttribute('data-unlocked', 'true')
     await expect(page.getByTestId('level-tile-3')).toHaveAttribute('data-unlocked', 'false')
     await page.getByTestId('level-tile-2').click()

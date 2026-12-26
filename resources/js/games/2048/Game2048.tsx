@@ -2,6 +2,7 @@ import { RotateCcw, Undo2 } from 'lucide-react'
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { formatNumber, t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
@@ -72,7 +73,7 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
   const [muted, setMuted] = useState(loadMuted)
   const [sfx] = useState(() => createSfxEngine(loadMuted()))
   const [movementHint] = useState(() => (
-    isTouchDevice() ? 'Swipe the board to move tiles' : 'Arrow keys or WASD to move · Z to undo'
+    isTouchDevice() ? t('Swipe the board to move tiles') : t('Arrow keys or WASD to move · Z to undo')
   ))
 
   const seedCounterRef = useRef(0)
@@ -209,10 +210,10 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
     if (!result.ok) {
       setReplacementPending(result.reason === 'pending')
       setSaveError(result.reason === 'pending'
-        ? 'The replacement has not reached your account yet. It may still sync when connected. Reload once connected to check the saved game.'
+        ? t('The replacement has not reached your account yet. It may still sync when connected. Reload once connected to check the saved game.')
         : result.reason === 'conflict'
-        ? 'Another tab or device changed this saved game. Reload before replacing it.'
-        : 'The new game could not be saved. Your previous saved game has been kept. Try again when saving is available.')
+        ? t('Another tab or device changed this saved game. Reload before replacing it.')
+        : t('The new game could not be saved. Your previous saved game has been kept. Try again when saving is available.'))
       return
     }
     setRun(next)
@@ -297,12 +298,12 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
             <p className="mt-1 text-[11px] font-medium leading-tight text-slate-600 dark:text-slate-400">{movementHint}</p>
           </div>
           <div className="flex shrink-0 gap-1.5">
-            <Metric emphasis label="Score" value={run.score.toLocaleString()} />
-            <Metric label="Best" value={bestScore.toLocaleString()} />
+            <Metric emphasis label={t('Score')} value={formatNumber(run.score)} />
+            <Metric label={t('Best')} value={formatNumber(bestScore)} />
           </div>
         </header>
 
-        <div aria-label="Board size" className="flex shrink-0 items-center justify-center gap-1.5" role="group">
+        <div aria-label={t('Board size')} className="flex shrink-0 items-center justify-center gap-1.5" role="group">
           {BOARD_SIZES.map((option) => (
             <button
               aria-pressed={option === size}
@@ -325,10 +326,10 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
         {recovery.problem !== null && (
           <p role="alert" className="rounded-xl bg-amber-100 p-3 text-sm text-amber-950">
             {replacementPending
-              ? 'Your confirmed replacement may still sync to your account. Reload once connected to check the saved game.'
+              ? t('Your confirmed replacement may still sync to your account. Reload once connected to check the saved game.')
               : recovery.problem === 'invalid'
-              ? 'Your saved game cannot be loaded by this version. It has been kept. Choose New game or a board size to replace it.'
-              : 'Your saved game could not be read because storage is unavailable. Choose New game to try saving a replacement.'}
+              ? t('Your saved game cannot be loaded by this version. It has been kept. Choose New game or a board size to replace it.')
+              : t('Your saved game could not be read because storage is unavailable. Choose New game to try saving a replacement.')}
           </p>
         )}
 
@@ -345,7 +346,7 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
         </div>
 
         <span aria-live="polite" className="sr-only" data-testid="score-readout">
-          Score {run.score}, best {bestScore}, {undosLeft} undos left
+          {tn('Score :score, best :best, :count undo left|Score :score, best :best, :count undos left', undosLeft, { score: run.score, best: bestScore })}
         </span>
 
         <GameBottomToolbar>
@@ -353,7 +354,7 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
             <BottomControlButton
               disabled={false}
               icon={<RotateCcw />}
-              label="New game"
+              label={t('New game')}
               onClick={() => requestNewRun(size)}
             />
           </span>
@@ -362,7 +363,7 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
               count={undosLeft}
               disabled={!undoAvailable}
               icon={<Undo2 />}
-              label="Undo"
+              label={t('Undo')}
               onClick={handleUndo}
             />
           </span>
@@ -373,25 +374,25 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
         </GameBottomToolbar>
 
         {run.status === 'won' && pendingSize === null && (
-          <RunOverlay label="You reached 2048" testId="win-overlay">
+          <RunOverlay label={t('You reached 2048')} testId="win-overlay">
             <div className="text-5xl">🎉</div>
             <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-slate-50">2048!</h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              {run.score.toLocaleString()} points on the {size}×{size} board. Keep going for a bigger tile?
+              {tn(':count point on the :size board. Keep going for a bigger tile?|:count points on the :size board. Keep going for a bigger tile?', run.score, { size: `${size}×${size}` })}
             </p>
             <div className="mt-5 flex gap-2">
-              <OverlayButton label="Keep going" primary testId="keep-going-button" onClick={handleKeepGoing} />
-              <OverlayButton label="New game" testId="win-new-game-button" onClick={() => startNewRun(size)} />
+              <OverlayButton label={t('Keep going')} primary testId="keep-going-button" onClick={handleKeepGoing} />
+              <OverlayButton label={t('New game')} testId="win-new-game-button" onClick={() => startNewRun(size)} />
             </div>
           </RunOverlay>
         )}
 
         {run.status === 'over' && pendingSize === null && (
-          <RunOverlay label="Game over" testId="game-over-overlay">
+          <RunOverlay label={t('Game over')} testId="game-over-overlay">
             <div className="text-5xl">🧱</div>
-            <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-slate-50">No moves left</h2>
+            <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-slate-50">{t('No moves left')}</h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              {run.score.toLocaleString()} points · best {bestScore.toLocaleString()} · highest tile {highestTileValue(run.board).toLocaleString()}
+              {tn(':count point · best :best · highest tile :tile|:count points · best :best · highest tile :tile', run.score, { best: bestScore, tile: highestTileValue(run.board) })}
             </p>
             {/* The overlay covers the bottom toolbar, so without this button undo
                 would be desktop-only (Z) exactly when it matters most: taking
@@ -399,14 +400,14 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
             <div className="mt-5 flex gap-2">
               {undoAvailable && (
                 <OverlayButton
-                  label="Undo last move"
+                  label={t('Undo last move')}
                   primary
                   testId="game-over-undo-button"
                   onClick={handleUndo}
                 />
               )}
               <OverlayButton
-                label="New game"
+                label={t('New game')}
                 primary={!undoAvailable}
                 testId="game-over-new-game-button"
                 onClick={() => startNewRun(size)}
@@ -416,17 +417,17 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
         )}
 
         {pendingSize !== null && recovery.problem === null && (
-          <RunOverlay label="Start a new game" testId="confirm-new-game-overlay">
+          <RunOverlay label={t('Start a new game')} testId="confirm-new-game-overlay">
             <h2 className="text-xl font-black text-slate-900 dark:text-slate-50">
-              Start a new {pendingSize}×{pendingSize} game?
+              {t('Start a new :size game?', { size: `${pendingSize}×${pendingSize}` })}
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              This game scored {run.score.toLocaleString()} so far. It will be recorded and cleared.
+              {t('This game scored :score so far. It will be recorded and cleared.', { score: run.score })}
             </p>
             <div className="mt-5 flex gap-2">
-              <OverlayButton label="Cancel" testId="cancel-new-game-button" onClick={() => setPendingSize(null)} />
+              <OverlayButton label={t('Cancel')} testId="cancel-new-game-button" onClick={() => setPendingSize(null)} />
               <OverlayButton
-                label="Start"
+                label={t('Start')}
                 primary
                 testId="confirm-new-game-button"
                 onClick={() => startNewRun(pendingSize)}
@@ -440,14 +441,14 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
             finalFocus={replacementOriginRef}
             onOpenAutoFocus={(event) => { event.preventDefault(); keepSavedRef.current?.focus() }}
           >
-            <DialogTitle>Replace saved game?</DialogTitle>
+            <DialogTitle>{t('Replace saved game?')}</DialogTitle>
             <DialogDescription>
-              Starting a new {pendingSize}×{pendingSize} game permanently replaces the saved game that could not be loaded. Your best scores stay safe.
+              {t('Starting a new :size game permanently replaces the saved game that could not be loaded. Your best scores stay safe.', { size: `${pendingSize}×${pendingSize}` })}
             </DialogDescription>
             {saveError && <p role="alert">{saveError}</p>}
             <div className="flex gap-3">
-              <button ref={keepSavedRef} className="min-h-12 rounded-full border px-4 font-bold" disabled={replacing} type="button" onClick={() => setPendingSize(null)}>{replacementPending ? 'Close' : 'Keep saved game'}</button>
-              <button className="min-h-12 rounded-full bg-amber-300 px-4 font-bold text-amber-950" disabled={replacing} type="button" onClick={() => { void replaceRun() }}>{replacing ? 'Saving…' : 'Replace and start'}</button>
+              <button ref={keepSavedRef} className="min-h-12 rounded-full border px-4 font-bold" disabled={replacing} type="button" onClick={() => setPendingSize(null)}>{replacementPending ? t('Close') : t('Keep saved game')}</button>
+              <button className="min-h-12 rounded-full bg-amber-300 px-4 font-bold text-amber-950" disabled={replacing} type="button" onClick={() => { void replaceRun() }}>{replacing ? t('Saving…') : t('Replace and start')}</button>
             </div>
           </DialogContent>
         </Dialog>

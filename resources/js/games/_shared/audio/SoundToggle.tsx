@@ -1,6 +1,7 @@
 import { Volume2, VolumeX } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { BottomControlButton } from '../GameControlPrimitives'
@@ -17,7 +18,7 @@ interface SoundToggleProps {
 
 /** The label names what a press does, the same way in every game. */
 export function soundToggleLabel(muted: boolean): string {
-  return muted ? 'Unmute sound' : 'Mute sound'
+  return muted ? t('Unmute sound') : t('Mute sound')
 }
 
 /** A standalone mute button for game headers and HUDs. */

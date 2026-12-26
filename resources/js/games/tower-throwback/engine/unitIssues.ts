@@ -11,6 +11,8 @@
  *                     trash overflow, dirty room, desirability slipping.
  */
 
+import { msg, t } from '@/i18n/translate'
+
 import type { RentTier, Unit, VacancyReason } from '../gameTypes'
 import { TUNING } from '../gameTypes'
 import { weeklyStressThreshold, weeklyTenantStress } from './tenantStress'
@@ -26,15 +28,15 @@ export interface UnitIssue {
 }
 
 const VACANCY_ISSUE: Record<VacancyReason, { label: string; hint: string }> = {
-  elevatorCrowded: { label: 'Vacant — elevators too crowded', hint: 'Add elevator capacity or tune routing so waits drop.' },
-  tooNoisy: { label: 'Vacant — too noisy', hint: 'Move noisy neighbors away or add distance/floors between them.' },
-  noRestroom: { label: 'Vacant — no restroom nearby', hint: `Place a restroom within ${TUNING.grid.restroomRangeTiles} tiles on this floor.` },
-  rentTooHigh: { label: 'Vacant — rent too high', hint: 'Lower the rent tier to lease.' },
-  noRoute: { label: 'Vacant — no route to the lobby', hint: 'Connect a passenger elevator or stairs down to the lobby.' },
-  hotelDirty: { label: 'Vacant — room left dirty', hint: 'Ensure a reception and a service elevator so housekeeping can clean it.' },
-  noReception: { label: 'Vacant — no hotel reception', hint: 'Add a hotel reception so rooms can operate.' },
-  lowEval: { label: 'Vacant — poor conditions', hint: 'Raise desirability (amenities, quiet, restroom nearby) to lease.' },
-  incidentDamage: { label: 'Vacant — incident damage', hint: 'Repair the unit to bring it back online before re-leasing.' },
+  elevatorCrowded: { label: msg('Vacant — elevators too crowded'), hint: msg('Add elevator capacity or tune routing so waits drop.') },
+  tooNoisy: { label: msg('Vacant — too noisy'), hint: msg('Move noisy neighbors away or add distance/floors between them.') },
+  noRestroom: { label: msg('Vacant — no restroom nearby'), hint: msg('Place a restroom within :tiles tiles on this floor.') },
+  rentTooHigh: { label: msg('Vacant — rent too high'), hint: msg('Lower the rent tier to lease.') },
+  noRoute: { label: msg('Vacant — no route to the lobby'), hint: msg('Connect a passenger elevator or stairs down to the lobby.') },
+  hotelDirty: { label: msg('Vacant — room left dirty'), hint: msg('Ensure a reception and a service elevator so housekeeping can clean it.') },
+  noReception: { label: msg('Vacant — no hotel reception'), hint: msg('Add a hotel reception so rooms can operate.') },
+  lowEval: { label: msg('Vacant — poor conditions'), hint: msg('Raise desirability (amenities, quiet, restroom nearby) to lease.') },
+  incidentDamage: { label: msg('Vacant — incident damage'), hint: msg('Repair the unit to bring it back online before re-leasing.') },
 }
 
 /** Vacancy causes that are an eval shortfall, so the lease gap is worth stating. */
@@ -46,7 +48,7 @@ const EVAL_VACANCY_REASONS: ReadonlySet<VacancyReason> = new Set<VacancyReason>(
   'lowEval',
 ])
 
-const RENT_TIER_NAME: Record<RentTier, string> = { low: 'Low', avg: 'Average', high: 'High' }
+const RENT_TIER_NAME: Record<RentTier, string> = { low: msg('Low'), avg: msg('Average'), high: msg('High') }
 
 /**
  * A vacant unit below its leasing bar says by how much, and whether a rent cut
@@ -62,8 +64,8 @@ function vacancyHint(unit: Unit, reason: VacancyReason, base: string): string {
   if (score >= needed) {
     return base
   }
-  const lowRent = unit.rentTier !== 'low' && score >= thresholds.low ? ` Or set Low rent, which leases from ${thresholds.low}.` : ''
-  return `Desirability ${score}/100 is below the ${needed} that ${RENT_TIER_NAME[unit.rentTier]} rent needs. ${base}${lowRent}`
+  const lowRent = unit.rentTier !== 'low' && score >= thresholds.low ? ` ${t('Or set Low rent, which leases from :score.', { score: thresholds.low })}` : ''
+  return `${t('Desirability :score/100 is below the :needed that :tier rent needs.', { score, needed, tier: t(RENT_TIER_NAME[unit.rentTier]) })} ${base}${lowRent}`
 }
 
 /** Active issues for a unit, most severe first, in a stable order. */
@@ -71,30 +73,30 @@ export function unitIssues(unit: Unit): UnitIssue[] {
   const issues: UnitIssue[] = []
 
   if (unit.offline) {
-    issues.push({ key: 'offline', severity: 'critical', label: 'Damaged — offline', hint: 'Repair it to bring the unit back online and earning.' })
+    issues.push({ key: 'offline', severity: 'critical', label: t('Damaged — offline'), hint: t('Repair it to bring the unit back online and earning.') })
   }
   if (unit.infested) {
-    issues.push({ key: 'infested', severity: 'critical', label: 'Infested', hint: 'Call pest control to clear the infestation.' })
+    issues.push({ key: 'infested', severity: 'critical', label: t('Infested'), hint: t('Call pest control to clear the infestation.') })
   }
   if (unit.flags.noRoute) {
     // Parking stalls reuse noRoute to mean "not ramp-served" — a different fix
     // (a contiguous parking-ramp chain), not passenger transit to the lobby.
     if (unit.kind === 'parkingSpace') {
-      issues.push({ key: 'noRamp', severity: 'critical', label: 'Not ramp-served', hint: 'Extend a contiguous parking-ramp chain to reach these stalls.' })
+      issues.push({ key: 'noRamp', severity: 'critical', label: t('Not ramp-served'), hint: t('Extend a contiguous parking-ramp chain to reach these stalls.') })
     } else {
-      issues.push({ key: 'noRoute', severity: 'critical', label: 'No route to the lobby', hint: 'Connect a passenger elevator or stairs down to the lobby.' })
+      issues.push({ key: 'noRoute', severity: 'critical', label: t('No route to the lobby'), hint: t('Connect a passenger elevator or stairs down to the lobby.') })
     }
   }
 
   if (!unit.occupied && unit.vacancyReason) {
     const v = VACANCY_ISSUE[unit.vacancyReason]
-    issues.push({ key: 'vacant', severity: 'critical', label: v.label, hint: vacancyHint(unit, unit.vacancyReason, v.hint) })
+    issues.push({ key: 'vacant', severity: 'critical', label: t(v.label), hint: vacancyHint(unit, unit.vacancyReason, t(v.hint, { tiles: TUNING.grid.restroomRangeTiles })) })
   } else if (unit.occupied && unit.lowEvalDays >= TUNING.stress.lowEvalRiskDays - 1) {
     issues.push({
       key: 'vacating',
       severity: 'critical',
-      label: 'About to vacate — low desirability',
-      hint: 'Raise desirability now (amenities, quieter location, restroom nearby) before the tenant leaves.',
+      label: t('About to vacate — low desirability'),
+      hint: t('Raise desirability now (amenities, quieter location, restroom nearby) before the tenant leaves.'),
     })
   }
 
@@ -105,10 +107,10 @@ export function unitIssues(unit: Unit): UnitIssue[] {
     issues.push({
       key: 'weeklyStressCritical',
       severity: 'critical',
-      label: `Weekly stress at move-out risk — ${weeklyStress.marks}/${weeklyStress.threshold}`,
+      label: t('Weekly stress at move-out risk — :marks/:limit', { marks: weeklyStress.marks, limit: weeklyStress.threshold }),
       hint: rentCutCanPreventMoveOut
-        ? 'Lower rent to the low tier before the weekly pass to raise this tenant\'s threshold; better elevator service only prevents future marks.'
-        : 'This week\'s move-out is unavoidable at the weekly pass; improve elevator service now to protect the next tenant.',
+        ? t('Lower rent to the low tier before the weekly pass to raise this tenant\'s threshold; better elevator service only prevents future marks.')
+        : t('This week\'s move-out is unavoidable at the weekly pass; improve elevator service now to protect the next tenant.'),
     })
   }
 
@@ -116,27 +118,27 @@ export function unitIssues(unit: Unit): UnitIssue[] {
     issues.push({
       key: 'noRestroom',
       severity: 'warning',
-      label: 'No restroom on the floor',
-      hint: `Lowers desirability — place a restroom within ${TUNING.grid.restroomRangeTiles} tiles on this floor to lift the eval.`,
+      label: t('No restroom on the floor'),
+      hint: t('Lowers desirability — place a restroom within :tiles tiles on this floor to lift the eval.', { tiles: TUNING.grid.restroomRangeTiles }),
     })
   }
   if (unit.flags.noReception) {
-    issues.push({ key: 'noReception', severity: 'warning', label: 'No hotel reception', hint: 'Add a hotel reception so rooms can be serviced.' })
+    issues.push({ key: 'noReception', severity: 'warning', label: t('No hotel reception'), hint: t('Add a hotel reception so rooms can be serviced.') })
   }
   if (unit.flags.trashOverflow) {
-    issues.push({ key: 'trashOverflow', severity: 'warning', label: 'Trash overflowing nearby', hint: 'Add or service a trash room to clear the overflow.' })
+    issues.push({ key: 'trashOverflow', severity: 'warning', label: t('Trash overflowing nearby'), hint: t('Add or service a trash room to clear the overflow.') })
   }
   if (unit.dirty) {
-    issues.push({ key: 'dirty', severity: 'warning', label: 'Room needs cleaning', hint: 'Housekeeping will clean it — ensure a reception and a service elevator can reach.' })
+    issues.push({ key: 'dirty', severity: 'warning', label: t('Room needs cleaning'), hint: t('Housekeeping will clean it — ensure a reception and a service elevator can reach.') })
   } else if (unit.occupied && unit.lowEvalDays > 0 && unit.lowEvalDays < TUNING.stress.lowEvalRiskDays - 1) {
-    issues.push({ key: 'lowEval', severity: 'warning', label: 'Desirability slipping', hint: 'Improve nearby amenities or reduce noise before tenants leave.' })
+    issues.push({ key: 'lowEval', severity: 'warning', label: t('Desirability slipping'), hint: t('Improve nearby amenities or reduce noise before tenants leave.') })
   }
   if (weeklyStress && weeklyStress.marks > 0 && weeklyStress.marks < weeklyStress.threshold) {
     issues.push({
       key: 'weeklyStress',
       severity: 'warning',
-      label: `Elevator stress building — ${weeklyStress.marks}/${weeklyStress.threshold}`,
-      hint: 'Tenants record failed elevator trips until the weekly reset; reduce waits before the threshold is reached.',
+      label: t('Elevator stress building — :marks/:limit', { marks: weeklyStress.marks, limit: weeklyStress.threshold }),
+      hint: t('Tenants record failed elevator trips until the weekly reset; reduce waits before the threshold is reached.'),
     })
   }
 

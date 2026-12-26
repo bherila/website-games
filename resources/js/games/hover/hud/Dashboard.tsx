@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import { SoundToggle } from '../../_shared/audio/SoundToggle'
 import type { SpeedEffect } from '../gameTypes'
 import { MAX_SPEED } from '../gameTypes'
@@ -25,7 +27,7 @@ export function Dashboard({ speed, speedEffect, hasJumpPower, muted, onToggleMut
         <div className="text-2xl leading-none font-black tabular-nums text-emerald-300" data-testid="speed-value">
           {Math.round(speed * 3.6)}
         </div>
-        <div className="text-[9px] font-bold tracking-widest text-white/50">SPEED</div>
+        <div className="text-[9px] font-bold tracking-widest text-white/50">{t('SPEED')}</div>
         <div className="mt-1 h-1 w-16 overflow-hidden rounded-full bg-white/15">
           <div
             className={`h-full rounded-full transition-[width] duration-150 ${speedEffect?.kind === 'slow' ? 'bg-red-400' : speedEffect?.kind === 'boost' ? 'bg-fuchsia-400' : 'bg-emerald-400'}`}
@@ -35,14 +37,14 @@ export function Dashboard({ speed, speedEffect, hasJumpPower, muted, onToggleMut
       </div>
 
       <div className="flex flex-col items-center gap-1">
-        <div aria-label={`Jump power: ${hasJumpPower ? 'ready' : 'not collected'}`} role="img">
+        <div aria-label={hasJumpPower ? t('Jump power: ready') : t('Jump power: not collected')} role="img">
           <span
             data-testid="jump-power"
             data-active={hasJumpPower}
             className={`inline-block h-4 w-8 rounded-sm ${hasJumpPower ? 'bg-yellow-300' : 'bg-white/15'}`}
           />
         </div>
-        <div className="text-[9px] font-bold tracking-widest text-white/50">JUMP</div>
+        <div className="text-[9px] font-bold tracking-widest text-white/50">{t('JUMP')}</div>
       </div>
 
       <div className="min-w-24">
@@ -51,10 +53,10 @@ export function Dashboard({ speed, speedEffect, hasJumpPower, muted, onToggleMut
             data-testid="speed-effect"
             className={`rounded-lg px-2 py-1 text-center text-[11px] font-bold ${speedEffect.kind === 'boost' ? 'bg-fuchsia-500/25 text-fuchsia-200' : 'bg-red-500/25 text-red-200'}`}
           >
-            {speedEffect.kind === 'boost' ? 'SPEED UP' : 'SLOWED'} {Math.ceil(speedEffect.remainingSec)}s
+            {t(speedEffect.kind === 'boost' ? msg('SPEED UP :seconds s') : msg('SLOWED :seconds s'), { seconds: Math.ceil(speedEffect.remainingSec) })}
           </div>
         ) : (
-          <div className="text-center text-[11px] font-semibold text-white/60">no powerup</div>
+          <div className="text-center text-[11px] font-semibold text-white/60">{t('no powerup')}</div>
         )}
       </div>
 

@@ -1,6 +1,7 @@
 import { ArrowLeftRight, RotateCw, Trash2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { type PieceId, PIECES } from '../pieces/pieceCatalog'
@@ -104,7 +105,7 @@ export function PieceActionBar(props: PieceActionBarProps): ReactElement {
 
   return (
     <div
-      aria-label="Piece actions"
+      aria-label={t('Piece actions')}
       className="absolute z-20 flex -translate-x-1/2 gap-0.5 rounded-2xl border border-white/70 bg-white/95 p-1 shadow-xl shadow-slate-950/20 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/95"
       data-testid="piece-action-bar"
       ref={barRef}
@@ -113,22 +114,22 @@ export function PieceActionBar(props: PieceActionBarProps): ReactElement {
       onPointerDown={(event) => event.stopPropagation()}
     >
       {canRotate && (
-        <button aria-label="Rotate piece" className={BUTTON} disabled={!rotateFits} title={rotateFits ? 'Rotate (R)' : 'No room to rotate here'} type="button" onClick={onRotate}>
+        <button aria-label={t('Rotate piece')} className={BUTTON} disabled={!rotateFits} title={rotateFits ? t('Rotate (R)') : t('No room to rotate here')} type="button" onClick={onRotate}>
           <Preview badge={<RotateCw aria-hidden="true" strokeWidth={3} />} flipped={flipped} pieceId={pieceId} variant={(variant + 1) % variants} />
-          <span className={CAPTION}>Rotate</span>
+          <span className={CAPTION}>{t('Rotate')}</span>
         </button>
       )}
       {canFlip && (
-        <button aria-label="Flip piece" className={BUTTON} disabled={!flipFits} title={flipFits ? 'Flip left–right (F)' : 'No room to flip here'} type="button" onClick={onFlip}>
+        <button aria-label={t('Flip piece')} className={BUTTON} disabled={!flipFits} title={flipFits ? t('Flip left–right (F)') : t('No room to flip here')} type="button" onClick={onFlip}>
           <Preview badge={<ArrowLeftRight aria-hidden="true" strokeWidth={3} />} flipped={!flipped} pieceId={pieceId} variant={variant} />
-          <span className={CAPTION}>Flip</span>
+          <span className={CAPTION}>{t('Flip')}</span>
         </button>
       )}
-      <button aria-label="Remove piece" className={cn(BUTTON, 'text-rose-600 dark:text-rose-400')} title="Remove (Delete)" type="button" onClick={onRemove}>
+      <button aria-label={t('Remove piece')} className={cn(BUTTON, 'text-rose-600 dark:text-rose-400')} title={t('Remove (Delete)')} type="button" onClick={onRemove}>
         <span className="flex size-8 items-center justify-center">
           <Trash2 aria-hidden="true" className="size-5" />
         </span>
-        <span className={CAPTION}>Remove</span>
+        <span className={CAPTION}>{t('Remove')}</span>
       </button>
     </div>
   )

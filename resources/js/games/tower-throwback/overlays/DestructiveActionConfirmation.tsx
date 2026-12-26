@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 interface DestructiveActionConfirmationProps {
   confirmLabel: string
   description: string
@@ -35,7 +37,7 @@ export function DestructiveActionConfirmation({
           onClick={onCancel}
           className="rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/75 hover:bg-white/20"
         >
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </div>

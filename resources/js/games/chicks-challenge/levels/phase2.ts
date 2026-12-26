@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { ChicksLevelDef } from './levelTypes'
 
 /** Phase 2 — authored by the levels workstream (docs/games/chicks-challenge.md level table). */
@@ -19,7 +21,7 @@ export const PHASE2_LEVELS: readonly ChicksLevelDef[] = [
       '###########',
     ],
     par: 16,
-    hint: 'Walk into a block to push it — one block, one step, never through a wall.',
+    hint: msg('Walk into a block to push it — one block, one step, never through a wall.'),
   },
   {
     id: 7,

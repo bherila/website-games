@@ -40,6 +40,8 @@
  * Determinism: no rng anywhere — stop selection is (eval desc, id asc).
  */
 
+import { msg } from '@/i18n/translate'
+
 import type { EngineEvent, EngineState, ItemKind, Unit, VipRecord, VipTarget } from '../gameTypes'
 import { TUNING } from '../gameTypes'
 import { itemDef } from './catalog'
@@ -99,15 +101,15 @@ export function applyVisitEvent(visit: VisitScore, event: VipVisitEvent): void {
     }
     case 'noiseExposure':
       visit.score -= v.noiseExposurePenalty
-      visit.report.push('Exposed to serious noise')
+      visit.report.push(msg('Exposed to serious noise'))
       return
     case 'dirtySuite':
       visit.score -= v.dirtyRoomPenalty
-      visit.report.push('The suite was dirty at check-in')
+      visit.report.push(msg('The suite was dirty at check-in'))
       return
     case 'trashSight':
       visit.score -= v.trashSightPenalty
-      visit.report.push('Saw overflowing trash')
+      visit.report.push(msg('Saw overflowing trash'))
       return
     case 'amenity':
       if (!visit.amenities.has(event.kind) && visit.amenities.size * v.amenityBonus < v.amenityBonusCap) {
@@ -414,7 +416,7 @@ function startVisit(state: EngineState, target: VipTarget, events: EngineEvent[]
     )
     const endgameStructure = state.units.find((u) => u.kind === endgameKind && !u.offline)
     if (!penthouse) {
-      failWithoutVisit(state, record, ['No penthouse awaits the guest of honor'], events)
+      failWithoutVisit(state, record, [msg('No penthouse awaits the guest of honor')], events)
       return
     }
     if (!endgameStructure) {
@@ -426,7 +428,7 @@ function startVisit(state: EngineState, target: VipTarget, events: EngineEvent[]
   } else if (suiteStay) {
     suite = cleanVacantSuite(state)
     if (!suite) {
-      failWithoutVisit(state, record, ['No clean suite was available'], events)
+      failWithoutVisit(state, record, [msg('No clean suite was available')], events)
       return
     }
     stops.push({ floor: suite.floor, x: suite.x, unitId: suite.id, amenityKind: null, suite: true, final: false })
@@ -711,7 +713,7 @@ export function vipWeeklyPass(state: EngineState, events: EngineEvent[]): void {
     record.satisfaction = Math.max(0, Math.min(100, record.satisfaction + delta))
     if (record.satisfaction < v.moveOutBelow) {
       const report = [
-        home.evalScore < v.residentEvalGood ? 'Their home fell below expectations' : 'Life in the tower grew stressful',
+        home.evalScore < v.residentEvalGood ? msg('Their home fell below expectations') : msg('Life in the tower grew stressful'),
       ]
       home.occupied = false
       home.population = { low: 0, med: 0, high: 0, vip: 0 }

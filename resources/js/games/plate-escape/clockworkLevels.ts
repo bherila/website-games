@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { type Dial, dialSlotPosition } from './dial'
 import type { Plate, Point3, PuzzleLevel, Screw, ScrewColor } from './level'
 
@@ -80,26 +82,26 @@ function sash(host: Plate, { weight, part, travel, pulleys }: Sash): [Plate, Pla
  * like a sash window: the weight drops as far as the door rises.
  */
 function cuckooClock(): PuzzleLevel {
-  const front: Plate = { id: 'front', name: 'Case front', position: [0, -0.3, 0.7], size: [2.4, 2.4], normal: [0, 0, 1], up: [0, 1, 0], gableRise: 0.8, finish: 'clock', color: '#8a5a36' }
+  const front: Plate = { id: 'front', name: msg('Case front'), position: [0, -0.3, 0.7], size: [2.4, 2.4], normal: [0, 0, 1], up: [0, 1, 0], gableRise: 0.8, finish: 'clock', color: '#8a5a36' }
   const door: Plate = {
-    id: 'door', name: 'Cuckoo door', position: onFace(front, 0, 0.7, PROUD), size: [0.6, 0.55], normal: [0, 0, 1], up: [0, 1, 0],
+    id: 'door', name: msg('Cuckoo door'), position: onFace(front, 0, 0.7, PROUD), size: [0.6, 0.55], normal: [0, 0, 1], up: [0, 1, 0],
     rail: { along: [0, 1, 0], travel: 0.6 }, host: 'front', drivenBy: 'weight',
     // Up from the weight, along under the gable to its peak, then down to the door.
     cord: [onFace(front, -0.75, 0.98, PROUD), onFace(front, 0, 1.66, PROUD)],
     finish: 'case', color: '#c98a4b',
   }
   const weight: Plate = {
-    id: 'weight', name: 'Pinecone weight', position: onFace(front, -0.75, -0.3, PROUD), size: [0.56, 0.8], normal: [0, 0, 1], up: [0, 1, 0],
+    id: 'weight', name: msg('Pinecone weight'), position: onFace(front, -0.75, -0.3, PROUD), size: [0.56, 0.8], normal: [0, 0, 1], up: [0, 1, 0],
     rail: { along: [0, -1, 0], travel: 0.6 }, host: 'front', finish: 'weight', color: '#5b4330',
     outline: [[-0.2, 0.4], [0.2, 0.4], [0.28, 0.22], [0.27, -0.12], [0.12, -0.38], [-0.12, -0.38], [-0.27, -0.12], [-0.28, 0.22]],
   }
   const plates: Plate[] = [
     front,
-    { id: 'back', name: 'Case back', position: [0, -0.3, -0.7], size: [2.4, 2.4], normal: [0, 0, -1], up: [0, 1, 0], gableRise: 0.8, finish: 'case', color: '#7a4e2f' },
-    { id: 'left', name: 'Left side', position: [-1.2, -0.3, 0], size: [1.4, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#93623c' },
-    { id: 'right', name: 'Right side', position: [1.2, -0.3, 0], size: [1.4, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#93623c' },
-    roofSlope('roof-left', 'Left roof slope', -1, 1.45, 0.967, 1.85, 1.8, '#4f6b3a', ['front', 'back']),
-    roofSlope('roof-right', 'Right roof slope', 1, 1.45, 0.967, 1.85, 1.8, '#4f6b3a', ['front', 'back']),
+    { id: 'back', name: msg('Case back'), position: [0, -0.3, -0.7], size: [2.4, 2.4], normal: [0, 0, -1], up: [0, 1, 0], gableRise: 0.8, finish: 'case', color: '#7a4e2f' },
+    { id: 'left', name: msg('Left side'), position: [-1.2, -0.3, 0], size: [1.4, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#93623c' },
+    { id: 'right', name: msg('Right side'), position: [1.2, -0.3, 0], size: [1.4, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#93623c' },
+    roofSlope('roof-left', msg('Left roof slope'), -1, 1.45, 0.967, 1.85, 1.8, '#4f6b3a', ['front', 'back']),
+    roofSlope('roof-right', msg('Right roof slope'), 1, 1.45, 0.967, 1.85, 1.8, '#4f6b3a', ['front', 'back']),
     door,
     weight,
   ]
@@ -128,8 +130,8 @@ function cuckooClock(): PuzzleLevel {
     'roof-right-1': 'amber', 'roof-right-2': 'mint',
   }
   return {
-    id: 21, name: 'Cuckoo Clock', spareCapacity: 3, overflowLoses: true, trayColors: ['mint', 'blue', 'amber', 'coral', 'pearl'], stage: 'dresser',
-    introduction: 'The pinecone weight hangs on a chain to the cuckoo\'s door. Take out the weight\'s screw and it drops, and the chain pulls the door open. Nothing else will open it.',
+    id: 21, name: msg('Cuckoo Clock'), spareCapacity: 3, overflowLoses: true, trayColors: ['mint', 'blue', 'amber', 'coral', 'pearl'], stage: 'dresser',
+    introduction: msg('The pinecone weight hangs on a chain to the cuckoo\'s door. Take out the weight\'s screw and it drops, and the chain pulls the door open. Nothing else will open it.'),
     plates, screws: colored(screws, colors),
   }
 }
@@ -141,20 +143,20 @@ function cuckooClock(): PuzzleLevel {
  */
 function liftCage(): PuzzleLevel {
   const iron = '#3f5a5c'
-  const front: Plate = { id: 'front', name: 'Shaft front', position: [0, -0.15, 1.0], size: [2.4, 2.8], normal: [0, 0, 1], up: [0, 1, 0], finish: 'case', color: iron }
-  const back: Plate = { id: 'back', name: 'Shaft back', position: [0, -0.15, -1.0], size: [2.4, 2.8], normal: [0, 0, -1], up: [0, 1, 0], finish: 'case', color: iron }
-  const pair = (host: Plate, side: string, name: string) => sash(host, {
-    weight: { id: `${side}-weight`, name: `${name} counterweight`, at: [-0.85, 0.675], size: [0.56, 0.75], color: '#4a4f55' },
-    part: { id: `${side}-gate`, name: `${name} gate`, at: [0.1, -0.65], size: [1.0, 1.1], finish: 'guard', color: '#b08d3c' },
+  const front: Plate = { id: 'front', name: msg('Shaft front'), position: [0, -0.15, 1.0], size: [2.4, 2.8], normal: [0, 0, 1], up: [0, 1, 0], finish: 'case', color: iron }
+  const back: Plate = { id: 'back', name: msg('Shaft back'), position: [0, -0.15, -1.0], size: [2.4, 2.8], normal: [0, 0, -1], up: [0, 1, 0], finish: 'case', color: iron }
+  const pair = (host: Plate, side: string, weight: string, gate: string) => sash(host, {
+    weight: { id: `${side}-weight`, name: weight, at: [-0.85, 0.675], size: [0.56, 0.75], color: '#4a4f55' },
+    part: { id: `${side}-gate`, name: gate, at: [0.1, -0.65], size: [1.0, 1.1], finish: 'guard', color: '#b08d3c' },
     travel: 1.1, pulleys: 1.22,
   })
   const plates: Plate[] = [
     front, back,
-    { id: 'left', name: 'Shaft left side', position: [-1.2, -0.15, 0], size: [2.0, 2.8], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#46625f' },
-    { id: 'right', name: 'Shaft right side', position: [1.2, -0.15, 0], size: [2.0, 2.8], normal: [1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#46625f' },
-    { id: 'housing', name: 'Machine housing', position: [0, 1.38, 0], size: [2.6, 2.2], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'guard', color: '#7b2d26' },
-    ...pair(front, 'front', 'Front'),
-    ...pair(back, 'back', 'Back'),
+    { id: 'left', name: msg('Shaft left side'), position: [-1.2, -0.15, 0], size: [2.0, 2.8], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#46625f' },
+    { id: 'right', name: msg('Shaft right side'), position: [1.2, -0.15, 0], size: [2.0, 2.8], normal: [1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#46625f' },
+    { id: 'housing', name: msg('Machine housing'), position: [0, 1.38, 0], size: [2.6, 2.2], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'guard', color: '#7b2d26' },
+    ...pair(front, 'front', msg('Front counterweight'), msg('Front gate')),
+    ...pair(back, 'back', msg('Back counterweight'), msg('Back gate')),
   ]
   const screws: Uncolored[] = [
     // Each gate closes over a screw in the wall behind it.
@@ -181,7 +183,7 @@ function liftCage(): PuzzleLevel {
     'left-2': 'pearl', 'right-1': 'pearl', 'right-2': 'mint', 'housing-1': 'amber', 'housing-2': 'pearl',
   }
   return {
-    id: 22, name: 'Lift Cage', spareCapacity: 2, overflowLoses: true, trayColors: ['blue', 'coral', 'pearl', 'amber', 'mint'], stage: 'lobby',
+    id: 22, name: msg('Lift Cage'), spareCapacity: 2, overflowLoses: true, trayColors: ['blue', 'coral', 'pearl', 'amber', 'mint'], stage: 'lobby',
     plates, screws: colored(screws, colors),
   }
 }
@@ -193,24 +195,24 @@ function liftCage(): PuzzleLevel {
  */
 function drawbridge(): PuzzleLevel {
   const stone = '#b9b1a0'
-  const front: Plate = { id: 'front', name: 'Gatehouse front', position: [0, -0.35, 0.8], size: [2.6, 2.4], normal: [0, 0, 1], up: [0, 1, 0], finish: 'gatehouse', color: stone }
+  const front: Plate = { id: 'front', name: msg('Gatehouse front'), position: [0, -0.35, 0.8], size: [2.6, 2.4], normal: [0, 0, 1], up: [0, 1, 0], finish: 'gatehouse', color: stone }
   // The hinge stands a little proud of the wall, so the raised bridge and its iron straps clear it.
   const hinge = { y: -1.0, z: 0.8 + PROUD + 0.08 }
   const plates: Plate[] = [
     front,
-    { id: 'back', name: 'Gatehouse back', position: [0, -0.35, -0.8], size: [2.6, 2.4], normal: [0, 0, -1], up: [0, 1, 0], finish: 'stone', color: stone },
-    { id: 'left', name: 'Left tower wall', position: [-1.3, -0.35, 0], size: [1.6, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'stone', color: '#c4bcab' },
-    { id: 'right', name: 'Right tower wall', position: [1.3, -0.35, 0], size: [1.6, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'stone', color: '#c4bcab' },
-    { id: 'battlements', name: 'Battlements', position: [0, 0.98, 0], size: [2.8, 1.8], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'stone', color: '#a39b8a' },
-    { id: 'apron', name: 'Stone apron', position: [0, -1.42, 1.95], size: [2.4, 1.9], normal: [0, 1, 0], up: [0, 0, 1], restsOn: ['front'], finish: 'stone', color: '#cfc6b4' },
+    { id: 'back', name: msg('Gatehouse back'), position: [0, -0.35, -0.8], size: [2.6, 2.4], normal: [0, 0, -1], up: [0, 1, 0], finish: 'stone', color: stone },
+    { id: 'left', name: msg('Left tower wall'), position: [-1.3, -0.35, 0], size: [1.6, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'stone', color: '#c4bcab' },
+    { id: 'right', name: msg('Right tower wall'), position: [1.3, -0.35, 0], size: [1.6, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'stone', color: '#c4bcab' },
+    { id: 'battlements', name: msg('Battlements'), position: [0, 0.98, 0], size: [2.8, 1.8], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'stone', color: '#a39b8a' },
+    { id: 'apron', name: msg('Stone apron'), position: [0, -1.42, 1.95], size: [2.4, 1.9], normal: [0, 1, 0], up: [0, 0, 1], restsOn: ['front'], finish: 'stone', color: '#cfc6b4' },
     {
-      id: 'bridge', name: 'Drawbridge', position: [0, hinge.y, hinge.z + 0.8], size: [1.2, 1.6], normal: [0, 1, 0], up: [0, 0, 1],
+      id: 'bridge', name: msg('Drawbridge'), position: [0, hinge.y, hinge.z + 0.8], size: [1.2, 1.6], normal: [0, 1, 0], up: [0, 0, 1],
       hinge: 'bottom', hingeAngle: Math.PI / 2, host: 'front', drivenBy: 'weight',
       // Up beside the arch, across above it, then down to the bridge's far end.
       cord: [onFace(front, -1.0, 1.1, PROUD), onFace(front, 0, 1.1, PROUD)],
       finish: 'plank', color: '#8a6040',
     },
-    { id: 'weight', name: 'Counterweight', position: onFace(front, -1.0, 0.6, PROUD), size: [0.52, 0.7], normal: [0, 0, 1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: 1.0 }, host: 'front', finish: 'weight', color: '#4a4f55' },
+    { id: 'weight', name: msg('Counterweight'), position: onFace(front, -1.0, 0.6, PROUD), size: [0.52, 0.7], normal: [0, 0, 1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: 1.0 }, host: 'front', finish: 'weight', color: '#4a4f55' },
   ]
   const screws: Uncolored[] = [
     // Beside the arch, clear of the raised bridge and above the apron.
@@ -238,7 +240,7 @@ function drawbridge(): PuzzleLevel {
     'left-2': 'amber', 'right-1': 'amber', 'right-2': 'blue', 'battlements-1': 'pearl', 'battlements-2': 'amber',
   }
   return {
-    id: 23, name: 'Drawbridge', spareCapacity: 2, overflowLoses: true, trayColors: ['amber', 'blue', 'pearl', 'mint', 'coral'], stage: 'moat',
+    id: 23, name: msg('Drawbridge'), spareCapacity: 2, overflowLoses: true, trayColors: ['amber', 'blue', 'pearl', 'mint', 'coral'], stage: 'moat',
     plates, screws: colored(screws, colors),
   }
 }
@@ -250,19 +252,19 @@ function drawbridge(): PuzzleLevel {
  */
 function gramophone(): PuzzleLevel {
   const walnut = '#6b4329'
-  const front: Plate = { id: 'front', name: 'Cabinet front', position: [0, -0.35, 0.9], size: [2.8, 2.4], normal: [0, 0, 1], up: [0, 1, 0], finish: 'case', color: walnut }
-  const back: Plate = { id: 'back', name: 'Cabinet back', position: [0, -0.35, -0.9], size: [2.8, 2.4], normal: [0, 0, -1], up: [0, 1, 0], finish: 'case', color: walnut }
+  const front: Plate = { id: 'front', name: msg('Cabinet front'), position: [0, -0.35, 0.9], size: [2.8, 2.4], normal: [0, 0, 1], up: [0, 1, 0], finish: 'case', color: walnut }
+  const back: Plate = { id: 'back', name: msg('Cabinet back'), position: [0, -0.35, -0.9], size: [2.8, 2.4], normal: [0, 0, -1], up: [0, 1, 0], finish: 'case', color: walnut }
   const collarCentre = [-0.5, -0.3] as const
   const collar: Dial = { stops: 4, windows: [2], windowRadius: 0.45, pins: ['collar-pin'] }
   const plates: Plate[] = [
     front, back,
-    { id: 'left', name: 'Left side', position: [-1.4, -0.35, 0], size: [1.8, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#74492d' },
-    { id: 'right', name: 'Right side', position: [1.4, -0.35, 0], size: [1.8, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#74492d' },
-    { id: 'lid', name: 'Lid', position: [0, 0.98, 0], size: [3.0, 2.0], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'turntable', color: '#5a3722' },
-    { id: 'collar', name: 'Collar', position: onFace(front, ...collarCentre, 0.32), size: [1.6, 1.6], normal: [0, 0, 1], up: [0, 1, 0], host: 'front', dial: collar, finish: 'dial', color: '#c9a64b' },
+    { id: 'left', name: msg('Left side'), position: [-1.4, -0.35, 0], size: [1.8, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#74492d' },
+    { id: 'right', name: msg('Right side'), position: [1.4, -0.35, 0], size: [1.8, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'case', color: '#74492d' },
+    { id: 'lid', name: msg('Lid'), position: [0, 0.98, 0], size: [3.0, 2.0], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'turntable', color: '#5a3722' },
+    { id: 'collar', name: msg('Collar'), position: onFace(front, ...collarCentre, 0.32), size: [1.6, 1.6], normal: [0, 0, 1], up: [0, 1, 0], host: 'front', dial: collar, finish: 'dial', color: '#c9a64b' },
     ...sash(back, {
-      weight: { id: 'weight', name: 'Counterweight', at: [-0.85, 0.55], size: [0.56, 0.75], color: '#4a4f55' },
-      part: { id: 'hatch', name: 'Record hatch', at: [0.3, -0.5], size: [0.9, 0.9], finish: 'case', color: '#8a5a36' },
+      weight: { id: 'weight', name: msg('Counterweight'), at: [-0.85, 0.55], size: [0.56, 0.75], color: '#4a4f55' },
+      part: { id: 'hatch', name: msg('Record hatch'), at: [0.3, -0.5], size: [0.9, 0.9], finish: 'case', color: '#8a5a36' },
       travel: 1.0, pulleys: 1.1,
     }),
   ]
@@ -292,7 +294,7 @@ function gramophone(): PuzzleLevel {
     'weight-1': 'pearl', 'left-1': 'amber', 'right-1': 'pearl', 'lid-1': 'amber', 'lid-2': 'mint',
   }
   return {
-    id: 24, name: 'Gramophone', spareCapacity: 2, overflowLoses: true, trayColors: ['mint', 'blue', 'pearl', 'coral', 'amber'], stage: 'music-room',
+    id: 24, name: msg('Gramophone'), spareCapacity: 2, overflowLoses: true, trayColors: ['mint', 'blue', 'pearl', 'coral', 'amber'], stage: 'music-room',
     plates, screws: colored(screws, colors),
   }
 }
@@ -304,25 +306,25 @@ function gramophone(): PuzzleLevel {
  */
 function clockworkRobot(): PuzzleLevel {
   const tin = '#8fa3ad'
-  const back: Plate = { id: 'back', name: 'Back plate', position: [0, -0.6, -0.75], size: [2.2, 1.9], normal: [0, 0, -1], up: [0, 1, 0], finish: 'tin', color: tin }
-  const face: Plate = { id: 'face', name: 'Face', position: [0, 1.26, 0.75], size: [1.3, 1.3], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['shoulders'], finish: 'head', color: '#b7c4ca' }
+  const back: Plate = { id: 'back', name: msg('Back plate'), position: [0, -0.6, -0.75], size: [2.2, 1.9], normal: [0, 0, -1], up: [0, 1, 0], finish: 'tin', color: tin }
+  const face: Plate = { id: 'face', name: msg('Face'), position: [0, 1.26, 0.75], size: [1.3, 1.3], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['shoulders'], finish: 'head', color: '#b7c4ca' }
   const visorTravel = 1.06
   const arm = (side: -1 | 1): Plate => ({
-    id: side < 0 ? 'arm-left' : 'arm-right', name: side < 0 ? 'Left arm' : 'Right arm', position: [side * (1.1 + PROUD), -0.3, 0], size: [0.6, 1.2],
+    id: side < 0 ? 'arm-left' : 'arm-right', name: side < 0 ? msg('Left arm') : msg('Right arm'), position: [side * (1.1 + PROUD), -0.3, 0], size: [0.6, 1.2],
     normal: [side, 0, 0], up: [0, 1, 0], finish: 'tin', color: '#c0573f',
   })
   const plates: Plate[] = [
-    { id: 'chest', name: 'Chest', position: [0, -0.6, 0.75], size: [2.2, 1.9], normal: [0, 0, 1], up: [0, 1, 0], finish: 'tin', color: tin },
+    { id: 'chest', name: msg('Chest'), position: [0, -0.6, 0.75], size: [2.2, 1.9], normal: [0, 0, 1], up: [0, 1, 0], finish: 'tin', color: tin },
     back,
-    { id: 'left', name: 'Left side', position: [-1.1, -0.6, 0], size: [1.5, 1.9], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'tin', color: '#9fb2bb' },
-    { id: 'right', name: 'Right side', position: [1.1, -0.6, 0], size: [1.5, 1.9], normal: [1, 0, 0], up: [0, 1, 0], finish: 'tin', color: '#9fb2bb' },
-    { id: 'shoulders', name: 'Shoulders', position: [0, 0.48, 0], size: [2.4, 1.6], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'tin', color: '#7d929c' },
+    { id: 'left', name: msg('Left side'), position: [-1.1, -0.6, 0], size: [1.5, 1.9], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'tin', color: '#9fb2bb' },
+    { id: 'right', name: msg('Right side'), position: [1.1, -0.6, 0], size: [1.5, 1.9], normal: [1, 0, 0], up: [0, 1, 0], finish: 'tin', color: '#9fb2bb' },
+    { id: 'shoulders', name: msg('Shoulders'), position: [0, 0.48, 0], size: [2.4, 1.6], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'tin', color: '#7d929c' },
     face,
-    { id: 'visor', name: 'Visor', position: onFace(face, 0, -0.2, PROUD), size: [1.0, 0.55], normal: [0, 0, 1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: visorTravel }, host: 'face', finish: 'guard', color: '#2f3b42' },
+    { id: 'visor', name: msg('Visor'), position: onFace(face, 0, -0.2, PROUD), size: [1.0, 0.55], normal: [0, 0, 1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: visorTravel }, host: 'face', finish: 'guard', color: '#2f3b42' },
     arm(-1), arm(1),
     ...sash(back, {
-      weight: { id: 'weight', name: 'Drive weight', at: [-0.75, 0.4], size: [0.52, 0.65], color: '#4a4f55' },
-      part: { id: 'hatch', name: 'Spring-box hatch', at: [0.3, -0.35], size: [0.9, 0.8], finish: 'tin', color: '#d9a132' },
+      weight: { id: 'weight', name: msg('Drive weight'), at: [-0.75, 0.4], size: [0.52, 0.65], color: '#4a4f55' },
+      part: { id: 'hatch', name: msg('Spring-box hatch'), at: [0.3, -0.35], size: [0.9, 0.8], finish: 'tin', color: '#d9a132' },
       travel: 0.7, pulleys: 0.88,
     }),
   ]
@@ -352,7 +354,7 @@ function clockworkRobot(): PuzzleLevel {
     'shoulders-1': 'amber', 'shoulders-2': 'mint', 'face-1': 'coral', 'face-eye': 'pearl', 'visor-1': 'mint',
   }
   return {
-    id: 25, name: 'Clockwork Robot', spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'pearl', 'blue', 'amber'], stage: 'toyshop',
+    id: 25, name: msg('Clockwork Robot'), spareCapacity: 2, overflowLoses: true, trayColors: ['coral', 'mint', 'pearl', 'blue', 'amber'], stage: 'toyshop',
     plates, screws: colored(screws, colors),
   }
 }

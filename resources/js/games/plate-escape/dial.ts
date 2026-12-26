@@ -3,6 +3,8 @@
  * and at stop s a window drawn at slot w sits over slot w + s.
  */
 export interface Dial {
+  /** Tells a level's dials apart on their controls; a single dial needs none. */
+  label?: string
   stops: number
   /** Slots the windows are cut over at stop 0. */
   windows: readonly number[]

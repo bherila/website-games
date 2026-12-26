@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', 'Tower Defense')
+@section('title', __('Tower Defense'))
 
 {{-- The HUD, the build tray and the shared toolbar all pad themselves with
      env(safe-area-inset-*), so the playfield can extend under a notch or home indicator. --}}

@@ -5,6 +5,8 @@
  */
 import { type ReactElement, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { itemDef } from '../engine/catalog'
 import { dismissObservationDeckHint, isObservationDeckHintDismissed } from '../gameProgress'
 import type { HudSnapshot } from '../gameTypes'
@@ -29,10 +31,10 @@ function cantileverSpans(snapshot: HudSnapshot): { anchored: number; overhanging
 export function observationDeckHintSteps(snapshot: HudSnapshot): ObservationDeckHintStep[] {
   const { anchored, overhanging } = cantileverSpans(snapshot)
   return [
-    { id: 'fullRating', label: 'Hold a full 5★ rating', done: snapshot.star === 5 },
+    { id: 'fullRating', label: t('Hold a full 5★ rating'), done: snapshot.star === 5 },
     {
       id: 'cantilever',
-      label: `On floor ${snapshot.endgame.floorLabel}, anchor ${anchored} bank-side tiles and cantilever ${overhanging} toward the Falls`,
+      label: t('On floor :floor, anchor :anchored bank-side tiles and cantilever :overhanging toward the Falls', { floor: snapshot.endgame.floorLabel, anchored, overhanging }),
       done: snapshot.endgame.built,
     },
   ]
@@ -68,20 +70,20 @@ export function ObservationDeckHint({ snapshot }: ObservationDeckHintProps): Rea
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="font-bold text-cyan-100">Observation Deck</span>
+            <span className="font-bold text-cyan-100">{t('Observation Deck')}</span>
             <span className="text-[10px] tabular-nums text-white/50" data-testid="observation-deck-hint-count">
               {completed}/{steps.length}
             </span>
           </div>
           <p className="mt-0.5 text-xs text-cyan-50/65">
-            Build at {snapshot.endgame.floorLabel} from either bank, cantilevered toward the Falls.
+            {t('Build at :floor from either bank, cantilevered toward the Falls.', { floor: snapshot.endgame.floorLabel })}
           </p>
         </div>
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss Observation Deck hint"
-          title="Dismiss"
+          aria-label={t('Dismiss Observation Deck hint')}
+          title={t('Dismiss')}
           className="rounded p-0.5 text-white/60 hover:bg-white/10 hover:text-white"
         >
           ✕

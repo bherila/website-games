@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import type { DiagnosticPaletteMode } from '../presentationPrefs'
 import { cssRamp } from '../scene/diagnosticPalette'
 
@@ -12,10 +14,10 @@ interface OverlayTogglesProps {
 }
 
 const OPTIONS: Array<{ value: OverlayChoice; label: string }> = [
-  { value: null, label: 'None' },
-  { value: 'noise', label: 'Noise' },
-  { value: 'congestion', label: 'Congestion' },
-  { value: 'eval', label: 'Eval' },
+  { value: null, label: msg('None') },
+  { value: 'noise', label: msg('Noise') },
+  { value: 'congestion', label: msg('Congestion') },
+  { value: 'eval', label: msg('Eval') },
 ]
 
 /**
@@ -24,9 +26,9 @@ const OPTIONS: Array<{ value: OverlayChoice; label: string }> = [
  * colours before. `reversed` marks the legends whose GOOD end is the high end.
  */
 const LEGENDS: Record<Exclude<OverlayChoice, null>, { label: string; low: string; high: string; reversed: boolean }> = {
-  noise: { label: 'Noise exposure', low: 'Quiet 0', high: 'Loud 30+', reversed: false },
-  congestion: { label: 'Elevator wait', low: 'No wait 0m', high: '20m+', reversed: false },
-  eval: { label: 'Desirability', low: 'Vacant / 0', high: 'Strong 100', reversed: true },
+  noise: { label: msg('Noise exposure'), low: msg('Quiet 0'), high: msg('Loud 30+'), reversed: false },
+  congestion: { label: msg('Elevator wait'), low: msg('No wait 0m'), high: msg('20m+'), reversed: false },
+  eval: { label: msg('Desirability'), low: msg('Vacant / 0'), high: msg('Strong 100'), reversed: true },
 }
 
 export function OverlayToggles({ overlay, onSetOverlay, paletteMode = 'classic' }: OverlayTogglesProps): ReactElement {
@@ -37,8 +39,8 @@ export function OverlayToggles({ overlay, onSetOverlay, paletteMode = 'classic' 
       <div
         className="flex overflow-hidden rounded-lg bg-slate-950/70 text-[12px] shadow-lg backdrop-blur-sm"
         role="group"
-        aria-label="Heatmap overlay, shortcut O cycles choices"
-        title="Shortcut: O"
+        aria-label={t('Heatmap overlay, shortcut O cycles choices')}
+        title={t('Shortcut: O')}
       >
         <span className="flex items-center bg-white/5 px-2 text-[10px] font-bold text-white/60">O</span>
         {OPTIONS.map((option) => (
@@ -52,7 +54,7 @@ export function OverlayToggles({ overlay, onSetOverlay, paletteMode = 'classic' 
               overlay === option.value ? 'bg-sky-500/80 text-slate-950' : 'text-white/70 hover:bg-white/10'
             }`}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         ))}
       </div>
@@ -61,15 +63,15 @@ export function OverlayToggles({ overlay, onSetOverlay, paletteMode = 'classic' 
           className="w-52 rounded-lg border border-white/10 bg-slate-950/80 px-2 py-1.5 text-white shadow-lg backdrop-blur-sm"
           data-testid={`overlay-legend-${overlay}`}
         >
-          <div className="pb-1 text-[10px] font-bold uppercase text-white/70">{legend.label}</div>
+          <div className="pb-1 text-[10px] font-bold uppercase text-white/70">{t(legend.label)}</div>
           <div
             className="h-1.5 w-full rounded-sm"
             data-testid="overlay-legend-ramp"
             style={{ background: cssRamp(paletteMode, legend.reversed) }}
           />
           <div className="mt-0.5 flex justify-between text-[9px] font-semibold text-white/55">
-            <span>{legend.low}</span>
-            <span>{legend.high}</span>
+            <span>{t(legend.low)}</span>
+            <span>{t(legend.high)}</span>
           </div>
         </div>
       )}

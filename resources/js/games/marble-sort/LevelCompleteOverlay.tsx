@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowRight, LayoutGrid, RotateCcw, Sparkles, Trophy } fr
 import { type ReactElement } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { formatNumber, t } from '@/i18n/translate'
 
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
@@ -24,12 +25,12 @@ export function LevelCompleteOverlay({ state, onBackToMenu, onNextLevel, onResta
             <AlertTriangle className="size-7" />
           </div>
           <h2 className="text-2xl font-bold tracking-normal text-slate-950 dark:text-slate-50" id="marble-sort-game-over-title">
-            Belt Full
+            {t('Belt Full')}
           </h2>
-          <p className="mt-3 text-sm font-medium leading-6 text-slate-600 dark:text-slate-300">{state.gameOver.message}</p>
+          <p className="mt-3 text-sm font-medium leading-6 text-slate-600 dark:text-slate-300">{t(state.gameOver.message)}</p>
           <Button className="mt-5 h-11 w-full" type="button" onClick={onRestart}>
             <RotateCcw className="size-4" />
-            Reset Level
+            {t('Reset Level')}
           </Button>
         </div>
       </OverlayDialog>
@@ -55,7 +56,7 @@ export function LevelCompleteOverlay({ state, onBackToMenu, onNextLevel, onResta
         <LevelCompleteSummary completedLevel={state.completedLevel} />
         {state.completedLevel.level >= TOTAL_LEVELS && (
           <p className="mx-auto mt-3 max-w-xs text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-            You cleared every level — more are on the way!
+            {t('You cleared every level — more are on the way!')}
           </p>
         )}
 
@@ -64,23 +65,23 @@ export function LevelCompleteOverlay({ state, onBackToMenu, onNextLevel, onResta
             ? (
                 <Button className="h-11 sm:col-span-2" type="button" onClick={onBackToMenu}>
                   <LayoutGrid className="size-4" />
-                  Level Select
+                  {t('Level Select')}
                 </Button>
               )
             : (
                 <Button className="h-11 sm:col-span-2" type="button" onClick={onNextLevel}>
-                  Next Level
+                  {t('Next Level')}
                   <ArrowRight className="size-4" />
                 </Button>
               )}
           <Button className="h-11 sm:col-start-3 sm:row-start-1" type="button" variant="outline" onClick={onRestart}>
             <RotateCcw className="size-4" />
-            Replay
+            {t('Replay')}
           </Button>
           {state.completedLevel.level < TOTAL_LEVELS && (
             <Button className="h-11 sm:col-span-3" type="button" variant="ghost" onClick={onBackToMenu}>
               <LayoutGrid className="size-4" />
-              Level Select
+              {t('Level Select')}
             </Button>
           )}
         </div>
@@ -93,15 +94,15 @@ function LevelCompleteSummary({ completedLevel }: { completedLevel: CompletedLev
   return (
     <>
       <h2 className="text-2xl font-bold tracking-normal text-slate-950 dark:text-slate-50" id="marble-sort-level-complete-title">
-        Level {completedLevel.level} Complete
+        {t('Level :level Complete', { level: completedLevel.level })}
       </h2>
       <div className="mt-3 grid grid-cols-2 gap-2 text-left">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Score</div>
-          <div className="mt-1 text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50">{completedLevel.score.toLocaleString()}</div>
+          <div className="text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">{t('Score')}</div>
+          <div className="mt-1 text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50">{formatNumber(completedLevel.score)}</div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-          <div className="text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">Power-up</div>
+          <div className="text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">{t('Power-up')}</div>
           <div className="mt-1 text-lg font-bold text-slate-950 dark:text-slate-50">{labelForPowerUp(completedLevel.awardedPowerUp)}</div>
         </div>
       </div>

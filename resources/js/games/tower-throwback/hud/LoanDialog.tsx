@@ -1,6 +1,9 @@
 import currency from 'currency.js'
 import { type ReactElement, useRef, useState } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { t } from '@/i18n/translate'
+
 import { maximumLoanOffer } from '../engine/economy'
 import { TUNING } from '../gameTypes'
 import { useDialogFocus } from '../overlays/dialogFocus'
@@ -42,17 +45,18 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
         onKeyDown={onDialogKeyDown}
         className="w-80 rounded-xl bg-slate-900 p-4 text-sm shadow-2xl"
       >
-        <h3 id="loan-offer-title" className="font-bold">{hasLoans ? 'Refinance offer' : 'Loan offer'}</h3>
+        <h3 id="loan-offer-title" className="font-bold">{hasLoans ? t('Refinance offer') : t('Loan offer')}</h3>
         <p className="mt-1 text-white/70">
-          You're <span className="font-bold text-red-300" data-testid="shortfall">{money(prompt.shortfall)}</span> short. The
-          bank offers interest-free credit, repaid at 5% of the balance per day.
+          {tRich("You're :amount short. The bank offers interest-free credit, repaid at 5% of the balance per day.", {
+            amount: <span className="font-bold text-red-300" data-testid="shortfall">{money(prompt.shortfall)}</span>,
+          })}
         </p>
 
         <div className="mt-3 flex items-center justify-center gap-2">
           <button
             type="button"
             data-testid="amount-down"
-            aria-label="Decrease loan amount"
+            aria-label={t('Decrease loan amount')}
             disabled={extraIncrements === 0}
             onClick={() => setExtraIncrements((current) => Math.max(0, current - 1))}
             className="rounded bg-white/10 px-3 py-1 font-bold hover:bg-white/20 disabled:opacity-40"
@@ -65,7 +69,7 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
           <button
             type="button"
             data-testid="amount-up"
-            aria-label="Increase loan amount"
+            aria-label={t('Increase loan amount')}
             disabled={extraIncrements >= maximumExtraIncrements}
             onClick={() => setExtraIncrements((current) => Math.min(maximumExtraIncrements, current + 1))}
             className="rounded bg-white/10 px-3 py-1 font-bold hover:bg-white/20 disabled:opacity-40"
@@ -73,7 +77,7 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
             +
           </button>
         </div>
-        <p className="mt-1 text-center text-xs text-white/60">Maximum offer: {money(maximum)}</p>
+        <p className="mt-1 text-center text-xs text-white/60">{t('Maximum offer: :amount', { amount: money(maximum) })}</p>
 
         <div className="mt-4 flex gap-2">
           <button
@@ -82,7 +86,7 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
             onClick={() => onAccept(amount)}
             className="flex-1 rounded bg-emerald-500/80 px-3 py-1.5 font-bold text-slate-950 hover:bg-emerald-400"
           >
-            Accept
+            {t('Accept')}
           </button>
           <button
             ref={declineButtonRef}
@@ -91,7 +95,7 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
             onClick={onDecline}
             className="flex-1 rounded bg-white/10 px-3 py-1.5 font-bold text-white/80 hover:bg-white/20"
           >
-            Decline
+            {t('Decline')}
           </button>
         </div>
       </section>

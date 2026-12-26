@@ -156,6 +156,16 @@ class OAuthLoginTest extends TestCase
         $this->get('/login')->assertOk()->assertSee(route('oauth.redirect'));
     }
 
+    public function test_account_switch_and_logout_follow_the_chosen_language(): void
+    {
+        $this->withoutVite();
+        $this->withUnencryptedCookie('locale', 'fr')->get('/login')->assertSeeText('Utiliser un autre compte');
+
+        $user = User::factory()->create(['oauth_subject' => 'localised-account']);
+        $this->actingAs($user)->post('/logout', [], ['Accept' => 'text/html'])
+            ->assertOk()->assertSee('<html lang="fr"', false)->assertSeeText('Continuer la déconnexion');
+    }
+
     public function test_a_guest_can_end_a_remembered_provider_session_and_return_to_the_game(): void
     {
         $this->withoutVite();

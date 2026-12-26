@@ -63,6 +63,30 @@
         } catch (e) { /* no-op */ }
       })();
     </script>
+    {{-- The language choice is a `locale` cookie shared like `theme`, holding an <html lang> code.
+         The server renders it (App\Http\Middleware\SetLocale); this corrects a page the service
+         worker cached before the choice changed, so the game loads its text in the right language. --}}
+    <script>
+      (function() {
+        try {
+          var languages = {!! json_encode(array_map(App\Support\Locales::htmlLang(...), array_keys(App\Support\Locales::NAMES))) !!};
+          var m = document.cookie.match(/(?:^|;\s*)locale=([\w-]+)(?:;|$)/);
+          var language = m && m[1].replace('_', '-');
+          if (@json(isset($localized)) && languages.indexOf(language) !== -1) document.documentElement.lang = language;
+          window.bwhLocale = {
+            choose: function (language) {
+              var host = location.hostname;
+              var shared = host === 'bherila.net' || host.endsWith('.bherila.net');
+              document.cookie = 'locale=' + language + (shared ? '; domain=.bherila.net' : '')
+                + '; path=/; max-age=31536000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+              var worker = navigator.serviceWorker && navigator.serviceWorker.controller;
+              if (worker) worker.postMessage('REFRESH_GAME_SHELLS');
+              location.reload();
+            },
+          };
+        } catch (e) { /* no-op */ }
+      })();
+    </script>
     @vite(['resources/css/app.css'])
     @stack('head')
   </head>

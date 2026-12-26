@@ -27,6 +27,8 @@
  * expiry live in a WeakMap and are included in deterministic save snapshots.
  */
 
+import { msg, t } from '@/i18n/translate'
+
 import type { EngineEvent, EngineState, FireState, ItemKind, TenantRequest, Unit } from '../gameTypes'
 import { TUNING } from '../gameTypes'
 import { itemDef } from './catalog'
@@ -184,7 +186,7 @@ function explode(state: EngineState, events: EngineEvent[]): void {
   }
   refreshInfrastructure(state, changed, events)
   events.push({ type: 'explosion', floor: threat.floor, damagedUnitIds })
-  events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: 'explosion' })
+  events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: t('explosion') })
   state.activeBombThreat = null
   getAux(state).threatDeadlineAbs = null
 }
@@ -276,7 +278,7 @@ function burnUnprotectedSegment(state: EngineState, target: Unit, events: Engine
       )
       .map((unit) => unit.id)
   }
-  resolveFire(state, events, 'unprotected segment burned out')
+  resolveFire(state, events, t('unprotected segment burned out'))
 }
 
 function rollFire(state: EngineState, events: EngineEvent[]): void {
@@ -351,11 +353,11 @@ export function respondToFire(state: EngineState, choice: 'dispatch' | 'firebrea
       return // loan prompt armed; the fire stays active and keeps ticking
     }
     accrue(state, 'incident.cost', -cost)
-    resolveFire(state, events, 'fire brigade dispatched')
+    resolveFire(state, events, t('fire brigade dispatched'))
     return
   }
   applyFireDamage(state, adjacentFireUnitIds(state, fire), events)
-  resolveFire(state, events, 'firebreak cut')
+  resolveFire(state, events, t('firebreak cut'))
 }
 
 /** The no-office / ignored-threat gamble: noSecurityExplosionP → boom. */
@@ -364,7 +366,7 @@ function riskResolve(state: EngineState, events: EngineEvent[]): void {
     explode(state, events)
     return
   }
-  events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: 'nothing found' })
+  events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: t('nothing found') })
   state.activeBombThreat = null
   getAux(state).threatDeadlineAbs = null
 }
@@ -380,7 +382,7 @@ export function resolveBombThreat(state: EngineState, choice: 'ransom' | 'sweep'
       return // loan prompt armed; the threat stays active (and its deadline keeps ticking)
     }
     accrue(state, 'incident.cost', -threat.ransom)
-    events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: 'ransom paid' })
+    events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: t('ransom paid') })
     state.activeBombThreat = null
     getAux(state).threatDeadlineAbs = null
     return
@@ -452,7 +454,7 @@ export function pestControl(state: EngineState, unitId: number, events: EngineEv
   }
   accrue(state, 'incident.cost', -TUNING.incidents.pestControlCost)
   unit.infested = false
-  events.push({ type: 'incidentResolved', kind: 'cockroach', outcome: 'pest control' })
+  events.push({ type: 'incidentResolved', kind: 'cockroach', outcome: t('pest control') })
 }
 
 /** Exact player-facing repair quote for a damaged unit. */
@@ -507,17 +509,17 @@ function findDeficit(state: EngineState): { wantsKind: TenantRequest['wantsKind'
   const offices = unitsInIdOrder(state).filter((u) => itemDef(u.kind).category === 'office' && u.occupied)
   const hungry = offices.find((office) => !operatingFoodNear(state, office))
   if (hungry) {
-    return { wantsKind: 'fastfood', nearFloor: hungry.floor, description: 'The office workers want food nearby' }
+    return { wantsKind: 'fastfood', nearFloor: hungry.floor, description: msg('The office workers want food nearby') }
   }
   if (state.units.some((u) => u.kind === 'hotelSuite') && parkingShortfall(state)) {
-    return { wantsKind: 'parkingSpace', nearFloor: -1, description: 'Hotel guests want somewhere to park' }
+    return { wantsKind: 'parkingSpace', nearFloor: -1, description: msg('Hotel guests want somewhere to park') }
   }
   if (populationOf(state) >= REQUEST_EXPRESS_POP && !state.shafts.some((s) => s.kind === 'express')) {
-    return { wantsKind: 'express', nearFloor: 0, description: 'Tenants want an express elevator' }
+    return { wantsKind: 'express', nearFloor: 0, description: msg('Tenants want an express elevator') }
   }
   const stranded = offices.find((office) => office.flags.noRestroom)
   if (stranded) {
-    return { wantsKind: 'restroom', nearFloor: stranded.floor, description: 'An office floor is missing a restroom' }
+    return { wantsKind: 'restroom', nearFloor: stranded.floor, description: msg('An office floor is missing a restroom') }
   }
   return null
 }
@@ -624,7 +626,7 @@ export function stepIncidentMinute(state: EngineState, minute: number, events: E
   if (fire) {
     fire.responseRemainingMin -= 1
     if (fire.responseRemainingMin <= 0) {
-      resolveFire(state, events, 'security response extinguished fire')
+      resolveFire(state, events, t('security response extinguished fire'))
     } else {
       fire.spreadRemainingMin -= 1
       if (fire.spreadRemainingMin <= 0) {
@@ -638,7 +640,7 @@ export function stepIncidentMinute(state: EngineState, minute: number, events: E
     if (threat.sweepRemainingMin !== null) {
       threat.sweepRemainingMin -= 1
       if (threat.sweepRemainingMin <= 0) {
-        events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: 'sweep complete' })
+        events.push({ type: 'incidentResolved', kind: 'bombThreat', outcome: t('sweep complete') })
         state.activeBombThreat = null
       }
     } else {

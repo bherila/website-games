@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -30,7 +32,7 @@ export const glacierMap: MapDef = createMapDef({
     '###########################',
   ],
   theme: {
-    name: 'Glacier Cavern',
+    name: msg('Glacier Cavern'),
     skyTopColor: 0x9fd8ff,
     skyBottomColor: 0xeaf7ff,
     fogColor: 0xdceef7,

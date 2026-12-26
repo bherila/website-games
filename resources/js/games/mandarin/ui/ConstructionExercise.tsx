@@ -12,6 +12,7 @@
 import { Check, X } from 'lucide-react'
 import { type ReactElement, useState } from 'react'
 
+import { t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { type ConstructionDiagnosis, constructionHint, diagnoseConstruction } from '../domain/construction'
@@ -101,17 +102,17 @@ export function ConstructionExercise({ course, exercise, showPinyin, onResolved,
   return (
     <div className="flex flex-col gap-4" data-testid="construction" data-construction-id={exercise.id} data-help-level={helpLevel}>
       <div>
-        <p className="text-base font-semibold sm:text-lg">{exercise.question}</p>
-        <p className={cn('text-sm', MUTED)}>Tap the pieces in order. This builds the sentence you just heard; it is practice, not a listening score.</p>
+        <p lang="en" className="text-base font-semibold sm:text-lg">{exercise.question}</p>
+        <p className={cn('text-sm', MUTED)}>{t('Tap the pieces in order. This builds the sentence you just heard; it is practice, not a listening score.')}</p>
       </div>
 
       <div
         className="flex min-h-16 flex-wrap items-center gap-2 rounded-xl border-2 border-dashed border-[#cfd6d1] bg-[#faf7f0] p-3"
         aria-live="polite"
-        aria-label="Your sentence"
+        aria-label={t('Your sentence')}
         data-testid="construction-answer"
       >
-        {placed.length === 0 && <span className={cn('text-sm', MUTED)}>Your sentence appears here.</span>}
+        {placed.length === 0 && <span className={cn('text-sm', MUTED)}>{t('Your sentence appears here.')}</span>}
         {placed.map((tileId, index) => {
           const mark = marks[index]
           const marked = mark !== undefined
@@ -127,7 +128,9 @@ export function ConstructionExercise({ course, exercise, showPinyin, onResolved,
               )}
               onClick={() => edit(placed.filter((id) => id !== tileId))}
               disabled={result === 'correct'}
-              aria-label={`Remove ${zhOf(tileId)}${marked ? mark.correct ? ', in the right place' : ', in the wrong place' : ''}`}
+              aria-label={!marked
+                ? t('Remove :piece', { piece: zhOf(tileId) })
+                : mark.correct ? t('Remove :piece, in the right place', { piece: zhOf(tileId) }) : t('Remove :piece, in the wrong place', { piece: zhOf(tileId) })}
               data-tile-id={tileId}
               data-tile-mark={marked ? (mark.correct ? 'correct' : 'wrong') : undefined}
             >
@@ -163,46 +166,46 @@ export function ConstructionExercise({ course, exercise, showPinyin, onResolved,
       </div>
       {silentTiles.length > 0 && (
         <p className={cn('text-xs', MUTED)} data-testid="construction-audio-gap">
-          {silentTiles.map((tile) => tile.zh).join('、')} {silentTiles.length === 1 ? 'has' : 'have'} no recording yet, so tapping {silentTiles.length === 1 ? 'it' : 'them'} plays nothing.
+          {tn(':pieces has no recording yet, so tapping it plays nothing.|:pieces have no recording yet, so tapping them plays nothing.', silentTiles.length, { pieces: silentTiles.map((tile) => tile.zh).join('、') })}
         </p>
       )}
 
       <div className="flex flex-wrap gap-2">
-        <GameButton variant="quiet" onClick={() => edit(placed.slice(0, -1))} disabled={placed.length === 0 || result === 'correct'}>Undo</GameButton>
-        <GameButton variant="quiet" onClick={() => { edit([]); setResult(null) }} disabled={placed.length === 0 || result === 'correct'}>Reset</GameButton>
+        <GameButton variant="quiet" onClick={() => edit(placed.slice(0, -1))} disabled={placed.length === 0 || result === 'correct'}>{t('Undo')}</GameButton>
+        <GameButton variant="quiet" onClick={() => { edit([]); setResult(null) }} disabled={placed.length === 0 || result === 'correct'}>{t('Reset')}</GameButton>
         {result !== 'correct' && (
-          <GameButton variant="primary" size="lg" onClick={check} disabled={!complete} data-testid="construction-check">Check</GameButton>
+          <GameButton variant="primary" size="lg" onClick={check} disabled={!complete} data-testid="construction-check">{t('Check')}</GameButton>
         )}
         {/* Available as soon as the learner is stuck, rather than priced at three failures. */}
         {result === 'incorrect' && !revealed && (
-          <GameButton variant="secondary" onClick={reveal} data-testid="construction-reveal">Show me the order</GameButton>
+          <GameButton variant="secondary" onClick={reveal} data-testid="construction-reveal">{t('Show me the order')}</GameButton>
         )}
       </div>
 
       {result && (
         <div role="status" data-testid="construction-feedback" className={cn('rounded-xl border p-3', result === 'correct' ? 'border-[#bfd8c9] bg-[#e4efe8]' : 'border-[#ead7a4] bg-[#fbf3df]')}>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-bold">{result === 'correct' ? 'That’s the sentence.' : 'Not quite.'}</p>
+            <p className="font-bold">{result === 'correct' ? t('That’s the sentence.') : t('Not quite.')}</p>
             {/* Labels the outcome, so it belongs on the solve. Next to "Not
                 quite" it would read as if help had been used to get it wrong. */}
-            {result === 'correct' && assisted && <Chip tone="amber" data-testid="construction-assistance">With help</Chip>}
+            {result === 'correct' && assisted && <Chip tone="amber" data-testid="construction-assistance">{t('With help')}</Chip>}
           </div>
           {hint && (
             <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="construction-hint">
               <p className="text-sm">{hint.text}</p>
               {hint.tileId && tileMeta(hint.tileId)?.audio && (
-                <PromptPlayer source={tileMeta(hint.tileId)!.audio!} size="md" playLabel="Hear it" />
+                <PromptPlayer source={tileMeta(hint.tileId)!.audio!} size="md" playLabel={t('Hear it')} />
               )}
             </div>
           )}
-          <p className="mt-1 text-sm">{exercise.explanation}</p>
-          {revealed && <p className={cn('mt-1 text-xs', MUTED)} data-testid="construction-revealed">The order is filled in above. Check it to continue.</p>}
+          <p lang="en" className="mt-1 text-sm">{exercise.explanation}</p>
+          {revealed && <p className={cn('mt-1 text-xs', MUTED)} data-testid="construction-revealed">{t('The order is filled in above. Check it to continue.')}</p>}
           {result === 'correct' && utterance && (
             <div className="mt-3 space-y-3">
               <SpokenText zh={exercise.displayAnswer} pinyin={utterance.pinyin} en={utterance.en} showPinyin={showPinyin} size="md" />
               {/* The whole line, not the pieces: tapping tiles is help with building it. */}
-              <PromptPlayer source={{ sourceKind: 'utterance', sourceId: utterance.id, variant: 'normal' }} size="md" playLabel="Hear it" />
-              <GameButton variant="primary" size="lg" onClick={onContinue} data-testid="continue">Continue</GameButton>
+              <PromptPlayer source={{ sourceKind: 'utterance', sourceId: utterance.id, variant: 'normal' }} size="md" playLabel={t('Hear it')} />
+              <GameButton variant="primary" size="lg" onClick={onContinue} data-testid="continue">{t('Continue')}</GameButton>
             </div>
           )}
         </div>

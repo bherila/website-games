@@ -1,9 +1,11 @@
+import { msg } from '@/i18n/translate'
+
 import type { Direction, EngineEvent, GameState } from './engine/types'
 import type { CameraView } from './scene/cameraRig'
 
 export const TOTAL_LEVELS = 45
 
-export const GAME_TITLE = "Chick's Challenge"
+export const GAME_TITLE = msg("Chick's Challenge")
 export const GAME_EMOJI = '🐥'
 
 export const PROGRESS_STORAGE_KEY = 'bwh.chicks-challenge.progress.v1'

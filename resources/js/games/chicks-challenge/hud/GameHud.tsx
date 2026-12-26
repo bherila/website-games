@@ -1,6 +1,7 @@
 import { Flame, Grid3x3, Key, RotateCcw, Snowflake, Waves, Wind } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { msg, t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { SoundToggle } from '../../_shared/audio/SoundToggle'
@@ -27,11 +28,18 @@ const KEY_COLOR_CLASS: Readonly<Record<KeyColor, string>> = {
   yellow: 'text-amber-500',
 }
 
+const KEY_NAMES: Readonly<Record<KeyColor, string>> = {
+  red: msg('red key'),
+  green: msg('green key'),
+  blue: msg('blue key'),
+  yellow: msg('yellow key'),
+}
+
 const BOOT_ICONS: Readonly<Record<BootKind, { icon: typeof Waves, label: string }>> = {
-  flippers: { icon: Waves, label: 'Flippers' },
-  fireBoots: { icon: Flame, label: 'Fire boots' },
-  skates: { icon: Snowflake, label: 'Skates' },
-  suctionBoots: { icon: Wind, label: 'Suction boots' },
+  flippers: { icon: Waves, label: msg('Flippers') },
+  fireBoots: { icon: Flame, label: msg('Fire boots') },
+  skates: { icon: Snowflake, label: msg('Skates') },
+  suctionBoots: { icon: Wind, label: msg('Suction boots') },
 }
 
 const iconButtonClass =
@@ -63,21 +71,21 @@ export function GameHud({ state, levelId, par, inventorySlots, muted, restartDis
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span aria-label={`Level ${levelId}`} className={chipClass}>#{levelId}</span>
-            <span aria-label={`${state.chipsRemaining} chips remaining`} className={chipClass}>
+            <span aria-label={t('Level :level', { level: String(levelId) })} className={chipClass}>#{levelId}</span>
+            <span aria-label={tn(':count chip remaining|:count chips remaining', state.chipsRemaining)} className={chipClass}>
               💠 {state.chipsRemaining}
             </span>
-            <span aria-label={`${state.moves} of ${par} moves`} className={cn(chipClass, 'tabular-nums')}>
+            <span aria-label={t(':count of :par moves', { count: state.moves, par })} className={cn(chipClass, 'tabular-nums')}>
               {state.moves} / {par}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <SoundToggle muted={muted} onMutedChange={onToggleMute} className={iconButtonClass} iconClassName="size-5" />
-            <button aria-label="Restart level" className={iconButtonClass} disabled={restartDisabled} type="button" onClick={onRestart}>
+            <button aria-label={t('Restart level')} className={iconButtonClass} disabled={restartDisabled} type="button" onClick={onRestart}>
               <RotateCcw aria-hidden="true" className="size-5" />
             </button>
-            <button aria-label="Level select" className={iconButtonClass} type="button" onClick={onLevelSelect}>
+            <button aria-label={t('Level select')} className={iconButtonClass} type="button" onClick={onLevelSelect}>
               <Grid3x3 aria-hidden="true" className="size-5" />
             </button>
           </div>
@@ -85,7 +93,7 @@ export function GameHud({ state, levelId, par, inventorySlots, muted, restartDis
 
         {row.length > 0 && (
           // One line that never wraps: the board below keeps its size as items come and go.
-          <div aria-label="Inventory" className="flex h-9 flex-nowrap items-center gap-1.5 overflow-x-auto pb-0" data-testid="inventory-row" role="group">
+          <div aria-label={t('Inventory')} className="flex h-9 flex-nowrap items-center gap-1.5 overflow-x-auto pb-0" data-testid="inventory-row" role="group">
             {row.map((slot) => slot.kind === 'key' ? <KeySlot key={`key-${slot.color}`} color={slot.color} count={state.keys[slot.color]} /> : <BootSlot key={`boot-${slot.boot}`} boot={slot.boot} held={state.boots[slot.boot]} />)}
           </div>
         )}
@@ -96,7 +104,10 @@ export function GameHud({ state, levelId, par, inventorySlots, muted, restartDis
 
 function KeySlot({ color, count }: { color: KeyColor, count: number }): ReactElement {
   const held = count > 0
-  const label = `${color} key${held ? (color === 'green' ? ' (reusable)' : `: ${count}`) : ': not collected'}`
+  const name = t(KEY_NAMES[color])
+  const label = !held
+    ? t(':item: not collected', { item: name })
+    : color === 'green' ? t(':item (reusable)', { item: name }) : `${name}: ${count}`
   return (
     <span aria-label={label} className={cn(slotClass, held ? heldSlotClass : emptySlotClass)} data-held={held} role="img">
       <Key aria-hidden="true" className={cn('size-4', KEY_COLOR_CLASS[color])} />
@@ -108,7 +119,7 @@ function KeySlot({ color, count }: { color: KeyColor, count: number }): ReactEle
 function BootSlot({ boot, held }: { boot: BootKind, held: boolean }): ReactElement {
   const { icon: Icon, label } = BOOT_ICONS[boot]
   return (
-    <span aria-label={held ? label : `${label}: not collected`} className={cn(slotClass, held ? heldSlotClass : emptySlotClass)} data-held={held} role="img">
+    <span aria-label={held ? t(label) : t(':item: not collected', { item: t(label) })} className={cn(slotClass, held ? heldSlotClass : emptySlotClass)} data-held={held} role="img">
       <Icon aria-hidden="true" className="size-4" />
     </span>
   )

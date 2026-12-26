@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { type Dial, dialSlotPosition } from './dial'
 import type { Plate, Point3, PuzzleLevel, Screw, ScrewColor } from './level'
 
@@ -38,21 +40,21 @@ const paint = (screws: readonly Omit<Screw, 'color'>[], colors: Record<string, S
 
 /** Level 16. A toy engine on a wooden track: a smokebox dial with one window and a stop pin above it. */
 export function toySteamEngine({ screws: colors, trays }: RailwayPalette): PuzzleLevel {
-  const smokebox: Plate = { id: 'smokebox', name: 'Smokebox front', position: [0, -0.3, 1.3], size: [2.4, 2.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'loco', color: '#2f3b40' }
+  const smokebox: Plate = { id: 'smokebox', name: msg('Smokebox front'), position: [0, -0.3, 1.3], size: [2.4, 2.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'loco', color: '#2f3b40' }
   const dial: Dial = { stops: 4, windows: [2], windowRadius: 0.5, pins: ['smokebox-pin'] }
   const centre = [0, -0.2] as const
-  const door = mountDial(smokebox, 'smokebox-door', 'Smokebox door', centre, dial, '#c9a64b', colors)
+  const door = mountDial(smokebox, 'smokebox-door', msg('Smokebox door'), centre, dial, '#c9a64b', colors)
   return {
-    id: 16, name: 'Toy Steam Engine', spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'toy-track',
-    introduction: 'The smokebox door is a dial. The stop pin above it holds it still: take the pin out, then turn the dial to bring its window over each screw behind it.',
+    id: 16, name: msg('Toy Steam Engine'), spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'toy-track',
+    introduction: msg('The smokebox door is a dial. The stop pin above it holds it still: take the pin out, then turn the dial to bring its window over each screw behind it.'),
     plates: [
       smokebox,
       door.plate,
-      { id: 'side-left', name: 'Left boiler side', position: [-1.2, -0.3, 0], size: [2.6, 2.5], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#b8382f' },
-      { id: 'side-right', name: 'Right boiler side', position: [1.2, -0.3, 0], size: [2.6, 2.5], normal: [1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#b8382f' },
-      { id: 'cab-back', name: 'Cab back', position: [0, -0.3, -1.3], size: [2.4, 2.5], normal: [0, 0, -1], up: [0, 1, 0], finish: 'loco', color: '#2f6f4f' },
-      { id: 'boiler-top', name: 'Boiler top', position: [0, 1.08, 0], size: [2.6, 2.8], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['side-left', 'side-right'], finish: 'loco', color: '#2f6f4f' },
-      { id: 'chimney', name: 'Chimney', position: [0, 1.75, 0.75], size: [0.9, 1.1], normal: [0, 0, 1], up: [0, 1, 0], outline: [[-0.3, -0.55], [0.3, -0.55], [0.45, 0.55], [-0.45, 0.55]], restsOn: ['boiler-top'], finish: 'loco', color: '#2f3b40' },
+      { id: 'side-left', name: msg('Left boiler side'), position: [-1.2, -0.3, 0], size: [2.6, 2.5], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#b8382f' },
+      { id: 'side-right', name: msg('Right boiler side'), position: [1.2, -0.3, 0], size: [2.6, 2.5], normal: [1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#b8382f' },
+      { id: 'cab-back', name: msg('Cab back'), position: [0, -0.3, -1.3], size: [2.4, 2.5], normal: [0, 0, -1], up: [0, 1, 0], finish: 'loco', color: '#2f6f4f' },
+      { id: 'boiler-top', name: msg('Boiler top'), position: [0, 1.08, 0], size: [2.6, 2.8], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['side-left', 'side-right'], finish: 'loco', color: '#2f6f4f' },
+      { id: 'chimney', name: msg('Chimney'), position: [0, 1.75, 0.75], size: [0.9, 1.1], normal: [0, 0, 1], up: [0, 1, 0], outline: [[-0.3, -0.55], [0.3, -0.55], [0.45, 0.55], [-0.45, 0.55]], restsOn: ['boiler-top'], finish: 'loco', color: '#2f3b40' },
     ],
     screws: [
       ...paint([
@@ -72,24 +74,24 @@ export function toySteamEngine({ screws: colors, trays }: RailwayPalette): Puzzl
 
 /** Level 17. A music box: a tune dial with two windows side by side, and a lid that opens clear of everything. */
 export function musicBox({ screws: colors, trays }: RailwayPalette): PuzzleLevel {
-  const front: Plate = { id: 'front', name: 'Box front', position: [0, -0.25, 1.0], size: [3.2, 2.6], normal: [0, 0, 1], up: [0, 1, 0], finish: 'lacquer', color: '#7a3f2a' }
+  const front: Plate = { id: 'front', name: msg('Box front'), position: [0, -0.25, 1.0], size: [3.2, 2.6], normal: [0, 0, 1], up: [0, 1, 0], finish: 'lacquer', color: '#7a3f2a' }
   const dial: Dial = { stops: 4, windows: [2, 3], windowRadius: 0.5, pins: ['front-pin'] }
   const centre = [-0.5, -0.25] as const
-  const tune = mountDial(front, 'tune-dial', 'Tune dial', centre, dial, '#c9a64b', colors)
+  const tune = mountDial(front, 'tune-dial', msg('Tune dial'), centre, dial, '#c9a64b', colors)
   return {
-    id: 17, name: 'Music Box', spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'parlour',
-    introduction: 'The tune dial has two windows, so every stop shows two screws behind it. The lid swings up out of the way once its screw is out.',
+    id: 17, name: msg('Music Box'), spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'parlour',
+    introduction: msg('The tune dial has two windows, so every stop shows two screws behind it. The lid swings up out of the way once its screw is out.'),
     plates: [
       front,
       tune.plate,
-      { id: 'back', name: 'Box back', position: [0, -0.25, -1.0], size: [3.2, 2.6], normal: [0, 0, -1], up: [0, 1, 0], finish: 'lacquer', color: '#7a3f2a' },
-      { id: 'end-left', name: 'Left end', position: [-1.6, -0.25, 0], size: [2.0, 2.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'lacquer', color: '#86492f' },
-      { id: 'end-right', name: 'Right end', position: [1.6, -0.25, 0], size: [2.0, 2.6], normal: [1, 0, 0], up: [0, 1, 0], finish: 'lacquer', color: '#86492f' },
+      { id: 'back', name: msg('Box back'), position: [0, -0.25, -1.0], size: [3.2, 2.6], normal: [0, 0, -1], up: [0, 1, 0], finish: 'lacquer', color: '#7a3f2a' },
+      { id: 'end-left', name: msg('Left end'), position: [-1.6, -0.25, 0], size: [2.0, 2.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'lacquer', color: '#86492f' },
+      { id: 'end-right', name: msg('Right end'), position: [1.6, -0.25, 0], size: [2.0, 2.6], normal: [1, 0, 0], up: [0, 1, 0], finish: 'lacquer', color: '#86492f' },
       // The movement's deck spans the two ends just below the lid, so its screws show once the lid is up.
-      { id: 'deck', name: 'Movement deck', position: [0, 0.75, 0], size: [2.9, 1.7], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['end-left', 'end-right'], finish: 'beam', color: '#b08d3c' },
+      { id: 'deck', name: msg('Movement deck'), position: [0, 0.75, 0], size: [2.9, 1.7], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['end-left', 'end-right'], finish: 'beam', color: '#b08d3c' },
       // The lid overhangs the back, so it stands clear of it once it swings up on its hinge. Until
       // then it rests on the back, which keeps its screw while the lid is screwed down.
-      { id: 'lid', name: 'Lid', position: [0, 1.18, -0.1], size: [3.4, 2.4], normal: [0, 1, 0], up: [0, 0, -1], hinge: 'top', hingeAngle: Math.PI * 0.55, host: 'back', restsOn: ['back'], finish: 'lacquer', color: '#6b3322' },
+      { id: 'lid', name: msg('Lid'), position: [0, 1.18, -0.1], size: [3.4, 2.4], normal: [0, 1, 0], up: [0, 0, -1], hinge: 'top', hingeAngle: Math.PI * 0.55, host: 'back', restsOn: ['back'], finish: 'lacquer', color: '#6b3322' },
     ],
     screws: [
       ...paint([
@@ -109,20 +111,20 @@ export function musicBox({ screws: colors, trays }: RailwayPalette): PuzzleLevel
 
 /** Level 18. A station clock on its pedestal: the clock face is a dial; Pearl, the fifth color, arrives. */
 export function stationClock({ screws: colors, trays }: RailwayPalette): PuzzleLevel {
-  const face: Plate = { id: 'face', name: 'Clock front', position: [0, 0.3, 1.0], size: [2.4, 2.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'loco', color: '#24413a' }
+  const face: Plate = { id: 'face', name: msg('Clock front'), position: [0, 0.3, 1.0], size: [2.4, 2.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'loco', color: '#24413a' }
   const dial: Dial = { stops: 4, windows: [2], windowRadius: 0.5, pins: ['face-pin'] }
   const centre = [0, -0.2] as const
-  const clock = mountDial(face, 'clock-face', 'Clock face', centre, dial, '#f1ead8', colors)
+  const clock = mountDial(face, 'clock-face', msg('Clock face'), centre, dial, '#f1ead8', colors)
   return {
-    id: 18, name: 'Station Clock', spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'platform',
-    introduction: 'Pearl joins the colors: its screws have a hex socket. Five colors share the two trays, so watch the queue.',
+    id: 18, name: msg('Station Clock'), spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'platform',
+    introduction: msg('Pearl joins the colors: its screws have a hex socket. Five colors share the two trays, so watch the queue.'),
     plates: [
       face,
       clock.plate,
-      { id: 'back', name: 'Clock back', position: [0, 0.3, -1.0], size: [2.4, 2.5], normal: [0, 0, -1], up: [0, 1, 0], finish: 'loco', color: '#24413a' },
-      { id: 'left', name: 'Left side', position: [-1.2, 0.3, 0], size: [2.0, 2.5], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#2c4d44' },
-      { id: 'right', name: 'Right side', position: [1.2, 0.3, 0], size: [2.0, 2.5], normal: [1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#2c4d44' },
-      { id: 'roof', name: 'Clock roof', position: [0, 1.68, 0], size: [2.6, 2.2], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'loco', color: '#1d332d' },
+      { id: 'back', name: msg('Clock back'), position: [0, 0.3, -1.0], size: [2.4, 2.5], normal: [0, 0, -1], up: [0, 1, 0], finish: 'loco', color: '#24413a' },
+      { id: 'left', name: msg('Left side'), position: [-1.2, 0.3, 0], size: [2.0, 2.5], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#2c4d44' },
+      { id: 'right', name: msg('Right side'), position: [1.2, 0.3, 0], size: [2.0, 2.5], normal: [1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#2c4d44' },
+      { id: 'roof', name: msg('Clock roof'), position: [0, 1.68, 0], size: [2.6, 2.2], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'loco', color: '#1d332d' },
     ],
     screws: [
       ...paint([
@@ -148,27 +150,27 @@ export function signalBox({ screws: colors, trays }: RailwayPalette): PuzzleLeve
   const capRun = 1.5
   const capRise = 0.7
   const capLength = Math.hypot(capRun, capRise)
-  const front: Plate = { id: 'front', name: 'Cabin front', position: [0, -0.25, 1.1], size: [3.0, 2.6], normal: [0, 0, 1], up: [0, 1, 0], gableRise: capRise, finish: 'plank', color: '#8f3b2e' }
-  const side: Plate = { id: 'right', name: 'Right side', position: [1.5, -0.25, 0], size: [2.2, 2.6], normal: [1, 0, 0], up: [0, 1, 0], finish: 'plank', color: '#9a4434' }
-  const selector = (pin: string): Dial => ({ stops: 3, windows: [1], windowRadius: 0.45, pins: [pin] })
+  const front: Plate = { id: 'front', name: msg('Cabin front'), position: [0, -0.25, 1.1], size: [3.0, 2.6], normal: [0, 0, 1], up: [0, 1, 0], gableRise: capRise, finish: 'plank', color: '#8f3b2e' }
+  const side: Plate = { id: 'right', name: msg('Right side'), position: [1.5, -0.25, 0], size: [2.2, 2.6], normal: [1, 0, 0], up: [0, 1, 0], finish: 'plank', color: '#9a4434' }
+  const selector = (pin: string, label: string): Dial => ({ label, stops: 3, windows: [1], windowRadius: 0.45, pins: [pin] })
   const frontCentre = [-0.6, -0.25] as const
   const sideCentre = [0, -0.35] as const
-  const up = mountDial(front, 'front-selector', 'Front selector', frontCentre, selector('front-pin'), '#c9a64b', colors)
-  const down = mountDial(side, 'side-selector', 'Side selector', sideCentre, selector('right-pin'), '#9fb4bd', colors)
+  const up = mountDial(front, 'front-selector', msg('Front selector'), frontCentre, selector('front-pin', msg('Front')), '#c9a64b', colors)
+  const down = mountDial(side, 'side-selector', msg('Side selector'), sideCentre, selector('right-pin', msg('Side')), '#9fb4bd', colors)
   return {
-    id: 19, name: 'Signal Box', spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'lineside',
-    introduction: 'Two selector dials, each with its own stop pin. Turning one moves only that dial, so choose which selector to work first.',
+    id: 19, name: msg('Signal Box'), spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'lineside',
+    introduction: msg('Two selector dials, each with its own stop pin. Turning one moves only that dial, so choose which selector to work first.'),
     plates: [
       front,
       up.plate,
       side,
       down.plate,
-      { id: 'left', name: 'Left side', position: [-1.5, -0.25, 0], size: [2.2, 2.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'plank', color: '#9a4434' },
-      { id: 'back', name: 'Cabin back', position: [0, 0.15, -1.1], size: [3.0, 1.8], normal: [0, 0, -1], up: [0, 1, 0], gableRise: capRise, finish: 'plank', color: '#8f3b2e' },
-      { id: 'base-back', name: 'Brick base', position: [0, -1.15, -1.1], size: [3.0, 0.8], normal: [0, 0, -1], up: [0, 1, 0], finish: 'stone', color: '#b5654a' },
-      { id: 'shutter', name: 'Window shutter', position: [0.6, 0.4, -1.1 - PROUD], size: [1.2, 0.7], normal: [0, 0, -1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: 1.5 }, host: 'back', finish: 'plank', color: '#2f5d74' },
-      { id: 'roof-left', name: 'Left roof slope', position: [-capRun / 2, 1.42, 0], size: [2.6, capLength], normal: [-capRise / capLength, capRun / capLength, 0], up: [capRun / capLength, capRise / capLength, 0], restsOn: ['front', 'back'], finish: 'roof', color: '#4a5560' },
-      { id: 'roof-right', name: 'Right roof slope', position: [capRun / 2, 1.42, 0], size: [2.6, capLength], normal: [capRise / capLength, capRun / capLength, 0], up: [-capRun / capLength, capRise / capLength, 0], restsOn: ['front', 'back'], finish: 'roof', color: '#4a5560' },
+      { id: 'left', name: msg('Left side'), position: [-1.5, -0.25, 0], size: [2.2, 2.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'plank', color: '#9a4434' },
+      { id: 'back', name: msg('Cabin back'), position: [0, 0.15, -1.1], size: [3.0, 1.8], normal: [0, 0, -1], up: [0, 1, 0], gableRise: capRise, finish: 'plank', color: '#8f3b2e' },
+      { id: 'base-back', name: msg('Brick base'), position: [0, -1.15, -1.1], size: [3.0, 0.8], normal: [0, 0, -1], up: [0, 1, 0], finish: 'stone', color: '#b5654a' },
+      { id: 'shutter', name: msg('Window shutter'), position: [0.6, 0.4, -1.1 - PROUD], size: [1.2, 0.7], normal: [0, 0, -1], up: [0, 1, 0], rail: { along: [0, -1, 0], travel: 1.5 }, host: 'back', finish: 'plank', color: '#2f5d74' },
+      { id: 'roof-left', name: msg('Left roof slope'), position: [-capRun / 2, 1.42, 0], size: [2.6, capLength], normal: [-capRise / capLength, capRun / capLength, 0], up: [capRun / capLength, capRise / capLength, 0], restsOn: ['front', 'back'], finish: 'roof', color: '#4a5560' },
+      { id: 'roof-right', name: msg('Right roof slope'), position: [capRun / 2, 1.42, 0], size: [2.6, capLength], normal: [capRise / capLength, capRun / capLength, 0], up: [-capRun / capLength, capRise / capLength, 0], restsOn: ['front', 'back'], finish: 'roof', color: '#4a5560' },
     ],
     screws: [
       ...paint([
@@ -195,27 +197,27 @@ export function signalBox({ screws: colors, trays }: RailwayPalette): PuzzleLeve
  * the coal hatch on the tender's back drops open over the screw below it.
  */
 export function locomotive({ screws: colors, trays }: RailwayPalette): PuzzleLevel {
-  const smokebox: Plate = { id: 'smokebox', name: 'Smokebox front', position: [2.5, -0.3, 0], size: [2.0, 2.5], normal: [1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#2f3b40' }
+  const smokebox: Plate = { id: 'smokebox', name: msg('Smokebox front'), position: [2.5, -0.3, 0], size: [2.0, 2.5], normal: [1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#2f3b40' }
   const dial: Dial = { stops: 4, windows: [2], windowRadius: 0.5, pins: ['smokebox-pin'] }
   const centre = [0, -0.2] as const
-  const door = mountDial(smokebox, 'smokebox-door', 'Smokebox door', centre, dial, '#c9a64b', colors)
+  const door = mountDial(smokebox, 'smokebox-door', msg('Smokebox door'), centre, dial, '#c9a64b', colors)
   const tenderEnd = -2.3
   return {
-    id: 20, name: 'Locomotive', spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'railway',
+    id: 20, name: msg('Locomotive'), spareCapacity: 3, overflowLoses: true, trayColors: trays, stage: 'railway',
     plates: [
       smokebox,
       door.plate,
-      { id: 'engine-near', name: 'Engine near side', position: [1.3, -0.3, 1.0], size: [2.4, 2.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'loco', color: '#2f6f4f' },
-      { id: 'engine-far', name: 'Engine far side', position: [1.3, -0.3, -1.0], size: [2.4, 2.5], normal: [0, 0, -1], up: [0, 1, 0], finish: 'loco', color: '#2f6f4f' },
-      { id: 'boiler-top', name: 'Boiler top', position: [1.3, 1.08, 0], size: [2.2, 2.6], normal: [0, 1, 0], up: [-1, 0, 0], restsOn: ['engine-near', 'engine-far'], finish: 'loco', color: '#24563d' },
+      { id: 'engine-near', name: msg('Engine near side'), position: [1.3, -0.3, 1.0], size: [2.4, 2.5], normal: [0, 0, 1], up: [0, 1, 0], finish: 'loco', color: '#2f6f4f' },
+      { id: 'engine-far', name: msg('Engine far side'), position: [1.3, -0.3, -1.0], size: [2.4, 2.5], normal: [0, 0, -1], up: [0, 1, 0], finish: 'loco', color: '#2f6f4f' },
+      { id: 'boiler-top', name: msg('Boiler top'), position: [1.3, 1.08, 0], size: [2.2, 2.6], normal: [0, 1, 0], up: [-1, 0, 0], restsOn: ['engine-near', 'engine-far'], finish: 'loco', color: '#24563d' },
       // The drawbars overlap in the gap between engine and tender; the coupling pin drops through both.
-      { id: 'engine-drawbar', name: 'Engine drawbar', position: [-0.3, -1.0, 0], size: [1.0, 0.8], normal: [0, 1, 0], up: [-1, 0, 0], finish: 'beam', color: '#3d4a52' },
-      { id: 'tender-drawbar', name: 'Tender drawbar', position: [-0.45, -1.38, 0], size: [1.3, 0.8], normal: [0, 1, 0], up: [-1, 0, 0], finish: 'beam', color: '#56636b' },
-      { id: 'tender-near', name: 'Tender near side', position: [-1.5, -0.55, 0.95], size: [1.6, 2.0], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['tender-drawbar'], finish: 'loco', color: '#2f6f4f' },
-      { id: 'tender-far', name: 'Tender far side', position: [-1.5, -0.55, -0.95], size: [1.6, 2.0], normal: [0, 0, -1], up: [0, 1, 0], restsOn: ['tender-drawbar'], finish: 'loco', color: '#2f6f4f' },
-      { id: 'tender-back', name: 'Tender back', position: [tenderEnd, -0.55, 0], size: [1.9, 2.0], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#24563d' },
-      { id: 'bunker-rail', name: 'Bunker rail', position: [tenderEnd - PROUD, -0.4, 0], size: [1.5, 0.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'beam', color: '#3d4a52' },
-      { id: 'coal-hatch', name: 'Coal hatch', position: [tenderEnd - PROUD * 2, -0.35, 0], size: [1.0, 0.7], normal: [-1, 0, 0], up: [0, 1, 0], hinge: 'bottom', hingeAngle: Math.PI, host: 'bunker-rail', finish: 'plank', color: '#4b3a2c' },
+      { id: 'engine-drawbar', name: msg('Engine drawbar'), position: [-0.3, -1.0, 0], size: [1.0, 0.8], normal: [0, 1, 0], up: [-1, 0, 0], finish: 'beam', color: '#3d4a52' },
+      { id: 'tender-drawbar', name: msg('Tender drawbar'), position: [-0.45, -1.38, 0], size: [1.3, 0.8], normal: [0, 1, 0], up: [-1, 0, 0], finish: 'beam', color: '#56636b' },
+      { id: 'tender-near', name: msg('Tender near side'), position: [-1.5, -0.55, 0.95], size: [1.6, 2.0], normal: [0, 0, 1], up: [0, 1, 0], restsOn: ['tender-drawbar'], finish: 'loco', color: '#2f6f4f' },
+      { id: 'tender-far', name: msg('Tender far side'), position: [-1.5, -0.55, -0.95], size: [1.6, 2.0], normal: [0, 0, -1], up: [0, 1, 0], restsOn: ['tender-drawbar'], finish: 'loco', color: '#2f6f4f' },
+      { id: 'tender-back', name: msg('Tender back'), position: [tenderEnd, -0.55, 0], size: [1.9, 2.0], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'loco', color: '#24563d' },
+      { id: 'bunker-rail', name: msg('Bunker rail'), position: [tenderEnd - PROUD, -0.4, 0], size: [1.5, 0.6], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'beam', color: '#3d4a52' },
+      { id: 'coal-hatch', name: msg('Coal hatch'), position: [tenderEnd - PROUD * 2, -0.35, 0], size: [1.0, 0.7], normal: [-1, 0, 0], up: [0, 1, 0], hinge: 'bottom', hingeAngle: Math.PI, host: 'bunker-rail', finish: 'plank', color: '#4b3a2c' },
     ],
     screws: [
       ...paint([

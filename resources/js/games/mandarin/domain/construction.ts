@@ -11,6 +11,8 @@
  * each exercise, which is the only text in this feature written by a human.
  */
 
+import { t, tn } from '@/i18n/translate'
+
 export interface TileMark {
   tileId: string
   index: number
@@ -85,26 +87,25 @@ export function constructionHint(
     // so give a placement the learner can act on immediately instead.
     if (diagnosis.correctPrefix === 0) {
       return diagnosis.expectedAtFirstError
-        ? { text: `The sentence you heard starts with ${describe(diagnosis.expectedAtFirstError)}.`, tileId: diagnosis.expectedAtFirstError }
+        ? { text: t('The sentence you heard starts with :piece.', { piece: describe(diagnosis.expectedAtFirstError) }), tileId: diagnosis.expectedAtFirstError }
         : null
     }
-    const piece = diagnosis.correctPrefix === 1 ? 'piece' : 'pieces'
     return {
-      text: `The first ${diagnosis.correctPrefix} ${piece} match the sentence you heard. Look at what comes after.`,
+      text: tn('The first piece matches the sentence you heard. Look at what comes after.|The first :count pieces match the sentence you heard. Look at what comes after.', diagnosis.correctPrefix),
       tileId: null,
     }
   }
 
   if (diagnosis.adjacentSwap) {
     const [first, second] = diagnosis.adjacentSwap
-    return { text: `${describe(first)} and ${describe(second)} are the right pieces, the wrong way round.`, tileId: second }
+    return { text: t(':first and :second are the right pieces, the wrong way round.', { first: describe(first), second: describe(second) }), tileId: second }
   }
   if (diagnosis.strandedFinalTile) {
-    return { text: `Move ${describe(diagnosis.strandedFinalTile)} to the end of this sentence.`, tileId: diagnosis.strandedFinalTile }
+    return { text: t('Move :piece to the end of this sentence.', { piece: describe(diagnosis.strandedFinalTile) }), tileId: diagnosis.strandedFinalTile }
   }
   if (diagnosis.expectedAtFirstError) {
     const position = diagnosis.correctPrefix + 1
-    return { text: `Position ${position} should be ${describe(diagnosis.expectedAtFirstError)}.`, tileId: diagnosis.expectedAtFirstError }
+    return { text: t('Position :position should be :piece.', { position, piece: describe(diagnosis.expectedAtFirstError) }), tileId: diagnosis.expectedAtFirstError }
   }
   return null
 }

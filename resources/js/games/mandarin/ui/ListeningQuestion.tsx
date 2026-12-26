@@ -6,6 +6,7 @@
 import { Check, HelpCircle } from 'lucide-react'
 import { type ReactElement, useState } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import type { AudioSourceRef } from '../contracts/mandarin'
@@ -38,7 +39,7 @@ function promptSources(exercise: ChoiceExercise): { normal: AudioSourceRef; slow
   return { normal, slow }
 }
 
-export function ListeningQuestion({ course, exercise, state, dispatch, strict = false, showPinyin, onContinue, continueLabel = 'Continue', onResolved }: ListeningQuestionProps): ReactElement {
+export function ListeningQuestion({ course, exercise, state, dispatch, strict = false, showPinyin, onContinue, continueLabel = t('Continue'), onResolved }: ListeningQuestionProps): ReactElement {
   const { audio } = useRuntime()
   const { normal, slow } = promptSources(exercise)
   const spoken = course.sourceText(normal)
@@ -70,20 +71,19 @@ export function ListeningQuestion({ course, exercise, state, dispatch, strict = 
   return (
     <div className="flex flex-col gap-4" data-testid="listening-question" data-exercise-id={exercise.id} data-phase={state.phase}>
       <div>
-        <p className="text-base font-semibold sm:text-lg">{exercise.question}</p>
-        <p className={cn('text-sm', MUTED)}>Listen first. The words stay hidden until you answer{strict ? '.' : ' or ask for help.'}</p>
+        <p lang="en" className="text-base font-semibold sm:text-lg">{exercise.question}</p>
+        <p className={cn('text-sm', MUTED)}>{strict ? t('Listen first. The words stay hidden until you answer.') : t('Listen first. The words stay hidden until you answer or ask for help.')}</p>
       </div>
 
       <PromptPlayer
         source={normal}
         slowSource={strict ? null : slow}
         onPlayback={(variant, outcome) => dispatch({ type: 'playback', variant, outcome })}
-        playLabel="Play"
       />
 
       {spoken && transcriptVisible && (
         <div className="rounded-xl border border-[#e2dccd] bg-[#faf7f0] p-3" data-testid="transcript">
-          <SpokenText zh={spoken.zh} pinyin={spoken.pinyin} en={feedback ? spoken.en : '(meaning hidden until you answer)'} showPinyin={pinyinVisible} size="md" />
+          <SpokenText zh={spoken.zh} pinyin={spoken.pinyin} en={feedback ? spoken.en : null} showPinyin={pinyinVisible} size="md" />
         </div>
       )}
       {spoken && !transcriptVisible && pinyinVisible && (
@@ -91,7 +91,7 @@ export function ListeningQuestion({ course, exercise, state, dispatch, strict = 
       )}
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0" disabled={feedback} aria-describedby={`${exercise.id}-hint`}>
-        <legend className="sr-only">Choose the meaning</legend>
+        <legend className="sr-only">{t('Choose the meaning')}</legend>
         {options.map((option, index) => {
           const selected = state.selectedOptionId === option.id
           const submitted = state.submittedOptionId === option.id
@@ -120,25 +120,25 @@ export function ListeningQuestion({ course, exercise, state, dispatch, strict = 
               <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-bold', selected ? 'border-[#4f7a62] bg-[#4f7a62] text-white' : 'border-[#cfd6d1] text-[#5b6470]')} aria-hidden="true">
                 {isCorrect ? <Check className="size-4" /> : index + 1}
               </span>
-              <span>{option.label}</span>
+              <span lang="en">{option.label}</span>
             </GameButton>
           )
         })}
-        <p id={`${exercise.id}-hint`} className="sr-only">Three choices. Pick one, then press Check.</p>
+        <p id={`${exercise.id}-hint`} className="sr-only">{t('Three choices. Pick one, then press Check.')}</p>
       </fieldset>
 
       {!feedback && (
         <div className="flex flex-wrap items-center gap-2">
           <GameButton variant="primary" size="lg" onClick={() => submit('submit')} disabled={!state.selectedOptionId} data-testid="check-answer">
-            Check
+            {t('Check')}
           </GameButton>
           <GameButton variant="secondary" size="lg" onClick={() => submit('dontKnow')} data-testid="dont-know">
-            I don't know
+            {t('I don’t know')}
           </GameButton>
           {!strict && (
             <GameButton variant="quiet" size="md" onClick={() => setHelpOpen((open) => !open)} aria-expanded={helpOpen} data-testid="help-toggle">
               <HelpCircle aria-hidden="true" className="size-5" />
-              Help
+              {t('Help')}
             </GameButton>
           )}
         </div>
@@ -146,10 +146,10 @@ export function ListeningQuestion({ course, exercise, state, dispatch, strict = 
 
       {!feedback && !strict && helpOpen && (
         <div className="flex flex-wrap gap-2 rounded-xl border border-[#ead7a4] bg-[#fbf3df] p-3" data-testid="help-panel">
-          <p className="w-full text-xs text-[#5c4510]">Help is fine. It is recorded with this question, so the answer counts as assisted.</p>
-          <GameButton variant="secondary" onClick={() => reveal('pinyin')} disabled={state.helpRevealed.includes('pinyin')}>Show pinyin</GameButton>
+          <p className="w-full text-xs text-[#5c4510]">{t('Help is fine. It is recorded with this question, so the answer counts as assisted.')}</p>
+          <GameButton variant="secondary" onClick={() => reveal('pinyin')} disabled={state.helpRevealed.includes('pinyin')}>{t('Show pinyin')}</GameButton>
           {exercise.allowTextHelp && (
-            <GameButton variant="secondary" onClick={() => reveal('transcript')} disabled={state.helpRevealed.includes('transcript')}>Show the characters</GameButton>
+            <GameButton variant="secondary" onClick={() => reveal('transcript')} disabled={state.helpRevealed.includes('transcript')}>{t('Show the characters')}</GameButton>
           )}
         </div>
       )}
@@ -162,16 +162,16 @@ export function ListeningQuestion({ course, exercise, state, dispatch, strict = 
         >
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-bold">
-              {attempt?.action === 'dont_know' ? 'No problem. Here is the answer.' : attempt?.action === 'skip' ? 'Skipped.' : correct ? 'That’s it.' : 'Not this time.'}
+              {attempt?.action === 'dont_know' ? t('No problem. Here is the answer.') : attempt?.action === 'skip' ? t('Skipped.') : correct ? t('That’s it.') : t('Not this time.')}
             </p>
             <Chip tone={level === 'unaided' ? 'jade' : level === 'unscored' ? 'neutral' : 'amber'} data-testid="assistance-chip">{assistanceLabel(level)}</Chip>
           </div>
-          <p className="mt-1 text-sm">{exercise.explanation}</p>
-          {state.attempts.length > 1 && <p className={cn('mt-1 text-xs', MUTED)}>Retry after feedback counts as practice, not a fresh attempt.</p>}
+          <p lang="en" className="mt-1 text-sm">{exercise.explanation}</p>
+          {state.attempts.length > 1 && <p className={cn('mt-1 text-xs', MUTED)}>{t('Retry after feedback counts as practice, not a fresh attempt.')}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {!correct && attempt?.action === 'answer' && state.phase === 'feedback' && (
               <GameButton variant="secondary" size="lg" onClick={() => { dispatch({ type: 'retry' }); setHelpOpen(false) }} data-testid="retry-question">
-                Try again
+                {t('Try again')}
               </GameButton>
             )}
             <GameButton variant="primary" size="lg" onClick={() => { dispatch({ type: 'finish' }); onContinue() }} data-testid="continue">

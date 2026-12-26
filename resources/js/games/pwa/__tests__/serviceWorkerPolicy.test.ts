@@ -21,7 +21,14 @@ describe('games service worker policy', () => {
       // A sprite sheet loaded at runtime is emitted beside its chunk, not imported.
       'resources/js/games/tower-throwback/index.tsx': { file: 'assets/tower-12.js', isEntry: true, assets: ['assets/style-gate-13.webp', 'assets/lobby-14.svg'] },
       'resources/js/games/plate-escape/index.tsx': { file: 'assets/plate-2.js', isEntry: true, imports: ['_three.js', '_shared.js'], css: ['assets/plate-3.css'] },
-      'resources/js/games/2048/index.tsx': { file: 'assets/2048-4.js', isEntry: true, imports: ['_shared.js'] },
+      'resources/js/games/2048/index.tsx': {
+        file: 'assets/2048-4.js',
+        isEntry: true,
+        imports: ['_shared.js'],
+        // Translations load on demand, but a player can switch language offline.
+        dynamicImports: ['resources/js/games/2048/lang/es.json', 'resources/js/games/plate-escape/lazy.ts'],
+      },
+      'resources/js/games/2048/lang/es.json': { file: 'assets/es-15.js' },
       '_three.js': { file: 'assets/three-5.js', imports: ['_shared.js'] },
       // A cycle between shared chunks must not loop.
       '_shared.js': { file: 'assets/shared-6.js', imports: ['_three.js'], css: ['assets/shared-7.css'] },
@@ -32,6 +39,7 @@ describe('games service worker policy', () => {
     })).toEqual([
       '/build/assets/2048-4.js',
       '/build/assets/app-1.css',
+      '/build/assets/es-15.js',
       '/build/assets/font-11.woff2',
       '/build/assets/lobby-14.svg',
       '/build/assets/plate-2.js',

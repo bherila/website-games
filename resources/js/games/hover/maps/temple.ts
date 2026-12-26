@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -30,7 +32,7 @@ export const templeMap: MapDef = createMapDef({
     '###########################',
   ],
   theme: {
-    name: 'Desert Temple',
+    name: msg('Desert Temple'),
     skyTopColor: 0x66b7f0,
     skyBottomColor: 0xffd9a0,
     fogColor: 0xdfc191,

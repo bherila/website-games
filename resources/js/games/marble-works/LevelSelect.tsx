@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
 import type { LevelDef } from './levels/levelTypes'
@@ -15,10 +17,10 @@ export function LevelSelect({ levels, progress, onSelectLevel }: LevelSelectProp
     <LevelSelectGrid
       emoji="🎢"
       exitHref="/"
-      footer="Build a run, press Go, and land the marble in the basket."
+      footer={t('Build a run, press Go, and land the marble in the basket.')}
       levelIds={levels.map((level) => level.id)}
       progress={progress}
-      title="Marble Works"
+      title={t('Marble Works')}
       onSelectLevel={onSelectLevel}
     />
   )

@@ -8,6 +8,8 @@
 
 import currency from 'currency.js'
 
+import { t } from '@/i18n/translate'
+
 import type {
   EngineCommand,
   EngineEvent,
@@ -255,7 +257,7 @@ function dispatch(state: EngineState, cmd: EngineCommand, events: EngineEvent[])
       }
       const def = shaftDef(shaft.kind)
       if (shaft.cars.length >= def.maxCars) {
-        events.push({ type: 'placementRejected', kind: shaft.kind, reason: 'Shaft already has its maximum cars' })
+        events.push({ type: 'placementRejected', kind: shaft.kind, reason: t('Shaft already has its maximum cars') })
         return
       }
       if (!requestSpend(state, def.carCost, events)) {
@@ -299,7 +301,7 @@ function dispatch(state: EngineState, cmd: EngineCommand, events: EngineEvent[])
       }
       const def = shaftDef(shaft.kind)
       if (!shaft.stops.includes(cmd.floor)) {
-        events.push({ type: 'placementRejected', kind: shaft.kind, reason: 'That floor is not a landing for this elevator' })
+        events.push({ type: 'placementRejected', kind: shaft.kind, reason: t('That floor is not a landing for this elevator') })
         return
       }
       const enabled = new Set(shaft.enabledStops)
@@ -309,11 +311,11 @@ function dispatch(state: EngineState, cmd: EngineCommand, events: EngineEvent[])
         enabled.delete(cmd.floor)
       }
       if (enabled.size === 0) {
-        events.push({ type: 'placementRejected', kind: shaft.kind, reason: 'An elevator must keep at least one enabled stop' })
+        events.push({ type: 'placementRejected', kind: shaft.kind, reason: t('An elevator must keep at least one enabled stop') })
         return
       }
       if (def.maxStops !== undefined && enabled.size > def.maxStops) {
-        events.push({ type: 'placementRejected', kind: shaft.kind, reason: `${def.name} can have at most ${def.maxStops} enabled stops` })
+        events.push({ type: 'placementRejected', kind: shaft.kind, reason: t(':name can have at most :stops enabled stops', { name: t(def.name), stops: def.maxStops }) })
         return
       }
       shaft.enabledStops = [...enabled].sort((a, b) => a - b)
@@ -434,7 +436,7 @@ function dispatchPlacementBatch(state: EngineState, commands: EngineCommand[], s
       requestSpend(state, pending.totalCost, events)
     } else {
       requestSpend(state, verdict.cost, events)
-      events.push({ type: 'placementRejected', kind: command.kind, reason: 'Insufficient funds' })
+      events.push({ type: 'placementRejected', kind: command.kind, reason: t('Insufficient funds') })
     }
     return end - 1
   }
@@ -519,7 +521,7 @@ export function buildHudSnapshot(state: EngineState): HudSnapshot {
   const peopleCap = { active: activePeople, max: TUNING.people.maxActive, atCap: activePeople >= TUNING.people.maxActive }
   const map = getMap(state.mapId)
   const endgameKind = map.endgameItem
-  const endgameFloorLabel = endgamePlacementFloors(map).map((floor) => floorLabelFor(map, floor)).join(' or ')
+  const endgameFloorLabel = endgamePlacementFloors(map).map((floor) => floorLabelFor(map, floor)).join(` ${t('or')} `)
   return {
     mapId: state.mapId,
     funds: state.funds,

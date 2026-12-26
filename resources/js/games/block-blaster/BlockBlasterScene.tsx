@@ -2,6 +2,8 @@ import * as CANNON from 'cannon-es'
 import { type ReactElement, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 
+import { t } from '@/i18n/translate'
+
 import { createHintPositionReporter } from '../_shared/hintPositionReporter'
 import { type ConfettiBurst, createConfettiBurst, disposeConfettiBurst, updateConfettiBurst } from '../_shared/three/effects/confetti'
 import { disposeObject } from '../_shared/three/threeUtils'
@@ -694,11 +696,11 @@ export function BlockBlasterScene({
       {graphicsUnavailable && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-6 text-white">
           <div role="alert" className="max-w-sm space-y-4 rounded-2xl bg-slate-900 p-6 text-center">
-            <h2 className="text-xl font-bold">Graphics unavailable</h2>
-            <p>The game could not start its graphics. Your level has not started. Try again or return to the level menu.</p>
+            <h2 className="text-xl font-bold">{t('Graphics unavailable')}</h2>
+            <p>{t('The game could not start its graphics. Your level has not started. Try again or return to the level menu.')}</p>
             <div className="flex flex-wrap justify-center gap-3">
-              <button type="button" className="rounded-lg bg-white px-4 py-3 font-bold text-slate-900" onClick={() => setGraphicsAttempt((attempt) => attempt + 1)}>Retry graphics</button>
-              <button type="button" className="rounded-lg border border-white px-4 py-3" onClick={onReturnToMenu}>Level menu</button>
+              <button type="button" className="rounded-lg bg-white px-4 py-3 font-bold text-slate-900" onClick={() => setGraphicsAttempt((attempt) => attempt + 1)}>{t('Retry graphics')}</button>
+              <button type="button" className="rounded-lg border border-white px-4 py-3" onClick={onReturnToMenu}>{t('Level menu')}</button>
             </div>
           </div>
         </div>

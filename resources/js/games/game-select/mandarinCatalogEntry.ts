@@ -3,6 +3,8 @@
  * into `games/mandarin`, so the boundary guard (`scripts/check-mandarin-boundary.mjs`)
  * allow-lists this file and nothing else here.
  */
+import { msg, t, tn } from '@/i18n/translate'
+
 import { summarizeMandarinLive, summarizeMandarinPreview } from '../mandarin/previewSummary'
 import type { GameCatalogEntry, GameScoreSummary } from './gameCatalog'
 
@@ -30,11 +32,11 @@ export function summarizeMandarin(
     kind: 'score',
     started: summary.started,
     emptyLabel: preview
-      ? 'Preview · progress stays in this browser'
-      : `${summary.totalScenes} scenes · not played yet`,
+      ? t('Preview · progress stays in this browser')
+      : tn(':count scene · not played yet|:count scenes · not played yet', summary.totalScenes),
     stats: [
-      { label: 'Scenes', value: `${summary.scenesCompleted}/${summary.totalScenes}` },
-      { label: 'Lessons', value: `${summary.nodesCompleted}/${summary.totalNodes}` },
+      { label: msg('Scenes'), value: `${summary.scenesCompleted}/${summary.totalScenes}` },
+      { label: msg('Lessons'), value: `${summary.nodesCompleted}/${summary.totalNodes}` },
     ],
   }
 }
@@ -42,9 +44,9 @@ export function summarizeMandarin(
 export const MANDARIN_CATALOG_ENTRY: GameCatalogEntry = {
   kind: 'score',
   slug: 'mandarin',
-  title: 'Mandarin Quest',
+  title: msg('Mandarin Quest'),
   emoji: '🏮',
-  description: 'Join Xiaolin and an aspiring cook across ten scenes of sword-school adventure. Listen to Mandarin first, then recognize written Chinese.',
+  description: msg('Join Xiaolin and an aspiring cook across ten scenes of sword-school adventure. Listen to Mandarin first, then recognize written Chinese.'),
   href: '/mandarin',
   loadSummary: () => summarizeMandarin(),
 }

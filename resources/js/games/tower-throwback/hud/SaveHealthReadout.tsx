@@ -7,6 +7,8 @@
  */
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { describeLastSaved, type SaveHealth } from '../saveHealth'
 
 interface SaveHealthReadoutProps {
@@ -23,12 +25,12 @@ export function SaveHealthReadout({ health, now }: SaveHealthReadoutProps): Reac
   const failed = health.status === 'failed'
   const label =
     health.status === 'saving'
-      ? 'Saving…'
+      ? t('Saving…')
       : failed
-        ? 'Save failed'
+        ? t('Save failed')
         : health.status === 'pending'
-          ? 'Unsaved changes'
-          : 'Saved'
+          ? t('Unsaved changes')
+          : t('Saved')
 
   return (
     <div

@@ -1,5 +1,7 @@
 import { type ReactElement, useId } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import type { GameSpeed } from '../gameTypes'
 
 interface SpeedControlsProps {
@@ -11,7 +13,7 @@ interface SpeedControlsProps {
 }
 
 const OPTIONS: Array<{ value: GameSpeed; label: string; shortcut: string }> = [
-  { value: 0, label: '⏸', shortcut: 'Space' },
+  { value: 0, label: '⏸', shortcut: msg('Space') },
   { value: 1, label: '1×', shortcut: '1' },
   { value: 2, label: '2×', shortcut: '2' },
   { value: 4, label: '4×', shortcut: '4' },
@@ -21,19 +23,19 @@ const OPTIONS: Array<{ value: GameSpeed; label: string; shortcut: string }> = [
 
 export function SpeedControls({ speed, fastMode, fastModeActive, onSetSpeed, onSetFastMode }: SpeedControlsProps): ReactElement {
   const hintId = useId()
-  const hint = speed === 0 ? 'Paused' : speed < 8 ? 'Use 8× or 16×' : fastModeActive ? 'Active' : 'Waiting for quiet'
+  const hint = speed === 0 ? t('Paused') : speed < 8 ? t('Use 8× or 16×') : fastModeActive ? t('Active') : t('Waiting for quiet')
   return (
     // On the narrowest phones the Fast switch wraps below rather than squeezing the speed buttons.
     <div className="flex flex-wrap items-stretch gap-1.5">
-      <div className="flex shrink-0 overflow-hidden rounded-lg bg-slate-950/70 shadow-lg backdrop-blur-sm" role="group" aria-label="Game speed">
+      <div className="flex shrink-0 overflow-hidden rounded-lg bg-slate-950/70 shadow-lg backdrop-blur-sm" role="group" aria-label={t('Game speed')}>
         {OPTIONS.map((option) => (
           <button
             key={option.value}
             type="button"
             data-testid={`speed-${option.value}`}
             aria-pressed={speed === option.value}
-            aria-label={`${option.label} speed, shortcut ${option.shortcut}`}
-            title={`Shortcut: ${option.shortcut}`}
+            aria-label={t(':speed speed, shortcut :key', { speed: option.label, key: t(option.shortcut) })}
+            title={t('Shortcut: :key', { key: t(option.shortcut) })}
             onClick={() => onSetSpeed(option.value)}
             className={`min-h-11 min-w-11 px-2 py-1.5 text-sm sm:min-h-0 sm:min-w-0 sm:px-3 font-bold transition-colors ${
               speed === option.value ? 'bg-emerald-500/80 text-slate-950' : 'text-white/70 hover:bg-white/10'
@@ -48,9 +50,9 @@ export function SpeedControls({ speed, fastMode, fastModeActive, onSetSpeed, onS
         data-testid="fast-mode-toggle"
         role="switch"
         aria-checked={fastMode}
-        aria-label="Fast mode"
+        aria-label={t('Fast mode')}
         aria-describedby={fastMode ? hintId : undefined}
-        title="Fast mode: at 8× or 16×, runs up to 48× when the tower is quiet (mid-day / overnight)."
+        title={t('Fast mode: at 8× or 16×, runs up to 48× when the tower is quiet (mid-day / overnight).')}
         onClick={() => onSetFastMode(!fastMode)}
         className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 sm:min-h-0 py-1.5 text-sm font-bold shadow-lg backdrop-blur-sm transition-colors ${
           fastMode
@@ -62,7 +64,7 @@ export function SpeedControls({ speed, fastMode, fastModeActive, onSetSpeed, onS
       >
         <span aria-hidden="true">{fastMode ? '⏩' : '⏵'}</span>
         <span>
-          Fast
+          {t('Fast')}
           {fastMode && <span id={hintId} className="block text-xs font-medium">{hint}</span>}
         </span>
       </button>

@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { ENEMIES } from './catalog'
 import type { EnemyKind, LevelDef, WaveDef, WaveGroup } from './gameTypes'
 
@@ -5,7 +7,7 @@ const OPEN_ROW = '.............'
 
 export const LEVELS: readonly LevelDef[] = [
   {
-    id: 1, title: 'Meadow Pass', theme: 'meadow', waves: 8, startGold: 100, hpScale: 0.8, countScale: 0.85,
+    id: 1, title: msg('Meadow Pass'), theme: 'meadow', waves: 8, startGold: 100, hpScale: 0.8, countScale: 0.85,
     picksAfter: [3, 6], elementOrder: ['nature', 'fire', 'water'],
     map: [
       '......S......', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..##.....#...', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '.......##....', OPEN_ROW,
@@ -13,7 +15,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 2, title: 'Twin Creeks', theme: 'meadow', waves: 10, startGold: 110, hpScale: 0.95, countScale: 0.9,
+    id: 2, title: msg('Twin Creeks'), theme: 'meadow', waves: 10, startGold: 110, hpScale: 0.95, countScale: 0.9,
     picksAfter: [0, 4, 8], elementOrder: ['fire', 'earth', 'nature', 'water'],
     map: [
       '..S..........', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~~~~~~,,~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW,
@@ -21,7 +23,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 3, title: 'Stone Garden', theme: 'dunes', waves: 12, startGold: 120, hpScale: 1, countScale: 0.95,
+    id: 3, title: msg('Stone Garden'), theme: 'dunes', waves: 12, startGold: 120, hpScale: 1, countScale: 0.95,
     picksAfter: [0, 4, 8], elementOrder: ['earth', 'light', 'fire', 'dark'],
     map: [
       '......S......', OPEN_ROW, '..#.......#..', OPEN_ROW, '.....#.#.....', OPEN_ROW, '.#.........#.', OPEN_ROW, '....#...#....', OPEN_ROW, '.##..#.#..##.',
@@ -29,7 +31,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 4, title: 'Two Gates', theme: 'dunes', waves: 14, startGold: 140, hpScale: 0.8, countScale: 0.85,
+    id: 4, title: msg('Two Gates'), theme: 'dunes', waves: 14, startGold: 140, hpScale: 0.8, countScale: 0.85,
     picksAfter: [0, 4, 8, 12], elementOrder: ['light', 'dark', 'water', 'earth'],
     map: [
       '..S.......S..', OPEN_ROW, OPEN_ROW, OPEN_ROW, '.....###.....', '.....###.....', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '##.........##',
@@ -37,7 +39,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 5, title: 'Frozen Switchback', theme: 'tundra', waves: 15, startGold: 150, hpScale: 0.95, countScale: 1,
+    id: 5, title: msg('Frozen Switchback'), theme: 'tundra', waves: 15, startGold: 150, hpScale: 0.95, countScale: 1,
     picksAfter: [0, 4, 8, 12], elementOrder: ['water', 'fire', 'dark', 'nature'],
     map: [
       'S............', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '#########,,..', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '..,,#########',
@@ -45,7 +47,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 6, title: 'Glacier Lake', theme: 'tundra', waves: 16, startGold: 160, hpScale: 0.85, countScale: 0.85,
+    id: 6, title: msg('Glacier Lake'), theme: 'tundra', waves: 16, startGold: 160, hpScale: 0.85, countScale: 0.85,
     picksAfter: [0, 4, 8, 12], elementOrder: ['dark', 'nature', 'light', 'water'],
     map: [
       '......S......', OPEN_ROW, OPEN_ROW, OPEN_ROW, '....~~~~~....', '...~~~~~~~...', '...~~~~~~~...', '...~~~~~~~...', '....~~~~~....', OPEN_ROW, OPEN_ROW,
@@ -53,7 +55,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 7, title: 'Cinder Crossing', theme: 'ember', waves: 18, startGold: 170, hpScale: 0.9, countScale: 0.9,
+    id: 7, title: msg('Cinder Crossing'), theme: 'ember', waves: 18, startGold: 170, hpScale: 0.9, countScale: 0.9,
     picksAfter: [0, 4, 8, 12, 16], elementOrder: ['fire', 'light', 'earth', 'dark', 'water'],
     map: [
       'S...........S', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '..~~~~~~~~~..', '..~.......~..', '..~.......~..', '..~.......~..', '..~...E...~..',
@@ -61,7 +63,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 8, title: 'The Last Keep', theme: 'dusk', waves: 20, startGold: 190, hpScale: 1.05, countScale: 1,
+    id: 8, title: msg('The Last Keep'), theme: 'dusk', waves: 20, startGold: 190, hpScale: 1.05, countScale: 1,
     picksAfter: [0, 4, 8, 12, 16], elementOrder: ['dark', 'earth', 'water', 'light', 'nature', 'fire'],
     map: [
       'S.....S.....S', OPEN_ROW, OPEN_ROW, '..#..#.#..#..', OPEN_ROW, OPEN_ROW, OPEN_ROW, '.#.........#.', OPEN_ROW, OPEN_ROW, '...#.....#...',

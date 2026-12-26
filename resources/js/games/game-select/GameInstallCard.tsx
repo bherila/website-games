@@ -1,6 +1,8 @@
 import { Download, Share } from 'lucide-react'
 import { type ReactElement, useEffect, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { BeforeInstallPromptEvent } from '../pwa/register'
 
 export function GameInstallCard(): ReactElement | null {
@@ -29,17 +31,17 @@ export function GameInstallCard(): ReactElement | null {
   }
 
   return (
-    <aside className="mb-8 flex flex-col gap-4 rounded-2xl border border-border bg-accent p-5 text-foreground shadow-sm sm:flex-row sm:items-center sm:justify-between" aria-label="Install BWH Games">
+    <aside className="mb-8 flex flex-col gap-4 rounded-2xl border border-border bg-accent p-5 text-foreground shadow-sm sm:flex-row sm:items-center sm:justify-between" aria-label={t('Install BWH Games')}>
       <div className="flex items-start gap-3">
         <span className="rounded-xl bg-primary p-2 text-primary-foreground" aria-hidden="true">
           {isIos ? <Share className="size-5" /> : <Download className="size-5" />}
         </span>
         <div className="flex flex-col gap-1">
-          <h2 className="font-bold">Play from your home screen</h2>
+          <h2 className="font-bold">{t('Play from your home screen')}</h2>
           <p className="text-sm text-muted-foreground">
             {isIos
-              ? 'In Safari, tap Share, then Add to Home Screen.'
-              : 'Install BWH Games for quick access and offline play after visiting a game.'}
+              ? t('In Safari, tap Share, then Add to Home Screen.')
+              : t('Install BWH Games for quick access and offline play after visiting a game.')}
           </p>
         </div>
       </div>
@@ -50,7 +52,7 @@ export function GameInstallCard(): ReactElement | null {
           type="button"
         >
           <Download aria-hidden="true" className="size-4" />
-          Install app
+          {t('Install app')}
         </button>
       )}
     </aside>

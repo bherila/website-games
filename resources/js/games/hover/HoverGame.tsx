@@ -1,5 +1,7 @@
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { createSfxEngine, type SfxEngine } from './audio/sfx'
 import { createEngineState } from './engine/engine'
@@ -346,7 +348,7 @@ export function HoverGame(): ReactElement {
               href="/"
               className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm hover:bg-white/20"
             >
-              ← All Games
+              {t('← All Games')}
             </a>
           ) : null}
           <FullscreenIconButton
@@ -358,16 +360,16 @@ export function HoverGame(): ReactElement {
       {graphicsStatus !== 'ready' ? (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950 p-6">
           <div className="max-w-sm text-center" role={graphicsStatus === 'failed' ? 'alert' : 'status'}>
-            <h1 className="mb-3 text-2xl font-bold">{graphicsStatus === 'failed' ? 'Graphics could not start' : 'Starting graphics…'}</h1>
+            <h1 className="mb-3 text-2xl font-bold">{graphicsStatus === 'failed' ? t('Graphics could not start') : t('Starting graphics…')}</h1>
             {graphicsStatus === 'failed' ? <>
-              <p className="mb-6 text-slate-300">Your round is on hold. Try starting the graphics again to continue.</p>
+              <p className="mb-6 text-slate-300">{t('Your round is on hold. Try starting the graphics again to continue.')}</p>
               <button ref={retryRef} type="button" className="rounded-lg bg-cyan-800 px-5 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" onClick={() => {
                 retryingRef.current = true
                 handleGraphicsStatus('starting')
                 setGraphicsAttempt((attempt) => attempt + 1)
-              }}>Retry graphics</button>
+              }}>{t('Retry graphics')}</button>
             </> : null}
-            <a href="/" className="mt-6 block rounded py-2 text-cyan-200 underline hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">← All Games</a>
+            <a href="/" className="mt-6 block rounded py-2 text-cyan-200 underline hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{t('← All Games')}</a>
           </div>
         </div>
       ) : null}

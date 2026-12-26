@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', 'Math Horde')
+@section('title', __('Math Horde'))
 
 @section('content')
   <div id="math-horde-root"></div>

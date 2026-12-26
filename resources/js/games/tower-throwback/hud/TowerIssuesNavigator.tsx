@@ -1,5 +1,7 @@
 import { type ReactElement, useEffect, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { itemDef, shaftDef } from '../engine/catalog'
 import { shaftIssues } from '../engine/shaftIssues'
 import { type IssueSeverity, unitIssues } from '../engine/unitIssues'
@@ -47,7 +49,7 @@ export function deriveTowerIssueEntries(units: readonly Unit[], shafts: readonly
       floor: unit.floor,
       severity: worst.severity,
       issueCount: issues.length,
-      label: `${itemDef(unit.kind).name} — ${worst.label}`,
+      label: `${t(itemDef(unit.kind).name)} — ${worst.label}`,
       iconUrl: BUILD_TOOL_ICON_URLS[unit.kind],
     })
   }
@@ -63,7 +65,7 @@ export function deriveTowerIssueEntries(units: readonly Unit[], shafts: readonly
       floor: shaft.bottomFloor,
       severity: worst.severity,
       issueCount: issues.length,
-      label: `${shaftDef(shaft.kind).name} — ${worst.label}`,
+      label: `${t(shaftDef(shaft.kind).name)} — ${worst.label}`,
       iconUrl: BUILD_TOOL_ICON_URLS[shaft.kind],
     })
   }
@@ -126,13 +128,13 @@ export function TowerIssuesNavigator({ units, shafts, onSelectUnit, onSelectShaf
         className="cursor-pointer select-none px-3 py-2 text-[12px] font-bold text-white/85"
         data-testid="tower-issues-summary"
       >
-        Tower issues · {result.total}
+        {t('Tower issues · :count', { count: result.total })}
       </summary>
       <div className="max-h-64 overflow-y-auto border-t border-white/10 p-2">
         <ul
           ref={listRef}
           className="flex flex-col gap-1"
-          aria-label="Tower issues"
+          aria-label={t('Tower issues')}
           onFocusCapture={(event) => { focusedIssueRef.current = (event.target as HTMLElement).dataset.testid ?? null }}
           onBlurCapture={(event) => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) focusedIssueRef.current = null
@@ -161,7 +163,7 @@ export function TowerIssuesNavigator({ units, shafts, onSelectUnit, onSelectShaf
                     <span className="font-bold">{floorLabel(entry.floor)}</span>
                     {' · '}
                     {entry.label}
-                    {entry.issueCount > 1 ? ` · ${entry.issueCount} issues` : ''}
+                    {entry.issueCount > 1 ? ` · ${t(':count issues', { count: entry.issueCount })}` : ''}
                   </span>
                 </span>
               </button>
@@ -169,23 +171,23 @@ export function TowerIssuesNavigator({ units, shafts, onSelectUnit, onSelectShaf
           ))}
         </ul>
         {result.pageCount > 1 && (
-          <nav aria-label="Tower issue pages" className="flex flex-wrap items-center justify-between gap-1 pt-2 text-[11px] text-white/70">
+          <nav aria-label={t('Tower issue pages')} className="flex flex-wrap items-center justify-between gap-1 pt-2 text-[11px] text-white/70">
             <button
               type="button"
               disabled={result.page === 0}
               onClick={() => changePage(result.page - 1)}
               className="min-h-11 min-w-11 rounded bg-white/10 px-2 disabled:opacity-40"
             >
-              Previous
+              {t('Previous')}
             </button>
-            <span aria-live="polite">Page {result.page + 1} of {result.pageCount}</span>
+            <span aria-live="polite">{t('Page :page of :pages', { page: result.page + 1, pages: result.pageCount })}</span>
             <button
               type="button"
               disabled={result.page === result.pageCount - 1}
               onClick={() => changePage(result.page + 1)}
               className="min-h-11 min-w-11 rounded bg-white/10 px-2 disabled:opacity-40"
             >
-              Next
+              {t('Next')}
             </button>
           </nav>
         )}

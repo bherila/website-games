@@ -25,14 +25,14 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('web')->group(function (): void {
     Route::get('/mandarin', function () {
         return view('games.mandarin', ['runtime' => config('mandarin.runtime', 'live')]);
-    })->name('games.mandarin');
+    })->middleware('locale')->name('games.mandarin');
 
     // Mock-backed preview with the scenario selector. Never available in production.
     Route::get('/mandarin/preview', function () {
         abort_if(app()->environment('production'), 404);
 
         return view('games.mandarin', ['runtime' => 'preview']);
-    })->name('games.mandarin.preview');
+    })->middleware('locale')->name('games.mandarin.preview');
 
     // Audition sheet for the whole course. Operator tool: the controller 404s for anyone
     // who is not an application administrator, and in production unless MANDARIN_QA_ENABLED is set.
