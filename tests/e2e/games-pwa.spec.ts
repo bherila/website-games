@@ -1,5 +1,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 
+import publicCourse from '../../resources/data/mandarin/foundations.v1.json'
+
 const ALL_GAMES = [
   ['/math-horde', '#math-horde-root'],
   ['/plate-escape', '#plate-escape-root'],
@@ -77,6 +79,24 @@ test.describe('BWH Games PWA offline reload', () => {
       await expect(page.getByText('Saved game data could not be loaded.')).toHaveCount(0)
     }
     await context.setOffline(false)
+  })
+
+  test('starts Mandarin lessons offline without saving account or session data in the course', async ({ context, page }) => {
+    await context.route('**/api/games/mandarin/bootstrap', (route) => route.fulfill({
+      json: { runtime: 'live', course: publicCourse, account: { accountPartitionId: 'private-id' } },
+      headers: { 'X-CSRF-TOKEN': 'private-token' },
+    }))
+    await seedPwa(page)
+    await expect(page.getByTestId('game-card-mandarin')).toContainText('Available offline')
+    const saved = await page.evaluate(async () => {
+      const response = await caches.match('/offline/mandarin-course.json')
+      return [response?.headers.get('X-CSRF-TOKEN'), await response?.json()]
+    })
+    expect(saved).toEqual([null, publicCourse])
+    await context.setOffline(true)
+    await page.goto('/mandarin')
+    await page.getByTestId('onboarding-skip').click()
+    await expect(page.getByTestId('teaching-screen')).toHaveAttribute('data-node-id', 's1n1')
   })
 
   test('detects and repairs a missing game, then survives a Wi-Fi portal and a stalled request', async ({ context, page }) => {

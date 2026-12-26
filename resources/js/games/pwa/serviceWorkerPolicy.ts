@@ -1,3 +1,5 @@
+// Synthetic cache key. Never cache the session-bound bootstrap response itself.
+export const OFFLINE_MANDARIN_COURSE = '/offline/mandarin-course.json'
 export const GAME_CACHE_PREFIX = 'bwh-games-'
 export const LAST_AUTHENTICATED_USER_KEY = 'bwh.games.last-authenticated-user.v1'
 

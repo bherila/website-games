@@ -11,6 +11,7 @@ import {
   isNetworkOnlyNavigation,
   isPwaStaticAsset,
   isVersionedGameAudio,
+  OFFLINE_MANDARIN_COURSE,
   PWA_STATIC_ASSETS,
   sanitizeGameShellHtml,
   type ViteManifestChunk,
@@ -168,8 +169,25 @@ async function cachePwaBootstrap(): Promise<void> {
     '/audio/games/cars/level-complete.mp3',
     '/audio/games/cars/passenger-board.mp3',
   ]
-  await cacheGameAssets(assets)
+  await Promise.all([cacheGameAssets(assets), cachePublishedCourse()])
   await precacheEveryGame()
+}
+
+async function cachePublishedCourse(): Promise<void> {
+  try {
+    const response = await fetch('/api/games/mandarin/bootstrap', {
+      credentials: 'omit', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15_000),
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) return
+    const data = await response.json() as { runtime?: string, course?: Record<string, unknown> }
+    const course = data.course
+    if (data.runtime !== 'live' || !course || ![1, 2].includes(Number(course.schemaVersion))
+      || typeof course.courseId !== 'string' || typeof course.contentVersion !== 'string'
+      || !Array.isArray(course.scenes) || !Array.isArray(course.nodes)) return
+    // Keep only public learning material. Drop cookies, tokens, permissions and account details.
+    await (await caches.open(cacheNames.assets)).put(OFFLINE_MANDARIN_COURSE, Response.json(course))
+  } catch { /* Leave any existing course intact for the next retry. */ }
 }
 
 /**
@@ -194,6 +212,7 @@ async function downloadStatus() {
     if (!shell) continue
     // A tab can receive newer HTML before its new worker takes over.
     const html = await shell.text()
+    if (route === '/mandarin' && !html.includes('data-runtime="preview"') && !paths.has(OFFLINE_MANDARIN_COURSE)) continue
     const linked = [...html.matchAll(/(?:src|href)=["'](?:https?:\/\/[^/]+)?(\/build\/assets\/[^"']+)["']/g)]
     if (linked.length && linked.every((match) => paths.has(match[1] ?? ''))) ready.push(route)
   }
