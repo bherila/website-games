@@ -116,7 +116,7 @@ signal taught in level 6.
   striped big-top tent and a simple ferris-wheel silhouette in the background (static decoration meshes,
   built once in `scene/builders/environment.ts`).
 - Camera: perspective, positioned behind/above the cannon (`~[0, 4.5, 10.5]`, looking at `[0, 2, 0]`),
-  The zoom fits the platform edges and tallest blocks with room for the HUD. After a 0.5 s dolly,
+  with zoom that fits the platform edges and tallest blocks with room for the HUD. After a 0.5 s dolly,
   framing stays fixed until the viewport changes or the level restarts.
 - Cannon: stylized circus cannon (cylinder barrel + sphere body, red with yellow stars) at the bottom
   center on a small round base; barrel visually tracks the aim point; muzzle-flash puff + recoil on fire.
@@ -130,7 +130,8 @@ signal taught in level 6.
   icons; the next unplayed tile pulses; locked tiles show a padlock icon. A small cannon logo up top. No
   instruction text.
 - **In-level HUD:** top-right chip with a cannonball icon and the remaining count (mirrors the "Balls 16"
-  chip in the screenshots), the level number at left and cleared blocks and available stars in the center. Bottom controls include retry
+  chip in the screenshots), the level number at left, and cleared blocks and available stars in the center.
+  Bottom controls include retry
   (circular arrow) and level-select (grid icon). All buttons ≥ 44 px hit targets.
 - **Win overlay:** dimmed backdrop, 1–3 large stars animate in, then buttons: replay (arrow-loop), next
   (arrow-right, pulsing). Confetti behind.

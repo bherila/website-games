@@ -294,6 +294,7 @@ export function BlockBlasterScene({
       }))
       const rimClearance = BALL_RADIUS + 0.05
       // Aim ballistics are only re-solved when the aim point actually moves.
+      const pointer = new THREE.Vector2()
       let previewingShot = false
       let aimingAtBlock = false
       const aimDirty = { value: true }
@@ -405,6 +406,7 @@ export function BlockBlasterScene({
       let canvasRect = renderer.domElement.getBoundingClientRect()
 
       function updateAimFromPointer(clientX: number, clientY: number): void {
+        pointer.set(clientX, clientY)
         const ndc = pointerNdcForRect(clientX, clientY, canvasRect)
         if (!ndc) {
           return
@@ -415,7 +417,7 @@ export function BlockBlasterScene({
         // visible block. Empty space still allows leading a moving target.
         const target = raycaster.intersectObjects(targets, false)[0]
         const hit = intersectAimPlane(raycaster.ray.origin, raycaster.ray.direction, target?.object.position.z ?? aimPlaneZ)
-        if (hit) {
+        if (hit && (aimingAtBlock !== !!target || hit.x !== aimPoint.x || hit.y !== aimPoint.y || hit.z !== aimPoint.z)) {
           aimingAtBlock = !!target
           aimPoint.x = hit.x
           aimPoint.y = hit.y
@@ -477,18 +479,14 @@ export function BlockBlasterScene({
       // Do not report wins, hints, or shots until this succeeds.
       renderer.render(scene, camera)
 
-      cleanups.push(() => {
-        renderer.domElement.removeEventListener('pointermove', handlePointerMove)
-        renderer.domElement.removeEventListener('pointerdown', handlePointerDown)
-        renderer.domElement.removeEventListener('pointerup', handlePointerUp)
-        renderer.domElement.removeEventListener('pointercancel', cancelPreview)
-        renderer.domElement.removeEventListener('pointerleave', cancelPreview)
-      })
-      renderer.domElement.addEventListener('pointermove', handlePointerMove)
-      renderer.domElement.addEventListener('pointerdown', handlePointerDown)
-      renderer.domElement.addEventListener('pointerup', handlePointerUp)
-      renderer.domElement.addEventListener('pointercancel', cancelPreview)
-      renderer.domElement.addEventListener('pointerleave', cancelPreview)
+      const input = new AbortController()
+      const { signal } = input
+      cleanups.push(() => input.abort())
+      canvas.addEventListener('pointermove', handlePointerMove, { signal })
+      canvas.addEventListener('pointerdown', handlePointerDown, { signal })
+      canvas.addEventListener('pointerup', handlePointerUp, { signal })
+      canvas.addEventListener('pointercancel', cancelPreview, { signal })
+      canvas.addEventListener('pointerleave', cancelPreview, { signal })
 
       let lastTimestamp: number | null = null
 
@@ -630,6 +628,8 @@ export function BlockBlasterScene({
         recoilAmount.value = Math.max(0, recoilAmount.value - (dt / CANNON_RECOIL_DURATION_S))
         cannonMesh.barrel.position.z = recoilAmount.value * CANNON_RECOIL_DEPTH
 
+        // A rotating block can move under a stationary finger before release.
+        if (previewingShot) updateAimFromPointer(pointer.x, pointer.y)
         const refreshPreview = previewingShot && (aimDirty.value || !ghostArc.visible)
         const aim = ensureAim()
         setCannonAim(cannonMesh, aim.angles.yaw, aim.angles.pitch)

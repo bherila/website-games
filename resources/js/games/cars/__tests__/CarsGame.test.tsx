@@ -442,6 +442,10 @@ describe('CarsGame', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Blocked mock car' }))
 
     expect(playSfx).toHaveBeenCalledWith('car-blocked')
+    expect(screen.getByText('That car is blocked by another car.').parentElement).toHaveClass('cars-blocked-toast-pulse')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move mock car' }))
+    expect(screen.getByText(/Car parked/).parentElement).not.toHaveClass('cars-blocked-toast-pulse')
   })
 
   it('applies synchronous passenger boarding notifications cumulatively', async () => {

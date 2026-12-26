@@ -78,7 +78,9 @@ export function CarsGame(): ReactElement {
     stateRef.current = state
   }, [state])
 
-  const commitState = useCallback((next: GameState): void => {
+  const commitState = useCallback((next: GameState, blockedCarId?: string): void => {
+    if (next === stateRef.current) return
+    setBlockedCarAttempt(blockedCarId ? { carId: blockedCarId, nonce: Date.now() } : null)
     stateRef.current = next
     setState(next)
   }, [])
@@ -182,7 +184,6 @@ export function CarsGame(): ReactElement {
     const parkedCar = next.cars.find((car) => car.id === carId)
 
     if (blocked) {
-      setBlockedCarAttempt({ carId, nonce: Date.now() })
       playSfx('car-blocked')
     }
 
@@ -190,7 +191,7 @@ export function CarsGame(): ReactElement {
       playSfx('car-park-success')
     }
 
-    commitState(next)
+    commitState(next, blocked ? carId : undefined)
     setVipSelectionActive(false)
   }, [commitState, vipSelectionActive])
 
