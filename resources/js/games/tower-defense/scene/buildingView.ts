@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { TOWERS,towerStats } from '../catalog'
+import { TOWERS, towerStats } from '../catalog'
 import type { Building, GameState, Plan, TowerId } from '../gameTypes'
 import { towerGeometry, towerGlowGeometry } from './models'
 
@@ -198,12 +198,12 @@ export function createBuildingView(scene: THREE.Scene): BuildingView {
         hoverGhost.visible = hover.valid
         hoverGhost.geometry = towerGeometry(overlay.tool, 1)
         hoverGhost.position.set(hover.col + 0.5, 0, hover.row + 0.5)
-        showRange(hover.col, hover.row, towerStats(overlay.tool, 1).range, hover.valid ? 0x4ade80 : 0xf87171)
+        showRange(hover.col, hover.row, towerStats(overlay.tool, 1, state.level.id).range, hover.valid ? 0x4ade80 : 0xf87171)
       } else {
         hoverCell.visible = false
         hoverGhost.visible = false
         if (selected) {
-          showRange(selected.col, selected.row, towerStats(selected.tower, selected.tier).range, 0xfacc15)
+          showRange(selected.col, selected.row, towerStats(selected.tower, selected.tier, state.level.id).range, 0xfacc15)
         } else {
           showRange(0, 0, 0, 0xffffff)
         }

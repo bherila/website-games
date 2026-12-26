@@ -26,8 +26,8 @@ describe('the campaign', () => {
   })
 
   it('has exactly the levels the save data allows', () => {
-    expect(TOTAL_LEVELS).toBe(8)
-    expect(LEVELS.map((level) => level.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(TOTAL_LEVELS).toBe(30)
+    expect(LEVELS.map((level) => level.id)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
   })
 
   it.each(LEVELS.map((level) => [level.title, level] as const))('%s gets harder each wave', (_title, level) => {

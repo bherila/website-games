@@ -10,6 +10,7 @@ import {
   towerStats,
   upgradeCost,
 } from './catalog'
+import { conditions } from './conditions'
 import {
   type Building,
   type CellPosition,
@@ -127,6 +128,8 @@ export function createGameState(level: LevelDef, seed = level.id * 7919): GameSt
       navKey: '',
       speedLevel: 0,
       magnetLevel: 0,
+      weaponLevel: 0,
+      cooldown: 0,
       walk: 0,
     },
     events: [],
@@ -318,7 +321,7 @@ export function sellBuilding(state: GameState, buildingId: number): boolean {
 }
 
 export function buyHeroUpgrade(state: GameState, upgrade: HeroUpgrade): boolean {
-  const level = upgrade === 'boots' ? state.hero.speedLevel : state.hero.magnetLevel
+  const level = upgrade === 'weapon' ? state.hero.weaponLevel : upgrade === 'boots' ? state.hero.speedLevel : state.hero.magnetLevel
   const cost = HERO_UPGRADES[upgrade].costs[level]
   if (cost === undefined || state.gold < cost || state.status !== 'playing') {
     return false
@@ -326,6 +329,8 @@ export function buyHeroUpgrade(state: GameState, upgrade: HeroUpgrade): boolean 
   state.gold -= cost
   if (upgrade === 'boots') {
     state.hero.speedLevel += 1
+  } else if (upgrade === 'weapon') {
+    state.hero.weaponLevel += 1
   } else {
     state.hero.magnetLevel += 1
   }
@@ -469,6 +474,8 @@ function spawnEnemy(state: GameState, kind: EnemyKind, wave: WaveDef, spawnIndex
   const def = ENEMIES[kind]
   const center = cellCenter(spawn.col, spawn.row)
   const hp = Math.max(1, Math.round(def.hp * wave.hpMultiplier))
+  const weather = conditions(state.level.id)
+  const speedChange = def.flying ? (weather.wind ?? 0) : -(weather.mud ?? 0)
   const spread = kind === 'boss' ? 0.05 : 0.27
   state.enemies.push({
     id: takeId(state),
@@ -481,7 +488,7 @@ function spawnEnemy(state: GameState, kind: EnemyKind, wave: WaveDef, spawnIndex
     hp,
     maxHp: hp,
     armor: def.armor,
-    speed: def.speed,
+    speed: def.speed * (1 + speedChange / 100),
     attack: def.attack * (1 + (wave.number * 0.05)),
     coins: Math.max(1, Math.round(def.coins * wave.coinMultiplier)),
     lives: def.lives,
@@ -574,6 +581,7 @@ function tickHero(state: GameState, dt: number): void {
   const hero = state.hero
   hero.moving = false
   hero.working = false
+  hero.cooldown = Math.max(0, hero.cooldown - dt)
 
   const inputLength = Math.hypot(hero.input.x, hero.input.y)
   if (inputLength > 0) {
@@ -595,10 +603,38 @@ function tickHero(state: GameState, dt: number): void {
     }
   } else {
     const worked = tickHeroJobs(state, dt)
-    if (!worked && !sweepCoins(state, dt)) {
+    if (!worked && !guardKeep(state, dt) && !sweepCoins(state, dt)) {
       repairNearby(state, dt)
     }
   }
+}
+
+// Player orders always win. Guard only the last stretch, so the hero never
+// runs back to the spawn and abandons the keep in pursuit of a new wave.
+function guardKeep(state: GameState, dt: number): boolean {
+  const hero = state.hero
+  let target: Enemy | undefined
+  for (const enemy of state.enemies) {
+    if (enemy.distanceToExit <= 5 && (!target || enemy.distanceToExit < target.distanceToExit)) target = enemy
+  }
+  if (!target) return false
+  const distance = Math.hypot(target.x - hero.x, target.y - hero.y)
+  if (distance > 2.4 + hero.weaponLevel * 0.45) {
+    heroNavigate(state, target.x, target.y, dt)
+  } else {
+    hero.heading = Math.atan2(target.y - hero.y, target.x - hero.x)
+    if (hero.cooldown <= 0) {
+      hero.cooldown = 0.9
+      pushEvent(state, { type: 'beam', points: [{ x: hero.x, y: hero.y }, { x: target.x, y: target.y }] })
+      damageEnemy(state, target, bowDamage(hero.weaponLevel), null)
+    }
+  }
+
+  return true
+}
+
+export function bowDamage(level: number): number {
+  return 4 * (2 ** level)
 }
 
 /** Works on the current job, walking to it first. False if there is nothing queued. */
@@ -701,7 +737,7 @@ function startBuilding(state: GameState, plan: Plan): void {
 function finishUpgrade(state: GameState, building: Building, plan: Plan): void {
   building.tier += 1
   building.invested += plan.cost
-  const stats = towerStats(building.tower, building.tier)
+  const stats = towerStats(building.tower, building.tier, state.level.id)
   building.maxHp = stats.hp
   building.hp = stats.hp
   // Enemies weigh a building's health when choosing where to break through.
@@ -767,13 +803,13 @@ function tickBuildings(state: GameState, dt: number): void {
     if (building.cooldown > 0) {
       continue
     }
-    const stats = towerStats(building.tower, building.tier)
+    const stats = towerStats(building.tower, building.tier, state.level.id)
     const target = chooseTarget(state, building, stats.range)
     if (!target) {
       building.cooldown = 0
       continue
     }
-    building.cooldown = def.cooldown
+    building.cooldown = def.cooldown * (1 + (conditions(state.level.id).reload ?? 0) / 100)
     const x = building.col + 0.5
     const y = building.row + 0.5
     building.aim = Math.atan2(target.y - y, target.x - x)
@@ -814,6 +850,7 @@ function chooseTarget(state: GameState, building: Building, range: number): Enem
     if (def.slow && enemy.slowTimer > 0.4) {
       score += 1000
     }
+    if (building.airFirst && enemy.flying) score -= 1_000_000
     if (score < bestScore) {
       best = enemy
       bestScore = score
@@ -825,7 +862,7 @@ function chooseTarget(state: GameState, building: Building, range: number): Enem
 
 function fireBeam(state: GameState, building: Building, first: Enemy): void {
   const def = TOWERS[building.tower]
-  const stats = towerStats(building.tower, building.tier)
+  const stats = towerStats(building.tower, building.tier, state.level.id)
   const points = [{ x: building.col + 0.5, y: building.row + 0.5 }]
   const struck = new Set<number>()
   let current: Enemy | null = first
@@ -1193,6 +1230,7 @@ export function buildHudSnapshot(state: GameState): HudSnapshot {
     pendingPicks: state.pendingPicks,
     heroSpeedLevel: state.hero.speedLevel,
     heroMagnetLevel: state.hero.magnetLevel,
+    heroWeaponLevel: state.hero.weaponLevel,
     plans: state.plans.length,
     buildingCount: state.buildings.length,
     status: state.status,
@@ -1201,4 +1239,8 @@ export function buildHudSnapshot(state: GameState): HudSnapshot {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
+}
+
+export function toggleAirPriority(building: Building): void {
+  if (TOWERS[building.tower].hitsAir) building.airFirst = !building.airFirst
 }

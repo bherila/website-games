@@ -64,6 +64,7 @@ test.describe('Tower Defense', () => {
     for (const [x, y] of [[0.2, 0], [-0.2, 0.08], [0.2, 0.16]] as const) {
       const spot = await canvasCenter(page, x, y)
       await page.mouse.click(spot.x, spot.y)
+      await page.mouse.click(spot.x, spot.y)
     }
     await expect(page.getByTestId('gold')).toHaveText('10')
     await page.getByTestId('tray-arrow').click()
@@ -94,6 +95,7 @@ test.describe('Tower Defense', () => {
     await page.getByTestId('level-tile-1').click()
     await page.getByTestId('tray-arrow').click()
     const spot = await cellPoint(page, 6, 16)
+    await page.mouse.click(spot.x, spot.y)
     await page.mouse.click(spot.x, spot.y)
     await page.getByTestId('tray-arrow').click()
     await expect(page.getByTestId('tower-defense-play')).toHaveAttribute('data-buildings', '1')
@@ -145,6 +147,7 @@ test.describe('Tower Defense', () => {
     await page.getByTestId('level-tile-1').click()
     await page.getByTestId('tray-arrow').click()
     const spot = await cellPoint(page, 6, 16)
+    await page.mouse.click(spot.x, spot.y)
     await page.mouse.click(spot.x, spot.y)
     await page.getByRole('button', { name: 'Pause', exact: true }).click()
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('bwh.tower-defense.run.v1') ?? 'null') as Record<string, unknown> | null)
@@ -268,6 +271,8 @@ test.describe('Tower Defense', () => {
 
       const spot = await canvasCenter(page, 0.1, 0.2)
       await page.getByTestId('tray-arrow').tap()
+      await page.touchscreen.tap(spot.x, spot.y)
+      await expect(page.getByTestId('gold')).toHaveText('100')
       await page.touchscreen.tap(spot.x, spot.y)
       await expect(page.getByTestId('gold')).toHaveText('70')
     })

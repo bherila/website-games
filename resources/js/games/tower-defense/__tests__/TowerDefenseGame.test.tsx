@@ -84,12 +84,17 @@ describe('TowerDefenseGame', () => {
     expect(window.localStorage.getItem('bwh.tower-defense.tutorial.v1')).toBe('seen')
   })
 
-  it('places a tower from the tray with a tap, and tells the player when it cannot', () => {
+  it('places a tower after confirming a preview, and tells the player when it cannot', () => {
     const state = startFirstLevel()
     expect(screen.getByTestId('tray-arrow')).toHaveAccessibleName('Arrow Tower, 30 gold')
     fireEvent.click(screen.getByTestId('tray-arrow'))
     expect(screen.getByTestId('tray-arrow')).toHaveAttribute('aria-pressed', 'true')
 
+    expect(screen.getByTestId('tower-preview')).toHaveTextContent('Air + ground')
+    tap(3, 8)
+    tap(2, 8)
+    expect(state.plans).toHaveLength(0)
+    expect(state.gold).toBe(100)
     tap(2, 8)
     expect(state.plans).toHaveLength(1)
     expect(state.plans[0]).toMatchObject({ tower: 'arrow', col: 2, row: 8 })
@@ -132,6 +137,9 @@ describe('TowerDefenseGame', () => {
     state.buildingAt[(3 * 13) + 3] = state.buildings[0] ?? null
     tap(3, 3, 900)
     expect(screen.getByTestId('building-panel')).toHaveTextContent('Arrow Tower')
+    fireEvent.click(screen.getByRole('button', { name: 'Air first' }))
+    expect(state.buildings[0]?.airFirst).toBe(true)
+    expect(screen.getByRole('button', { name: 'Air first' })).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.click(screen.getByTestId('upgrade-building'))
     expect(state.plans[0]).toMatchObject({ type: 'upgrade', buildingId: 900 })
@@ -147,7 +155,7 @@ describe('TowerDefenseGame', () => {
     const state = startFirstLevel()
     act(() => {
       state.pendingPicks = 1
-      scene?.onHud({ gold: state.gold, lives: 20, maxLives: 20, waveNumber: 3, totalWaves: 8, nextWaveIn: 10, nextWave: state.waves[3] ?? null, enemiesAlive: 0, coinsOnGround: 0, pathBlocked: false, unlocked: [], pendingPicks: 1, heroSpeedLevel: 0, heroMagnetLevel: 0, plans: 0, buildingCount: 0, status: 'playing' })
+      scene?.onHud({ gold: state.gold, lives: 20, maxLives: 20, waveNumber: 3, totalWaves: 8, nextWaveIn: 10, nextWave: state.waves[3] ?? null, enemiesAlive: 0, coinsOnGround: 0, pathBlocked: false, unlocked: [], pendingPicks: 1, heroSpeedLevel: 0, heroMagnetLevel: 0, heroWeaponLevel: 0, plans: 0, buildingCount: 0, status: 'playing' })
     })
     expect(screen.getByRole('dialog', { name: 'Choose an element' })).toBeInTheDocument()
     expect(scene?.active).toBe(false)
@@ -161,7 +169,7 @@ describe('TowerDefenseGame', () => {
     const state = startFirstLevel()
     expect(screen.queryByTestId('path-blocked')).not.toBeInTheDocument()
     act(() => {
-      scene?.onHud({ gold: state.gold, lives: 20, maxLives: 20, waveNumber: 0, totalWaves: 8, nextWaveIn: 10, nextWave: state.waves[0] ?? null, enemiesAlive: 0, coinsOnGround: 0, pathBlocked: true, unlocked: [], pendingPicks: 0, heroSpeedLevel: 0, heroMagnetLevel: 0, plans: 0, buildingCount: 13, status: 'playing' })
+      scene?.onHud({ gold: state.gold, lives: 20, maxLives: 20, waveNumber: 0, totalWaves: 8, nextWaveIn: 10, nextWave: state.waves[0] ?? null, enemiesAlive: 0, coinsOnGround: 0, pathBlocked: true, unlocked: [], pendingPicks: 0, heroSpeedLevel: 0, heroMagnetLevel: 0, heroWeaponLevel: 0, plans: 0, buildingCount: 13, status: 'playing' })
     })
     expect(screen.getByTestId('path-blocked')).toHaveTextContent('smash through')
   })
@@ -238,7 +246,7 @@ describe('TowerDefenseGame', () => {
     act(() => {
       state.status = 'won'
       state.lives = 18
-      scene?.onHud({ gold: 0, lives: 18, maxLives: 20, waveNumber: 8, totalWaves: 8, nextWaveIn: null, nextWave: null, enemiesAlive: 0, coinsOnGround: 0, pathBlocked: false, unlocked: [], pendingPicks: 0, heroSpeedLevel: 0, heroMagnetLevel: 0, plans: 0, buildingCount: 0, status: 'won' })
+      scene?.onHud({ gold: 0, lives: 18, maxLives: 20, waveNumber: 8, totalWaves: 8, nextWaveIn: null, nextWave: null, enemiesAlive: 0, coinsOnGround: 0, pathBlocked: false, unlocked: [], pendingPicks: 0, heroSpeedLevel: 0, heroMagnetLevel: 0, heroWeaponLevel: 0, plans: 0, buildingCount: 0, status: 'won' })
       scene?.onFinish(state)
     })
     expect(screen.getByTestId('won-stars')).toHaveAttribute('data-stars', '3')
@@ -587,4 +595,24 @@ it('requires consent before replacing unreadable anonymous bytes', async () => {
   fireEvent.click(screen.getByTestId('level-tile-1'))
   fireEvent.click(await screen.findByRole('button', { name: 'Start new run' }))
   expect(loadRun().snapshot?.levelId).toBe(1)
+})
+
+it('unlocks map nine for returning players and keeps hard stars separate', () => {
+  localStorage.clear()
+  localStorage.setItem('bwh.tower-defense.tutorial.v1', 'seen')
+  localStorage.setItem(TOWER_DEFENSE_PROGRESS_STORAGE_KEY, JSON.stringify({ version: 1, unlockedLevel: 8, stars: { 8: 3 } }))
+  render(<TowerDefenseGame />)
+  expect(screen.getByTestId('level-tile-9')).toHaveAttribute('data-unlocked', 'true')
+  fireEvent.click(screen.getByRole('button', { name: 'Hard' }))
+  expect(screen.getByTestId('level-tile-7')).toHaveAttribute('data-unlocked', 'false')
+  fireEvent.click(screen.getByTestId('level-tile-8'))
+  expect(scene?.state.level.hard).toBe(true)
+  expect(loadRun().snapshot?.hard).toBe(true)
+  act(() => {
+    if (!scene) throw new Error('Missing game')
+    scene.state.status = 'won'
+    scene.state.lives = 12
+    scene.onFinish(scene.state)
+  })
+  expect(loadProgress()).toMatchObject({ stars: { 8: 3 }, hardStars: { 8: 2 }, unlockedLevel: 9 })
 })

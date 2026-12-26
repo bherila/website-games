@@ -32,6 +32,7 @@ export function waveSummary(wave: WaveDef): string {
 
 export function GameHud({ title, hud }: GameHudProps): ReactElement {
   const wave = hud.nextWave
+  const air = wave?.groups.some((group) => group.kind === 'flyer')
   const element = wave?.element ? ELEMENTS[wave.element] : null
   const counter = wave ? elementWeakTo(wave.element ?? 'fire') : null
 
@@ -48,6 +49,7 @@ export function GameHud({ title, hud }: GameHudProps): ReactElement {
           <>
             <span className={cn('shrink-0 rounded-full px-1.5 font-black', wave.boss ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-100')}>{wave.boss ? t('BOSS') : t('NEXT')}</span>
             {hud.nextWaveIn !== null && <span className="shrink-0 font-black tabular-nums text-amber-200">{t(':seconds s', { seconds: Math.ceil(hud.nextWaveIn) })}</span>}
+            {air && <span className="shrink-0 rounded bg-cyan-200 px-1 font-black text-slate-950">{t('AIR')}</span>}
             <span className="truncate">{element && <span><ElementName element={element.id} /> </span>}{waveSummary(wave)}</span>
             {element && counter && <span className="shrink-0 text-emerald-300">· {tRich(':element beats it', { element: <GameIcon className={INLINE_ICON} name={counter} /> })}</span>}
           </>

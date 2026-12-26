@@ -374,14 +374,14 @@ class GameDataApiTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->putJson('/api/games/tower-defense/data/level/8', [
+            ->putJson('/api/games/tower-defense/data/level/30', [
                 'data' => ['version' => 1, 'stars' => 3],
             ])
             ->assertOk()
             ->assertJsonPath('data.game', GameSlug::TowerDefense->value);
 
         $this->actingAs($user)
-            ->putJson('/api/games/tower-defense/data/level/9', [
+            ->putJson('/api/games/tower-defense/data/level/31', [
                 'data' => ['version' => 1, 'stars' => 3],
             ])
             ->assertUnprocessable();

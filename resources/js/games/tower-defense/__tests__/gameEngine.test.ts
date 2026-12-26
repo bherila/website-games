@@ -17,6 +17,7 @@ import {
   sellBuilding,
   setHeroInput,
   tickGame,
+  toggleAirPriority,
 } from '../gameEngine'
 import { COLS, type Enemy, type EnemyKind, type GameEvent, type GameState, type LevelDef, ROWS } from '../gameTypes'
 
@@ -606,4 +607,35 @@ describe('waves and the end of the game', () => {
     }
     expect(run()).toBe(run())
   })
+})
+
+it('directs air defense to a farther flyer, then falls back to walkers', () => {
+  const state = createGameState(testLevel())
+  place(state, 'arrow', 6, 8)
+  const tower = state.buildings[0]!
+  toggleAirPriority(tower)
+  const walker = addEnemy(state, 'grunt', 6.5, 10.5)
+  const flyer = addEnemy(state, 'flyer', 6.5, 6.5)
+  walker.distanceToExit = 10
+  flyer.distanceToExit = 14
+  tickGame(state, STEP)
+  expect(state.projectiles[0]?.targetId).toBe(flyer.id)
+  state.enemies = [walker]
+  tower.cooldown = 0
+  tickGame(state, STEP)
+  expect(state.projectiles.at(-1)?.targetId).toBe(walker.id)
+})
+
+it('the hero chases a leak, shoots and obeys a manual order first', () => {
+  const state = createGameState(testLevel())
+  state.hero.x = 2
+  const flyer = addEnemy(state, 'flyer', 6.5, 16.5)
+  expect(buyHeroUpgrade(state, 'weapon')).toBe(true)
+  advanceUntil(state, () => flyer.hp < flyer.maxHp, 2)
+  expect(flyer.maxHp - flyer.hp).toBe(8)
+  expect(state.hero.x).toBeGreaterThan(2)
+  moveHero(state, 1, 18)
+  advanceUntil(state, () => state.hero.moveTarget === null, 2)
+  expect(state.hero.x).toBeLessThan(2)
+  expect(flyer.maxHp - flyer.hp).toBe(8)
 })

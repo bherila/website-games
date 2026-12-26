@@ -2,7 +2,7 @@ import { ELEMENT_IDS } from '../catalog'
 import { callNextWave, createGameState, drainEvents, orderBuild, orderUpgrade, pickElement, placementProblem, tickGame } from '../gameEngine'
 import type { GameEvent, GameState } from '../gameTypes'
 import { COLS, ROWS } from '../gameTypes'
-import { LEVELS } from '../levels'
+import { levelById, LEVELS } from '../levels'
 import { computeField } from '../pathfinding'
 import { MAX_RUN_BYTES, parseRunSnapshot, restoreRun, snapshotRun } from '../runSnapshot'
 
@@ -153,4 +153,16 @@ it('fits the account-save budget with every campaign enemy alive and a full wall
   expect(state.buildings.length).toBeGreaterThan(180)
   expect(JSON.stringify(snapshot).length).toBeLessThan(MAX_RUN_BYTES)
   expect(parseRunSnapshot(snapshot)).not.toBeNull()
+})
+
+it('restores pre-bow saves and preserves a hard replay with its weapon', () => {
+  const original = snapshotRun(createGameState(LEVELS[0]!))
+  const { hard: _hard, hero, ...old } = original
+  const { weaponLevel: _level, cooldown: _timer, ...oldHero } = hero
+  expect(parseRunSnapshot({ ...old, hero: oldHero })).toEqual(original)
+
+  const hard = createGameState(levelById(30, true)!)
+  hard.hero.weaponLevel = 2
+  hard.hero.cooldown = 0.55
+  expect(roundTrip(hard).waves).toEqual(hard.waves)
 })

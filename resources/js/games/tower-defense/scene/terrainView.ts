@@ -250,6 +250,7 @@ export function createTerrainView(scene: THREE.Scene, state: GameState): Terrain
   let routes: { points: { x: number; y: number }[]; color: THREE.Color }[] = []
   let routedVersion = -1
   let routedWave = -1
+  let showAir = false
 
   function wearDirt(): void {
     let index = 0
@@ -284,7 +285,7 @@ export function createTerrainView(scene: THREE.Scene, state: GameState): Terrain
     const nextFlyers = state.waves[state.waveNumber]?.groups.some((group) => group.kind === 'flyer') ?? false
     const liveFlyers = state.enemies.some((enemy) => enemy.flying)
     const exit = state.exits[0]
-    if ((nextFlyers || liveFlyers) && exit) {
+    if ((showAir || nextFlyers || liveFlyers) && exit) {
       for (const spawn of state.spawns) {
         const dx = exit.col - spawn.col
         const dy = exit.row - spawn.row
@@ -316,9 +317,10 @@ export function createTerrainView(scene: THREE.Scene, state: GameState): Terrain
       }
       water.update(reducedMotion ? 0 : time)
       grid.visible = showGrid
-      if (routedVersion !== current.gridVersion || routedWave !== current.waveNumber) {
+      if (routedVersion !== current.gridVersion || routedWave !== current.waveNumber || showAir !== showGrid) {
         routedVersion = current.gridVersion
         routedWave = current.waveNumber
+        showAir = showGrid
         refreshRoutes()
       }
       const phase = reducedMotion ? 0.5 : (time * 0.9) % 1
