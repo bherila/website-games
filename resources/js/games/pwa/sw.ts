@@ -11,6 +11,7 @@ import {
   isNetworkOnlyNavigation,
   isPwaStaticAsset,
   isVersionedGameAudio,
+  PWA_STATIC_ASSETS,
   sanitizeGameShellHtml,
 } from './serviceWorkerPolicy'
 
@@ -18,6 +19,11 @@ declare const __PWA_CACHE_VERSION__: string
 
 const worker = self as unknown as ServiceWorkerGlobalScope
 const cacheNames = gameCacheNames(__PWA_CACHE_VERSION__)
+
+// Games opt in public images served outside Vite's build manifest. Use the
+// same exact URLs for installation, page messages and offline requests.
+const gameImages = import.meta.glob<string[]>('../*/assets/offlineImages.ts', { eager: true, import: 'default' })
+const staticAssets = new Set([...PWA_STATIC_ASSETS, ...Object.values(gameImages).flat()])
 
 worker.addEventListener('install', (event: ExtendableEvent) => {
   event.waitUntil(Promise.all([
@@ -90,7 +96,7 @@ worker.addEventListener('fetch', (event: FetchEvent) => {
     return
   }
 
-  if (isHashedBuildAsset(url, worker.location.origin) || isPwaStaticAsset(url, worker.location.origin)) {
+  if (isHashedBuildAsset(url, worker.location.origin) || isPwaStaticAsset(url, worker.location.origin, staticAssets)) {
     event.respondWith(cacheFirst(request, cacheNames.assets))
   }
 })
@@ -133,11 +139,7 @@ async function clearGameCaches(): Promise<void> {
 
 async function cachePwaBootstrap(): Promise<void> {
   const assets = [
-    '/manifest.webmanifest',
-    '/pwa/icon-192.png',
-    '/pwa/icon-512.png',
-    '/pwa/icon-maskable-192.png',
-    '/pwa/icon-maskable-512.png',
+    ...staticAssets,
     '/audio/games/cars/car-blocked.mp3',
     '/audio/games/cars/car-park-success.mp3',
     '/audio/games/cars/level-complete.mp3',
@@ -247,7 +249,7 @@ async function cacheGameAssets(urls: readonly string[]): Promise<void> {
     const url = new URL(candidate, worker.location.origin)
     if (isVersionedGameAudio(url, worker.location.origin) || isMandarinMediaAudio(url, worker.location.origin)) {
       await fetchAndCache(url, cacheNames.audio)
-    } else if (isHashedBuildAsset(url, worker.location.origin) || isPwaStaticAsset(url, worker.location.origin)) {
+    } else if (isHashedBuildAsset(url, worker.location.origin) || isPwaStaticAsset(url, worker.location.origin, staticAssets)) {
       await fetchAndCache(url, cacheNames.assets)
     }
   }))

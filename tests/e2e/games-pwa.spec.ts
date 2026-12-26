@@ -34,6 +34,37 @@ test.describe('BWH Games PWA offline reload', () => {
     await expectOfflineReloads(context, page, SHARED_STORE_GAMES)
   })
 
+  test('serves the mascot, icons and unvisited game artwork offline', async ({ context, page }) => {
+    await seedPwa(page)
+    await context.setOffline(true)
+
+    // Bypass the HTTP cache so the online visit cannot hide a missing worker entry.
+    const missing = await page.evaluate(async () => {
+      const icons = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]'), (link) => link.href)
+      const images = [
+        ...icons,
+        '/images/games/mandarin/portrait-guide.webp',
+        '/images/games/mandarin/fallback/portrait-guide.svg',
+      ]
+      const failed = []
+      for (const url of images) {
+        try {
+          const response = await fetch(url, { cache: 'no-store' })
+          if (!response.ok || !response.headers.get('Content-Type')?.startsWith('image/')) failed.push(url)
+        } catch {
+          failed.push(url)
+        }
+      }
+
+      return failed
+    })
+    expect(missing).toEqual([])
+    await page.reload()
+    const mascot = page.locator('#game-select-root img[src="/mascot.svg"]')
+    await expect(mascot).toBeVisible()
+    await mascot.evaluate((image: HTMLImageElement) => image.decode())
+  })
+
   test('opens every game offline after installing, including games never visited', async ({ context, page }) => {
     await seedPwa(page)
     // Installing caches every game's page and files, so none has to be opened online first.

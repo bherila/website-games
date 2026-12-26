@@ -70,10 +70,23 @@ describe('games service worker policy', () => {
     expect(isVersionedGameAudio(new URL('/audio/site-notification.mp3', origin), origin)).toBe(false)
   })
 
-  it('caches only the manifest and PWA icon directory as PWA static assets', () => {
+  it('limits offline images to known public assets on this origin', () => {
     expect(isPwaStaticAsset(new URL('/manifest.webmanifest', origin), origin)).toBe(true)
     expect(isPwaStaticAsset(new URL('/pwa/icon-192.png', origin), origin)).toBe(true)
+    expect(isPwaStaticAsset(new URL('/mascot.svg', origin), origin)).toBe(true)
+    expect(isPwaStaticAsset(new URL('/favicon.ico', origin), origin)).toBe(true)
+    expect(isPwaStaticAsset(new URL('https://other.example.test/mascot.svg'), origin)).toBe(false)
     expect(isPwaStaticAsset(new URL('/images/private-export.png', origin), origin)).toBe(false)
+    expect(isPwaStaticAsset(new URL('/images/games/unknown.webp', origin), origin)).toBe(false)
+    expect(isPwaStaticAsset(new URL('/mascot.svg?private=1', origin), origin)).toBe(false)
+  })
+
+  it('keeps versioned artwork distinct from the unversioned file and other versions', () => {
+    const path = '/images/games/poster.webp'
+    const assets = new Set([path + '?v=123'])
+    expect(isPwaStaticAsset(new URL(path + '?v=123', origin), origin, assets)).toBe(true)
+    expect(isPwaStaticAsset(new URL(path, origin), origin, assets)).toBe(false)
+    expect(isPwaStaticAsset(new URL(path + '?v=456', origin), origin, assets)).toBe(false)
   })
 
   it('recognizes any same-origin navigation as a game navigation', () => {
