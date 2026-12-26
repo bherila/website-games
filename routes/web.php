@@ -41,7 +41,7 @@ Route::get('/oauth/google/callback', [GoogleLoginController::class, 'callback'])
     ->middleware('throttle:20,1,google-sign-in')
     ->name('oauth.google.callback');
 Route::post('/logout', [OAuthLoginController::class, 'logout'])
-    ->middleware('auth')
+    ->middleware(['auth', 'locale'])
     ->name('logout');
 
 // The account page. Confirmation links require the same signed-in account, so a forwarded or

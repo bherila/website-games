@@ -10,6 +10,7 @@
     "Chick's Challenge": "小鸡大挑战",
     "Color theme": "颜色主题",
     "Confirm email": "确认邮箱",
+    "Continue signing out": "继续退出登录",
     "Continue with Google": "使用 Google 继续",
     "Dark": "深色",
     "Games": "游戏",
@@ -31,6 +32,8 @@
     "Sign in to sync progress": "登录以同步进度",
     "Sign in with bherila ID": "使用 bherila ID 登录",
     "Sign out": "退出登录",
+    "Signing out": "正在退出登录",
+    "Signing out of bherila ID…": "正在退出 bherila ID…",
     "Site information": "网站信息",
     "System": "跟随系统",
     "That Google sign-in expired. Try again.": "这次 Google 登录已过期。请再试一次。",
@@ -40,7 +43,9 @@
     "Theme set to system, currently light": "主题已设为跟随系统，当前为浅色",
     "This Games account is already linked to a different Google account.": "这个 Games 账号已关联另一个 Google 账号。",
     "This account can no longer sign in. Sign in with bherila ID for details.": "这个账号已无法登录。请使用 bherila ID 登录，了解详情。",
+    "This signs you out of bherila ID in this browser before you sign in again.": "重新登录前，系统会先在此浏览器中退出当前的 bherila ID 账号。",
     "Tower Defense": "塔防",
     "Tower Throwback": "怀旧摩天楼",
+    "Use another account": "使用其他账号",
     "Your account and its saved progress were deleted.": "你的账号和保存的进度已删除。"
 }

@@ -10,6 +10,7 @@
     "Chick's Challenge": "Chick's Challenge",
     "Color theme": "Tema de color",
     "Confirm email": "Confirma tu correo",
+    "Continue signing out": "Continuar con el cierre de sesión",
     "Continue with Google": "Continuar con Google",
     "Dark": "Oscuro",
     "Games": "Juegos",
@@ -31,6 +32,8 @@
     "Sign in to sync progress": "Inicia sesión para sincronizar",
     "Sign in with bherila ID": "Iniciar sesión con bherila ID",
     "Sign out": "Cerrar sesión",
+    "Signing out": "Cerrando sesión",
+    "Signing out of bherila ID…": "Cerrando sesión en bherila ID…",
     "Site information": "Información del sitio",
     "System": "Sistema",
     "That Google sign-in expired. Try again.": "Ese inicio de sesión con Google caducó. Vuelve a intentarlo.",
@@ -40,7 +43,9 @@
     "Theme set to system, currently light": "Tema del sistema activado, ahora claro",
     "This Games account is already linked to a different Google account.": "Esta cuenta de Games ya está vinculada a otra cuenta de Google.",
     "This account can no longer sign in. Sign in with bherila ID for details.": "Esta cuenta ya no puede iniciar sesión. Inicia sesión con bherila ID para ver los detalles.",
+    "This signs you out of bherila ID in this browser before you sign in again.": "Se cerrará tu sesión de bherila ID en este navegador antes de que vuelvas a iniciar sesión.",
     "Tower Defense": "Tower Defense",
     "Tower Throwback": "Tower Throwback",
+    "Use another account": "Usar otra cuenta",
     "Your account and its saved progress were deleted.": "Se eliminaron tu cuenta y su progreso guardado."
 }

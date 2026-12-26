@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\TowerSaveSlot;
 use App\Models\User;
+use BWH\Auth\OAuth\Impersonation\ImpersonationContext;
+use BWH\Auth\OAuth\Impersonation\ImpersonationLaunch;
 use BWH\Auth\OAuth\ProviderApplications;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Events\QueryExecuted;
@@ -44,7 +46,7 @@ class OAuthLoginTest extends TestCase
         ]);
     }
 
-    public function test_signing_out_ends_the_session_at_the_provider(): void
+    public function test_signing_out_without_an_html_preference_redirects_to_the_provider(): void
     {
         // Bound to the identity provider; an account without that binding signed in with Google.
         $user = User::factory()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'signing-out-subject']);
@@ -52,11 +54,52 @@ class OAuthLoginTest extends TestCase
         // Ending only the local session leaves the provider still recognising this person,
         // so the next sign-in returns them with no prompt and the button reads as a no-op.
         $this->actingAs($user)
-            ->post('/logout')
+            ->post('/logout', [], ['Accept' => '*/*'])
             ->assertRedirect(
                 'https://identity.example.test/oauth/end-session?client_id=games-client&post_logout_redirect_uri=http%3A%2F%2Flocalhost',
             );
 
+        $this->assertGuest();
+    }
+
+    public function test_browser_sign_out_opens_the_provider_in_a_fresh_navigation_after_local_logout(): void
+    {
+        $user = User::factory()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'browser-subject']);
+        $target = 'https://identity.example.test/oauth/end-session?client_id=games-client&post_logout_redirect_uri=http%3A%2F%2Flocalhost';
+
+        $response = $this->actingAs($user)->withSession(['old' => true])
+            ->post('/logout', ['redirect' => 'https://other.example.test'], ['Accept' => 'text/html,application/xhtml+xml,*/*;q=0.8'])
+            ->assertOk()->assertSessionMissing('old')
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertSee('http-equiv="refresh" content="0;url='.e($target).'"', false)
+            ->assertSee('href="'.e($target).'"', false)
+            ->assertSeeText('Continue signing out')
+            ->assertDontSee('other.example.test');
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $this->assertGuest();
+    }
+
+    public function test_browser_sign_out_leaves_local_and_impersonation_exits_alone(): void
+    {
+        $headers = ['Accept' => 'text/html'];
+        $user = User::factory()->create(['oauth_subject' => null]);
+        $this->actingAs($user)->post('/logout', [], $headers)->assertRedirect('/');
+
+        $this->actingAs($user)->withSession([ImpersonationContext::SESSION_KEY => [
+            'user' => (string) $user->getKey(), 'subject' => 'viewed', 'actor_subject' => 'operator',
+            'actor_name' => 'Operator', 'id' => 'view-session', 'reason' => 'Support',
+            'expires_at' => now()->addMinutes(5)->getTimestamp(), 'checked_at' => now()->getTimestamp(),
+        ]])->post('/logout', [], $headers)->assertRedirect(
+            'https://identity.example.test/oauth/end-session?client_id=games-client&'.ImpersonationLaunch::PARAMETER.'=view-session',
+        );
+    }
+
+    public function test_inertia_logout_keeps_its_external_location_response(): void
+    {
+        $user = User::factory()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'inertia-subject']);
+        $this->actingAs($user)->post('/logout', [], ['Accept' => 'text/html', 'X-Inertia' => 'true'])
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', 'https://identity.example.test/oauth/end-session?client_id=games-client&post_logout_redirect_uri=http%3A%2F%2Flocalhost');
         $this->assertGuest();
     }
 
@@ -111,6 +154,49 @@ class OAuthLoginTest extends TestCase
             ->assertSee(route('login'));
         // The sign-in page offers the identity provider (and Google when configured).
         $this->get('/login')->assertOk()->assertSee(route('oauth.redirect'));
+    }
+
+    public function test_account_switch_and_logout_follow_the_chosen_language(): void
+    {
+        $this->withoutVite();
+        $this->withUnencryptedCookie('locale', 'fr')->get('/login')->assertSeeText('Utiliser un autre compte');
+
+        $user = User::factory()->create(['oauth_subject' => 'localised-account']);
+        $this->actingAs($user)->post('/logout', [], ['Accept' => 'text/html'])
+            ->assertOk()->assertSee('<html lang="fr"', false)->assertSeeText('Continuer la déconnexion');
+    }
+
+    public function test_a_guest_can_end_a_remembered_provider_session_and_return_to_the_game(): void
+    {
+        $this->withoutVite();
+
+        // Only the fixed sign-in entry point crosses origins. The game stays in this session.
+        $endSession = 'https://identity.example.test/oauth/end-session?client_id=games-client&post_logout_redirect_uri='
+            .urlencode(route('oauth.redirect'));
+        $this->get('/login?next=/mandarin')
+            ->assertOk()
+            ->assertSeeText('Use another account')
+            ->assertSee('href="'.e($endSession).'"', false)
+            ->assertSessionHas('url.intended', url('/mandarin'))
+            ->assertSessionMissing('oauth.login.state');
+
+        $this->get('/oauth/redirect')
+            ->assertRedirect()
+            ->assertSessionHas('oauth.login.state')
+            ->assertSessionHas('oauth.login.code_verifier')
+            ->assertSessionHas('url.intended', url('/mandarin'));
+    }
+
+    public function test_switching_accounts_is_only_offered_to_guests_with_a_configured_provider(): void
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->create())->get('/login')
+            ->assertOk()->assertDontSee('Use another account')->assertDontSee('/oauth/end-session');
+
+        Auth::logout();
+        Config::set('bherila-auth.oauth_client.client_id', '');
+        $this->get('/login')
+            ->assertOk()->assertDontSee('Use another account')->assertDontSee('/oauth/end-session');
     }
 
     public function test_authenticated_home_page_has_an_explicit_sign_out_form(): void
@@ -273,7 +359,7 @@ class OAuthLoginTest extends TestCase
 
         $this->withCookie($name, $cookie->getValue())
             ->post('/logout')
-            ->assertRedirect()
+            ->assertOk()->assertSeeText('Continue signing out')
             ->assertCookieExpired($name);
         $this->assertGuest();
         $this->assertNotSame($token, $user->fresh()?->getRememberToken());

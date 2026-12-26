@@ -26,7 +26,7 @@ class TranslationsTest extends TestCase
         $messages = json_decode((string) file_get_contents(self::ROOT."resources/lang/{$locale}.json"), true, flags: JSON_THROW_ON_ERROR);
 
         $views = '';
-        foreach (['games/index', 'login', 'partials/language-menu', 'partials/legal-links'] as $view) {
+        foreach (['games/index', 'login', 'signing-out', 'partials/language-menu', 'partials/legal-links'] as $view) {
             $views .= file_get_contents(self::ROOT."resources/views/{$view}.blade.php");
         }
         preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)+)'\\)/", $views, $used);
