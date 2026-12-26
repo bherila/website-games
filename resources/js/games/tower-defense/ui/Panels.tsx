@@ -45,10 +45,10 @@ function towerTraits(tower: TowerId): string {
   return traits.join(' · ')
 }
 
-export function TowerPreview({ tower, levelId }: { tower: TowerId; levelId: number }): ReactElement {
+export function TowerPreview({ tower, levelId, above }: { tower: TowerId; levelId: number; above: boolean }): ReactElement {
   const stats = towerStats(tower, 1, levelId)
   return (
-    <div className="pointer-events-none absolute inset-x-1 bottom-1 z-10 mx-auto w-fit max-w-full rounded-2xl border border-white/20 bg-slate-950/90 px-3 py-1.5 text-center text-xs font-semibold text-slate-100" data-testid="tower-preview">
+    <div className={`pointer-events-none absolute inset-x-1 ${above ? 'top-1' : 'bottom-1'} z-10 mx-auto w-fit max-w-full rounded-2xl border border-white/20 bg-slate-950/90 px-3 py-1.5 text-center text-xs font-semibold text-slate-100`} data-testid="tower-preview">
       <div className="font-black text-amber-200">{t(TOWERS[tower].name)} · {towerTraits(tower)}</div>
       {stats.damage > 0 && <div>{t('Damage :damage · Range :range', { damage: stats.damage, range: formatRange(stats.range) })}</div>}
       <div className="text-emerald-200">{tower === 'wall' ? t('Drag to build walls.') : t('Tap to preview. Tap the same tile to build.')}</div>

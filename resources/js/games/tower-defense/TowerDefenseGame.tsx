@@ -93,6 +93,7 @@ export function TowerDefenseGame(): ReactElement {
 
   // The scene reads this every frame, so hovering never has to re-render React.
   const overlayRef = useRef<BoardOverlay>({ tool: null, hover: null, selectedId: null, heroSelected: false })
+  const [previewAbove, setPreviewAbove] = useState(false)
   const previewRef = useRef<string | null>(null)
   const paintedCellRef = useRef<string | null>(null)
   const noticeTimerRef = useRef<number | undefined>(undefined)
@@ -121,6 +122,7 @@ export function TowerDefenseGame(): ReactElement {
     paintedCellRef.current = null
     overlayRef.current.tool = next
     overlayRef.current.hover = null
+    setPreviewAbove(false)
     setToolState(next)
   }, [])
   const setSelectedId = useCallback((next: number | null): void => {
@@ -187,7 +189,7 @@ export function TowerDefenseGame(): ReactElement {
   }, [checkpoint])
 
   const startLevel = useCallback((id: number, difficult = hard): boolean => {
-    if (difficult && !progress.stars[id]) return false
+    if (difficult && !progress.stars[id] && !(game?.level.hard && game.level.id === id)) return false
     const level = levelById(id, difficult)
     if (!level) {
       return false
@@ -224,7 +226,7 @@ export function TowerDefenseGame(): ReactElement {
     setShowTutorial(!tutorialSeen())
     setPendingLevel(null)
     return true
-  }, [clearSelections, hard, progress.stars, recovery.problem, recovery.snapshot, retainedRun, sfx])
+  }, [clearSelections, game, hard, progress.stars, recovery.problem, recovery.snapshot, retainedRun, sfx])
 
   const requestLevel = useCallback((id: number): void => {
     if (retainedRun || recovery.snapshot || recovery.problem === 'invalid') {
@@ -353,6 +355,7 @@ export function TowerDefenseGame(): ReactElement {
         return
       }
       if (previewRef.current && !pointer.pressed && pointer.phase === 'move') return
+      if (pointer.pressed || pointer.phase === 'up') setPreviewAbove(Boolean(pointer.nearBottom))
       overlayRef.current.hover = pointer.inBoard
         ? { col: pointer.col, row: pointer.row, valid: placementProblem(game, armed, pointer.col, pointer.row) === null }
         : null
@@ -526,7 +529,7 @@ export function TowerDefenseGame(): ReactElement {
 
   if (phase === 'select' || !game || !hud) {
     return (
-      <PortraitGameShell className="dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)]">
+      <PortraitGameShell className="dark touch-manipulation select-none bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)]">
         <div className="flex min-h-0 flex-1 flex-col" ref={selectRef}>
           {pendingLevel === null && (saveError || recovery.problem) && (
             <p className="mx-auto mt-3 max-w-md px-4 text-center text-sm font-bold text-amber-200" role="alert">
@@ -535,7 +538,7 @@ export function TowerDefenseGame(): ReactElement {
           )}
           {(retainedRun || recovery.snapshot) && (
             <div className="mx-auto mt-3 flex max-w-md flex-wrap items-center justify-center gap-3 px-4 text-sm text-white">
-              <span>{t('Level :level · wave :wave/:total', {
+              <span>{(retainedRun?.level.hard ?? recovery.snapshot?.hard) && t('Hard') + ' · '}{t('Level :level · wave :wave/:total', {
                 level: retainedRun?.level.id ?? recovery.snapshot?.levelId ?? 0,
                 wave: retainedRun?.waveNumber ?? recovery.snapshot?.waveNumber ?? 0,
                 total: retainedRun?.level.waves ?? levelById(recovery.snapshot?.levelId ?? 0)?.waves ?? 0,
@@ -589,7 +592,7 @@ export function TowerDefenseGame(): ReactElement {
   const hint = level.id === 1 && phase === 'playing' && !notice && !tool ? firstLevelHint(hud, tool) : null
 
   return (
-    <PortraitGameShell allowLandscape className="select-none bg-slate-950 [-webkit-touch-callout:none]">
+    <PortraitGameShell allowLandscape className="touch-manipulation select-none bg-slate-950 [-webkit-touch-callout:none]">
       <div
         className={`relative flex min-h-0 flex-1 flex-col ${GAME_TOOLBAR_PADDING_CLASS}`}
         data-buildings={hud.buildingCount}
@@ -618,8 +621,8 @@ export function TowerDefenseGame(): ReactElement {
                 onPointer={handlePointer}
               />
 
-              {tool && !notice && <TowerPreview tower={tool} levelId={level.id} />}
-              {hud.pathBlocked && (
+              {tool && !notice && <TowerPreview above={previewAbove} tower={tool} levelId={level.id} />}
+              {hud.pathBlocked && (!previewAbove || !tool) && (
                 <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex justify-center" data-testid="path-blocked" role="status">
                   <span className="rounded-full bg-rose-600/95 px-3 py-1 text-xs font-black text-white shadow-lg">{t('Path blocked: enemies will smash through!')}</span>
                 </div>

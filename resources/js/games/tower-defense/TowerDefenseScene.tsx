@@ -1,3 +1,4 @@
+import { Flame, FlaskConical, Snowflake } from 'lucide-react'
 import { type ReactElement, type RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
@@ -30,6 +31,7 @@ export interface BoardPointer {
   col: number
   row: number
   inBoard: boolean
+  nearBottom?: boolean
   /** A building under the pointer, allowing for how tall it stands on screen. */
   buildingId: number | null
 }
@@ -47,6 +49,7 @@ interface TowerDefenseSceneProps {
 }
 
 export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, onPointer, onHud, onFinish, onGraphicsAvailable }: TowerDefenseSceneProps): ReactElement {
+  const labelTemplate = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const latestRef = useRef({ active, speed, playSfx, onPointer, onHud, onFinish, onGraphicsAvailable })
 
@@ -56,7 +59,7 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
 
   useEffect(() => {
     const container = containerRef.current
-    if (!container) {
+    if (!container || !labelTemplate.current) {
       return
     }
     const scene = new THREE.Scene()
@@ -127,7 +130,7 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
       labels.className = 'pointer-events-none absolute inset-0 z-[2] overflow-hidden'
       labels.setAttribute('aria-hidden', 'true')
       container.appendChild(labels)
-      const updateLabels = enemyLabels(labels)
+      const updateLabels = enemyLabels(labels, labelTemplate.current)
       stopCallbacks.push(() => labels.remove())
 
       function resize(): void {
@@ -194,7 +197,7 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
         const col = Math.floor(spot.x)
         const row = Math.floor(spot.z)
 
-        return { phase, pressed, x: spot.x, y: spot.z, col, row, inBoard: col >= 0 && col < COLS && row >= 0 && row < ROWS, buildingId }
+        return { phase, pressed, nearBottom: point.y < -0.48, x: spot.x, y: spot.z, col, row, inBoard: col >= 0 && col < COLS && row >= 0 && row < ROWS, buildingId }
       }
 
       const canvas = renderer.domElement
@@ -327,6 +330,14 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
 
   return (
     <div className="absolute inset-0 overflow-hidden" data-testid="tower-defense-scene" ref={containerRef}>
+      <div hidden>
+        <div ref={labelTemplate} className="absolute left-0 top-0 whitespace-nowrap rounded-md bg-slate-950/90 px-1 text-[11px] font-black leading-4 tabular-nums text-white">
+          <span data-hp="" />
+          <span data-ice=""><Snowflake className="ml-0.5 inline size-3 text-cyan-300" /></span>
+          <span data-fire=""><Flame className="ml-0.5 inline size-3 fill-orange-500 text-amber-300" /></span>
+          <span data-poison="" className="text-lime-300"><FlaskConical className="ml-0.5 inline size-3" /><span data-stacks="" /></span>
+        </div>
+      </div>
       {/* Darkens the screen's edges to draw the eye to the board; pointers pass straight through. */}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 68%, rgba(0,0,0,0.16) 100%)' }} />
     </div>

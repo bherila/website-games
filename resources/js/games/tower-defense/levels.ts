@@ -231,7 +231,7 @@ export const LEVELS: readonly LevelDef[] = [
     ],
   },
   {
-    id: 29, title: msg('Crown Ridge'), theme: 'dunes', waves: 23, startGold: 195, hpScale: 1.16, countScale: 1.07,
+    id: 29, title: msg('Crown Ridge'), theme: 'dunes', waves: 23, startGold: 195, hpScale: 0.96, countScale: 1.07,
     picksAfter: [0, 4, 8, 12, 16, 20], elementOrder: ['nature', 'earth', 'light', 'dark', 'water', 'fire'],
     map: [
       'S...........S', OPEN_ROW, OPEN_ROW, '...#.....#...', OPEN_ROW, '.###..#..###.', OPEN_ROW, '.....###.....', OPEN_ROW, '###...#...###', OPEN_ROW,

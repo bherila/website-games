@@ -137,6 +137,9 @@ describe('TowerDefenseGame', () => {
     state.buildingAt[(3 * 13) + 3] = state.buildings[0] ?? null
     tap(3, 3, 900)
     expect(screen.getByTestId('building-panel')).toHaveTextContent('Arrow Tower')
+    fireEvent.click(screen.getByRole('button', { name: 'Air first' }))
+    expect(state.buildings[0]?.airFirst).toBe(true)
+    expect(screen.getByRole('button', { name: 'Air first' })).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.click(screen.getByTestId('upgrade-building'))
     expect(state.plans[0]).toMatchObject({ type: 'upgrade', buildingId: 900 })
