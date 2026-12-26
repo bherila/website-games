@@ -6,7 +6,7 @@ use App\Support\Locales;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/** The Blade text in `lang/*.json`; `tests-ts/translations.test.ts` covers the games' own text. */
+/** The Blade text in `resources/lang/*.json`; `tests-ts/translations.test.ts` covers the games' own text. */
 class TranslationsTest extends TestCase
 {
     private const ROOT = __DIR__.'/../../';
@@ -23,7 +23,7 @@ class TranslationsTest extends TestCase
     #[DataProvider('translatedLocales')]
     public function test_every_sentence_is_translated(string $locale): void
     {
-        $messages = json_decode((string) file_get_contents(self::ROOT."lang/{$locale}.json"), true, flags: JSON_THROW_ON_ERROR);
+        $messages = json_decode((string) file_get_contents(self::ROOT."resources/lang/{$locale}.json"), true, flags: JSON_THROW_ON_ERROR);
 
         $views = '';
         foreach (['games/index', 'login', 'partials/language-menu', 'partials/legal-links'] as $view) {
@@ -45,7 +45,7 @@ class TranslationsTest extends TestCase
     public function test_every_language_has_the_same_sentences(): void
     {
         $keys = array_map(
-            fn (array $locale): array => array_keys(json_decode((string) file_get_contents(self::ROOT."lang/{$locale[0]}.json"), true, flags: JSON_THROW_ON_ERROR)),
+            fn (array $locale): array => array_keys(json_decode((string) file_get_contents(self::ROOT."resources/lang/{$locale[0]}.json"), true, flags: JSON_THROW_ON_ERROR)),
             self::translatedLocales(),
         );
 

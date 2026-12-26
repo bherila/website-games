@@ -19,7 +19,7 @@ Laravel 13 (PHP 8.5) + Vite + React 19 / TypeScript, with an authenticated cloud
   `bwh-ui` (https://github.com/bherila/ui), chosen by `data-accent` in the layout; change those
   there. The navy page background, cards and buttons are this site's own.
 - Text is translated into Spanish, French and Simplified and Traditional Chinese: `t()` in React
-  (`resources/js/i18n`), `__()` in Blade, one `lang/*.json` per language. Read `docs/localization.md`
+  (`resources/js/i18n`), `__()` in Blade, one `resources/lang/*.json` per language. Read `docs/localization.md`
   before adding or changing visible text on a translated page.
 - `docs/games/*.md` — per-game design/implementation notes; read the relevant one first.
 - Routes are root-mounted (`/`, `/2048`, `/tower-throwback`, …); route *names* use the

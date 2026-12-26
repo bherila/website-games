@@ -31,7 +31,8 @@ The English sentence is the key, in both halves. A missing translation shows Eng
 
 - **Games:** `t`, `tn` and `msg` from `@/i18n/translate`, with a `lang/<language>.json` in the
   game's folder. Shared parts and `components/` use `games/_shared/lang/`.
-- **Blade and flashed messages:** `__()` with `lang/<locale>.json` (`zh_Hans`, `zh_Hant`).
+- **Blade and flashed messages:** `__()` with `resources/lang/<locale>.json` (`zh_Hans`, `zh_Hant`).
+  Not a top-level `lang/`: the deploy doesn't upload one.
 
 ```tsx
 t('Undo')

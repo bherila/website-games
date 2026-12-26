@@ -12,7 +12,7 @@ final class Locales
     /** The player's choice: an `<html lang>` code, written by the page and shared across *.bherila.net. */
     public const COOKIE = 'locale';
 
-    /** Each language's own name, by Laravel locale. English is the source text; the rest have a `lang/*.json`. */
+    /** Each language's own name, by Laravel locale. English is the source text; the rest have a `resources/lang/*.json`. */
     public const NAMES = [
         'en' => 'English',
         'es' => 'Español',
