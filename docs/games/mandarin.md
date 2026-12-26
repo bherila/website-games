@@ -510,7 +510,9 @@ code must not reach into Mandarin** (issue [#94](https://github.com/bherila/webs
   `game-select/registerGames.ts` adds Mandarin's card, defined in `game-select/mandarinCatalogEntry.ts`, the
   one game-select module that imports from `games/mandarin`.
 - **Service worker.** `pwa/serviceWorkerPolicy.ts` has no import from Mandarin. It matches the media URL shape
-  `/media/games/mandarin/{asset}/{hash}.{ext}` as a plain string pattern, which is a URL contract rather than a code dependency.
+  `/media/games/mandarin/{asset}/{hash}.{ext}` as a plain string pattern. Each game may publish static URLs through an
+  `assets/offlineImages.ts` module. The worker discovers these at build time. Mandarin lists both
+  the versioned artwork and the fallback SVGs from its visual registry.
 - **Admin panel.** `AdminPage.tsx` has one import from `admin/mandarin/index.ts`. That module owns
   the audio dashboard, HTTP adapter and audio contracts; the shared panel owns user management only.
   The existing server payload and endpoints are unchanged. `AdminPanelController` delegates to

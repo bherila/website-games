@@ -94,9 +94,18 @@ export function isMandarinMediaAudio(url: URL, currentOrigin: string): boolean {
     && /^\/media\/games\/mandarin\/\d+\/[a-f0-9]{64}\.(mp3|m4a|wav)$/.test(url.pathname)
 }
 
-export function isPwaStaticAsset(url: URL, currentOrigin: string): boolean {
-  return url.origin === currentOrigin
-    && (url.pathname.startsWith('/pwa/') || url.pathname === '/manifest.webmanifest')
+export const PWA_STATIC_ASSETS: ReadonlySet<string> = new Set([
+  '/manifest.webmanifest',
+  '/favicon.ico',
+  '/mascot.svg',
+  '/pwa/icon-192.png',
+  '/pwa/icon-512.png',
+  '/pwa/icon-maskable-192.png',
+  '/pwa/icon-maskable-512.png',
+])
+
+export function isPwaStaticAsset(url: URL, currentOrigin: string, assets = PWA_STATIC_ASSETS): boolean {
+  return url.origin === currentOrigin && assets.has(url.pathname + url.search)
 }
 
 /**
