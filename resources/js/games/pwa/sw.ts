@@ -101,6 +101,11 @@ worker.addEventListener('fetch', (event: FetchEvent) => {
   }
 })
 
+function isUsableAsset(response: Response): boolean {
+  // A captive portal sometimes substitutes its login form for every asset.
+  return response.ok && !response.redirected && !response.headers.get('Content-Type')?.includes('text/html')
+}
+
 async function cacheFirst(request: Request, cacheName: string): Promise<Response> {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
@@ -109,7 +114,7 @@ async function cacheFirst(request: Request, cacheName: string): Promise<Response
   }
 
   const response = await fetch(request)
-  if (response.ok) {
+  if (isUsableAsset(response)) {
     await cache.put(request, response.clone())
   }
 
@@ -120,14 +125,18 @@ async function staleWhileRevalidate(request: Request, cacheName: string): Promis
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
   const network = fetch(request).then(async (response) => {
-    if (response.ok) {
+    if (isUsableAsset(response)) {
       await cache.put(request, response.clone())
     }
 
     return response
   })
 
-  return cached ?? network
+  if (cached) {
+    void network.catch(() => undefined)
+    return cached
+  }
+  return network
 }
 
 async function clearGameCaches(): Promise<void> {
@@ -180,7 +189,8 @@ async function cacheGameShellUrl(candidate: string): Promise<void> {
   try {
     const request = new Request(url, { credentials: 'include' })
     const response = await fetch(request)
-    await cacheSanitizedGameShell(request, response)
+    const html = await sanitizedShell(response)
+    if (html !== null) await cacheSanitizedGameShell(request, response, html)
   } catch {
     // NetworkFirst will retry on the next controlled navigation.
   }
@@ -188,8 +198,21 @@ async function cacheGameShellUrl(candidate: string): Promise<void> {
 
 async function networkFirstGameShell(request: Request): Promise<Response> {
   const networkRequest = fetch(request).then(async (response) => {
+    const html = await sanitizedShell(response)
+    if (html === null) {
+      const url = new URL(request.url)
+      const isGame = GAME_SHELL_ROUTES.some((route) => route === url.pathname)
+      // Keep ordinary 404s and access control responses authoritative. Use only
+      // the matching game for a portal, transient outage or gateway error.
+      if (isGame && (response.ok || response.redirected || response.status >= 500 || [408, 429].includes(response.status))) {
+        const cache = await caches.open(cacheNames.shells)
+        const cached = await cache.match(url.pathname)
+        if (cached) return cached
+      }
+      return response
+    }
     try {
-      await cacheSanitizedGameShell(request, response)
+      await cacheSanitizedGameShell(request, response, html)
     } catch {
       // Cache quota or storage failures must never block a live navigation.
     }
@@ -206,6 +229,7 @@ async function networkFirstGameShell(request: Request): Promise<Response> {
   } catch {
     const cache = await caches.open(cacheNames.shells)
     const cached = await cache.match(request)
+      ?? await cache.match(new URL(request.url).pathname)
       ?? await cache.match('/')
     if (cached) {
       return cached
@@ -219,20 +243,13 @@ async function networkFirstGameShell(request: Request): Promise<Response> {
   }
 }
 
-async function cacheSanitizedGameShell(request: Request, response: Response): Promise<void> {
-  if (
-    !response.ok
-    || (response.redirected && !isGamesUrl(new URL(response.url)))
-    || !response.headers.get('Content-Type')?.includes('text/html')
-  ) {
-    return
-  }
+async function sanitizedShell(response: Response): Promise<string | null> {
+  if (!response.ok || response.redirected || !response.headers.get('Content-Type')?.includes('text/html')) return null
 
-  const sanitizedHtml = sanitizeGameShellHtml(await response.clone().text())
-  if (sanitizedHtml === null) {
-    return
-  }
+  return sanitizeGameShellHtml(await response.clone().text())
+}
 
+async function cacheSanitizedGameShell(request: Request, response: Response, sanitizedHtml: string): Promise<void> {
   const headers = new Headers(response.headers)
   headers.delete('Content-Encoding')
   headers.delete('Content-Length')
@@ -258,7 +275,7 @@ async function cacheGameAssets(urls: readonly string[]): Promise<void> {
 async function fetchAndCache(url: URL, cacheName: string): Promise<void> {
   try {
     const response = await fetch(url)
-    if (response.ok) {
+    if (isUsableAsset(response)) {
       const cache = await caches.open(cacheName)
       await cache.put(url, response)
     }

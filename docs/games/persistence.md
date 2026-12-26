@@ -57,6 +57,19 @@ revision checks. `tests/e2e/games-pwa.spec.ts` covers both: every game, visited 
 offline after installing, and a Plate Escape clear made offline reaches the account once the
 browser is back online.
 
+**Airplane Wi-Fi may have no internet access.** Games with shared account saves allow
+four seconds for the game index, including its body. A timeout, a login page returned
+instead of JSON, or a transient server error uses the same account-scoped copy as a
+disconnected device. An authenticated API response reporting an expired session still
+ends account mode. While offline, returning to the tab or a 30-second foreground retry
+can restart sync even when the browser reports no network change. Write attempts have
+a 12-second deadline and reuse the existing writer sequence when retried.
+
+**Sign-out requires a reachable session.** The form first fetches the account game index
+without saves or redirects and checks the session token. It drains pending game writes
+before clearing the game caches and submitting the original provider logout form.
+A failed preflight or sync keeps the form available and shows a reconnect message.
+
 **Sign-in routes are never served from cache.** `/login`, `/logout` and `/oauth/*` are excluded
 from the shell handler (`isAuthNavigation`). `/oauth/callback` is what establishes the session;
 answered from the shell cache after the 3s timeout it would silently never run, leaving a

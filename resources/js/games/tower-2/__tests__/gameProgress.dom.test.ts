@@ -88,7 +88,7 @@ describe('the Tower 2 save', () => {
     await initializeGameDataPersistence([TOWER_2_SAVE_DATA])
     expect(mockPut).toHaveBeenCalledWith('/api/games/tower-2/data', expect.objectContaining({
       operations: [expect.objectContaining({ action: 'put', scope: 'save', slot: 'main', data: local.snapshot() })],
-    }))
+    }), { keepalive: false, signal: expect.any(AbortSignal) })
     expect(loadBuilding(gameDataStorage()).building.plateArea(0)).toBe(2)
   })
 

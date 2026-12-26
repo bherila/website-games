@@ -28,13 +28,13 @@ function get(url: string) {
   return fetch(url, requestOptions).then(handleResponse)
 }
 
-function getRaw(url: string) {
+function getRaw(url: string, signal?: AbortSignal) {
   const requestOptions = {
     method: 'GET',
     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     credentials: 'include' as RequestCredentials,
   }
-  return fetch(url, requestOptions)
+  return fetch(url, { ...requestOptions, ...(signal ? { signal } : {}) })
 }
 
 interface FetchWrapperOptions {
@@ -91,6 +91,7 @@ function put(url: string, body: any, options: FetchWrapperOptions = {}) {
     credentials: 'include' as RequestCredentials,
     body: JSON.stringify(body),
   }
+  if (options.signal) requestOptions.signal = options.signal
   if (options.keepalive) requestOptions.keepalive = true
   return fetch(url, requestOptions).then(handleResponse)
 }

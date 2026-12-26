@@ -130,7 +130,7 @@ describe('game data persistence', () => {
     await initializeGameDataPersistence([progressDefinition])
 
     expect(mockGet).toHaveBeenCalledWith(
-      '/api/games/data?include_saves=0&games%5B%5D=marble-sort',
+      '/api/games/data?include_saves=0&games%5B%5D=marble-sort', expect.any(AbortSignal),
     )
   })
 
@@ -176,7 +176,7 @@ describe('game data persistence', () => {
         data: { version: 1, score: 18 },
         revision: null,
       }],
-    })
+    }, { keepalive: false, signal: expect.any(AbortSignal) })
     expect(window.localStorage.getItem(progressDefinition.localStorageKey)).toBeNull()
     expect(gameDataStorage()?.getItem(progressDefinition.localStorageKey)).toBe('{"version":1,"score":18}')
   })
@@ -233,6 +233,32 @@ describe('game data persistence', () => {
     expect(window.localStorage.getItem(saveDefinition.localStorageKey)).toBeNull()
     expect(gameDataStorage()?.getItem(progressDefinition.localStorageKey)).toBe('{"version":1,"score":17}')
     expect(gameDataStorage()?.getItem(saveDefinition.localStorageKey)).toBeNull()
+  })
+
+  it.each([200, 401, 503])('keeps the account shadow for a Wi-Fi login page (%i)', async (status) => {
+    installAuthentication(true)
+    mockIndexResponse('Sign in to Wi-Fi', status, new Headers({ 'Content-Type': 'text/html' }))
+    await initializeGameDataPersistence([progressDefinition])
+    gameDataStorage()?.setItem(progressDefinition.localStorageKey, JSON.stringify({ version: 1, score: 26 }))
+    expect(findServerShadowKey()).toBeDefined()
+    expect(window.localStorage.getItem(progressDefinition.localStorageKey)).toBeNull()
+    expect(mockPut).not.toHaveBeenCalled()
+  })
+
+  it('aborts stalled hydration and retries even without another online event', async () => {
+    jest.useFakeTimers()
+    installAuthentication(true)
+    mockGet.mockImplementationOnce((_url: string, signal: AbortSignal) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new Error('timeout')))
+    }))
+    const opening = initializeGameDataPersistence([progressDefinition])
+    await jest.advanceTimersByTimeAsync(4_000)
+    await opening
+    gameDataStorage()?.setItem(progressDefinition.localStorageKey, JSON.stringify({ version: 1, score: 27 }))
+    expect(mockPut).not.toHaveBeenCalled()
+    await jest.advanceTimersByTimeAsync(30_000)
+    await flushGameDataWrites()
+    expect(mockPut).toHaveBeenCalledTimes(1)
   })
 
   it('uses a playable local-backed server shadow when authenticated hydration is offline', async () => {
@@ -364,7 +390,7 @@ describe('game data persistence', () => {
         data: { version: 1, score: 3 },
         revision: null,
       }],
-    }, { keepalive: true })
+    }, { keepalive: true, signal: expect.any(AbortSignal) })
   })
 
   it('does not rewrite a row whose object keys only differ in order', async () => {
@@ -496,8 +522,8 @@ describe('game data persistence', () => {
 
     const operations = mockPut.mock.calls.map((call) => (call[1] as BatchBody).operations[0])
     expect(operations.map((operation) => operation?.data?.score)).toEqual([5, 5, 6])
-    expect(mockPut.mock.calls[1]?.[2]).toEqual({ keepalive: true })
-    expect(mockPut.mock.calls[2]?.[2]).toEqual({ keepalive: true })
+    expect(mockPut.mock.calls[1]?.[2]).toEqual({ keepalive: true, signal: expect.any(AbortSignal) })
+    expect(mockPut.mock.calls[2]?.[2]).toEqual({ keepalive: true, signal: expect.any(AbortSignal) })
     errorSpy.mockRestore()
   })
 
@@ -640,7 +666,7 @@ describe('game data persistence', () => {
         writer_id: expect.any(String),
         writer_sequence: 1,
       }],
-    }, { keepalive: true })
+    }, { keepalive: true, signal: expect.any(AbortSignal) })
   })
 
   it('sends a newer pending save on pagehide and ignores an older callback that arrives last', async () => {
@@ -667,7 +693,7 @@ describe('game data persistence', () => {
     const secondOperation = (mockPut.mock.calls[1]?.[1] as BatchBody | undefined)?.operations[0]
     expect(firstOperation?.writer_sequence).toBe(1)
     expect(secondOperation?.writer_sequence).toBe(2)
-    expect(mockPut.mock.calls[1]?.[2]).toEqual({ keepalive: true })
+    expect(mockPut.mock.calls[1]?.[2]).toEqual({ keepalive: true, signal: expect.any(AbortSignal) })
 
     secondRequest.resolve(batchResult('put', 'saved', { version: 1, score: 6 }, 3))
     await Promise.resolve()

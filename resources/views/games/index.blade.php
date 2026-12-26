@@ -71,7 +71,13 @@
                   button.className = 'font-medium text-primary hover:underline';
                   button.textContent = @json(__('Sign out'));
 
-                  form.append(token, button);
+                  var message = document.createElement('p');
+                  message.hidden = true;
+                  message.setAttribute('role', 'alert');
+                  message.className = 'max-w-xs text-sm font-medium text-amber-800 dark:text-amber-200';
+                  message.textContent = @json(__('Sign-out paused. Reconnect and let your games sync, then try again.'));
+
+                  form.append(token, button, message);
                   root.append(form);
                   return;
                 }

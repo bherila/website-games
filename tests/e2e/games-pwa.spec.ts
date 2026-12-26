@@ -138,7 +138,7 @@ test.describe('BWH Games PWA offline reload', () => {
     expect(await levelOneStars(page)).toBe(3)
   })
 
-  test('stores only sanitized shells and removes game caches before logout', async ({ page }) => {
+  test('stores only sanitized shells and removes game caches before logout', async ({ context, page }) => {
     await signInLocally(page)
     await seedPwa(page)
     await page.goto('/2048')
@@ -154,6 +154,12 @@ test.describe('BWH Games PWA offline reload', () => {
     expect(cachedShells).not.toContain(currentUser?.email)
 
     await page.goto('/')
+    await expect(page.locator('#game-select-root > *').first()).toBeAttached()
+    await context.setOffline(true)
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await expect(page.getByText(/Sign-out paused/)).toBeVisible()
+    await waitForCachedShell(page, '/2048')
+    await context.setOffline(false)
     await page.evaluate(() => {
       const formPrototype: { submit: (this: HTMLFormElement) => void } = HTMLFormElement.prototype
       const nativeSubmit = formPrototype.submit
