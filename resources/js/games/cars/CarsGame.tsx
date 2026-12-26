@@ -1,5 +1,6 @@
 import { type ReactElement, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
@@ -398,7 +399,7 @@ export function CarsGame(): ReactElement {
               )}
               aria-hidden="true"
             />
-            <span>{vipSelectionActive ? 'VIP selection active' : state.lastMessage}</span>
+            <span>{vipSelectionActive ? t('VIP selection active') : state.lastMessage}</span>
           </div>
 
           {graphicsReady && (

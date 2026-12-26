@@ -1,12 +1,13 @@
 import { Star } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 /** Large three-star row for level-complete overlays. */
 export function StarRow({ stars }: { stars: number }): ReactElement {
   return (
-    <div aria-label={`${stars} of 3 stars`} className="mb-3 flex items-center justify-center gap-1.5" role="img">
+    <div aria-label={t(':count of 3 stars', { count: stars })} className="mb-3 flex items-center justify-center gap-1.5" role="img">
       {([0, 1, 2] as const).map((starIndex) => (
         <Star
           aria-hidden="true"

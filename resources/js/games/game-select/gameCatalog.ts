@@ -1,3 +1,5 @@
+import { formatNumber, msg, tn } from '@/i18n/translate'
+
 import type { LevelSelectProgress } from '../_shared/LevelSelectGrid'
 import { loadScoreSummary as loadTwenty48Summary } from '../2048/gameProgress'
 import { BOARD_SIZES as TWENTY48_BOARD_SIZES } from '../2048/gameTypes'
@@ -26,8 +28,10 @@ export const GAME_SELECT_PATH = '/'
 
 interface GameCatalogEntryBase {
   slug: string
+  /** English, marked with `msg()`; the page translates it. */
   title: string
   emoji: string
+  /** English, marked with `msg()`; the page translates it. */
   description: string
   href: string
 }
@@ -60,6 +64,7 @@ export interface GameProgressSummary {
 }
 
 export interface GameSummaryStat {
+  /** English, marked with `msg()`; the page translates it. */
   label: string
   value: string
 }
@@ -78,9 +83,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'plate-escape',
-    title: 'Plate Escape',
+    title: msg('Plate Escape'),
     emoji: '🔩',
-    description: 'Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.',
+    description: msg('Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.'),
     href: '/plate-escape',
     totalLevels: PLATE_ESCAPE_LEVELS.length,
     loadProgress: () => loadPlateEscapeProgress(),
@@ -88,9 +93,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'math-horde',
-    title: 'Math Horde',
+    title: msg('Math Horde'),
     emoji: '🤖',
-    description: 'Break math gates, multiply your neon army, and blast through enemy hordes and bosses.',
+    description: msg('Break math gates, multiply your neon army, and blast through enemy hordes and bosses.'),
     href: '/math-horde',
     totalLevels: MATH_HORDE_TOTAL_LEVELS,
     loadProgress: () => loadMathHordeProgress(),
@@ -98,9 +103,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'parking-pickup',
-    title: 'Parking Pickup',
+    title: msg('Parking Pickup'),
     emoji: '🚗',
-    description: 'Park color-matched cars and board the passenger queue before the lot overflows.',
+    description: msg('Park color-matched cars and board the passenger queue before the lot overflows.'),
     href: '/parking-pickup',
     totalLevels: CARS_TOTAL_LEVELS,
     loadProgress: () => loadCarsProgress(),
@@ -108,9 +113,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'marble-sort',
-    title: 'Marble Sort',
+    title: msg('Marble Sort'),
     emoji: '🎱',
-    description: 'Pop crates onto the conveyor and sort marbles into matching blocks before the belt fills up.',
+    description: msg('Pop crates onto the conveyor and sort marbles into matching blocks before the belt fills up.'),
     href: '/marble-sort',
     totalLevels: MARBLE_SORT_TOTAL_LEVELS,
     loadProgress: () => loadMarbleSortProgress(),
@@ -118,9 +123,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'marble-works',
-    title: 'Marble Works',
+    title: msg('Marble Works'),
     emoji: '🎢',
-    description: 'Build a marble run from ramps, tubes, turns and jumps to roll the marble into the basket.',
+    description: msg('Build a marble run from ramps, tubes, turns and jumps to roll the marble into the basket.'),
     href: '/marble-works',
     totalLevels: MARBLE_WORKS_TOTAL_LEVELS,
     loadProgress: () => loadMarbleWorksProgress(),
@@ -128,9 +133,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'tower-defense',
-    title: 'Tower Defense',
+    title: msg('Tower Defense'),
     emoji: '🏰',
-    description: 'Run your hero around the field to build towers and mazes, collect the gold, and hold back wave after wave.',
+    description: msg('Run your hero around the field to build towers and mazes, collect the gold, and hold back wave after wave.'),
     href: '/tower-defense',
     totalLevels: TOWER_DEFENSE_TOTAL_LEVELS,
     loadProgress: () => loadTowerDefenseProgress(),
@@ -138,9 +143,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'block-blaster',
-    title: 'Block Blaster',
+    title: msg('Block Blaster'),
     emoji: '🎪',
-    description: 'Aim the cannon and clear every block tower with a limited supply of balls.',
+    description: msg('Aim the cannon and clear every block tower with a limited supply of balls.'),
     href: '/block-blaster',
     totalLevels: BLOCK_BLASTER_TOTAL_LEVELS,
     loadProgress: () => loadBlockBlasterProgress(),
@@ -148,9 +153,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'hover',
-    title: 'Hover',
+    title: msg('Hover'),
     emoji: '🛸',
-    description: 'Race a rival drone through neon mazes in first-person hovercraft capture-the-flag.',
+    description: msg('Race a rival drone through neon mazes in first-person hovercraft capture-the-flag.'),
     href: '/hover',
     totalLevels: HOVER_TOTAL_LEVELS,
     loadProgress: () => loadHoverProgress(),
@@ -158,9 +163,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'chicks-challenge',
-    title: "Chick's Challenge",
+    title: msg("Chick's Challenge"),
     emoji: '🐥',
-    description: 'Guide the chick to every chip through keys, boots, ice, and monsters in a step-based tile puzzler.',
+    description: msg('Guide the chick to every chip through keys, boots, ice, and monsters in a step-based tile puzzler.'),
     href: '/chicks-challenge',
     totalLevels: CHICKS_TOTAL_LEVELS,
     loadProgress: () => loadChicksProgress(),
@@ -168,9 +173,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'levels',
     slug: 'tower-throwback',
-    title: 'Tower Throwback',
+    title: msg('Tower Throwback'),
     emoji: '🏙️',
-    description: 'Grow an empty lot into a 100-story skyscraper — a SimTower throwback with elevators, tenants, and a living economy.',
+    description: msg('Grow an empty lot into a 100-story skyscraper — a SimTower throwback with elevators, tenants, and a living economy.'),
     href: '/tower-throwback',
     totalLevels: TOWER_TOTAL_LEVELS,
     loadProgress: () => loadTowerProgress(),
@@ -178,9 +183,9 @@ const CATALOG: GameCatalogEntry[] = [
   {
     kind: 'score',
     slug: '2048',
-    title: '2048',
+    title: msg('2048'),
     emoji: '🔢',
-    description: 'Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.',
+    description: msg('Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.'),
     href: '/2048',
     loadSummary: () => summarizeTwenty48(),
   },
@@ -246,11 +251,11 @@ function summarizeTwenty48(): GameScoreSummary {
   return {
     kind: 'score',
     started: summary.gamesPlayed > 0 || summary.bestScore > 0,
-    emptyLabel: `${TWENTY48_BOARD_SIZES.length} board sizes · not played yet`,
+    emptyLabel: tn(':count board size · not played yet|:count board sizes · not played yet', TWENTY48_BOARD_SIZES.length),
     stats: [
-      { label: 'Best', value: summary.bestScore.toLocaleString() },
-      { label: 'Highest tile', value: summary.highestTile.toLocaleString() },
-      { label: 'Games played', value: summary.gamesPlayed.toLocaleString() },
+      { label: msg('Best'), value: formatNumber(summary.bestScore) },
+      { label: msg('Highest tile'), value: formatNumber(summary.highestTile) },
+      { label: msg('Games played'), value: formatNumber(summary.gamesPlayed) },
     ],
   }
 }

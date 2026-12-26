@@ -1,3 +1,5 @@
+import { msg, t, tn } from '@/i18n/translate'
+
 import { starsForAssists } from '../_shared/stars'
 import {
   createInitialProgress,
@@ -187,21 +189,21 @@ export function openBox(state: GameState, boxId: string): GameState {
   if (!box) {
     return {
       ...state,
-      lastMessage: 'That square is already clear.',
+      lastMessage: t('That square is already clear.'),
     }
   }
 
   if (isBoxDisplayedAsHidden(box, state.boxes)) {
     return {
       ...state,
-      lastMessage: 'That mystery tile must be revealed first.',
+      lastMessage: t('That mystery tile must be revealed first.'),
     }
   }
 
   if (!isBoxFree(box, state.boxes)) {
     return {
       ...state,
-      lastMessage: 'Clear a neighboring tile first.',
+      lastMessage: t('Clear a neighboring tile first.'),
     }
   }
 
@@ -222,7 +224,7 @@ export function openBox(state: GameState, boxId: string): GameState {
   }
 
   refillGridFromChutes(next, box)
-  next.lastMessage = `${MARBLE_COLORS[box.color].label} box opened. ${BOX_MARBLE_COUNT} marbles are falling.`
+  next.lastMessage = t('Box opened (:color). :count marbles are falling.', { color: t(MARBLE_COLORS[box.color].label), count: BOX_MARBLE_COUNT })
 
   return checkBeltFull(next)
 }
@@ -322,9 +324,9 @@ function settleFallingMarbles(state: GameState, _freeSlots: number): GameState {
   }
 
   next.lastMessage = next.fallingMarbles.length > 0
-    ? 'Some marbles are waiting for space on the conveyor.'
+    ? t('Some marbles are waiting for space on the conveyor.')
     : settledCount > 0
-      ? 'Marbles joined the conveyor.'
+      ? t('Marbles joined the conveyor.')
       : next.lastMessage
 
   return checkBeltFull(checkLevelComplete(next))
@@ -358,13 +360,13 @@ function advanceConveyor(state: GameState): GameState {
   }
 
   if (sortedColors.length === 1) {
-    next.lastMessage = `${MARBLE_COLORS[sortedColors[0]!].label} marble sorted.`
+    next.lastMessage = t('Marble sorted (:color).', { color: t(MARBLE_COLORS[sortedColors[0]!].label) })
   }
   else if (sortedColors.length > 1) {
-    next.lastMessage = `${sortedColors.length.toLocaleString()} marbles sorted.`
+    next.lastMessage = t(':count marbles sorted.', { count: sortedColors.length })
   }
   else {
-    next.lastMessage = 'Marbles are circling toward matching blocks.'
+    next.lastMessage = t('Marbles are circling toward matching blocks.')
   }
   next.conveyorTicks += 1
 
@@ -408,7 +410,7 @@ export function applyMagnetPowerUp(state: GameState): GameState {
   if (state.conveyor.length < 1) {
     return {
       ...state,
-      lastMessage: 'No conveyor marbles to magnetize yet.',
+      lastMessage: t('No conveyor marbles to magnetize yet.'),
     }
   }
 
@@ -427,7 +429,7 @@ export function applyMagnetPowerUp(state: GameState): GameState {
   if (sorted < 1) {
     return {
       ...state,
-      lastMessage: 'No matching sorting blocks are open yet.',
+      lastMessage: t('No matching sorting blocks are open yet.'),
     }
   }
 
@@ -435,7 +437,7 @@ export function applyMagnetPowerUp(state: GameState): GameState {
   next.powerUps.magnet -= 1
   next.powerUpsUsed += 1
   next.levelScore = Math.max(0, next.levelScore - 25)
-  next.lastMessage = `Magnet sorted ${sorted.toLocaleString()} marbles.`
+  next.lastMessage = tn('Magnet sorted :count marble.|Magnet sorted :count marbles.', sorted)
 
   return checkLevelComplete(next)
 }
@@ -453,7 +455,7 @@ export function applyShufflePowerUp(state: GameState): GameState {
   if (colors.length < 2) {
     return {
       ...state,
-      lastMessage: 'No boxes are available to shuffle.',
+      lastMessage: t('No boxes are available to shuffle.'),
     }
   }
 
@@ -479,7 +481,7 @@ export function applyShufflePowerUp(state: GameState): GameState {
   next.powerUps.shuffle -= 1
   next.powerUpsUsed += 1
   next.levelScore = Math.max(0, next.levelScore - 25)
-  next.lastMessage = 'The remaining boxes have been shuffled.'
+  next.lastMessage = t('The remaining boxes have been shuffled.')
 
   return next
 }
@@ -493,7 +495,7 @@ export function applyExtraBeltPowerUp(state: GameState): GameState {
     ...state,
     conveyorCapacity: state.conveyorCapacity + BOX_MARBLE_COUNT,
     levelScore: Math.max(0, state.levelScore - 25),
-    lastMessage: 'Extra Belt added room for another box of marbles.',
+    lastMessage: t('Extra Belt added room for another box of marbles.'),
     powerUps: {
       ...state.powerUps,
       extraBelt: state.powerUps.extraBelt - 1,
@@ -578,10 +580,10 @@ export function remainingSortingBlocks(state: GameState): number {
 
 export function labelForPowerUp(powerUp: PowerUpKind): string {
   if (powerUp === 'extraBelt') {
-    return 'Extra Belt'
+    return t('Extra Belt')
   }
 
-  return powerUp === 'magnet' ? 'Magnet' : 'Shuffle'
+  return powerUp === 'magnet' ? t('Magnet') : t('Shuffle')
 }
 
 export function seedForLevel(level: number): number {
@@ -651,7 +653,7 @@ function createGeneratedLevel(
     conveyorTicks: 0,
     fallingMarbles: [],
     highScore: safeProgressNumber(carry.highScore),
-    lastMessage: `Level ${level} is ready. Pop exposed tiles when the conveyor has space.`,
+    lastMessage: t('Level :level is ready. Pop exposed tiles when the conveyor has space.', { level }),
     gameOver: null,
     level,
     levelScore: 1_000 + level * 120 + totalBoxes * 30,
@@ -705,7 +707,7 @@ function createFallbackLevel(
     conveyorTicks: 0,
     fallingMarbles: [],
     highScore: safeProgressNumber(carry.highScore),
-    lastMessage: `Level ${level} is ready.`,
+    lastMessage: t('Level :level is ready.', { level }),
     gameOver: null,
     level,
     levelScore: 1_000 + level * 120,
@@ -919,7 +921,7 @@ function checkLevelComplete(state: GameState): GameState {
     completedLevel,
     gameOver: null,
     highScore: Math.max(state.highScore, totalScore),
-    lastMessage: `Level ${state.level} complete.`,
+    lastMessage: t('Level :level complete.', { level: state.level }),
     powerUps,
     totalScore,
   }
@@ -937,13 +939,13 @@ function checkBeltFull(state: GameState): GameState {
 
   const gameOver: GameOver = {
     reason: 'belt_full',
-    message: 'The conveyor is full. Reset the level and pop boxes in a different order.',
+    message: msg('The conveyor is full. Reset the level and pop boxes in a different order.'),
   }
 
   return {
     ...state,
     gameOver,
-    lastMessage: gameOver.message,
+    lastMessage: t(gameOver.message),
   }
 }
 

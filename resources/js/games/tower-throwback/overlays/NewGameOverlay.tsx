@@ -1,6 +1,8 @@
 import currency from 'currency.js'
 import { type ChangeEvent, type ReactElement, useRef, useState } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import { decodeChallengeCode, formatChallengeCode } from '../challengeCode'
 import { allMaps, CITY_TOWER, getMap } from '../engine/maps'
 import type { SandboxSlotSummary } from '../gameProgress'
@@ -26,22 +28,31 @@ interface NewGameOverlayProps {
 }
 
 const LOBBY_CHOICES: Array<{ height: 1 | 2 | 3; name: string; note: string }> = [
-  { height: 1, name: 'Standard lobby', note: '$300/tile · no bonus' },
-  { height: 2, name: 'Grand lobby', note: '$600/tile · +3 desirability tower-wide' },
-  { height: 3, name: 'Super lobby', note: '$900/tile · +6 desirability tower-wide' },
+  { height: 1, name: msg('Standard lobby'), note: msg('$300/tile · no bonus') },
+  { height: 2, name: msg('Grand lobby'), note: msg('$600/tile · +3 desirability tower-wide') },
+  { height: 3, name: msg('Super lobby'), note: msg('$900/tile · +6 desirability tower-wide') },
 ]
+
+const CHALLENGE_READY: Record<1 | 2 | 3, string> = {
+  1: msg('Ready — :map, standard lobby. Map and lobby choices are locked to this code.'),
+  2: msg('Ready — :map, grand lobby. Map and lobby choices are locked to this code.'),
+  3: msg('Ready — :map, super lobby. Map and lobby choices are locked to this code.'),
+}
 
 function slotSummary(slot: SandboxSlotSummary): string {
   if (slot.loadFailure === 'unknownMap') {
-    return 'Requires a newer version to load'
+    return t('Requires a newer version to load')
   }
   if (!slot.saved) {
-    return 'Empty'
+    return t('Empty')
   }
 
-  return `Day ${slot.day} · ${'★'.repeat(slot.star ?? 1)} · ${(slot.population ?? 0).toLocaleString()} pop · ${currency(slot.funds ?? 0, {
-    precision: 0,
-  }).format()}`
+  return t('Day :day · :stars · :population pop · :funds', {
+    day: slot.day ?? 0,
+    stars: '★'.repeat(slot.star ?? 1),
+    population: slot.population ?? 0,
+    funds: currency(slot.funds ?? 0, { precision: 0 }).format(),
+  })
 }
 
 /** Title card: pick the permanent lobby height, or resume the saved tower. */
@@ -111,20 +122,20 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
         setImportFeedback(null)
       })
       .catch(() => {
-        setImportFeedback({ kind: 'error', text: 'Could not read that save file.' })
+        setImportFeedback({ kind: 'error', text: t('Could not read that save file.') })
       })
   }
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4">
       <div className="max-h-[90vh] w-[34rem] overflow-y-auto rounded-2xl bg-slate-900 p-6 shadow-2xl">
-        <h1 className="text-center text-3xl font-black tracking-tight">Tower Throwback</h1>
-        <p className="mt-1 text-center text-sm text-white/60">Grow an empty lot into a five-star skyscraper.</p>
+        <h1 className="text-center text-3xl font-black tracking-tight">{t('Tower Throwback')}</h1>
+        <p className="mt-1 text-center text-sm text-white/60">{t('Grow an empty lot into a five-star skyscraper.')}</p>
 
         {maps.length > 1 && (
           <div className="mt-5">
-            <div className="pb-2 text-[10px] font-bold tracking-widest text-white/50">MAP</div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Map">
+            <div className="pb-2 text-[10px] font-bold tracking-widest text-white/50">{t('MAP')}</div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('Map')}>
               {maps.map((map) => (
                 <button
                   key={map.id}
@@ -137,8 +148,8 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
                     displayedMapId === map.id ? 'border-sky-400 bg-sky-500/20' : 'border-white/15 bg-white/5 hover:bg-white/10'
                   } disabled:cursor-not-allowed disabled:opacity-40`}
                 >
-                  <div className="font-bold">{map.name}</div>
-                  <div className="text-[11px] text-white/60">{map.blurb}</div>
+                  <div className="font-bold">{t(map.name)}</div>
+                  <div className="text-[11px] text-white/60">{t(map.blurb)}</div>
                 </button>
               ))}
             </div>
@@ -147,7 +158,7 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
 
         <div className="mt-5">
           <div className="pb-2 text-[10px] font-bold tracking-widest text-white/50">
-            LOBBY HEIGHT — PERMANENT, CHOOSE WISELY
+            {t('LOBBY HEIGHT — PERMANENT, CHOOSE WISELY')}
           </div>
           <div className="flex gap-2">
             {LOBBY_CHOICES.map((choice) => (
@@ -164,8 +175,8 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
                     : 'border-white/15 bg-white/5 hover:bg-white/10'
                 } disabled:cursor-not-allowed disabled:opacity-40`}
               >
-                <div className="font-bold">{choice.name}</div>
-                <div className="text-[11px] text-white/60">{choice.note}</div>
+                <div className="font-bold">{t(choice.name)}</div>
+                <div className="text-[11px] text-white/60">{t(choice.note)}</div>
               </button>
             ))}
           </div>
@@ -176,14 +187,14 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
             htmlFor="challenge-code"
             className="block pb-2 text-[10px] font-bold tracking-widest text-white/50"
           >
-            CHALLENGE CODE — OPTIONAL
+            {t('CHALLENGE CODE — OPTIONAL')}
           </label>
           <input
             id="challenge-code"
             data-testid="challenge-code"
             value={challengeCode}
             onChange={(event) => setChallengeCode(event.target.value)}
-            placeholder="Paste a code to replay someone else's tower"
+            placeholder={t("Paste a code to replay someone else's tower")}
             aria-invalid={challengeInvalid}
             aria-describedby="challenge-code-status"
             className={`w-full rounded bg-slate-950/70 px-2 py-1.5 font-mono text-[12px] uppercase text-white/85 placeholder:normal-case placeholder:font-sans placeholder:text-white/60 ${
@@ -192,23 +203,23 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
           />
           <div id="challenge-code-status" className="mt-1 text-[11px]" data-testid="challenge-code-status">
             {challengeInvalid ? (
-              <span className="text-red-200">That code is not valid. Check for a mistyped character.</span>
+              <span className="text-red-200">{t('That code is not valid. Check for a mistyped character.')}</span>
             ) : decodedChallenge ? (
               <span className="text-emerald-200">
-                Ready — {getMap(decodedChallenge.mapId).name}, {decodedChallenge.lobbyHeight === 1 ? 'standard' : decodedChallenge.lobbyHeight === 2 ? 'grand' : 'super'} lobby. Map and lobby choices are locked to this code.
+                {t(CHALLENGE_READY[decodedChallenge.lobbyHeight], { map: t(getMap(decodedChallenge.mapId).name) })}
               </span>
             ) : (
-              <span className="text-white/60">Leave blank for a fresh random tower.</span>
+              <span className="text-white/60">{t('Leave blank for a fresh random tower.')}</span>
             )}
           </div>
         </div>
 
         <div className="mt-5">
-          <div className="pb-2 text-[10px] font-bold tracking-widest text-white/50">SAVED TOWERS</div>
+          <div className="pb-2 text-[10px] font-bold tracking-widest text-white/50">{t('SAVED TOWERS')}</div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {slots.map((slot) => (
               <div key={slot.id} className="rounded-lg bg-white/5 p-2" data-testid={`title-slot-${slot.id}`}>
-                <div className="font-bold">{slot.label}</div>
+                <div className="font-bold">{t(slot.label)}</div>
                 <div className="text-[11px] text-white/60" data-testid={`title-slot-summary-${slot.id}`}>
                   {slotSummary(slot)}
                 </div>
@@ -219,10 +230,10 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
                   onClick={() => onResume(slot.id)}
                   className="mt-2 w-full rounded bg-emerald-500/25 px-2 py-1 text-[12px] font-bold text-emerald-100 hover:bg-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {slot.loadFailure === 'unknownMap' ? 'Update required' : 'Load'}
+                  {slot.loadFailure === 'unknownMap' ? t('Update required') : t('Load')}
                 </button>
                 {otherTabSlots.includes(slot.id) && onTakeOverSlot && (
-                  <LocalSlotTakeover slotId={slot.id} label={slot.label} onTakeOver={onTakeOverSlot} />
+                  <LocalSlotTakeover slotId={slot.id} label={t(slot.label)} onTakeOver={onTakeOverSlot} />
                 )}
               </div>
             ))}
@@ -231,9 +242,9 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
 
         <div className="mt-5 rounded-lg bg-white/5 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-            <div className="text-[10px] font-bold tracking-widest text-white/50">IMPORT JSON</div>
+            <div className="text-[10px] font-bold tracking-widest text-white/50">{t('IMPORT JSON')}</div>
             <select
-              aria-label="Import into slot"
+              aria-label={t('Import into slot')}
               data-testid="title-import-slot"
               value={importSlotId}
               onChange={(event) => setImportSlotId(event.target.value as SandboxSlotId)}
@@ -241,21 +252,21 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
             >
               {SANDBOX_SLOT_IDS.map((slotId) => (
                 <option key={slotId} value={slotId} className="bg-slate-950">
-                  {slots.find((slot) => slot.id === slotId)?.label ?? slotId}
+                  {t(slots.find((slot) => slot.id === slotId)?.label ?? slotId)}
                 </option>
               ))}
             </select>
           </div>
           <textarea
-            aria-label="Tower JSON to import"
+            aria-label={t('Tower JSON to import')}
             data-testid="title-import-payload"
             value={importPayload}
             onChange={(event) => setImportPayload(event.target.value)}
             className="h-20 w-full resize-none rounded bg-slate-950/70 p-2 font-mono text-[11px] text-white/75"
-            placeholder="Paste exported tower JSON."
+            placeholder={t('Paste exported tower JSON.')}
           />
           <label className="mt-2 inline-flex cursor-pointer rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky-300">
-            Choose JSON file
+            {t('Choose JSON file')}
             <input
               type="file"
               accept=".json,application/json"
@@ -275,9 +286,9 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
           {confirmingImport && importSlot && (
             <div className="mt-2">
               <DestructiveActionConfirmation
-                title={`Replace ${importSlot.label} with imported data?`}
-                description="The existing tower in this slot will be replaced by the imported tower."
-                confirmLabel="Import and replace"
+                title={t('Replace :slot with imported data?', { slot: t(importSlot.label) })}
+                description={t('The existing tower in this slot will be replaced by the imported tower.')}
+                confirmLabel={t('Import and replace')}
                 onConfirm={runImport}
                 onCancel={() => {
                   setConfirmingImport(false)
@@ -294,7 +305,7 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
             onClick={requestImport}
             className="mt-2 rounded bg-amber-500/80 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Import to slot
+            {t('Import to slot')}
           </button>
         </div>
 
@@ -315,12 +326,12 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
             } disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {confirming
-              ? 'Replace autosave with a new tower?'
+              ? t('Replace autosave with a new tower?')
               : decodedChallenge
-                ? `Start challenge ${formatChallengeCode(trimmedCode)}`
+                ? t('Start challenge :code', { code: formatChallengeCode(trimmedCode) })
                 : replacesAutosave
-                  ? 'New tower'
-                  : 'Start building'}
+                  ? t('New tower')
+                  : t('Start building')}
           </button>
           {confirming && (
             <button
@@ -332,7 +343,7 @@ export function NewGameOverlay({ slots, onStart, onResume, onImport, startError,
               }}
               className="w-full rounded-lg bg-white/5 px-4 py-1.5 text-sm text-white/60 hover:bg-white/10"
             >
-              Keep my tower
+              {t('Keep my tower')}
             </button>
           )}
         </div>

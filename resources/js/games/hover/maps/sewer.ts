@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -31,7 +33,7 @@ export const sewerMap: MapDef = createMapDef({
     '#########################',
   ],
   theme: {
-    name: 'The Sewers',
+    name: msg('The Sewers'),
     skyTopColor: 0x14352a,
     skyBottomColor: 0x2f6e4f,
     fogColor: 0x1d4a36,

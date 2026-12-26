@@ -1,5 +1,7 @@
 import { type ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { useSwipeGesture } from '../../_shared/useSwipeGesture'
 import type { Board, Direction, Tile } from '../gameTypes'
 import { SWIPE_THRESHOLD_PX } from '../gameTypes'
@@ -49,7 +51,7 @@ export function BoardView({ board, ghosts, mergedTileIds, onSwipe, spawnedTileId
 
   return (
     <div
-      aria-label={`${board.size} by ${board.size} board`}
+      aria-label={t(':size by :size board', { size: board.size })}
       className="@container relative aspect-square w-[min(100%,calc(100dvh_-_15rem))] touch-none rounded-2xl bg-slate-300/70 p-[1.5%] shadow-inner sm:w-[min(100%,calc(100dvh_-_17rem))] dark:bg-slate-800/80"
       data-testid="board"
       ref={boardRef}

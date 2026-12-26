@@ -12,6 +12,7 @@
 import { ChevronDown, ChevronUp, Map as MapIcon, Maximize, Minimize, Settings as SettingsIcon } from 'lucide-react'
 import { type ReactElement, type ReactNode, useState } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { useFullscreen } from '../../_shared/useFullscreen'
@@ -25,9 +26,9 @@ import { SaveStatusChip } from './SaveStatusChip'
 /** Where the learner is, with nothing in it that could answer the open question. */
 function stripLabel(game: GameApi): string {
   switch (game.route.name) {
-    case 'review': return 'Review'
-    case 'checkpoint': return 'Listening check'
-    default: return `Scene ${game.course.sceneById.get(game.sceneId)?.order ?? 1} of ${game.course.scenes.length}`
+    case 'review': return t('Review')
+    case 'checkpoint': return t('Listening check')
+    default: return t('Scene :order of :total', { order: game.course.sceneById.get(game.sceneId)?.order ?? 1, total: game.course.scenes.length })
   }
 }
 
@@ -35,7 +36,7 @@ interface GameShellProps {
   children: ReactNode
   /** Hide the scenery entirely (home / settings use a slimmer header). */
   scenery?: boolean
-  title?: string
+  title?: ReactNode
 }
 
 export function GameShell({ children, scenery = true, title }: GameShellProps): ReactElement {
@@ -91,11 +92,11 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)' }}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <GameButton variant="quiet" className="min-h-10 px-2" onClick={() => game.navigate({ name: 'home' })} aria-label="MQ, Home">
+          <GameButton variant="quiet" className="min-h-10 px-2" onClick={() => game.navigate({ name: 'home' })} aria-label={t('MQ, Home')}>
             <span aria-hidden="true" className="text-base font-black tracking-tight">MQ</span>
           </GameButton>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-bold leading-tight">{title ?? 'Mandarin Quest'}</h1>
+            <h1 className="truncate text-sm font-bold leading-tight">{title ?? t('Mandarin Quest')}</h1>
             <div className="hidden sm:block"><SaveStatusChip state={game.saveState} notAccepted={game.deadLetterCount} /></div>
           </div>
         </div>
@@ -103,7 +104,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
           {inLesson && (
             <GameButton variant="quiet" className="min-h-11" onClick={() => game.setOverlay(game.overlay === 'map' ? null : 'map')} aria-pressed={game.overlay === 'map'}>
               <MapIcon aria-hidden="true" className="size-5" />
-              <span className="sr-only sm:not-sr-only">Map</span>
+              <span className="sr-only sm:not-sr-only">{t('Map')}</span>
             </GameButton>
           )}
           {inLesson && (
@@ -113,13 +114,13 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
               onClick={toggleGlossary}
               disabled={glossaryLocked}
               aria-pressed={game.overlay === 'glossary'}
-              title={glossaryLocked ? 'Words is unavailable until you answer this check item.' : glossaryCostsHelp ? 'Opening Words counts as help on this question.' : undefined}
+              title={glossaryLocked ? t('Words is unavailable until you answer this check item.') : glossaryCostsHelp ? t('Opening Words counts as help on this question.') : undefined}
               data-testid="glossary-button"
               data-glossary-help={glossaryLocked ? 'locked' : glossaryCostsHelp ? 'costs-help' : 'free'}
             >
               <span className="text-base" aria-hidden="true">词</span>
-              <span className="sr-only sm:not-sr-only">Words</span>
-              {glossaryCostsHelp && <span className="sr-only">(counts as help on this question)</span>}
+              <span className="sr-only sm:not-sr-only">{t('Words')}</span>
+              {glossaryCostsHelp && <span className="sr-only">{t('(counts as help on this question)')}</span>}
             </GameButton>
           )}
           {fullscreen.available && (
@@ -128,7 +129,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
               className="min-h-11 px-2"
               onClick={fullscreen.toggle}
               aria-pressed={fullscreen.active}
-              aria-label={fullscreen.active ? 'Exit full screen' : 'Full screen'}
+              aria-label={fullscreen.active ? t('Exit full screen') : t('Full screen')}
               data-testid="fullscreen-toggle"
             >
               {fullscreen.active
@@ -136,7 +137,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
                 : <Maximize aria-hidden="true" className="size-5" />}
             </GameButton>
           )}
-          <GameButton variant="quiet" className="min-h-11" onClick={() => game.navigate({ name: 'settings' })} aria-label="Settings">
+          <GameButton variant="quiet" className="min-h-11" onClick={() => game.navigate({ name: 'settings' })} aria-label={t('Settings')}>
             <SettingsIcon aria-hidden="true" className="size-5" />
           </GameButton>
         </div>
@@ -179,7 +180,7 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
                   data-testid="scenery-toggle"
                 >
                   {sceneryOpen ? <ChevronUp aria-hidden="true" className="size-4" /> : <ChevronDown aria-hidden="true" className="size-4" />}
-                  {sceneryOpen ? 'Hide scene' : 'Show scene'}
+                  {sceneryOpen ? t('Hide scene') : t('Show scene')}
                 </GameButton>
               </div>
             )}
@@ -199,10 +200,10 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
       {confirmGlossary && (
         <ConfirmDialog
           testId="glossary-help-confirm"
-          title="Opening Words counts as help"
-          body="The word list shows the English meaning of everything you have learned, so this question will be recorded as answered with help. You can still answer it either way."
-          confirmLabel="Open Words"
-          cancelLabel="Keep listening"
+          title={t('Opening Words counts as help')}
+          body={t('The word list shows the English meaning of everything you have learned, so this question will be recorded as answered with help. You can still answer it either way.')}
+          confirmLabel={t('Open Words')}
+          cancelLabel={t('Keep listening')}
           onConfirm={() => {
             active?.revealMeaning()
             setConfirmGlossary(false)
@@ -219,8 +220,8 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
 function UpdateBanner(): ReactElement {
   return (
     <Panel className="flex flex-wrap items-center justify-between gap-2" role="status" data-testid="update-banner">
-      <p className={cn('text-sm', MUTED)}>Mandarin Quest has been updated. Reload so your review schedule matches your account.</p>
-      <GameButton variant="primary" onClick={() => window.location.reload()}>Reload</GameButton>
+      <p className={cn('text-sm', MUTED)}>{t('Mandarin Quest has been updated. Reload so your review schedule matches your account.')}</p>
+      <GameButton variant="primary" onClick={() => window.location.reload()}>{t('Reload')}</GameButton>
     </Panel>
   )
 }

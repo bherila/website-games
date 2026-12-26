@@ -1,3 +1,5 @@
+import { msg, t } from '@/i18n/translate'
+
 import { starsForAssists } from '../_shared/stars'
 import {
   createInitialProgress,
@@ -177,7 +179,7 @@ function difficultyForKind(kind: LevelDifficultyKind): LevelDifficulty {
   if (kind === 'super-hard') {
     return {
       kind,
-      label: 'SUPER HARD',
+      label: msg('SUPER HARD'),
       loopCapacityMultiplier: SUPER_HARD_LOOP_CAPACITY_MULTIPLIER,
       minLoopPassengers: SUPER_HARD_MIN_LOOP_PASSENGERS,
       scoreMultiplier: 3,
@@ -187,7 +189,7 @@ function difficultyForKind(kind: LevelDifficultyKind): LevelDifficulty {
   if (kind === 'hard') {
     return {
       kind,
-      label: 'HARD',
+      label: msg('HARD'),
       loopCapacityMultiplier: HARD_LOOP_CAPACITY_MULTIPLIER,
       minLoopPassengers: HARD_MIN_LOOP_PASSENGERS,
       scoreMultiplier: 2,
@@ -307,7 +309,7 @@ export function generateLevel(
     }
 
     assignInitialHiddenCarColors(fallbackState, rng)
-    fallbackState.lastMessage = `Level ${level} is ready.`
+    fallbackState.lastMessage = t('Level :level is ready.', { level })
 
     return fallbackState
   }
@@ -442,7 +444,9 @@ export function createStateFromLevelDef(
 
   revealUnblockedCarColors(state)
   state.levelScore = calculateLevelScore(state)
-  state.lastMessage = def.intro ?? `Level ${def.id} is ready. Clear the cars without opening extra spaces.`
+  state.lastMessage = def.intro
+    ? t(def.intro)
+    : t('Level :level is ready. Clear the cars without opening extra spaces.', { level: def.id })
 
   return state
 }
@@ -667,13 +671,13 @@ export function moveCarToParking(state: GameState, carId: string, slotId: string
 
   const car = findCar(next, carId)
   if (!car || car.status !== 'field') {
-    next.lastMessage = 'That car is not available.'
+    next.lastMessage = t('That car is not available.')
     failLevelIfNeeded(next)
     return next
   }
 
   if (!canMoveCar(next, carId)) {
-    next.lastMessage = 'That car is blocked by another car.'
+    next.lastMessage = t('That car is blocked by another car.')
     failLevelIfNeeded(next)
     return next
   }
@@ -683,7 +687,7 @@ export function moveCarToParking(state: GameState, carId: string, slotId: string
     : firstOpenRegularSlot(next)
 
   if (!slot || slot.kind !== 'regular' || !slot.unlocked || slot.occupiedCarId) {
-    next.lastMessage = 'Open another parking space before moving that car.'
+    next.lastMessage = t('Open another parking space before moving that car.')
     failLevelIfNeeded(next)
     return next
   }
@@ -705,19 +709,19 @@ export function applyVipPowerUp(state: GameState, carId: string): GameState {
   const slot = next.parkingSlots.find((candidate) => candidate.kind === 'vip')
   const car = findCar(next, carId)
   if (next.powerUps.vip < 1) {
-    next.lastMessage = 'No VIP power-up is available.'
+    next.lastMessage = t('No VIP power-up is available.')
     failLevelIfNeeded(next)
     return next
   }
 
   if (!slot || slot.occupiedCarId) {
-    next.lastMessage = 'The VIP slot is already occupied.'
+    next.lastMessage = t('The VIP slot is already occupied.')
     failLevelIfNeeded(next)
     return next
   }
 
   if (!car || car.status !== 'field') {
-    next.lastMessage = 'Choose a visible car for the VIP slot.'
+    next.lastMessage = t('Choose a visible car for the VIP slot.')
     failLevelIfNeeded(next)
     return next
   }
@@ -739,7 +743,7 @@ export function applyShufflePowerUp(state: GameState): GameState {
   }
 
   if (next.powerUps.shuffle < 1) {
-    next.lastMessage = 'No shuffle power-up is available.'
+    next.lastMessage = t('No shuffle power-up is available.')
     failLevelIfNeeded(next)
     return next
   }
@@ -756,7 +760,7 @@ export function applyShufflePowerUp(state: GameState): GameState {
   ]
 
   if (activeCars.length === 0 || next.passengerQueue.length === 0) {
-    next.lastMessage = 'There is nothing useful to shuffle.'
+    next.lastMessage = t('There is nothing useful to shuffle.')
     failLevelIfNeeded(next)
     return next
   }
@@ -772,7 +776,7 @@ export function applyShufflePowerUp(state: GameState): GameState {
 
   next.powerUps.shuffle -= 1
   next.powerUpsUsed += 1
-  next.lastMessage = 'Car colors were shuffled into a playable order.'
+  next.lastMessage = t('Car colors were shuffled into a playable order.')
   failLevelIfNeeded(next)
 
   return next
@@ -785,7 +789,7 @@ export function applyFillPowerUp(state: GameState): GameState {
   }
 
   if (next.powerUps.fill < 1) {
-    next.lastMessage = 'No fill power-up is available.'
+    next.lastMessage = t('No fill power-up is available.')
     failLevelIfNeeded(next)
     return next
   }
@@ -795,7 +799,7 @@ export function applyFillPowerUp(state: GameState): GameState {
     .sort((left, right) => slotSortValue(next, left.parkingSlotId) - slotSortValue(next, right.parkingSlotId))
 
   if (parkedCars.length === 0) {
-    next.lastMessage = 'Park a car before using Fill.'
+    next.lastMessage = t('Park a car before using Fill.')
     failLevelIfNeeded(next)
     return next
   }
@@ -815,7 +819,7 @@ export function applyFillPowerUp(state: GameState): GameState {
     }
   }
 
-  next.lastMessage = 'Fill loaded every parked car it could.'
+  next.lastMessage = t('Fill loaded every parked car it could.')
   completeLevelIfNeeded(next)
   failLevelIfNeeded(next)
 
@@ -871,7 +875,7 @@ export function openParkingSlot(state: GameState): GameState {
 
   const slot = next.parkingSlots.find((candidate) => candidate.kind === 'regular' && !candidate.unlocked)
   if (!slot) {
-    next.lastMessage = 'All parking spaces are already open.'
+    next.lastMessage = t('All parking spaces are already open.')
     failLevelIfNeeded(next)
     return next
   }
@@ -879,7 +883,7 @@ export function openParkingSlot(state: GameState): GameState {
   slot.unlocked = true
   next.maxRegularSlotsUnlocked = Math.max(next.maxRegularSlotsUnlocked, unlockedRegularSlots(next))
   next.levelScore = calculateLevelScore(next)
-  next.lastMessage = 'Opened another parking space. This lowers the level score.'
+  next.lastMessage = t('Opened another parking space. This lowers the level score.')
   failLevelIfNeeded(next)
 
   return next
@@ -1768,7 +1772,7 @@ function parkCar(state: GameState, car: Car, slot: ParkingSlot): void {
   ).length
   state.maxRegularSlotsUsed = Math.max(state.maxRegularSlotsUsed, occupiedRegularSlots)
   state.levelScore = calculateLevelScore(state)
-  state.lastMessage = `${CAR_COLORS[car.color].label} car parked.`
+  state.lastMessage = t('Car parked (:color).', { color: t(CAR_COLORS[car.color].label) })
 }
 
 function boardPassengerAtParkingGate(state: GameState, passengerId: string | null): boolean {
@@ -1787,7 +1791,7 @@ function boardPassengerAtParkingGate(state: GameState, passengerId: string | nul
 
   state.passengerQueue.splice(passengerIndex, 1)
   car.boarded += 1
-  state.lastMessage = `${CAR_COLORS[passenger.color].label} passenger boarded.`
+  state.lastMessage = t('Passenger boarded (:color).', { color: t(CAR_COLORS[passenger.color].label) })
 
   if (car.boarded >= car.capacity) {
     departParkedCar(state, car)
@@ -1816,7 +1820,7 @@ function departParkedCar(state: GameState, car: Car): void {
 
   car.status = 'departed'
   car.parkingSlotId = null
-  state.lastMessage = `${CAR_COLORS[car.color].label} car filled and left.`
+  state.lastMessage = t('Car filled and left (:color).', { color: t(CAR_COLORS[car.color].label) })
 }
 
 function completeLevelIfNeeded(state: GameState): void {
@@ -1837,7 +1841,7 @@ function completeLevelIfNeeded(state: GameState): void {
     stars: starsForState(state),
     awardedPowerUp,
   }
-  state.lastMessage = `Level ${state.level} complete. Earned ${labelForPowerUp(awardedPowerUp)}.`
+  state.lastMessage = t('Level :level complete. Earned :item.', { level: state.level, item: labelForPowerUp(awardedPowerUp) })
 }
 
 function failLevelIfNeeded(state: GameState): void {
@@ -1845,12 +1849,13 @@ function failLevelIfNeeded(state: GameState): void {
     return
   }
 
-  const reason = 'No moves left. Restart the level to try again.'
+  // Saved with the level, so it stays English until it is shown.
+  const reason = msg('No moves left. Restart the level to try again.')
   state.failedLevel = {
     level: state.level,
     reason,
   }
-  state.lastMessage = reason
+  state.lastMessage = t(reason)
 }
 
 function levelHasEnded(state: Pick<GameState, 'completedLevel' | 'failedLevel'>): boolean {
@@ -2269,10 +2274,10 @@ export function labelForPowerUp(powerUp: PowerUpKind): string {
   }
 
   if (powerUp === 'shuffle') {
-    return 'Shuffle'
+    return t('Shuffle')
   }
 
-  return 'Fill'
+  return t('Fill')
 }
 
 function seedForLevel(level: number): number {

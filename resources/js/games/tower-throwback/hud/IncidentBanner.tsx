@@ -1,6 +1,8 @@
 import currency from 'currency.js'
 import { type ReactElement, useId } from 'react'
 
+import { t, tn } from '@/i18n/translate'
+
 import { fireDispatchCost } from '../engine/incidents'
 import { floorLabel } from '../floorLabels'
 import type { BombThreatState, FireState } from '../gameTypes'
@@ -25,7 +27,7 @@ function ViewIncidentFloorButton({ floor, onViewFloor }: ViewIncidentFloorButton
       onClick={() => onViewFloor(floor)}
       className="pointer-events-auto min-h-11 rounded bg-white/15 px-3 py-2 text-[12px] font-bold text-white hover:bg-white/25"
     >
-      View floor
+      {t('View floor')}
     </button>
   )
 }
@@ -42,14 +44,14 @@ export function IncidentBanner({ threat, hasSecurityOffice, onResolve, onViewFlo
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
         <span className="text-lg">💣</span>
         <div>
-          <div className="font-bold text-red-100">Bomb threat on floor {floorLabel(threat.floor)}!</div>
+          <div className="font-bold text-red-100">{t('Bomb threat on floor :floor!', { floor: floorLabel(threat.floor) })}</div>
           {sweeping ? (
             <div className="text-[12px] text-red-200/90" data-testid="sweep-eta">
-              Security sweep under way — {Math.ceil(threat.sweepRemainingMin ?? 0)} min remaining
+              {t('Security sweep under way — :minutes min remaining', { minutes: Math.ceil(threat.sweepRemainingMin ?? 0) })}
             </div>
           ) : (
             <div className="text-[12px] text-red-200/80">
-              {hasSecurityOffice ? 'Security can sweep the floor.' : 'No security office — a sweep means risking it (25% detonation).'}
+              {hasSecurityOffice ? t('Security can sweep the floor.') : t('No security office — a sweep means risking it (25% detonation).')}
             </div>
           )}
         </div>
@@ -63,7 +65,7 @@ export function IncidentBanner({ threat, hasSecurityOffice, onResolve, onViewFlo
                 onClick={() => onResolve('ransom')}
                 className="pointer-events-auto min-h-11 rounded bg-amber-500/85 px-3 py-2 font-bold text-slate-950 hover:bg-amber-400"
               >
-                Pay {currency(threat.ransom, { precision: 0 }).format()}
+                {t('Pay :amount', { amount: currency(threat.ransom, { precision: 0 }).format() })}
               </button>
               <button
                 type="button"
@@ -71,7 +73,7 @@ export function IncidentBanner({ threat, hasSecurityOffice, onResolve, onViewFlo
                 onClick={() => onResolve('sweep')}
                 className="pointer-events-auto min-h-11 rounded bg-white/15 px-3 py-2 font-bold text-white hover:bg-white/25"
               >
-                {hasSecurityOffice ? 'Sweep' : 'Risk it'}
+                {hasSecurityOffice ? t('Sweep') : t('Risk it')}
               </button>
             </>
           )}
@@ -100,12 +102,15 @@ export function FireBanner({ fire, onRespond, onViewFloor }: FireBannerProps): R
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
         <span className="text-lg">🔥</span>
         <div>
-          <div className="font-bold text-orange-100">Fire on floor {floorLabel(fire.floor)}!</div>
+          <div className="font-bold text-orange-100">{t('Fire on floor :floor!', { floor: floorLabel(fire.floor) })}</div>
           <div className="text-[12px] text-orange-200/90">
-            Security response in {Math.ceil(fire.responseRemainingMin)} min · {burningCount} unit
-            {burningCount === 1 ? '' : 's'} burning
+            {tn(
+              'Security response in :minutes min · :count unit burning|Security response in :minutes min · :count units burning',
+              burningCount,
+              { minutes: Math.ceil(fire.responseRemainingMin) },
+            )}
           </div>
-          <p id={warningId} className="text-xs text-orange-100">Firebreak sacrifices adjacent units to stop the fire.</p>
+          <p id={warningId} className="text-xs text-orange-100">{t('Firebreak sacrifices adjacent units to stop the fire.')}</p>
         </div>
         <div className="flex flex-wrap gap-2" data-testid="fire-actions">
           <ViewIncidentFloorButton floor={fire.floor} onViewFloor={onViewFloor} />
@@ -115,7 +120,7 @@ export function FireBanner({ fire, onRespond, onViewFloor }: FireBannerProps): R
             onClick={() => onRespond('dispatch')}
             className="pointer-events-auto min-h-11 rounded bg-amber-500/85 px-3 py-2 font-bold text-slate-950 hover:bg-amber-400"
           >
-            Dispatch {currency(fireDispatchCost(fire), { precision: 0 }).format()}
+            {t('Dispatch :amount', { amount: currency(fireDispatchCost(fire), { precision: 0 }).format() })}
           </button>
           <button
             type="button"
@@ -124,7 +129,7 @@ export function FireBanner({ fire, onRespond, onViewFloor }: FireBannerProps): R
             onClick={() => onRespond('firebreak')}
             className="pointer-events-auto min-h-11 rounded bg-white/15 px-3 py-2 font-bold text-white hover:bg-white/25"
           >
-            Firebreak
+            {t('Firebreak')}
           </button>
         </div>
       </div>

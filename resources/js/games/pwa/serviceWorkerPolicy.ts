@@ -34,13 +34,14 @@ interface ViteManifestChunk {
   /** Files a chunk emits alongside it: fonts, sprite sheets, SVG icons. */
   assets?: string[]
   imports?: string[]
+  dynamicImports?: string[]
   isEntry?: boolean
 }
 
 /**
  * The build files the games need: every game entry in Vite's manifest with the chunks it
  * imports, their styles and the files they emit (fonts, sprite sheets, icons), plus the site
- * stylesheet. The operator panel is left out.
+ * stylesheet and the translations, which load on demand. The operator panel is left out.
  */
 export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): string[] {
   const files = new Set<string>()
@@ -54,6 +55,9 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): st
     for (const css of chunk.css ?? []) files.add(css)
     for (const asset of chunk.assets ?? []) files.add(asset)
     for (const imported of chunk.imports ?? []) visit(imported, seen)
+    for (const imported of chunk.dynamicImports ?? []) {
+      if (/\/lang\/[^/]+\.json$/.test(imported)) visit(imported, seen)
+    }
   }
   const seen = new Set<string>()
   for (const [key, chunk] of Object.entries(manifest)) {

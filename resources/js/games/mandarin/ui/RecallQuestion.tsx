@@ -1,5 +1,7 @@
 import { type ReactElement, useEffect, useMemo, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { AudioEvidence, PracticeEvent } from '../contracts/mandarin'
 import type { PlaybackOutcome } from '../domain/assessment'
 import type { RecallExercise } from '../domain/courseSchema'
@@ -63,35 +65,35 @@ export function RecallQuestion({ exercise, mode, sessionKind, onDone }: {
   }
 
   return <div className="flex flex-col gap-3" data-testid="recall-question" data-exercise-id={exercise.id}>
-    <Eyebrow>Say it in Mandarin</Eyebrow>
-    <p className="text-sm">{exercise.situation}</p>
-    <p className="text-xl font-bold">{exercise.cueEn}</p>
+    <Eyebrow>{t('Say it in Mandarin')}</Eyebrow>
+    <p lang="en" className="text-sm">{exercise.situation}</p>
+    <p lang="en" className="text-xl font-bold">{exercise.cueEn}</p>
     {!revealed && <>
-      <p className={`text-sm ${MUTED}`}>Try saying it aloud, then compare with the recording.</p>
+      <p className={`text-sm ${MUTED}`}>{t('Try saying it aloud, then compare with the recording.')}</p>
       <div className="flex flex-wrap gap-2">
-        <GameButton variant="primary" size="lg" onClick={() => setRevealed(true)}>Show answer</GameButton>
-        <GameButton variant="secondary" size="lg" onClick={() => { setDontKnow(true); setRevealed(true) }}>I don’t know</GameButton>
+        <GameButton variant="primary" size="lg" onClick={() => setRevealed(true)}>{t('Show answer')}</GameButton>
+        <GameButton variant="secondary" size="lg" onClick={() => { setDontKnow(true); setRevealed(true) }}>{t('I don’t know')}</GameButton>
       </div>
     </>}
     {revealed && <>
       <div data-testid="recall-answer" className="flex flex-col gap-1">
         <p lang="zh-CN" className="text-2xl font-bold">{utterance.zh}</p>
-        <p>{utterance.pinyin}</p>
-        <p className="text-sm">{exercise.explanation}</p>
+        <p lang="zh-Latn-pinyin">{utterance.pinyin}</p>
+        <p lang="en" className="text-sm">{exercise.explanation}</p>
       </div>
-      <PromptPlayer source={source} slowSource={{ ...source, variant: 'slow' }} playLabel="Hear the answer" onPlayback={playback} disabled={finished} autoPlay />
+      <PromptPlayer source={source} slowSource={{ ...source, variant: 'slow' }} playLabel={t('Hear the answer')} onPlayback={playback} disabled={finished} autoPlay />
       {!finished && <>
-        <p className={`text-sm ${MUTED}`}>Listen to the answer, then rate your attempt. This is your own assessment.</p>
+        <p className={`text-sm ${MUTED}`}>{t('Listen to the answer, then rate your attempt. This is your own assessment.')}</p>
         <div className="flex flex-wrap gap-2">
-          {!dontKnow && <GameButton variant="primary" size="lg" disabled={speaking || evidence.status === 'not_required'} onClick={() => finish('said_it')}>Said it</GameButton>}
-          {!dontKnow && <GameButton variant="secondary" size="lg" disabled={speaking || evidence.status === 'not_required'} onClick={() => finish('partly')}>Partly</GameButton>}
-          <GameButton variant="secondary" size="lg" disabled={speaking || evidence.status === 'not_required'} onClick={() => finish('missed')}>{dontKnow ? 'Keep practising' : 'Missed'}</GameButton>
-          <GameButton variant="quiet" size="lg" onClick={() => finish(null)}>Continue without rating</GameButton>
+          {!dontKnow && <GameButton variant="primary" size="lg" disabled={speaking || evidence.status === 'not_required'} onClick={() => finish('said_it')}>{t('Said it')}</GameButton>}
+          {!dontKnow && <GameButton variant="secondary" size="lg" disabled={speaking || evidence.status === 'not_required'} onClick={() => finish('partly')}>{t('Partly')}</GameButton>}
+          <GameButton variant="secondary" size="lg" disabled={speaking || evidence.status === 'not_required'} onClick={() => finish('missed')}>{dontKnow ? t('Keep practising') : t('Missed')}</GameButton>
+          <GameButton variant="quiet" size="lg" onClick={() => finish(null)}>{t('Continue without rating')}</GameButton>
         </div>
       </>}
       {finished && <>
-        <p role="status" className="text-sm">{evidence.status === 'completed' ? 'Attempt recorded. Listening and speaking practice have separate review dates.' : 'Practice recorded without a score because the recording did not finish.'}</p>
-        <GameButton variant="primary" size="lg" onClick={onDone}>Continue</GameButton>
+        <p role="status" className="text-sm">{evidence.status === 'completed' ? t('Attempt recorded. Listening and speaking practice have separate review dates.') : t('Practice recorded without a score because the recording did not finish.')}</p>
+        <GameButton variant="primary" size="lg" onClick={onDone}>{t('Continue')}</GameButton>
       </>}
     </>}
   </div>

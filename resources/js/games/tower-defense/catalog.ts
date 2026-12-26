@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { ElementId, EnemyKind, HeroUpgrade, TowerId } from './gameTypes'
 
 export interface ElementDef {
@@ -11,12 +13,12 @@ export interface ElementDef {
 
 // The strength cycle: each element beats the next and loses to the previous.
 export const ELEMENTS: Record<ElementId, ElementDef> = {
-  fire: { id: 'fire', name: 'Fire', color: 0xf97316, strongAgainst: 'nature', tower: 'ember' },
-  nature: { id: 'nature', name: 'Nature', color: 0x22c55e, strongAgainst: 'earth', tower: 'thorn' },
-  earth: { id: 'earth', name: 'Earth', color: 0xa16207, strongAgainst: 'light', tower: 'boulder' },
-  light: { id: 'light', name: 'Light', color: 0xfacc15, strongAgainst: 'dark', tower: 'sun' },
-  dark: { id: 'dark', name: 'Dark', color: 0x8b5cf6, strongAgainst: 'water', tower: 'hex' },
-  water: { id: 'water', name: 'Water', color: 0x38bdf8, strongAgainst: 'fire', tower: 'frost' },
+  fire: { id: 'fire', name: msg('Fire'), color: 0xf97316, strongAgainst: 'nature', tower: 'ember' },
+  nature: { id: 'nature', name: msg('Nature'), color: 0x22c55e, strongAgainst: 'earth', tower: 'thorn' },
+  earth: { id: 'earth', name: msg('Earth'), color: 0xa16207, strongAgainst: 'light', tower: 'boulder' },
+  light: { id: 'light', name: msg('Light'), color: 0xfacc15, strongAgainst: 'dark', tower: 'sun' },
+  dark: { id: 'dark', name: msg('Dark'), color: 0x8b5cf6, strongAgainst: 'water', tower: 'hex' },
+  water: { id: 'water', name: msg('Water'), color: 0x38bdf8, strongAgainst: 'fire', tower: 'frost' },
 }
 
 export const ELEMENT_IDS: readonly ElementId[] = ['fire', 'water', 'nature', 'earth', 'light', 'dark']
@@ -43,6 +45,8 @@ export function elementWeakTo(element: ElementId): ElementId {
 export interface TowerDef {
   id: TowerId
   name: string
+  /** For the narrow cards of the build tray, when it differs from the name. */
+  shortName?: string
   element: ElementId | null
   /** One line for the build and upgrade panels. */
   blurb: string
@@ -71,39 +75,39 @@ export interface TowerDef {
 
 export const TOWERS: Record<TowerId, TowerDef> = {
   wall: {
-    id: 'wall', name: 'Wall', element: null, blurb: 'Cheap blocker. Bends the path, soaks up attacks.',
+    id: 'wall', name: msg('Wall'), element: null, blurb: msg('Cheap blocker. Bends the path, soaks up attacks.'),
     costs: [4, 10, 24], hp: 90, buildSeconds: 0.3, range: 0, damage: 0, cooldown: 0, splash: 0, hitsAir: false, projectileSpeed: 0,
   },
   arrow: {
-    id: 'arrow', name: 'Arrow Tower', element: null, blurb: 'Quick single shots. Hits ground and air.',
+    id: 'arrow', name: msg('Arrow Tower'), shortName: msg('Arrow'), element: null, blurb: msg('Quick single shots. Hits ground and air.'),
     costs: [30, 36, 80], hp: 70, buildSeconds: 0.9, range: 3.5, damage: 10, cooldown: 0.7, splash: 0, hitsAir: true, projectileSpeed: 11,
   },
   ember: {
-    id: 'ember', name: 'Ember Tower', element: 'fire', blurb: 'Fireballs that splash and set enemies alight.',
+    id: 'ember', name: msg('Ember Tower'), shortName: msg('Ember'), element: 'fire', blurb: msg('Fireballs that splash and set enemies alight.'),
     costs: [50, 60, 130], hp: 70, buildSeconds: 1, range: 3.2, damage: 13, cooldown: 1.05, splash: 0.9, hitsAir: true, projectileSpeed: 8,
     burn: { dps: 6, seconds: 2 },
   },
   frost: {
-    id: 'frost', name: 'Frost Tower', element: 'water', blurb: 'Chills a small area, slowing everything in it.',
+    id: 'frost', name: msg('Frost Tower'), shortName: msg('Frost'), element: 'water', blurb: msg('Chills a small area, slowing everything in it.'),
     costs: [45, 54, 120], hp: 70, buildSeconds: 1, range: 3.2, damage: 7, cooldown: 1, splash: 1, hitsAir: true, projectileSpeed: 8,
     slow: { factor: 0.55, seconds: 1.6 },
   },
   thorn: {
-    id: 'thorn', name: 'Thorn Tower', element: 'nature', blurb: 'Poison stacks with every hit. Long reach.',
+    id: 'thorn', name: msg('Thorn Tower'), shortName: msg('Thorn'), element: 'nature', blurb: msg('Poison stacks with every hit. Long reach.'),
     costs: [50, 60, 130], hp: 70, buildSeconds: 1, range: 3.9, damage: 5, cooldown: 0.65, splash: 0, hitsAir: true, projectileSpeed: 10,
     poison: { dps: 3.2, seconds: 3, maxStacks: 6 },
   },
   boulder: {
-    id: 'boulder', name: 'Boulder Tower', element: 'earth', blurb: 'Heavy, slow, huge splash. Ground only. Tough.',
+    id: 'boulder', name: msg('Boulder Tower'), shortName: msg('Boulder'), element: 'earth', blurb: msg('Heavy, slow, huge splash. Ground only. Tough.'),
     costs: [65, 78, 170], hp: 150, buildSeconds: 1.2, range: 3.1, damage: 34, cooldown: 1.9, splash: 1.25, hitsAir: false, projectileSpeed: 7,
   },
   sun: {
-    id: 'sun', name: 'Sun Spire', element: 'light', blurb: 'An instant beam that leaps between enemies.',
+    id: 'sun', name: msg('Sun Spire'), element: 'light', blurb: msg('An instant beam that leaps between enemies.'),
     costs: [70, 84, 180], hp: 70, buildSeconds: 1.2, range: 4.4, damage: 15, cooldown: 0.95, splash: 0, hitsAir: true, projectileSpeed: 0,
     chain: 3,
   },
   hex: {
-    id: 'hex', name: 'Hex Obelisk', element: 'dark', blurb: 'Hunts the toughest enemy and tears away its health.',
+    id: 'hex', name: msg('Hex Obelisk'), element: 'dark', blurb: msg('Hunts the toughest enemy and tears away its health.'),
     costs: [80, 96, 210], hp: 70, buildSeconds: 1.2, range: 3.6, damage: 34, cooldown: 1.7, splash: 0, hitsAir: true, projectileSpeed: 12,
     currentHpDamage: 0.05, targetsToughest: true,
   },
@@ -163,13 +167,13 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  grunt: { kind: 'grunt', name: 'Grunts', hp: 38, speed: 1.1, armor: 0, attack: 8, coins: 5, lives: 1, flying: false, breaker: false, interval: 1, size: 0.3 },
-  swift: { kind: 'swift', name: 'Runners', hp: 22, speed: 1.9, armor: 0, attack: 5, coins: 4, lives: 1, flying: false, breaker: false, interval: 0.7, size: 0.24 },
-  brute: { kind: 'brute', name: 'Brutes', hp: 130, speed: 0.8, armor: 3, attack: 22, coins: 12, lives: 2, flying: false, breaker: false, interval: 1.8, size: 0.42 },
-  swarm: { kind: 'swarm', name: 'Swarmlings', hp: 12, speed: 1.5, armor: 0, attack: 3, coins: 2, lives: 1, flying: false, breaker: false, interval: 0.3, size: 0.18 },
-  flyer: { kind: 'flyer', name: 'Flyers', hp: 30, speed: 1.3, armor: 0, attack: 0, coins: 5, lives: 1, flying: true, breaker: false, interval: 1, size: 0.28 },
-  sapper: { kind: 'sapper', name: 'Sappers', hp: 50, speed: 1.05, armor: 1, attack: 34, coins: 7, lives: 1, flying: false, breaker: true, interval: 1.2, size: 0.32 },
-  boss: { kind: 'boss', name: 'Warlord', hp: 420, speed: 0.62, armor: 4, attack: 55, coins: 50, lives: 5, flying: false, breaker: false, interval: 3, size: 0.62 },
+  grunt: { kind: 'grunt', name: msg('Grunts'), hp: 38, speed: 1.1, armor: 0, attack: 8, coins: 5, lives: 1, flying: false, breaker: false, interval: 1, size: 0.3 },
+  swift: { kind: 'swift', name: msg('Runners'), hp: 22, speed: 1.9, armor: 0, attack: 5, coins: 4, lives: 1, flying: false, breaker: false, interval: 0.7, size: 0.24 },
+  brute: { kind: 'brute', name: msg('Brutes'), hp: 130, speed: 0.8, armor: 3, attack: 22, coins: 12, lives: 2, flying: false, breaker: false, interval: 1.8, size: 0.42 },
+  swarm: { kind: 'swarm', name: msg('Swarmlings'), hp: 12, speed: 1.5, armor: 0, attack: 3, coins: 2, lives: 1, flying: false, breaker: false, interval: 0.3, size: 0.18 },
+  flyer: { kind: 'flyer', name: msg('Flyers'), hp: 30, speed: 1.3, armor: 0, attack: 0, coins: 5, lives: 1, flying: true, breaker: false, interval: 1, size: 0.28 },
+  sapper: { kind: 'sapper', name: msg('Sappers'), hp: 50, speed: 1.05, armor: 1, attack: 34, coins: 7, lives: 1, flying: false, breaker: true, interval: 1.2, size: 0.32 },
+  boss: { kind: 'boss', name: msg('Warlord'), hp: 420, speed: 0.62, armor: 4, attack: 55, coins: 50, lives: 5, flying: false, breaker: false, interval: 3, size: 0.62 },
 }
 
 export interface HeroUpgradeDef {
@@ -180,8 +184,8 @@ export interface HeroUpgradeDef {
 }
 
 export const HERO_UPGRADES: Record<HeroUpgrade, HeroUpgradeDef> = {
-  boots: { id: 'boots', name: 'Swift Boots', blurb: 'The hero runs faster.', costs: [40, 90, 180] },
-  magnet: { id: 'magnet', name: 'Coin Magnet', blurb: 'Coins fly to the hero from further away.', costs: [30, 70, 150] },
+  boots: { id: 'boots', name: msg('Swift Boots'), blurb: msg('The hero runs faster.'), costs: [40, 90, 180] },
+  magnet: { id: 'magnet', name: msg('Coin Magnet'), blurb: msg('Coins fly to the hero from further away.'), costs: [30, 70, 150] },
 }
 
 export const HERO_BASE_SPEED = 4.2

@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { type Dial, dialSlotPosition } from './dial'
 import type { PuzzleLevel, Screw, ScrewColor } from './level'
 
@@ -33,16 +35,16 @@ export function createLabLevels(): PuzzleLevel[] {
     return {
       id, name, spareCapacity: 3, overflowLoses: true, trayColors: ['coral', 'mint', 'blue', 'amber'], stage: 'workbench',
       introduction: dial.pins
-        ? 'The stop pin above the dial holds it still. Take the pin out, then turn the dial to bring its window over each screw behind it.'
-        : 'A screw showing in the dial\'s window catches it. Take that screw out, then turn the dial to bring the window over the next.',
+        ? msg('The stop pin above the dial holds it still. Take the pin out, then turn the dial to bring its window over each screw behind it.')
+        : msg('A screw showing in the dial\'s window catches it. Take that screw out, then turn the dial to bring the window over the next.'),
       plates: [
-        { id: 'door', name: 'Safe door', position: door.position, size: [door.size, door.size], normal: [0, 0, 1], up: [0, 1, 0], finish: 'guard', color: '#4f6f78' },
-        { id: 'back', name: 'Safe back', position: [0, -0.35, -0.9], size: [2.4, 2.4], normal: [0, 0, -1], up: [0, 1, 0], finish: 'guard', color: '#4f6f78' },
-        { id: 'left', name: 'Left side', position: [-1.2, -0.35, 0], size: [1.8, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'guard', color: '#5a7b84' },
-        { id: 'right', name: 'Right side', position: [1.2, -0.35, 0], size: [1.8, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'guard', color: '#5a7b84' },
-        { id: 'top', name: 'Safe top', position: [0, 0.98, 0], size: [2.6, 2.0], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'guard', color: '#46636b' },
+        { id: 'door', name: msg('Safe door'), position: door.position, size: [door.size, door.size], normal: [0, 0, 1], up: [0, 1, 0], finish: 'guard', color: '#4f6f78' },
+        { id: 'back', name: msg('Safe back'), position: [0, -0.35, -0.9], size: [2.4, 2.4], normal: [0, 0, -1], up: [0, 1, 0], finish: 'guard', color: '#4f6f78' },
+        { id: 'left', name: msg('Left side'), position: [-1.2, -0.35, 0], size: [1.8, 2.4], normal: [-1, 0, 0], up: [0, 1, 0], finish: 'guard', color: '#5a7b84' },
+        { id: 'right', name: msg('Right side'), position: [1.2, -0.35, 0], size: [1.8, 2.4], normal: [1, 0, 0], up: [0, 1, 0], finish: 'guard', color: '#5a7b84' },
+        { id: 'top', name: msg('Safe top'), position: [0, 0.98, 0], size: [2.6, 2.0], normal: [0, 1, 0], up: [0, 0, -1], restsOn: ['left', 'right'], finish: 'guard', color: '#46636b' },
         {
-          id: 'dial', name: 'Combination dial', position: [door.position[0] + DIAL_CENTRE[0], door.position[1] + DIAL_CENTRE[1], door.position[2] + DIAL_PROUD],
+          id: 'dial', name: msg('Combination dial'), position: [door.position[0] + DIAL_CENTRE[0], door.position[1] + DIAL_CENTRE[1], door.position[2] + DIAL_PROUD],
           size: [1.8, 1.8], normal: [0, 0, 1], up: [0, 1, 0], host: 'door', dial, finish: 'dial', color: '#c9a64b',
         },
       ],
@@ -67,7 +69,7 @@ export function createLabLevels(): PuzzleLevel[] {
   }
   const ring = { stops: 4, windows: [2], windowRadius: 0.5 }
   return [
-    safe(LAB_DIAL_PIN, 'Toy Safe (stop pin)', { ...ring, pins: ['door-pin'] }, colors),
-    safe(LAB_DIAL_JAM, 'Toy Safe (jamming head)', { ...ring, jams: true }, colors),
+    safe(LAB_DIAL_PIN, msg('Toy Safe (stop pin)'), { ...ring, pins: ['door-pin'] }, colors),
+    safe(LAB_DIAL_JAM, msg('Toy Safe (jamming head)'), { ...ring, jams: true }, colors),
   ]
 }

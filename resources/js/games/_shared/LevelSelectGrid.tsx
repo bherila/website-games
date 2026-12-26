@@ -1,6 +1,7 @@
 import { ArrowLeft, Lock, Star } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { FullscreenIconButton } from './FullscreenButton'
@@ -40,7 +41,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, fo
               href={exitHref}
             >
               <ArrowLeft aria-hidden="true" className="size-3.5" />
-              All Games
+              {t('All Games')}
             </a>
           )}
           <FullscreenIconButton
@@ -80,7 +81,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
   if (!unlocked) {
     return (
       <div
-        aria-label={`Level ${levelId} locked`}
+        aria-label={t('Level :level locked', { level: levelId })}
         className="flex size-14 items-center justify-center rounded-xl border border-slate-300/70 bg-slate-200/70 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-600"
         data-testid={`level-tile-${levelId}`}
         data-unlocked="false"
@@ -93,7 +94,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
 
   return (
     <button
-      aria-label={`Level ${levelId}, ${stars} stars`}
+      aria-label={tn('Level :level, :count star|Level :level, :count stars', stars, { level: levelId })}
       className={cn(
         'flex size-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/70 bg-white/90 text-slate-900 shadow-md shadow-slate-950/10 transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-50',
         pulsing && 'animate-pulse',

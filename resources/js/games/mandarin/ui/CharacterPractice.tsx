@@ -1,6 +1,8 @@
 /** Optional recognition after teaching. Never emits a listening or scheduling result. */
 import { type ReactElement, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { CourseIndex } from '../domain/course'
 import type { CourseUtterance } from '../domain/courseSchema'
 import { GameButton } from './primitives'
@@ -14,8 +16,8 @@ export function CharacterPractice({ course, utterances }: { course: CourseIndex;
   const prompt = choices[round % choices.length]!
   return (
     <details className="rounded-xl border border-[#e2dccd] bg-white/80 p-3" data-testid="character-practice">
-      <summary className="cursor-pointer font-bold">Then recognize the characters · optional</summary>
-      <p className="my-2 text-sm">Listen to a familiar line, then choose its Chinese writing. This optional practice is separate from your listening results.</p>
+      <summary className="cursor-pointer font-bold">{t('Then recognize the characters · optional')}</summary>
+      <p className="my-2 text-sm">{t('Listen to a familiar line, then choose its Chinese writing. This optional practice is separate from your listening results.')}</p>
       <CharacterRound key={prompt.id} prompt={prompt} choices={choices} onNext={() => setRound(round + 1)} />
     </details>
   )
@@ -29,13 +31,13 @@ function CharacterRound({ prompt, choices, onNext }: { prompt: CourseUtterance; 
   const options = [...choices].sort((a, b) => a.zh.localeCompare(b.zh, 'zh'))
   return <div>
       <PromptPlayer source={{ sourceKind: 'utterance', sourceId: prompt.id, variant: 'normal' }} onPlayback={(_variant, outcome) => { if (outcome === 'completed') setHeard(true) }} />
-      <p className="my-2 text-sm">{heard ? 'Which written line did you hear?' : 'Play the recording first. You can also explore the written lines in the exchange above.'}</p>
+      <p className="my-2 text-sm">{heard ? t('Which written line did you hear?') : t('Play the recording first. You can also explore the written lines in the exchange above.')}</p>
       <div className="flex flex-col gap-2">{options.map((line) => <GameButton key={line.id} variant="secondary" disabled={!heard || selected !== null} onClick={() => setSelected(line.id)}><span lang="zh-Hans" className="text-xl">{line.zh}</span></GameButton>)}</div>
       {selected !== null && <div className="mt-3 space-y-2" role="status">
-        <p>{selected === prompt.id ? 'That is the written line.' : 'Compare the characters with this line, then listen again.'}</p>
+        <p>{selected === prompt.id ? t('That is the written line.') : t('Compare the characters with this line, then listen again.')}</p>
         <p lang="zh-Hans" className="text-xl">{prompt.zh}</p>
-        <p>{prompt.en}</p>
-        <GameButton variant="quiet" onClick={onNext}>Try another line</GameButton>
+        <p lang="en">{prompt.en}</p>
+        <GameButton variant="quiet" onClick={onNext}>{t('Try another line')}</GameButton>
       </div>}
   </div>
 }

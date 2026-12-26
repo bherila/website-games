@@ -5,6 +5,8 @@
  * offices, view/glass only glass-backed units), so no per-kind config is needed.
  */
 
+import { msg, t } from '@/i18n/translate'
+
 import type { EvalBreakdown } from '../engine/occupancy'
 
 export interface EvalFactorLine {
@@ -16,22 +18,22 @@ export interface EvalFactorLine {
 
 // Penalties are stored as positive magnitudes and subtracted, so they carry sign -1.
 const FACTORS: Array<{ key: keyof EvalBreakdown; label: string; sign: 1 | -1 }> = [
-  { key: 'amenityBonus', label: 'Nearby amenities', sign: 1 },
-  { key: 'landmarkBonus', label: 'Nearby landmark', sign: 1 },
-  { key: 'fallsViewBonus', label: 'Falls view', sign: 1 },
-  { key: 'affinityBonus', label: 'Good neighbors', sign: 1 },
-  { key: 'superLobbyBonus', label: 'Grand lobby', sign: 1 },
-  { key: 'glassBonus', label: 'View / natural light', sign: 1 },
-  { key: 'liveWorkBonus', label: 'Jobs in the tower', sign: 1 },
-  { key: 'requestBonus', label: 'Fulfilled request', sign: 1 },
-  { key: 'noisePenalty', label: 'Noise', sign: -1 },
-  { key: 'congestionPenalty', label: 'Elevator congestion (peak today)', sign: -1 },
-  { key: 'restroomComfortPenalty', label: 'No restroom on the floor', sign: -1 },
-  { key: 'trashPenalty', label: 'Trash nearby', sign: -1 },
-  { key: 'dirtyPenalty', label: 'Dirty', sign: -1 },
-  { key: 'incidentPenalty', label: 'Incident damage', sign: -1 },
-  { key: 'parkingPenalty', label: 'Parking shortfall', sign: -1 },
-  { key: 'infestationPenalty', label: 'Infestation nearby', sign: -1 },
+  { key: 'amenityBonus', label: msg('Nearby amenities'), sign: 1 },
+  { key: 'landmarkBonus', label: msg('Nearby landmark'), sign: 1 },
+  { key: 'fallsViewBonus', label: msg('Falls view'), sign: 1 },
+  { key: 'affinityBonus', label: msg('Good neighbors'), sign: 1 },
+  { key: 'superLobbyBonus', label: msg('Grand lobby'), sign: 1 },
+  { key: 'glassBonus', label: msg('View / natural light'), sign: 1 },
+  { key: 'liveWorkBonus', label: msg('Jobs in the tower'), sign: 1 },
+  { key: 'requestBonus', label: msg('Fulfilled request'), sign: 1 },
+  { key: 'noisePenalty', label: msg('Noise'), sign: -1 },
+  { key: 'congestionPenalty', label: msg('Elevator congestion (peak today)'), sign: -1 },
+  { key: 'restroomComfortPenalty', label: msg('No restroom on the floor'), sign: -1 },
+  { key: 'trashPenalty', label: msg('Trash nearby'), sign: -1 },
+  { key: 'dirtyPenalty', label: msg('Dirty'), sign: -1 },
+  { key: 'incidentPenalty', label: msg('Incident damage'), sign: -1 },
+  { key: 'parkingPenalty', label: msg('Parking shortfall'), sign: -1 },
+  { key: 'infestationPenalty', label: msg('Infestation nearby'), sign: -1 },
 ]
 
 export function evalFactorLines(breakdown: EvalBreakdown): EvalFactorLine[] {
@@ -41,7 +43,7 @@ export function evalFactorLines(breakdown: EvalBreakdown): EvalFactorLine[] {
     if (magnitude === 0) {
       continue
     }
-    lines.push({ key: factor.key, label: factor.label, value: factor.sign * magnitude })
+    lines.push({ key: factor.key, label: t(factor.label), value: factor.sign * magnitude })
   }
   return lines
 }

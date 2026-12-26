@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { MARBLE_KINDS, type MarbleKind } from '../physics/marbles'
@@ -17,7 +18,7 @@ export function MarbleChip({ kind, className }: { kind: MarbleKind; className?: 
       aria-hidden="true"
       className={cn('inline-block shrink-0 rounded-full shadow-sm ring-1', CHIP_STYLES[kind], className)}
       data-marble-kind={kind}
-      title={MARBLE_KINDS[kind].label}
+      title={t(MARBLE_KINDS[kind].label)}
     />
   )
 }

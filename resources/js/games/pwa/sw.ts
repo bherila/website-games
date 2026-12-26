@@ -44,6 +44,13 @@ worker.addEventListener('message', (event: ExtendableMessageEvent) => {
     return
   }
 
+  // The language changed: the cached pages were rendered in the previous one.
+  if (event.data === 'REFRESH_GAME_SHELLS') {
+    event.waitUntil(cacheEveryGameShell())
+
+    return
+  }
+
   if (isCacheAssetsMessage(event.data)) {
     event.waitUntil(cacheGameAssets(event.data.urls))
 
@@ -154,6 +161,10 @@ async function precacheEveryGame(): Promise<void> {
   } catch {
     // Each page still caches its own files when it is opened.
   }
+  await cacheEveryGameShell()
+}
+
+async function cacheEveryGameShell(): Promise<void> {
   await Promise.all(GAME_SHELL_ROUTES.map((route) => cacheGameShellUrl(route)))
 }
 

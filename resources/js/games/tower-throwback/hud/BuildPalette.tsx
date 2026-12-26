@@ -1,6 +1,8 @@
 import currency from 'currency.js'
 import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { formatNumber, msg, t, tn } from '@/i18n/translate'
+
 import { isItemAvailable, isShaftAvailable, ITEM_DEFS, SHAFT_DEFS, SHAFT_STAR_REQUIRED } from '../engine/catalog'
 import { getMap } from '../engine/maps'
 import type { IncomeModel, ItemDef, ItemKind, ShaftDef, ShaftKind, StarLevel } from '../gameTypes'
@@ -22,6 +24,8 @@ interface PaletteEntry {
   kind: ItemKind | ShaftKind
   isShaft: boolean
   name: string
+  /** Also searched, so the English name finds a tool in any language. */
+  englishName: string
   cost: number
   perTile: boolean
   starRequired: StarLevel
@@ -56,32 +60,41 @@ function money(value: number): string {
 function incomeDescription(income: IncomeModel): string {
   switch (income.type) {
     case 'rent':
-      return `${money(income.perDay)}/day rent`
+      return t(':amount/day rent', { amount: money(income.perDay) })
     case 'perVisit':
-      return `${money(income.amount)} per visit`
+      return t(':amount per visit', { amount: money(income.amount) })
     case 'perNight':
-      return `${money(income.amount)} per night`
+      return t(':amount per night', { amount: money(income.amount) })
     case 'perEvent':
-      return `${money(income.amount)} per event`
+      return t(':amount per event', { amount: money(income.amount) })
   }
+}
+
+const AFFINITY_NAMES: Record<NonNullable<ItemDef['affinityGroup']>, string> = {
+  office: msg('office'),
+  residential: msg('residential'),
+  food: msg('food'),
+  retail: msg('retail'),
+  entertainment: msg('entertainment'),
+  hotel: msg('hotel'),
 }
 
 function verticalDescription(def: ItemDef): string {
   switch (def.vertical) {
     case 'groundOnly':
-      return 'Ground floor only'
+      return t('Ground floor only')
     case 'undergroundOnly':
-      return 'Underground only'
+      return t('Underground only')
     case 'undergroundAllowed':
-      return 'Above or underground'
+      return t('Above or underground')
     case 'b10Only':
-      return 'B10 only'
+      return t('B10 only')
     case 'terminalFloor':
-      return 'Map endgame floor(s) only'
+      return t('Map endgame floor(s) only')
     case 'anyFloor':
-      return 'Any floor'
+      return t('Any floor')
     default:
-      return 'Above ground only'
+      return t('Above ground only')
   }
 }
 
@@ -105,39 +118,39 @@ function PaletteDetails({ entry }: PaletteDetailsProps): ReactElement {
           {entry.name}
         </div>
         <span className="text-[11px] text-amber-200" data-testid="tool-details-star">
-          {entry.mapUnavailable ? `★${entry.starRequired} on supported maps` : `Requires ★${entry.starRequired}`}
+          {entry.mapUnavailable ? t('★:stars on supported maps', { stars: entry.starRequired }) : t('Requires ★:stars', { stars: entry.starRequired })}
         </span>
       </div>
       {entry.locked && (
         <div className="mt-1 text-[11px] font-semibold text-amber-200" data-testid="tool-details-locked">
-          {entry.mapUnavailable ? 'Unavailable on this map' : `Unlock: requires ★${entry.starRequired}`}
+          {entry.mapUnavailable ? t('Unavailable on this map') : t('Unlock: requires ★:stars', { stars: entry.starRequired })}
         </div>
       )}
       <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
         {item && (
           <>
-            <DetailRow label="Footprint" value={`${item.width} tiles × ${item.storeys} ${item.storeys === 1 ? 'storey' : 'storeys'}`} />
-            <DetailRow label="Cost" value={`${money(item.cost)}${item.perTile ? '/tile' : ''}`} />
-            <DetailRow label="Maintenance" value={`${money(item.maintPerDay)}/day`} />
-            {item.income && <DetailRow label="Income" value={incomeDescription(item.income)} />}
-            {item.capacity !== undefined && <DetailRow label="Capacity" value={item.capacity.toLocaleString()} />}
-            {item.noise && <DetailRow label="Noise" value={`${item.noise.level} / ${item.noise.radiusTiles} tiles`} />}
-            {item.affinityGroup && <DetailRow label="Affinity" value={item.affinityGroup} />}
-            <DetailRow label="Placement" value={verticalDescription(item)} />
+            <DetailRow label={t('Footprint')} value={tn(':width tiles × :count storey|:width tiles × :count storeys', item.storeys, { width: item.width })} />
+            <DetailRow label={t('Cost')} value={item.perTile ? t(':amount/tile', { amount: money(item.cost) }) : money(item.cost)} />
+            <DetailRow label={t('Maintenance')} value={t(':amount/day', { amount: money(item.maintPerDay) })} />
+            {item.income && <DetailRow label={t('Income')} value={incomeDescription(item.income)} />}
+            {item.capacity !== undefined && <DetailRow label={t('Capacity')} value={formatNumber(item.capacity)} />}
+            {item.noise && <DetailRow label={t('Noise')} value={t(':level / :radius tiles', { level: item.noise.level, radius: item.noise.radiusTiles })} />}
+            {item.affinityGroup && <DetailRow label={t('Affinity')} value={t(AFFINITY_NAMES[item.affinityGroup])} />}
+            <DetailRow label={t('Placement')} value={verticalDescription(item)} />
           </>
         )}
         {shaft && (
           <>
-            <DetailRow label="Width" value={`${shaft.width} tiles`} />
-            <DetailRow label="Base cost" value={money(shaft.baseCost)} />
-            <DetailRow label="Per floor" value={money(shaft.costPerFloor)} />
-            <DetailRow label="Maintenance" value={`${money(shaft.maintPerCarPerDay)}/car/day`} />
-            <DetailRow label="Capacity" value={`${shaft.carCapacity}/car`} />
-            <DetailRow label="Max cars" value={shaft.maxCars.toLocaleString()} />
-            {shaft.maxReachFloors !== undefined && <DetailRow label="Reach" value={`${shaft.maxReachFloors} floors`} />}
-            {shaft.maxStops !== undefined && <DetailRow label="Stops" value={`${shaft.maxStops} max`} />}
-            {shaft.serviceOnly && <DetailRow label="Service" value="Staff and trash only" />}
-            {shaft.exterior && <DetailRow label="Placement" value="Exterior facade" />}
+            <DetailRow label={t('Width')} value={t(':count tiles', { count: shaft.width })} />
+            <DetailRow label={t('Base cost')} value={money(shaft.baseCost)} />
+            <DetailRow label={t('Per floor')} value={money(shaft.costPerFloor)} />
+            <DetailRow label={t('Maintenance')} value={t(':amount/car/day', { amount: money(shaft.maintPerCarPerDay) })} />
+            <DetailRow label={t('Capacity')} value={t(':count/car', { count: shaft.carCapacity })} />
+            <DetailRow label={t('Max cars')} value={formatNumber(shaft.maxCars)} />
+            {shaft.maxReachFloors !== undefined && <DetailRow label={t('Reach')} value={t(':count floors', { count: shaft.maxReachFloors })} />}
+            {shaft.maxStops !== undefined && <DetailRow label={t('Stops')} value={t(':count max', { count: shaft.maxStops })} />}
+            {shaft.serviceOnly && <DetailRow label={t('Service')} value={t('Staff and trash only')} />}
+            {shaft.exterior && <DetailRow label={t('Placement')} value={t('Exterior facade')} />}
           </>
         )}
       </dl>
@@ -146,16 +159,19 @@ function PaletteDetails({ entry }: PaletteDetailsProps): ReactElement {
 }
 
 function shaftPaletteSummary(def: ShaftDef): string {
-  const riders = def.serviceOnly === true ? 'staff/trash' : 'passengers'
-  const limits: string[] = [`${def.carCapacity} ${riders}/car`]
+  const limits: string[] = [
+    def.serviceOnly === true
+      ? t(':count staff/trash/car', { count: def.carCapacity })
+      : t(':count passengers/car', { count: def.carCapacity }),
+  ]
   if (def.maxStops !== undefined) {
-    limits.push(`${def.maxStops} stops max`)
+    limits.push(t(':count stops max', { count: def.maxStops }))
   }
   if (def.maxReachFloors !== undefined) {
-    limits.push(`${def.maxReachFloors} floors reach`)
+    limits.push(t(':count floors reach', { count: def.maxReachFloors }))
   }
   if (def.exterior) {
-    limits.push('exterior')
+    limits.push(t('exterior'))
   }
   return limits.join(' · ')
 }
@@ -178,7 +194,8 @@ function createPaletteCatalog(maxStarReached: StarLevel, mapId: string): Palette
     push({
       kind: def.kind,
       isShaft: false,
-      name: def.name,
+      name: t(def.name),
+      englishName: def.name,
       cost: def.cost,
       perTile: def.perTile === true,
       starRequired: def.starRequired,
@@ -193,7 +210,8 @@ function createPaletteCatalog(maxStarReached: StarLevel, mapId: string): Palette
     push({
       kind: def.kind,
       isShaft: true,
-      name: def.name,
+      name: t(def.name),
+      englishName: def.name,
       cost: def.baseCost,
       perTile: false,
       starRequired: SHAFT_STAR_REQUIRED[def.kind],
@@ -222,24 +240,24 @@ interface PaletteTileDefinition {
 
 const PALETTE_TILES: readonly PaletteTileDefinition[] = [
   { id: 'slab', kinds: ['slab'] },
-  { id: 'lobbies', label: 'Lobbies', kinds: ['lobby', 'skylobby'] },
+  { id: 'lobbies', label: msg('Lobbies'), kinds: ['lobby', 'skylobby'] },
   { id: 'skybridge', kinds: ['skybridge'] },
   { id: 'stairs', kinds: ['stairs'] },
   { id: 'escalator', kinds: ['escalator'] },
-  { id: 'elevators', label: 'Elevators', kinds: ['standard', 'express', 'service', 'glass'] },
-  { id: 'offices', label: 'Offices', kinds: ['officeS', 'officeM', 'officeL'] },
-  { id: 'apartments', label: 'Apartments', kinds: ['aptStudio', 'apt1br', 'apt2br', 'aptPenthouse'] },
+  { id: 'elevators', label: msg('Elevators'), kinds: ['standard', 'express', 'service', 'glass'] },
+  { id: 'offices', label: msg('Offices'), kinds: ['officeS', 'officeM', 'officeL'] },
+  { id: 'apartments', label: msg('Apartments'), kinds: ['aptStudio', 'apt1br', 'apt2br', 'aptPenthouse'] },
   { id: 'restroom', kinds: ['restroom'] },
   { id: 'shop', kinds: ['shop'] },
-  { id: 'dining', label: 'Dining', kinds: ['fastfood', 'foodCourt', 'restaurant', 'fancyRestaurant'] },
+  { id: 'dining', label: msg('Dining'), kinds: ['fastfood', 'foodCourt', 'restaurant', 'fancyRestaurant'] },
   { id: 'movie-theater', kinds: ['movieTheater'] },
-  { id: 'wellness', label: 'Wellness', kinds: ['fitness', 'pool', 'spa'] },
-  { id: 'events', label: 'Events', kinds: ['conferenceCenter', 'eventSpace'] },
+  { id: 'wellness', label: msg('Wellness'), kinds: ['fitness', 'pool', 'spa'] },
+  { id: 'events', label: msg('Events'), kinds: ['conferenceCenter', 'eventSpace'] },
   { id: 'hotel-reception', kinds: ['hotelReception'] },
-  { id: 'hotel-rooms', label: 'Hotel rooms', kinds: ['hotel1p', 'hotel2p', 'hotelSuite'] },
+  { id: 'hotel-rooms', label: msg('Hotel rooms'), kinds: ['hotel1p', 'hotel2p', 'hotelSuite'] },
   { id: 'housekeeping', kinds: ['housekeeping'] },
-  { id: 'waste', label: 'Waste', kinds: ['trashRoom', 'recyclingCenter'] },
-  { id: 'parking', label: 'Parking', kinds: ['parkingRamp', 'parkingSpace'] },
+  { id: 'waste', label: msg('Waste'), kinds: ['trashRoom', 'recyclingCenter'] },
+  { id: 'parking', label: msg('Parking'), kinds: ['parkingRamp', 'parkingSpace'] },
   { id: 'subway', kinds: ['subway'] },
   { id: 'security-office', kinds: ['securityOffice'] },
   { id: 'medical-clinic', kinds: ['medicalClinic'] },
@@ -301,18 +319,18 @@ function ToolButton({ entry, selected, compact = false, onActivate, onActiveChan
             data-testid={`lock-${entry.kind}`}
             className={`${compact ? 'absolute right-0.5 top-0.5' : ''} rounded bg-slate-950/70 px-1 text-[9px] font-bold text-amber-200`}
           >
-            {entry.mapUnavailable ? 'MAP' : `${entry.starRequired}★`}
+            {entry.mapUnavailable ? t('MAP') : `${entry.starRequired}★`}
           </span>
         )}
         {!compact && !entry.locked && (
           <span className="shrink-0 text-[10px] tabular-nums text-white/60">
-            {money(entry.cost)}{entry.perTile ? '/tile' : ''}
+            {entry.perTile ? t(':amount/tile', { amount: money(entry.cost) }) : money(entry.cost)}
           </span>
         )}
         {entry.summary && <span className="sr-only" data-testid={`summary-${entry.kind}`}>{entry.summary}</span>}
         {entry.locked && (
           <span className="sr-only" data-testid={`unlock-reason-${entry.kind}`}>
-            {entry.mapUnavailable ? 'Unavailable on this map' : `Requires ★${entry.starRequired}`}
+            {entry.mapUnavailable ? t('Unavailable on this map') : t('Requires ★:stars', { stars: entry.starRequired })}
           </span>
         )}
       </button>
@@ -343,7 +361,7 @@ function FamilyButton({ family, entries, displayEntry, expanded, selected, onTog
       data-testid={`family-${family.id}`}
       aria-expanded={expanded}
       aria-controls={`family-options-${family.id}`}
-      aria-label={selected ? `${family.label}, selected ${displayEntry.name}` : family.label}
+      aria-label={selected ? t(':family, selected :name', { family: family.label, name: displayEntry.name }) : family.label}
       onMouseEnter={() => onActiveChange(displayEntry)}
       onMouseLeave={() => onActiveChange(null)}
       onFocus={() => onActiveChange(displayEntry)}
@@ -374,7 +392,7 @@ export function BuildPalette({ maxStarReached, mapId, selectedTool, onSelectTool
   )
   const normalizedQuery = query.trim().toLowerCase()
   const searchResults = normalizedQuery
-    ? allEntries.filter((entry) => `${entry.name} ${entry.summary ?? ''}`.toLowerCase().includes(normalizedQuery))
+    ? allEntries.filter((entry) => `${entry.name} ${entry.summary ?? ''} ${entry.englishName}`.toLowerCase().includes(normalizedQuery))
     : []
   const visibleTiles: readonly PaletteTileDefinition[] = normalizedQuery
     ? searchResults.map((entry) => ({ id: entryKey(entry), kinds: [entry.kind] }))
@@ -439,14 +457,14 @@ export function BuildPalette({ maxStarReached, mapId, selectedTool, onSelectTool
     <div ref={paletteRef} className="relative w-56 rounded-xl bg-slate-950/85 p-2 text-sm shadow-lg backdrop-blur-sm">
       <div data-testid="build-tool-scroll-region" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
         <div className="mb-2 flex items-center justify-between px-1 text-[10px] font-bold tracking-widest text-white/50">
-          <span>BUILD TOOLS</span>
+          <span>{t('BUILD TOOLS')}</span>
           <kbd className="rounded bg-white/10 px-1 tracking-normal text-white/60">B</kbd>
         </div>
         {selectedTool?.isShaft !== true && (
-          <div className="mb-2 px-1 text-[11px] font-semibold text-white/55">Shift-drag: build a grid</div>
+          <div className="mb-2 px-1 text-[11px] font-semibold text-white/55">{t('Shift-drag: build a grid')}</div>
         )}
         <label className="mb-2 block px-1">
-          <span className="sr-only">Search build tools</span>
+          <span className="sr-only">{t('Search build tools')}</span>
           <input
             type="search"
             value={query}
@@ -454,7 +472,7 @@ export function BuildPalette({ maxStarReached, mapId, selectedTool, onSelectTool
               setQuery(event.target.value)
               setOpenFamilyId(null)
             }}
-            placeholder="Search tools"
+            placeholder={t('Search tools')}
             className="w-full rounded-md border border-white/10 bg-slate-950/80 px-2 py-1.5 text-[12px] text-white outline-none placeholder:text-white/60 focus:border-sky-300"
           />
         </label>
@@ -469,7 +487,7 @@ export function BuildPalette({ maxStarReached, mapId, selectedTool, onSelectTool
               return <ToolButton key={tile.id} entry={firstEntry} compact selected={entryKey(firstEntry) === selectedEntryKey} onActivate={activateEntry} onActiveChange={setActiveEntry} />
             }
 
-            const family = { id: tile.id, label: tile.label ?? firstEntry.name, kinds: tile.kinds }
+            const family = { id: tile.id, label: tile.label === undefined ? firstEntry.name : t(tile.label), kinds: tile.kinds }
             const selectedEntry = entries.find((entry) => entryKey(entry) === selectedEntryKey)
             const displayEntry = selectedEntry ?? entries.find((entry) => !entry.locked) ?? firstEntry
             return (
@@ -494,17 +512,17 @@ export function BuildPalette({ maxStarReached, mapId, selectedTool, onSelectTool
           })}
         </div>
         {normalizedQuery && searchResults.length === 0 && (
-          <div className="rounded bg-white/5 px-2 py-3 text-center text-[12px] text-white/55">No matching build tools.</div>
+          <div className="rounded bg-white/5 px-2 py-3 text-center text-[12px] text-white/55">{t('No matching build tools.')}</div>
         )}
       </div>
       {openFamilyDefinition && (
         <div
           id={`family-options-${openFamilyDefinition.id}`}
           role="group"
-          aria-label={`${openFamilyDefinition.label ?? openFamilyDefinition.id} variants`}
+          aria-label={t(':family variants', { family: openFamilyDefinition.label === undefined ? openFamilyDefinition.id : t(openFamilyDefinition.label) })}
           className="absolute left-0 top-14 z-30 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-slate-950/95 p-2 shadow-2xl backdrop-blur-sm sm:left-full sm:ml-2 sm:w-64"
         >
-          <div className="mb-1 px-1 text-[10px] font-bold uppercase tracking-widest text-white/50">{openFamilyDefinition.label}</div>
+          <div className="mb-1 px-1 text-[10px] font-bold uppercase tracking-widest text-white/50">{openFamilyDefinition.label && t(openFamilyDefinition.label)}</div>
           <div className="flex flex-col gap-1">
             {openFamilyEntries.map((entry) => (
               <ToolButton

@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { ChicksLevelDef } from './levelTypes'
 
 /** Phase 1 — Basics (1–5): movement, chips, socket, exit, keys/doors. */
@@ -17,7 +19,7 @@ export const PHASE1_LEVELS: readonly ChicksLevelDef[] = [
       '#########',
     ],
     par: 16,
-    hint: 'Collect every chip 💠 to open the socket, then step through to the exit.',
+    hint: msg('Collect every chip 💠 to open the socket, then step through to the exit.'),
   },
   {
     id: 2,

@@ -1,6 +1,7 @@
 import { ChevronDown, Coins, HelpCircle, LayoutGrid, Magnet, MoveRight, RotateCcw, Shuffle } from 'lucide-react'
 import { type Dispatch, type ReactElement, type ReactNode, type SetStateAction } from 'react'
 
+import { formatNumber, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
@@ -13,6 +14,7 @@ import {
   type PowerUpConfirmation,
 } from '../_shared/GameControlPrimitives'
 import { type GameState, labelForPowerUp } from './gameEngine'
+import type { PowerUpKind } from './gameTypes'
 
 export interface GameStats {
   boxCount: number
@@ -37,23 +39,23 @@ interface GameControlsProps {
   onTutorialOpen: () => void
 }
 
-const POWER_UP_CONFIRMATIONS = {
+const powerUpConfirmations = () => ({
   extraBelt: {
-    actionLabel: 'Use Extra Belt',
-    description: 'Extra Belt adds room for one more opened box worth of marbles on the conveyor for this level.',
-    title: 'Use Extra Belt?',
+    actionLabel: t('Use Extra Belt'),
+    description: t('Extra Belt adds room for one more opened box worth of marbles on the conveyor for this level.'),
+    title: t('Use Extra Belt?'),
   },
   magnet: {
-    actionLabel: 'Use Magnet',
-    description: 'Magnet immediately pulls conveyor marbles into matching open sorting blocks while slots are available.',
-    title: 'Use Magnet?',
+    actionLabel: t('Use Magnet'),
+    description: t('Magnet immediately pulls conveyor marbles into matching open sorting blocks while slots are available.'),
+    title: t('Use Magnet?'),
   },
   shuffle: {
-    actionLabel: 'Use Shuffle',
-    description: 'Shuffle changes the remaining box colors into another solvable arrangement without changing counts.',
-    title: 'Use Shuffle?',
+    actionLabel: t('Use Shuffle'),
+    description: t('Shuffle changes the remaining box colors into another solvable arrangement without changing counts.'),
+    title: t('Use Shuffle?'),
   },
-} satisfies Record<string, PowerUpConfirmation>
+} satisfies Record<PowerUpKind, PowerUpConfirmation>)
 
 export function GameControls({
   gameplayPaused = false,
@@ -139,7 +141,7 @@ function MobileStatsHeader({
           onClick={() => onStatsExpandedChange((current) => !current)}
         >
           <span className="flex items-center gap-2">
-            <Chip icon={<Coins className="size-4 text-amber-500" />} value={state.levelScore.toLocaleString()} />
+            <Chip icon={<Coins className="size-4 text-amber-500" />} value={formatNumber(state.levelScore)} />
             <Chip icon={<MoveRight className="size-4 text-sky-500" />} value={`${stats.conveyorCount}/${state.conveyorCapacity}`} />
           </span>
           <ChevronDown className={cn('mr-1 size-5 shrink-0 text-slate-400 transition-transform', statsExpanded && 'rotate-180')} />
@@ -162,8 +164,8 @@ function DesktopStatsHeader({ colorblindMode, stats, state, onBackToMenu, onColo
       <div className="flex min-w-0 items-center gap-3">
         <LevelPill level={state.level} onClick={onBackToMenu} />
         <div className="flex items-center gap-1.5">
-          <Metric label="Score" value={state.levelScore.toLocaleString()} />
-          <Metric label="Belt" value={`${stats.conveyorCount}/${state.conveyorCapacity}`} />
+          <Metric label={t('Score')} value={formatNumber(state.levelScore)} />
+          <Metric label={t('Belt')} value={`${stats.conveyorCount}/${state.conveyorCapacity}`} />
         </div>
       </div>
       <ColorblindToggle
@@ -202,13 +204,14 @@ function BottomControls({
   onSoundMutedChange,
   onTutorialOpen,
 }: BottomControlsProps): ReactElement {
+  const confirmations = powerUpConfirmations()
   const actionDisabled = Boolean(gameplayPaused || state.completedLevel || state.gameOver)
 
   return (
     <GameBottomToolbar>
         <BottomControlButton
           accentClassName="bg-gradient-to-b from-rose-400 to-rose-600 text-white hover:from-rose-400 hover:to-rose-600"
-          confirmation={POWER_UP_CONFIRMATIONS.magnet}
+          confirmation={confirmations.magnet}
           count={state.powerUps.magnet}
           disabled={state.powerUps.magnet < 1 || stats.conveyorCount < 1 || actionDisabled}
           icon={<Magnet />}
@@ -217,7 +220,7 @@ function BottomControls({
         />
         <BottomControlButton
           accentClassName="bg-gradient-to-b from-violet-400 to-violet-600 text-white hover:from-violet-400 hover:to-violet-600"
-          confirmation={POWER_UP_CONFIRMATIONS.shuffle}
+          confirmation={confirmations.shuffle}
           count={state.powerUps.shuffle}
           disabled={state.powerUps.shuffle < 1 || stats.boxCount < 2 || actionDisabled}
           icon={<Shuffle />}
@@ -226,7 +229,7 @@ function BottomControls({
         />
         <BottomControlButton
           accentClassName="bg-gradient-to-b from-sky-600 to-sky-700 text-white hover:from-sky-600 hover:to-sky-700"
-          confirmation={POWER_UP_CONFIRMATIONS.extraBelt}
+          confirmation={confirmations.extraBelt}
           count={state.powerUps.extraBelt}
           disabled={state.powerUps.extraBelt < 1 || actionDisabled}
           icon={<MoveRight />}
@@ -237,21 +240,21 @@ function BottomControls({
         <BottomControlButton
           disabled={false}
           icon={<RotateCcw />}
-          label="Reset"
+          label={t('Reset')}
           variant="ghost"
           onClick={onReset}
         />
         <BottomControlButton
           disabled={false}
           icon={<LayoutGrid />}
-          label="Level select"
+          label={t('Level select')}
           variant="ghost"
           onClick={onBackToMenu}
         />
         <BottomControlButton
           disabled={false}
           icon={<HelpCircle />}
-          label="Tutorial"
+          label={t('Tutorial')}
           variant="ghost"
           onClick={onTutorialOpen}
         />
@@ -268,10 +271,10 @@ function LevelPill({ level, onClick }: { level: number, onClick: () => void }): 
       type="button"
       onClick={onClick}
     >
-      <span className="text-[10px] font-bold uppercase leading-none text-white">Level</span>
+      <span className="text-[10px] font-bold uppercase leading-none text-white">{t('Level')}</span>
       {' '}
       <span className="text-2xl font-black leading-none tabular-nums">{level}</span>
-      <span className="sr-only">, back to level select</span>
+      <span className="sr-only">{t(', back to level select')}</span>
     </button>
   )
 }

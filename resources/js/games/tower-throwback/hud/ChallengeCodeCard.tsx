@@ -9,6 +9,8 @@
  */
 import { type ReactElement, useCallback, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { formatChallengeCode } from '../challengeCode'
 
 interface ChallengeCodeCardProps {
@@ -41,13 +43,13 @@ export function ChallengeCodeCard({ code }: ChallengeCodeCardProps): ReactElemen
 
   return (
     <div className="rounded-lg bg-white/5 p-3" data-testid="challenge-code-card">
-      <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">CHALLENGE CODE</div>
+      <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('CHALLENGE CODE')}</div>
       <div className="flex flex-wrap items-center gap-2">
         <input
           ref={codeRef}
           readOnly
           data-testid="challenge-code-value"
-          aria-label="Challenge code for this tower"
+          aria-label={t('Challenge code for this tower')}
           value={formatted}
           className="min-w-0 flex-1 rounded bg-slate-950/70 px-2 py-1.5 font-mono text-[13px] tracking-widest text-white/85"
         />
@@ -57,11 +59,11 @@ export function ChallengeCodeCard({ code }: ChallengeCodeCardProps): ReactElemen
           onClick={copy}
           className="rounded bg-white/10 px-3 py-1.5 text-[12px] font-bold text-white/85 hover:bg-white/20"
         >
-          {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Select & copy' : 'Copy'}
+          {copyState === 'copied' ? t('Copied') : copyState === 'failed' ? t('Select & copy') : t('Copy')}
         </button>
       </div>
       <p className="mt-1 text-[10px] text-white/60">
-        Share this to let someone start an identical tower — same seed, same lobby. It does not include your progress.
+        {t('Share this to let someone start an identical tower — same seed, same lobby. It does not include your progress.')}
       </p>
     </div>
   )

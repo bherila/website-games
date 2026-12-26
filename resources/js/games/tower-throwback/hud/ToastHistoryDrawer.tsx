@@ -1,6 +1,8 @@
 import { Bell, X } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { GameClock } from '../gameTypes'
 import { clockTimeLabel } from './clockLabel'
 import { HUD_TOOLBAR_BUTTON } from './hudButtonStyles'
@@ -29,7 +31,7 @@ export function appendToastHistory(
 }
 
 function clockLabel(clock: GameClock): string {
-  return `Day ${clock.day} · ${clockTimeLabel(clock.minute)}`
+  return t('Day :day · :time', { day: clock.day, time: clockTimeLabel(clock.minute) })
 }
 
 interface ToastHistoryButtonProps {
@@ -42,9 +44,9 @@ export function ToastHistoryButton({ count, open, onToggle }: ToastHistoryButton
   return (
     <button
       type="button"
-      aria-label="Toggle recent events"
+      aria-label={t('Toggle recent events')}
       aria-expanded={open}
-      title="Recent events (R)"
+      title={t('Recent events (R)')}
       onClick={onToggle}
       className={`relative inline-flex size-9 items-center justify-center rounded-md shadow ${
         open ? 'bg-sky-400 text-slate-950' : HUD_TOOLBAR_BUTTON
@@ -68,14 +70,14 @@ interface ToastHistoryDrawerProps {
 export function ToastHistoryDrawer({ history, onClose }: ToastHistoryDrawerProps): ReactElement {
   return (
     <aside
-      aria-label="Recent events"
+      aria-label={t('Recent events')}
       className="fixed bottom-4 right-4 top-16 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-lg border border-white/10 bg-slate-950/95 shadow-2xl backdrop-blur-sm"
     >
       <header className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-        <h2 className="text-sm font-bold">Recent events</h2>
+        <h2 className="text-sm font-bold">{t('Recent events')}</h2>
         <button
           type="button"
-          aria-label="Close recent events"
+          aria-label={t('Close recent events')}
           onClick={onClose}
           className="inline-flex size-7 items-center justify-center rounded-md text-white/70 hover:bg-white/10 hover:text-white"
         >
@@ -84,7 +86,7 @@ export function ToastHistoryDrawer({ history, onClose }: ToastHistoryDrawerProps
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {history.length === 0 ? (
-          <p className="px-3 py-6 text-center text-[12px] text-white/50">No recent events</p>
+          <p className="px-3 py-6 text-center text-[12px] text-white/50">{t('No recent events')}</p>
         ) : (
           history.map(({ toast, clock, sequence }) => (
             <div key={sequence} className={`border-b px-3 py-2 text-sm ${toastTypeStyles[toast.type]}`}>
@@ -94,12 +96,12 @@ export function ToastHistoryDrawer({ history, onClose }: ToastHistoryDrawerProps
               </div>
               {toast.body && <div className="text-[12px] opacity-80">{toast.body}</div>}
               {toast.details && toast.details.length > 0 && (
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] opacity-80" aria-label="Event details">
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] opacity-80" aria-label={t('Event details')}>
                   {toast.details.map((detail) => <li key={detail}>{detail}</li>)}
                 </ul>
               )}
               {toast.unlocked && toast.unlocked.length > 0 && (
-                <div className="mt-1 text-[11px] opacity-80">Unlocked: {toast.unlocked.join(', ')}</div>
+                <div className="mt-1 text-[11px] opacity-80">{t('Unlocked: :names', { names: toast.unlocked.join(', ') })}</div>
               )}
             </div>
           ))

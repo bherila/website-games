@@ -1,5 +1,7 @@
 import { type ReactElement, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import type { SandboxSlotId } from '../gameTypes'
 import { DestructiveActionConfirmation } from './DestructiveActionConfirmation'
 
@@ -15,12 +17,12 @@ export function LocalSlotTakeover({ slotId, label, onTakeOver }: LocalSlotTakeov
   const buttonRef = useRef<HTMLButtonElement | null>(null)
   return (
     <div className="mt-2">
-      <p className="text-[11px] text-amber-100/80">Another browser tab last opened this slot. If that tab is closed, take over to use it here.</p>
+      <p className="text-[11px] text-amber-100/80">{t('Another browser tab last opened this slot. If that tab is closed, take over to use it here.')}</p>
       {confirming && (
         <DestructiveActionConfirmation
-          title={`Take over ${label} in this browser?`}
-          description="The saved tower will stay intact. If the other tab is still open, it will stop autosaving this slot."
-          confirmLabel="Take over slot"
+          title={t('Take over :slot in this browser?', { slot: label })}
+          description={t('The saved tower will stay intact. If the other tab is still open, it will stop autosaving this slot.')}
+          confirmLabel={t('Take over slot')}
           onConfirm={() => {
             setConfirming(false)
             onTakeOver(slotId)
@@ -38,7 +40,7 @@ export function LocalSlotTakeover({ slotId, label, onTakeOver }: LocalSlotTakeov
         onClick={() => setConfirming(true)}
         className="mt-1 min-h-11 rounded bg-amber-500/20 px-3 py-1.5 text-sm font-bold text-amber-100 hover:bg-amber-500/35"
       >
-        Take over in this browser
+        {t('Take over in this browser')}
       </button>
     </div>
   )

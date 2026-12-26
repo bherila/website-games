@@ -1,5 +1,7 @@
 import { type ReactElement, type RefObject } from 'react'
 
+import { t } from '@/i18n/translate'
+
 export interface MinimapProps {
   canvasRef: RefObject<HTMLCanvasElement | null>
   widthPx: number
@@ -20,7 +22,7 @@ export function Minimap({ canvasRef, widthPx, heightPx }: MinimapProps): ReactEl
       width={Math.round(widthPx * dpr)}
       height={Math.round(heightPx * dpr)}
       role="img"
-      aria-label="Minimap"
+      aria-label={t('Minimap')}
       className="rounded-lg border border-white/20 shadow-lg"
       style={{ display: 'block', width: widthPx, height: heightPx }}
     />

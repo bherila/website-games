@@ -4,6 +4,11 @@ import { expect, type Page, test } from '@playwright/test'
 // The accessibility statement promises these pages are checked against WCAG 2.1 AA on every change.
 const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const SITE_PAGES = ['/', '/login', '/privacy', '/accessibility']
+/** Games with a `lang` folder; docs/localization.md says how to add one. */
+const TRANSLATED_GAMES = [
+  '/2048', '/block-blaster', '/chicks-challenge', '/hover', '/mandarin', '/marble-sort', '/marble-works',
+  '/math-horde', '/parking-pickup', '/plate-escape', '/tower-defense', '/tower-throwback',
+]
 const GAME_PAGES = [
   '/2048', '/block-blaster', '/chicks-challenge', '/hover', '/mandarin', '/marble-sort', '/marble-works',
   '/math-horde', '/parking-pickup', '/plate-escape', '/tower-2', '/tower-defense', '/tower-throwback',
@@ -88,4 +93,52 @@ test('the privacy request form can be completed with a keyboard and reports erro
   const email = page.getByLabel('Your email address')
   await expect(email).toHaveAttribute('aria-invalid', 'true')
   await expect(page.locator(`#${await email.getAttribute('aria-describedby')}`)).toBeVisible()
+})
+
+test.describe('interface languages', () => {
+  for (const [language, name] of [['es', 'Español'], ['fr', 'Français'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文']] as const) {
+    test(`a player can choose ${language}, and translated pages keep it`, async ({ page }) => {
+      await page.goto('/')
+      await page.locator('#language-menu summary').click()
+      await page.getByRole('button', { name, exact: true }).click()
+
+      for (const path of ['/', '/login', '/2048']) {
+        await page.goto(path)
+        await expect(page.locator('html')).toHaveAttribute('lang', language)
+        await page.waitForLoadState('networkidle')
+        await expectNoViolations(page, `${path} in ${language}`)
+      }
+      await expect(page.getByRole('button', { name: 'New game' })).toHaveCount(0)
+
+      // A page that is not translated yet says that it is in English.
+      await page.goto('/privacy')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    })
+  }
+
+  test.describe('in the browser\'s language', () => {
+    test.use({ locale: 'zh-CN', contextOptions: { reducedMotion: 'reduce' } })
+
+    for (const path of TRANSLATED_GAMES) {
+      test(`${path} opens in Chinese`, async ({ page }) => {
+        await page.goto(path)
+        await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+        await expect(page.getByRole('main').getByRole('button', { name: /\p{Script=Han}/u }).first()).toBeVisible()
+        await expectNoViolations(page, `${path} in Chinese`)
+      })
+    }
+  })
+
+  test.describe('at 400% zoom', () => {
+    test.use({ viewport: { width: 320, height: 640 }, locale: 'fr-FR' })
+
+    test('the home page in the browser\'s language needs no sideways scrolling', async ({ page }) => {
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+      await page.locator('#language-menu summary').click()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    })
+  })
 })

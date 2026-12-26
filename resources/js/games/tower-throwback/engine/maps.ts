@@ -16,18 +16,20 @@
  * floor labels, and camera bounds deep in the sim.
  */
 
+import { msg } from '@/i18n/translate'
+
 import type { MapDefinition } from '../gameTypes'
 
 export const CITY_TOWER: MapDefinition = {
   id: 'city-tower',
-  name: 'New York',
+  name: msg('New York'),
   /**
    * Stable single base36 character identifying this map inside a challenge
    * code. NEVER reuse or renumber these — a code shared today must still
    * resolve to the same map years from now.
    */
   codeKey: '0',
-  blurb: 'A flat city lot. Build up.',
+  blurb: msg('A flat city lot. Build up.'),
   lobbyAnchorFloor: 0,
   buildDirection: 'up',
   /**
@@ -61,14 +63,14 @@ export const CITY_TOWER: MapDefinition = {
  */
 export const NIAGARA_FALLS: MapDefinition = {
   id: 'niagara-falls',
-  name: 'Niagara Falls',
+  name: msg('Niagara Falls'),
   codeKey: '1',
-  blurb: 'A clifftop lot. Build up 15, or down 30 into the gorge.',
+  blurb: msg('A clifftop lot. Build up 15, or down 30 into the gorge.'),
   lobbyAnchorFloor: 0,
   buildDirection: 'up',
   floorRange: { min: -30, max: 15 },
   horizontalBuildExclusions: [
-    { xMin: 189, xMaxExclusive: 277, label: 'Waterfall gap' },
+    { xMin: 189, xMaxExclusive: 277, label: msg('Waterfall gap') },
   ],
   /** No subway reaches the gorge; arrivals are all street level. */
   disallowedItems: ['subway', 'cathedral'],

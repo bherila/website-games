@@ -4,6 +4,7 @@
  */
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 export const INK = 'text-[#2f3a44]'
@@ -66,15 +67,42 @@ export function Chip({ children, tone = 'neutral', className, ...rest }: { child
   return <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)} {...rest}>{children}</span>
 }
 
+/**
+ * The course's own words: the story, the questions and the meanings. They stay in English
+ * whatever the interface language, because the questions are about meaning and a meaning in
+ * Chinese would give the answer away. Marked as English for screen readers.
+ */
+export function CourseText({ children }: { children: ReactNode }): ReactElement {
+  return <span lang="en">{children}</span>
+}
+
 /** Chinese + pinyin + English block. `hide` keeps the row but replaces text with an honest placeholder. */
-export function SpokenText({ zh, pinyin, en, showPinyin = true, size = 'lg', className }: { zh: string; pinyin: string; en: string; showPinyin?: boolean; size?: 'md' | 'lg' | 'xl'; className?: string }): ReactElement {
+export function SpokenText({ zh, pinyin, en, showPinyin = true, size = 'lg', className }: { zh: string; pinyin: string; /** Null while the meaning would answer an open question. */ en: string | null; showPinyin?: boolean; size?: 'md' | 'lg' | 'xl'; className?: string }): ReactElement {
   const zhSize = size === 'xl' ? 'text-3xl sm:text-4xl' : size === 'lg' ? 'text-2xl sm:text-3xl' : 'text-xl'
   return (
     <div className={cn('space-y-0.5', className)}>
       <p lang="zh-Hans" className={cn('font-medium leading-snug tracking-wide', zhSize, INK)}>{zh}</p>
       {showPinyin && <p lang="zh-Latn-pinyin" className={cn('text-sm sm:text-base', MUTED)}>{pinyin}</p>}
-      <p className={cn('text-sm sm:text-base', INK)}>{en}</p>
+      {en === null
+        ? <p className={cn('text-sm sm:text-base', INK)}>{t('(meaning hidden until you answer)')}</p>
+        : <p lang="en" className={cn('text-sm sm:text-base', INK)}>{en}</p>}
     </div>
+  )
+}
+
+/** Words in a sentence: "谢谢 · thanks; 再见 · goodbye". */
+export function WordList({ words, showPinyin = false }: { words: readonly { id: string; zh: string; pinyin: string; en: string }[]; showPinyin?: boolean }): ReactElement {
+  return (
+    <>
+      {words.map((word, index) => (
+        <span key={word.id}>
+          {index > 0 && '; '}
+          <span lang="zh-Hans">{word.zh}</span>
+          {showPinyin && <> · <span lang="zh-Latn-pinyin">{word.pinyin}</span></>}
+          {' · '}<span lang="en">{word.en}</span>
+        </span>
+      ))}
+    </>
   )
 }
 

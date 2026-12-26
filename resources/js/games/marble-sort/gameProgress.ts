@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import { defineCampaignProgress } from '../_shared/campaignProgress'
 import {
   isRecord,
@@ -326,7 +328,7 @@ function parseGameOver(value: unknown): GameOver | null {
     reason: 'belt_full',
     message: typeof value.message === 'string'
       ? value.message
-      : 'The conveyor is full. Reset the level and pop boxes in a different order.',
+      : msg('The conveyor is full. Reset the level and pop boxes in a different order.'),
   }
 }
 

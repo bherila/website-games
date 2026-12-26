@@ -1,6 +1,9 @@
 import currency from 'currency.js'
 import { type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 
+import { currentLocale } from '@/i18n/locale'
+import { msg, t } from '@/i18n/translate'
+
 import type { CloudSlotStatus, CloudSlotView } from '../cloudSync'
 import type { SandboxSlotSummary } from '../gameProgress'
 import { SANDBOX_SLOT_IDS, type SandboxSlotId } from '../gameTypes'
@@ -43,44 +46,47 @@ interface SaveLoadOverlayProps {
 }
 
 const CLOUD_STATUS_COPY: Record<CloudSlotStatus, { label: string; className: string }> = {
-  changed: { label: 'Cloud: changed — choose which copy to keep', className: 'text-amber-200' },
-  upgrade: { label: 'Cloud: reload required — tower kept in this browser', className: 'text-amber-200' },
-  synced: { label: 'Cloud: synced', className: 'text-emerald-200' },
-  matched: { label: 'Cloud: matched on last check', className: 'text-emerald-200' },
-  unverified: { label: 'Cloud: not verified', className: 'text-amber-200' },
-  different: { label: 'Cloud: copies differ', className: 'text-amber-200' },
-  pushing: { label: 'Cloud: saving…', className: 'text-sky-200' },
-  stale: { label: 'Cloud: not compared', className: 'text-amber-200' },
-  failed: { label: 'Cloud: save failed', className: 'text-red-200' },
-  tooLarge: { label: 'Cloud: too large — local only', className: 'text-amber-200' },
-  localOnly: { label: 'Cloud: local only', className: 'text-white/50' },
-  cloudAvailable: { label: 'Cloud save available', className: 'text-sky-200' },
-  conflict: { label: 'Open on another device — read-only', className: 'text-amber-200' },
-  checking: { label: 'Cloud: checking…', className: 'text-white/50' },
-  offline: { label: 'Cloud: offline', className: 'text-white/50' },
+  changed: { label: msg('Cloud: changed — choose which copy to keep'), className: 'text-amber-200' },
+  upgrade: { label: msg('Cloud: reload required — tower kept in this browser'), className: 'text-amber-200' },
+  synced: { label: msg('Cloud: synced'), className: 'text-emerald-200' },
+  matched: { label: msg('Cloud: matched on last check'), className: 'text-emerald-200' },
+  unverified: { label: msg('Cloud: not verified'), className: 'text-amber-200' },
+  different: { label: msg('Cloud: copies differ'), className: 'text-amber-200' },
+  pushing: { label: msg('Cloud: saving…'), className: 'text-sky-200' },
+  stale: { label: msg('Cloud: not compared'), className: 'text-amber-200' },
+  failed: { label: msg('Cloud: save failed'), className: 'text-red-200' },
+  tooLarge: { label: msg('Cloud: too large — local only'), className: 'text-amber-200' },
+  localOnly: { label: msg('Cloud: local only'), className: 'text-white/50' },
+  cloudAvailable: { label: msg('Cloud save available'), className: 'text-sky-200' },
+  conflict: { label: msg('Open on another device — read-only'), className: 'text-amber-200' },
+  checking: { label: msg('Cloud: checking…'), className: 'text-white/50' },
+  offline: { label: msg('Cloud: offline'), className: 'text-white/50' },
 }
 
 /** Extra explanation for the states a player would otherwise have to guess at. */
 const CLOUD_STATUS_DETAIL: Partial<Record<CloudSlotStatus, string>> = {
-  changed: 'Cloud saving is paused to protect another version. Restore it, or explicitly replace the displayed cloud copy with this browser save.',
-  stale: 'The cloud copy has not been compared with this browser. Retry to mirror the current browser save.',
-  unverified: 'The cloud result could not be verified. Retry to mirror the current browser save.',
-  different: 'The cloud copy differs from this browser. Retry to mirror the current browser save.',
-  failed: 'Your tower is saved in this browser. The cloud mirror could not be confirmed.',
-  tooLarge: 'This tower exceeds the cloud size limit. It stays saved in this browser.',
+  changed: msg('Cloud saving is paused to protect another version. Restore it, or explicitly replace the displayed cloud copy with this browser save.'),
+  stale: msg('The cloud copy has not been compared with this browser. Retry to mirror the current browser save.'),
+  unverified: msg('The cloud result could not be verified. Retry to mirror the current browser save.'),
+  different: msg('The cloud copy differs from this browser. Retry to mirror the current browser save.'),
+  failed: msg('Your tower is saved in this browser. The cloud mirror could not be confirmed.'),
+  tooLarge: msg('This tower exceeds the cloud size limit. It stays saved in this browser.'),
 }
 
 function slotSummary(slot: SandboxSlotSummary): string {
   if (slot.loadFailure === 'unknownMap') {
-    return 'Requires a newer version to load'
+    return t('Requires a newer version to load')
   }
   if (!slot.saved) {
-    return 'Empty'
+    return t('Empty')
   }
 
-  return `Day ${slot.day} · ${'★'.repeat(slot.star ?? 1)} · ${(slot.population ?? 0).toLocaleString()} pop · ${currency(slot.funds ?? 0, {
-    precision: 0,
-  }).format()}`
+  return t('Day :day · :stars · :population pop · :funds', {
+    day: slot.day ?? 0,
+    stars: '★'.repeat(slot.star ?? 1),
+    population: slot.population ?? 0,
+    funds: currency(slot.funds ?? 0, { precision: 0 }).format(),
+  })
 }
 
 function slotHasStoredData(slot: SandboxSlotSummary): boolean {
@@ -90,38 +96,38 @@ function slotHasStoredData(slot: SandboxSlotSummary): boolean {
 function actionCopy(action: PendingSaveAction, slot: SandboxSlotSummary, cloudEnabled: boolean): { confirmLabel: string; description: string; title: string } {
   switch (action.type) {
     case 'replaceCloud':
-      return { title: `Replace the cloud copy of ${slot.label}?`, description: 'The displayed account cloud backup will be replaced by the tower saved in this browser. A newer cloud change will cancel this replacement.', confirmLabel: 'Replace cloud backup' }
+      return { title: t('Replace the cloud copy of :slot?', { slot: t(slot.label) }), description: t('The displayed account cloud backup will be replaced by the tower saved in this browser. A newer cloud change will cancel this replacement.'), confirmLabel: t('Replace cloud backup') }
     case 'save':
       return {
-        title: `Overwrite ${slot.label}?`,
-        description: 'The existing tower in this slot will be replaced by the current tower.',
-        confirmLabel: 'Overwrite save',
+        title: t('Overwrite :slot?', { slot: t(slot.label) }),
+        description: t('The existing tower in this slot will be replaced by the current tower.'),
+        confirmLabel: t('Overwrite save'),
       }
     case 'load':
       return {
-        title: `Load ${slot.label}?`,
-        description: 'Unsaved changes in the current tower will be discarded.',
-        confirmLabel: 'Load tower',
+        title: t('Load :slot?', { slot: t(slot.label) }),
+        description: t('Unsaved changes in the current tower will be discarded.'),
+        confirmLabel: t('Load tower'),
       }
     case 'clear':
       return {
-        title: `Clear ${slot.label}?`,
+        title: t('Clear :slot?', { slot: t(slot.label) }),
         description: cloudEnabled
-          ? "This saved tower will be permanently removed from browser storage and your account's cloud copy will be deleted."
-          : 'This saved tower will be permanently removed from browser storage.',
-        confirmLabel: 'Clear slot',
+          ? t("This saved tower will be permanently removed from browser storage and your account's cloud copy will be deleted.")
+          : t('This saved tower will be permanently removed from browser storage.'),
+        confirmLabel: t('Clear slot'),
       }
     case 'restore':
       return {
-        title: `Replace ${slot.label} with the cloud save?`,
-        description: 'The existing tower in this browser slot will be replaced by the cloud tower.',
-        confirmLabel: 'Restore and replace',
+        title: t('Replace :slot with the cloud save?', { slot: t(slot.label) }),
+        description: t('The existing tower in this browser slot will be replaced by the cloud tower.'),
+        confirmLabel: t('Restore and replace'),
       }
     case 'import':
       return {
-        title: `Replace ${slot.label} with imported data?`,
-        description: 'The existing tower in this slot will be replaced by the imported tower.',
-        confirmLabel: 'Import and replace',
+        title: t('Replace :slot with imported data?', { slot: t(slot.label) }),
+        description: t('The existing tower in this slot will be replaced by the imported tower.'),
+        confirmLabel: t('Import and replace'),
       }
   }
 }
@@ -137,25 +143,26 @@ interface CloudSlotStatusRowProps {
 
 function CloudSlotStatusRow({ slotId, view, onCloudRestore, onTakeOver, onCloudRetry, onCloudDeleteRetry }: CloudSlotStatusRowProps): ReactElement {
   const deletion = view.deletion ?? 'idle'
-  const copy = deletion === 'pending' ? { label: 'Cloud: deleting…', className: 'text-sky-200' }
-    : deletion === 'failed' ? { label: 'Cloud: deletion unconfirmed', className: 'text-red-200' }
-      : deletion === 'deleted' ? { label: 'Cloud: deleted', className: 'text-emerald-200' }
+  const copy = deletion === 'pending' ? { label: msg('Cloud: deleting…'), className: 'text-sky-200' }
+    : deletion === 'failed' ? { label: msg('Cloud: deletion unconfirmed'), className: 'text-red-200' }
+      : deletion === 'deleted' ? { label: msg('Cloud: deleted'), className: 'text-emerald-200' }
         : CLOUD_STATUS_COPY[view.status]
+  const statusDetail = CLOUD_STATUS_DETAIL[view.status]
   const detail = deletion === 'failed'
-    ? view.status === 'changed' ? 'The cloud copy changed after Clear. It was kept. Use Clear again to review and confirm a new deletion.' : 'This browser slot was cleared. Cloud deletion could not be confirmed; retry to finish.'
+    ? view.status === 'changed' ? t('The cloud copy changed after Clear. It was kept. Use Clear again to review and confirm a new deletion.') : t('This browser slot was cleared. Cloud deletion could not be confirmed; retry to finish.')
     : deletion === 'idle' && view.status === 'matched' && view.matchedAt !== null
-      ? `The cloud copy matched this browser at ${new Date(view.matchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
-      : deletion === 'idle' ? CLOUD_STATUS_DETAIL[view.status] : undefined
+      ? t('The cloud copy matched this browser at :time.', { time: new Date(view.matchedAt).toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' }) })
+      : deletion === 'idle' ? statusDetail && t(statusDetail) : undefined
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
       <span role={deletion === 'failed' ? 'alert' : 'status'} data-testid={`cloud-status-${slotId}`} className={`text-[11px] font-semibold ${copy.className}`}>
-        {copy.label}
+        {t(copy.label)}
       </span>
       {deletion === 'failed' && view.status !== 'changed' && onCloudDeleteRetry && (
         <button type="button" data-testid={`cloud-delete-retry-${slotId}`} onClick={() => onCloudDeleteRetry(slotId)}
           className="rounded bg-red-500/20 px-2 py-1 text-sm font-bold text-red-100 hover:bg-red-500/35">
-          Retry cloud deletion
+          {t('Retry cloud deletion')}
         </button>
       )}
       {deletion === 'idle' && view.canRetry && onCloudRetry && (
@@ -165,7 +172,7 @@ function CloudSlotStatusRow({ slotId, view, onCloudRestore, onTakeOver, onCloudR
           onClick={(event) => onCloudRetry(slotId, event)}
           className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white/85 hover:bg-white/20"
         >
-          {view.status === 'changed' ? 'Replace cloud…' : 'Retry'}
+          {view.status === 'changed' ? t('Replace cloud…') : t('Retry')}
         </button>
       )}
       {detail && (
@@ -180,7 +187,7 @@ function CloudSlotStatusRow({ slotId, view, onCloudRestore, onTakeOver, onCloudR
           onClick={(event) => onCloudRestore(slotId, event)}
           className="rounded bg-sky-500/25 px-2 py-0.5 text-[11px] font-bold text-sky-100 hover:bg-sky-500/40"
         >
-          Restore from cloud
+          {t('Restore from cloud')}
         </button>
       )}
       {deletion === 'idle' && view.conflict !== null && onTakeOver && (
@@ -190,7 +197,7 @@ function CloudSlotStatusRow({ slotId, view, onCloudRestore, onTakeOver, onCloudR
           onClick={() => onTakeOver(slotId)}
           className="rounded bg-amber-500/80 px-2 py-0.5 text-[11px] font-bold text-slate-950 hover:bg-amber-400"
         >
-          Take over
+          {t('Take over')}
         </button>
       )}
     </div>
@@ -405,15 +412,15 @@ export function SaveLoadOverlay({
         className="flex max-h-[90vh] w-[42rem] flex-col gap-4 overflow-y-auto rounded-2xl bg-slate-900 p-5 shadow-2xl"
       >
         <div className="flex items-center justify-between gap-4">
-          <h2 id="save-load-title" className="text-xl font-black tracking-tight">Save / Load</h2>
+          <h2 id="save-load-title" className="text-xl font-black tracking-tight">{t('Save / Load')}</h2>
           <button
             ref={closeButtonRef}
             type="button"
-            aria-label="Close save overlay"
+            aria-label={t('Close save overlay')}
             onClick={close}
             className="rounded-md bg-white/10 px-2.5 py-1 text-sm font-bold text-white/80 hover:bg-white/20"
           >
-            Close
+            {t('Close')}
           </button>
         </div>
 
@@ -445,8 +452,8 @@ export function SaveLoadOverlay({
             className="mt-0.5 size-4 accent-amber-400"
           />
           <span>
-            <span className="block font-bold">Disasters: {disastersEnabled ? 'on' : 'off'}</span>
-            <span className="block text-[12px] text-white/60">Bomb threats, fires, and new infestations</span>
+            <span className="block font-bold">{disastersEnabled ? t('Disasters: on') : t('Disasters: off')}</span>
+            <span className="block text-[12px] text-white/60">{t('Bomb threats, fires, and new infestations')}</span>
           </span>
         </label>
 
@@ -456,8 +463,8 @@ export function SaveLoadOverlay({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-bold">
-                    {slot.label}
-                    {slot.id === activeSlotId && <span className="ml-2 rounded bg-emerald-400/20 px-1.5 py-0.5 text-[10px] text-emerald-100">ACTIVE</span>}
+                    {t(slot.label)}
+                    {slot.id === activeSlotId && <span className="ml-2 rounded bg-emerald-400/20 px-1.5 py-0.5 text-[10px] text-emerald-100">{t('ACTIVE')}</span>}
                   </div>
                   <div className="text-[12px] text-white/60" data-testid={`slot-summary-${slot.id}`}>
                     {slotSummary(slot)}
@@ -472,7 +479,7 @@ export function SaveLoadOverlay({
                   onClick={(event) => requestAction({ type: 'save', slotId: slot.id }, event)}
                   className="rounded bg-emerald-500/25 px-2 py-1 text-[12px] font-bold text-emerald-100 hover:bg-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Save
+                  {t('Save')}
                 </button>
                 <button
                   type="button"
@@ -481,7 +488,7 @@ export function SaveLoadOverlay({
                   onClick={(event) => requestAction({ type: 'load', slotId: slot.id }, event)}
                   className="rounded bg-sky-500/25 px-2 py-1 text-[12px] font-bold text-sky-100 hover:bg-sky-500/40 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {slot.loadFailure === 'unknownMap' ? 'Update required' : 'Load'}
+                  {slot.loadFailure === 'unknownMap' ? t('Update required') : t('Load')}
                 </button>
                 <button
                   type="button"
@@ -490,7 +497,7 @@ export function SaveLoadOverlay({
                   onClick={() => onExport(slot.id)}
                   className="rounded bg-white/10 px-2 py-1 text-[12px] font-bold text-white/75 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Export
+                  {t('Export')}
                 </button>
                 <button
                   type="button"
@@ -499,11 +506,11 @@ export function SaveLoadOverlay({
                   onClick={(event) => requestAction({ type: 'clear', slotId: slot.id }, event)}
                   className="rounded bg-red-500/20 px-2 py-1 text-[12px] font-bold text-red-100 hover:bg-red-500/35 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               </div>
               {cloudSlots?.[slot.id].deletion !== 'pending' && otherTabSlots.includes(slot.id) && onTakeOverSlot && (
-                <LocalSlotTakeover slotId={slot.id} label={slot.label} onTakeOver={onTakeOverSlot} />
+                <LocalSlotTakeover slotId={slot.id} label={t(slot.label)} onTakeOver={onTakeOverSlot} />
               )}
               {cloudEnabled && cloudSlots && (
                 <CloudSlotStatusRow
@@ -526,15 +533,15 @@ export function SaveLoadOverlay({
         {challengeCode && <ChallengeCodeCard code={challengeCode} />}
 
         <div className="rounded-lg bg-white/5 p-3">
-          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">EXPORT JSON</div>
+          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('EXPORT JSON')}</div>
           <textarea
             ref={exportRef}
             readOnly
-            aria-label="Exported tower JSON"
+            aria-label={t('Exported tower JSON')}
             data-testid="export-payload"
             value={exportText}
             className="h-28 w-full resize-none rounded bg-slate-950/70 p-2 font-mono text-[11px] text-white/75"
-            placeholder="Choose Export on a saved slot."
+            placeholder={t('Choose Export on a saved slot.')}
           />
           <div className="mt-2 flex flex-wrap gap-2">
             <button
@@ -544,7 +551,7 @@ export function SaveLoadOverlay({
               onClick={copyExport}
               className="rounded bg-white/10 px-3 py-1.5 text-[12px] font-bold text-white/85 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {exportCopyState === 'copied' ? 'Copied' : exportCopyState === 'failed' ? 'Select & copy' : 'Copy JSON'}
+              {exportCopyState === 'copied' ? t('Copied') : exportCopyState === 'failed' ? t('Select & copy') : t('Copy JSON')}
             </button>
             <button
               type="button"
@@ -553,16 +560,16 @@ export function SaveLoadOverlay({
               onClick={downloadExport}
               className="rounded bg-sky-500/25 px-3 py-1.5 text-[12px] font-bold text-sky-100 hover:bg-sky-500/40 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Download JSON
+              {t('Download JSON')}
             </button>
           </div>
         </div>
 
         <div className="rounded-lg bg-white/5 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-            <div className="text-[10px] font-bold tracking-widest text-white/50">IMPORT JSON</div>
+            <div className="text-[10px] font-bold tracking-widest text-white/50">{t('IMPORT JSON')}</div>
             <select
-              aria-label="Import into slot"
+              aria-label={t('Import into slot')}
               data-testid="import-slot"
               value={importSlotId}
               onChange={(event) => setImportSlotId(event.target.value as SandboxSlotId)}
@@ -570,22 +577,22 @@ export function SaveLoadOverlay({
             >
               {SANDBOX_SLOT_IDS.map((slotId) => (
                 <option key={slotId} value={slotId} className="bg-slate-950">
-                  {slots.find((slot) => slot.id === slotId)?.label ?? slotId}
+                  {t(slots.find((slot) => slot.id === slotId)?.label ?? slotId)}
                 </option>
               ))}
             </select>
           </div>
           <textarea
-            aria-label="Tower JSON to import"
+            aria-label={t('Tower JSON to import')}
             data-testid="import-payload"
             value={importPayload}
             onChange={(event) => setImportPayload(event.target.value)}
             className="h-28 w-full resize-none rounded bg-slate-950/70 p-2 font-mono text-[11px] text-white/75"
-            placeholder="Paste exported tower JSON."
+            placeholder={t('Paste exported tower JSON.')}
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer rounded bg-white/10 px-3 py-1.5 text-sm font-bold text-white/85 hover:bg-white/20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sky-300">
-              Choose JSON file
+              {t('Choose JSON file')}
               <input
                 type="file"
                 accept=".json,application/json"
@@ -594,7 +601,7 @@ export function SaveLoadOverlay({
                 className="sr-only"
               />
             </label>
-            {importFileError && <span className="text-[12px] text-red-200">Could not read that save file.</span>}
+            {importFileError && <span className="text-[12px] text-red-200">{t('Could not read that save file.')}</span>}
           </div>
           <button
             type="button"
@@ -603,12 +610,12 @@ export function SaveLoadOverlay({
             onClick={(event) => requestAction({ type: 'import', slotId: importSlotId, raw: importPayload }, event)}
             className="mt-2 rounded bg-amber-500/80 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Import to slot
+            {t('Import to slot')}
           </button>
         </div>
 
         <p className="text-[12px] text-white/55">
-          Loads resume the full deterministic simulation, including active journeys, incidents, requests, ledgers, and scheduled work.
+          {t('Loads resume the full deterministic simulation, including active journeys, incidents, requests, ledgers, and scheduled work.')}
         </p>
       </section>
     </div>

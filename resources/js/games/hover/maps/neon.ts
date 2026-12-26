@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -31,7 +33,7 @@ export const neonMap: MapDef = createMapDef({
     '#############################',
   ],
   theme: {
-    name: 'Neon Circuit',
+    name: msg('Neon Circuit'),
     skyTopColor: 0x0b031c,
     skyBottomColor: 0x5a1668,
     fogColor: 0x1a0b33,

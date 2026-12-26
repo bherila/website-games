@@ -1,6 +1,9 @@
 import currency from 'currency.js'
 import type { ReactElement } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { msg, t } from '@/i18n/translate'
+
 import { EXCAVATION_COST, itemDef, shaftDef, upgradesFor } from '../engine/catalog'
 import { nightlyRoomIncome } from '../engine/economy'
 import { isSlabFamily } from '../engine/grid'
@@ -11,7 +14,7 @@ import type { EvalBreakdown } from '../engine/occupancy'
 import { shaftIssues } from '../engine/shaftIssues'
 import { weeklyTenantStress } from '../engine/tenantStress'
 import { unitIssues } from '../engine/unitIssues'
-import { floorLabel } from '../floorLabels'
+import { floorLabel, oneDecimal } from '../floorLabels'
 import type {
   Car,
   DirectionPriority,
@@ -60,22 +63,24 @@ interface InspectPanelProps {
 
 function heatmapSampleValue(sample: HeatmapTileSample): string {
   return sample.kind === 'noise'
-    ? `${sample.value.toFixed(1)} exposure`
-    : `${sample.value.toFixed(1)} min avg wait`
+    ? t(':value exposure', { value: oneDecimal(sample.value) })
+    : t(':value min avg wait', { value: oneDecimal(sample.value) })
 }
 
 const PROGRAM_SLOTS: Array<{ slot: ProgramSlot; label: string }> = [
-  { slot: 'morningRush', label: 'Morning rush' },
-  { slot: 'daytime', label: 'Daytime' },
-  { slot: 'eveningRush', label: 'Evening rush' },
-  { slot: 'night', label: 'Night' },
+  { slot: 'morningRush', label: msg('Morning rush') },
+  { slot: 'daytime', label: msg('Daytime') },
+  { slot: 'eveningRush', label: msg('Evening rush') },
+  { slot: 'night', label: msg('Night') },
 ]
 
 const PRIORITIES: DirectionPriority[] = ['balanced', 'expressToTop', 'expressToBottom']
 
 const RENT_TIERS: RentTier[] = ['low', 'avg', 'high']
 
-const RENT_TIER_NAMES: Record<RentTier, string> = { low: 'Low', avg: 'Average', high: 'High' }
+const RENT_TIER_NAMES: Record<RentTier, string> = { low: msg('Low'), avg: msg('Average'), high: msg('High') }
+
+const RENT_TIER_BUTTONS: Record<RentTier, string> = { low: msg('low'), avg: msg('avg'), high: msg('high') }
 
 /**
  * When and whether a vacant office/apartment will lease: tenants only view
@@ -90,29 +95,33 @@ export function leaseOutlook(unit: Unit, desirability: number, routed = !unit.fl
     return null
   }
   if (!routed) {
-    return 'Cannot lease until stairs or an elevator connect it to the lobby'
+    return t('Cannot lease until stairs or an elevator connect it to the lobby')
   }
   if (unit.offline || unit.infested) {
-    return 'Cannot lease until the issue above is fixed'
+    return t('Cannot lease until the issue above is fixed')
   }
-  const when = category === 'office' ? '08:00 on a weekday' : '08:00'
+  const when = category === 'office' ? t('08:00 on a weekday') : t('08:00')
   const needed = TUNING.rent.leasabilityThreshold[unit.rentTier]
+  const tier = t(RENT_TIER_NAMES[unit.rentTier])
   if (unit.relistOnDay != null && unit.relistOnDay > currentDay) {
-    return `Back on market on day ${unit.relistOnDay}; tenants look at ${when}${desirability < needed ? `; needs desirability ${needed} at ${RENT_TIER_NAMES[unit.rentTier]} rent (now ${Math.floor(desirability)})` : ''}`
+    const market = t('Back on market on day :day; tenants look at :when', { day: unit.relistOnDay, when })
+    return desirability < needed
+      ? `${market}; ${t('needs desirability :needed at :tier rent (now :score)', { needed, tier, score: Math.floor(desirability) })}`
+      : market
   }
   // Lease against the exact score, as the 08:00 pass does. Shown short of the bar, it rounds down,
   // so a 49.8 never reads as the 50 it needs.
   if (desirability >= needed) {
-    return `Tenants move in at the next ${when}`
+    return t('Tenants move in at the next :when', { when })
   }
-  return `Needs desirability ${needed} at ${RENT_TIER_NAMES[unit.rentTier]} rent (now ${Math.floor(desirability)}); tenants look at ${when}`
+  return t('Needs desirability :needed at :tier rent (now :score); tenants look at :when', { needed, tier, score: Math.floor(desirability), when })
 }
 
 /** Clinic copay levels reuse the rentTier field; higher copay earns more per visit. */
 const COPAY_TIERS: Array<{ tier: RentTier; label: string }> = [
-  { tier: 'low', label: 'Low' },
-  { tier: 'avg', label: 'Std' },
-  { tier: 'high', label: 'High' },
+  { tier: 'low', label: msg('Low') },
+  { tier: 'avg', label: msg('Std') },
+  { tier: 'high', label: msg('High') },
 ]
 
 function money(value: number): string {
@@ -139,26 +148,26 @@ function shaftBuildCost(shaft: Shaft): number {
 function shaftLimitLine(def: ReturnType<typeof shaftDef>): string {
   const parts: string[] = []
   if (def.maxStops !== undefined) {
-    parts.push(`${def.maxStops} enabled stops max`)
+    parts.push(t(':count enabled stops max', { count: def.maxStops }))
   }
   if (def.maxReachFloors !== undefined) {
-    parts.push(`${def.maxReachFloors} floors reach max`)
+    parts.push(t(':count floors reach max', { count: def.maxReachFloors }))
   }
-  return parts.length > 0 ? parts.join(' · ') : 'No special stop limit'
+  return parts.length > 0 ? parts.join(' · ') : t('No special stop limit')
 }
 
 /** Short live-motion label for a car row: doors, travel direction, or idle. */
 function carMotionLabel(car: Car): string {
   if (car.state === 'doors') {
-    return '⇄ doors'
+    return t('⇄ doors')
   }
   if (car.dir === 1) {
-    return '▲ up'
+    return t('▲ up')
   }
   if (car.dir === -1) {
-    return '▼ down'
+    return t('▼ down')
   }
-  return '• idle'
+  return t('• idle')
 }
 
 /** An idle car sitting on its configured home floor (the state that speeds response). */
@@ -173,16 +182,16 @@ function incomeLine(unit: Unit): string | null {
   }
   switch (income.type) {
     case 'rent':
-      return `${money(currency(income.perDay).multiply(TUNING.rent.incomeMultiplier[unit.rentTier]).value)}/day rent`
+      return t(':amount/day rent', { amount: money(currency(income.perDay).multiply(TUNING.rent.incomeMultiplier[unit.rentTier]).value) })
     case 'perVisit':
       if (unit.kind === 'medicalClinic') {
-        return `${money(income.amount * TUNING.clinic.copayMultiplier[unit.rentTier])} copay/visit`
+        return t(':amount copay/visit', { amount: money(income.amount * TUNING.clinic.copayMultiplier[unit.rentTier]) })
       }
-      return `${money(income.amount)} per visit`
+      return t(':amount per visit', { amount: money(income.amount) })
     case 'perNight':
-      return `${money(nightlyRoomIncome(unit))} per night`
+      return t(':amount per night', { amount: money(nightlyRoomIncome(unit)) })
     case 'perEvent':
-      return `${money(income.amount)} per event`
+      return t(':amount per event', { amount: money(income.amount) })
   }
 }
 
@@ -251,8 +260,8 @@ function UnitInspect({
   return (
     <>
       <div className="flex items-baseline justify-between">
-        <h3 className="font-bold">{def.name}</h3>
-        <span className="text-[11px] text-white/50">Floor {floorLabel(unit.floor)}</span>
+        <h3 className="font-bold">{t(def.name)}</h3>
+        <span className="text-[11px] text-white/50">{t('Floor :floor', { floor: floorLabel(unit.floor) })}</span>
       </div>
 
       {issues.length > 0 && (
@@ -276,7 +285,7 @@ function UnitInspect({
       )}
       {vipRecord && (
         <div className="rounded border border-yellow-300/40 bg-yellow-400/10 px-2 py-1 text-[12px] text-yellow-100" data-testid="vip-resident">
-          <div className="font-bold">VIP resident</div>
+          <div className="font-bold">{t('VIP resident')}</div>
           <div className="text-yellow-100/80">{vipRecordDisplayName(vipRecord)}</div>
           {vipReport && (
             <div className="pt-0.5 text-yellow-100/70" data-testid="vip-report-line">
@@ -289,13 +298,13 @@ function UnitInspect({
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">
         {def.capacity !== undefined && (
           <>
-            <dt className="text-white/50">Occupancy</dt>
+            <dt className="text-white/50">{t('Occupancy')}</dt>
             <dd className="tabular-nums" data-testid="occupancy">
               {popTotal}/{def.capacity}
               {popTotal > 0 && (
                 <span className="text-white/50">
                   {' '}
-                  ({pop.low}L·{pop.med}M·{pop.high}H{pop.vip > 0 ? `·${pop.vip}V` : ''})
+                  ({t(':low L·:medium M·:high H', { low: pop.low, medium: pop.med, high: pop.high })}{pop.vip > 0 ? `·${pop.vip}V` : ''})
                 </span>
               )}
             </dd>
@@ -303,14 +312,14 @@ function UnitInspect({
         )}
         {isSlabFamily(unit.kind) ? (
           <>
-            <dt className="text-white/50">Tiles</dt>
+            <dt className="text-white/50">{t('Tiles')}</dt>
             <dd className="tabular-nums" data-testid="slab-width">
               {unit.width} × {money(unitBuildCost(unit, lobbyHeight, mapId) / unit.width)}
             </dd>
           </>
         ) : (
           <>
-            <dt className="text-white/50">Desirability</dt>
+            <dt className="text-white/50">{t('Desirability')}</dt>
             <dd className="tabular-nums" data-testid="eval-score">
               {/* Rounded down, so it never shows a bar as met that the lease check would reject. */}
               {Math.floor(desirability)}/100
@@ -319,37 +328,37 @@ function UnitInspect({
         )}
         {outlook && (
           <>
-            <dt className="text-white/50">Leasing</dt>
+            <dt className="text-white/50">{t('Leasing')}</dt>
             <dd data-testid="lease-outlook">{outlook}</dd>
           </>
         )}
         {income && (
           <>
-            <dt className="text-white/50">Income</dt>
+            <dt className="text-white/50">{t('Income')}</dt>
             <dd data-testid="income-line">{income}</dd>
           </>
         )}
         {unit.kind !== 'slab' && (
           <>
-            <dt className="text-white/50">Maintenance</dt>
+            <dt className="text-white/50">{t('Maintenance')}</dt>
             <dd className="tabular-nums" data-testid="maintenance-line">
-              {money(maintenance)}/day
+              {t(':amount/day', { amount: money(maintenance) })}
             </dd>
           </>
         )}
         {dailyNet !== null && (
           <>
-            <dt className="text-white/50">Daily net</dt>
+            <dt className="text-white/50">{t('Daily net')}</dt>
             <dd className="tabular-nums" data-testid="daily-net-line">
-              {money(dailyNet)}/day
+              {t(':amount/day', { amount: money(dailyNet) })}
             </dd>
           </>
         )}
         {weeklyStress && (
           <>
-            <dt className="text-white/50">Weekly stress</dt>
+            <dt className="text-white/50">{t('Weekly stress')}</dt>
             <dd className="tabular-nums" data-testid="weekly-stress">
-              {weeklyStress.marks}/{weeklyStress.threshold} marks
+              {t(':marks/:limit marks', { marks: weeklyStress.marks, limit: weeklyStress.threshold })}
             </dd>
           </>
         )}
@@ -357,7 +366,7 @@ function UnitInspect({
 
       {factorLines.length > 0 && (
         <div data-testid="eval-factors">
-          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">DESIRABILITY FACTORS</div>
+          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('DESIRABILITY FACTORS')}</div>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-[12px]">
             {factorLines.map((factor) => (
               <div key={factor.key} className="contents" data-testid={`eval-factor-${factor.key}`}>
@@ -374,8 +383,8 @@ function UnitInspect({
 
       {itemDef(unit.kind).income?.type === 'rent' && (
         <div>
-          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">RENT</div>
-          <div className="flex overflow-hidden rounded" role="group" aria-label="Rent tier">
+          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('RENT')}</div>
+          <div className="flex overflow-hidden rounded" role="group" aria-label={t('Rent tier')}>
             {RENT_TIERS.map((tier) => (
               <button
                 key={tier}
@@ -387,7 +396,7 @@ function UnitInspect({
                   unit.rentTier === tier ? 'bg-emerald-500/80 text-slate-950' : 'bg-white/10 text-white/70 hover:bg-white/20'
                 }`}
               >
-                {tier}
+                {t(RENT_TIER_BUTTONS[tier])}
               </button>
             ))}
           </div>
@@ -396,9 +405,9 @@ function UnitInspect({
 
       {unit.kind === 'medicalClinic' && (
         <div>
-          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">COPAY</div>
-          <p className="pb-1 text-[11px] text-white/50">Higher copay earns more per visit, but fewer patients travel to it.</p>
-          <div className="flex overflow-hidden rounded" role="group" aria-label="Copay level">
+          <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('COPAY')}</div>
+          <p className="pb-1 text-[11px] text-white/50">{t('Higher copay earns more per visit, but fewer patients travel to it.')}</p>
+          <div className="flex overflow-hidden rounded" role="group" aria-label={t('Copay level')}>
             {COPAY_TIERS.map(({ tier, label }) => (
               <button
                 key={tier}
@@ -410,7 +419,7 @@ function UnitInspect({
                   unit.rentTier === tier ? 'bg-emerald-500/80 text-slate-950' : 'bg-white/10 text-white/70 hover:bg-white/20'
                 }`}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -424,7 +433,7 @@ function UnitInspect({
           onClick={() => onPestControl?.(unit.id)}
           className="w-full rounded bg-lime-500/25 px-2 py-1 text-[12px] font-bold text-lime-200 hover:bg-lime-500/40"
         >
-          Pest control · {money(TUNING.incidents.pestControlCost)}
+          {t('Pest control · :amount', { amount: money(TUNING.incidents.pestControlCost) })}
         </button>
       )}
       {unit.offline && (
@@ -434,7 +443,7 @@ function UnitInspect({
           onClick={() => onRepair?.(unit.id)}
           className="w-full rounded bg-orange-500/25 px-2 py-1 text-[12px] font-bold text-orange-200 hover:bg-orange-500/40"
         >
-          Repair · {money(repairCost(unit))}
+          {t('Repair · :amount', { amount: money(repairCost(unit)) })}
         </button>
       )}
       {upgrades.map((upgrade) => (
@@ -445,13 +454,13 @@ function UnitInspect({
           onClick={() => onApplyUpgrade(unit.id, upgrade.id)}
           className="w-full rounded bg-sky-500/25 px-2 py-1 text-left text-[12px] text-sky-100 hover:bg-sky-500/40"
         >
-          {upgrade.label} · {money(upgrade.cost)}
+          {t(upgrade.label)} · {money(upgrade.cost)}
         </button>
       ))}
 
       <DemolishControl
-        name={def.name}
-        location={`Floor ${floorLabel(unit.floor)}`}
+        name={t(def.name)}
+        location={t('Floor :floor', { floor: floorLabel(unit.floor) })}
         refund={money(refund)}
         onDemolish={onDemolish}
       />
@@ -499,9 +508,9 @@ function ShaftInspect({
   return (
     <>
       <div className="flex items-baseline justify-between">
-        <h3 className="font-bold">{def.name}</h3>
+        <h3 className="font-bold">{t(def.name)}</h3>
         <span className="text-[11px] text-white/50">
-          Floors {floorLabel(shaft.bottomFloor)}–{floorLabel(shaft.topFloor)}
+          {t('Floors :bottom–:top', { bottom: floorLabel(shaft.bottomFloor), top: floorLabel(shaft.topFloor) })}
         </span>
       </div>
 
@@ -527,8 +536,11 @@ function ShaftInspect({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] sm:flex-nowrap sm:gap-0">
         <span>
-          Cars: <span className="tabular-nums">{shaft.cars.length}</span>/{def.maxCars} · avg wait{' '}
-          <span className="tabular-nums">{shaft.stats.avgWaitGameMin.toFixed(1)}</span> min
+          {tRich('Cars: :cars/:max · avg wait :minutes min', {
+            cars: <span className="tabular-nums">{shaft.cars.length}</span>,
+            max: def.maxCars,
+            minutes: <span className="tabular-nums">{oneDecimal(shaft.stats.avgWaitGameMin)}</span>,
+          })}
         </span>
         <button
           type="button"
@@ -537,7 +549,7 @@ function ShaftInspect({
           onClick={() => onAddCar(shaft.id)}
           className="rounded bg-emerald-500/25 px-2 py-1 text-[12px] font-bold text-emerald-200 hover:bg-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Add car · {money(def.carCost)}
+          {t('Add car · :amount', { amount: money(def.carCost) })}
         </button>
       </div>
 
@@ -548,25 +560,25 @@ function ShaftInspect({
             serviceOnly ? 'bg-sky-400/20 text-sky-100' : 'bg-emerald-400/20 text-emerald-100'
           }`}
         >
-          {serviceOnly ? 'Staff/trash only' : 'Passenger service'}
+          {serviceOnly ? t('Staff/trash only') : t('Passenger service')}
         </span>
-        {def.exterior && <span className="rounded bg-cyan-400/20 px-2 py-0.5 font-bold text-cyan-100">Exterior glass</span>}
+        {def.exterior && <span className="rounded bg-cyan-400/20 px-2 py-0.5 font-bold text-cyan-100">{t('Exterior glass')}</span>}
       </div>
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">
-        <dt className="text-white/50">Capacity</dt>
+        <dt className="text-white/50">{t('Capacity')}</dt>
         <dd className="tabular-nums" data-testid="shaft-capacity">
-          {def.carCapacity}/car
+          {t(':count/car', { count: def.carCapacity })}
         </dd>
-        <dt className="text-white/50">Limit</dt>
+        <dt className="text-white/50">{t('Limit')}</dt>
         <dd data-testid="shaft-limits">{shaftLimitLine(def)}</dd>
-        <dt className="text-white/50">Maintenance</dt>
-        <dd className="tabular-nums">{money(def.maintPerCarPerDay)}/car/day</dd>
+        <dt className="text-white/50">{t('Maintenance')}</dt>
+        <dd className="tabular-nums">{t(':amount/car/day', { amount: money(def.maintPerCarPerDay) })}</dd>
       </dl>
 
       <div>
-        <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">STOPS</div>
-        <p className="pb-1 text-[11px] text-white/50">Enabled stops are the landings this shaft will answer.</p>
+        <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('STOPS')}</div>
+        <p className="pb-1 text-[11px] text-white/50">{t('Enabled stops are the landings this shaft will answer.')}</p>
         <div className="flex max-h-32 flex-wrap gap-1 overflow-y-auto">
           {shaft.stops.map((floor) => {
             const enabled = shaft.enabledStops.includes(floor)
@@ -586,19 +598,19 @@ function ShaftInspect({
       </div>
 
       <div>
-        <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">PRESETS</div>
-        <p className="pb-1 text-[11px] text-white/50">Presets update only the direction program; stops and home floors stay manual.</p>
+        <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('PRESETS')}</div>
+        <p className="pb-1 text-[11px] text-white/50">{t('Presets update only the direction program; stops and home floors stay manual.')}</p>
         <div className="flex flex-col gap-1">
           {SHAFT_PROGRAM_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
               data-testid={`program-preset-${preset.id}`}
-              title={preset.summary}
+              title={t(preset.summary)}
               onClick={() => applyProgramPreset(preset.id)}
               className="rounded bg-sky-500/20 px-2 py-1 text-left text-[11px] font-semibold text-sky-100 hover:bg-sky-500/35"
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           ))}
           <button
@@ -607,26 +619,26 @@ function ShaftInspect({
             onClick={() => onSetProgram(shaft.id, defaultShaftProgram())}
             className="rounded bg-white/10 px-2 py-1 text-left text-[11px] font-semibold text-white/75 hover:bg-white/20"
           >
-            Reset to default
+            {t('Reset to default')}
           </button>
         </div>
       </div>
 
       {serviceOnly ? (
         <div className="rounded bg-sky-400/10 px-2 py-1 text-[12px] text-sky-100" data-testid="service-program-note">
-          Service shafts skip passenger direction-priority programs.
+          {t('Service shafts skip passenger direction-priority programs.')}
         </div>
       ) : (
         (['weekday', 'weekend'] as const).map((week) => (
           <div key={week}>
             <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">
-              {week === 'weekday' ? 'WEEKDAY PROGRAM' : 'WEEKEND PROGRAM'}
+              {week === 'weekday' ? t('WEEKDAY PROGRAM') : t('WEEKEND PROGRAM')}
             </div>
-            <p className="pb-1 text-[11px] text-white/50">Direction priority nudges idle cars during each time slot.</p>
+            <p className="pb-1 text-[11px] text-white/50">{t('Direction priority nudges idle cars during each time slot.')}</p>
             <div className="grid grid-cols-2 gap-1">
               {PROGRAM_SLOTS.map(({ slot, label }) => (
                 <label key={slot} className="flex flex-col gap-0.5 text-[11px] text-white/60">
-                  {label}
+                  {t(label)}
                   <select
                     data-testid={`program-${week}-${slot}`}
                     value={shaft.program[week][slot]}
@@ -639,7 +651,7 @@ function ShaftInspect({
                   >
                     {PRIORITIES.map((priority) => (
                       <option key={priority} value={priority} className="bg-slate-900">
-                        {priority === 'balanced' ? 'Balanced' : priority === 'expressToTop' ? 'To top' : 'To bottom'}
+                        {priority === 'balanced' ? t('Balanced') : priority === 'expressToTop' ? t('To top') : t('To bottom')}
                       </option>
                     ))}
                   </select>
@@ -652,8 +664,8 @@ function ShaftInspect({
 
       <div className="grid grid-cols-2 gap-2 text-[11px] text-white/60">
         <label className="flex flex-col gap-0.5">
-          <span>Idle answer (floors)</span>
-          <span className="text-[10px] text-white/60">Lower values let idle cars answer closer calls.</span>
+          <span>{t('Idle answer (floors)')}</span>
+          <span className="text-[10px] text-white/60">{t('Lower values let idle cars answer closer calls.')}</span>
           <input
             type="number"
             data-testid="idle-threshold"
@@ -665,8 +677,8 @@ function ShaftInspect({
           />
         </label>
         <label className="flex flex-col gap-0.5">
-          <span>Door dwell (sec)</span>
-          <span className="text-[10px] text-white/60">Longer dwell gives riders more time to board.</span>
+          <span>{t('Door dwell (sec)')}</span>
+          <span className="text-[10px] text-white/60">{t('Longer dwell gives riders more time to board.')}</span>
           <input
             type="number"
             data-testid="door-dwell"
@@ -680,8 +692,8 @@ function ShaftInspect({
       </div>
 
       <div>
-        <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">CARS</div>
-        <p className="pb-1 text-[11px] text-white/50">Live status per car. A home floor pulls an idle car back after the return delay.</p>
+        <div className="pb-1 text-[10px] font-bold tracking-widest text-white/50">{t('CARS')}</div>
+        <p className="pb-1 text-[11px] text-white/50">{t('Live status per car. A home floor pulls an idle car back after the return delay.')}</p>
         <div className="flex flex-col gap-1">
           {shaft.cars.map((car) => {
             const atHome = carIsAtHome(car)
@@ -703,12 +715,12 @@ function ShaftInspect({
                 </span>
                 {atHome && (
                   <span className="text-[10px] font-bold text-emerald-300" data-testid={`car-athome-${car.index}`}>
-                    HOME
+                    {t('HOME')}
                   </span>
                 )}
                 <select
                   data-testid={`home-${car.index}`}
-                  aria-label={`Home floor for car ${car.index + 1}`}
+                  aria-label={t('Home floor for car :number', { number: car.index + 1 })}
                   value={car.homeFloor === null ? '' : String(car.homeFloor)}
                   onChange={(e) => onSetCarHomeFloor(shaft.id, car.index, e.target.value === '' ? null : Number(e.target.value))}
                   className="ml-auto rounded bg-white/10 px-1 py-0.5 text-white"
@@ -729,8 +741,8 @@ function ShaftInspect({
       </div>
 
       <DemolishControl
-        name={def.name}
-        location={`Floors ${floorLabel(shaft.bottomFloor)}–${floorLabel(shaft.topFloor)}`}
+        name={t(def.name)}
+        location={t('Floors :bottom–:top', { bottom: floorLabel(shaft.bottomFloor), top: floorLabel(shaft.topFloor) })}
         refund={money(refund)}
         onDemolish={onDemolish}
       />
@@ -746,8 +758,10 @@ export function InspectPanel(props: InspectPanelProps): ReactElement {
       {props.overlaySample && (
         <div className="rounded-lg border border-sky-300/25 bg-sky-400/10 px-2 py-1.5" data-testid="overlay-tile-sample">
           <div className="text-[10px] font-bold uppercase text-sky-100/70">
-            {props.overlaySample.kind === 'noise' ? 'Noise' : 'Congestion'} · floor {floorLabel(props.overlaySample.floor)} · tile{' '}
-            {props.overlaySample.x}
+            {t(props.overlaySample.kind === 'noise' ? msg('Noise · floor :floor · tile :tile') : msg('Congestion · floor :floor · tile :tile'), {
+              floor: floorLabel(props.overlaySample.floor),
+              tile: props.overlaySample.x,
+            })}
           </div>
           <div className="pt-0.5 font-bold tabular-nums text-sky-100">{heatmapSampleValue(props.overlaySample)}</div>
         </div>

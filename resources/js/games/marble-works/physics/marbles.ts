@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 /**
  * Marble kinds. Size changes what a marble fits through (a sieve's slot, a gap
  * between pegs); weight changes how hard it is flung (launchers and trampolines
@@ -18,9 +20,9 @@ export interface MarbleKindDef {
 }
 
 export const MARBLE_KINDS: Readonly<Record<MarbleKind, MarbleKindDef>> = {
-  glass: { kind: 'glass', label: 'Glass marble', radius: 0.2, mass: 1, breaksGlass: false, rubberRestitution: 0.85 },
-  mini: { kind: 'mini', label: 'Mini marble', radius: 0.12, mass: 0.4, breaksGlass: false, rubberRestitution: 0.9 },
-  steel: { kind: 'steel', label: 'Steel ball', radius: 0.2, mass: 3, breaksGlass: true, rubberRestitution: 0.55 },
+  glass: { kind: 'glass', label: msg('Glass marble'), radius: 0.2, mass: 1, breaksGlass: false, rubberRestitution: 0.85 },
+  mini: { kind: 'mini', label: msg('Mini marble'), radius: 0.12, mass: 0.4, breaksGlass: false, rubberRestitution: 0.9 },
+  steel: { kind: 'steel', label: msg('Steel ball'), radius: 0.2, mass: 3, breaksGlass: true, rubberRestitution: 0.55 },
 }
 
 export const MARBLE_KIND_ORDER: readonly MarbleKind[] = ['glass', 'mini', 'steel']

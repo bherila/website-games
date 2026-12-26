@@ -5,6 +5,7 @@
  */
 import { type ReactElement, useEffect, useRef } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { GameButton, MUTED, SectionTitle } from './primitives'
@@ -19,7 +20,7 @@ interface ConfirmDialogProps {
   testId?: string
 }
 
-export function ConfirmDialog({ title, body, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel, testId = 'confirm-dialog' }: ConfirmDialogProps): ReactElement {
+export function ConfirmDialog({ title, body, confirmLabel, cancelLabel = t('Cancel'), onConfirm, onCancel, testId = 'confirm-dialog' }: ConfirmDialogProps): ReactElement {
   const cancelRef = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
     cancelRef.current?.focus()

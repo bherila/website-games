@@ -1,5 +1,7 @@
 import { type ReactElement, type ReactNode, useRef, useSyncExternalStore } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { useDialogFocus } from '../overlays/dialogFocus'
 
 const NARROW_QUERY = '(max-width: 639px)'
@@ -50,8 +52,8 @@ export function MoreSheet({ children, onClose, onRestoreFocus }: MoreSheetProps)
         className="max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border border-white/15 bg-slate-900 p-4 text-white shadow-2xl [&_button]:min-h-11 [&_button]:min-w-11"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="tower-more-title" className="font-bold">More</h2>
-          <button ref={closeRef} type="button" aria-label="Close More" className="rounded-lg bg-slate-800 px-3 font-semibold" onClick={close}>Close</button>
+          <h2 id="tower-more-title" className="font-bold">{t('More')}</h2>
+          <button ref={closeRef} type="button" aria-label={t('Close More')} className="rounded-lg bg-slate-800 px-3 font-semibold" onClick={close}>{t('Close')}</button>
         </div>
         <div className="flex flex-wrap items-start gap-3">{children(close)}</div>
       </section>

@@ -1,6 +1,7 @@
 import { RotateCw, Undo2 } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { msg, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { FullscreenIconButton } from '../../_shared/FullscreenButton'
@@ -25,15 +26,15 @@ interface GameToolbarProps {
 }
 
 const ORIENTATION_LABEL: Readonly<Record<BoardOrientationPreference, string>> = {
-  auto: 'Auto',
-  rotated: 'Turned',
-  upright: 'Upright',
+  auto: msg('Auto'),
+  rotated: msg('Turned'),
+  upright: msg('Upright'),
 }
 
 const ORIENTATION_ARIA: Readonly<Record<BoardOrientationPreference, string>> = {
-  auto: 'Board rotation: auto',
-  rotated: 'Board rotation: locked turned',
-  upright: 'Board rotation: locked upright',
+  auto: msg('Board rotation: auto'),
+  rotated: msg('Board rotation: locked turned'),
+  upright: msg('Board rotation: locked upright'),
 }
 
 /**
@@ -68,7 +69,7 @@ export function GameToolbar({
       <div className="flex flex-col-reverse items-start gap-2 landscape:flex-row landscape:items-center">
         {/* The biggest non-pad target: a mis-swipe on a phone should cost one tap, not a restart. */}
         <button
-          aria-label="Undo move"
+          aria-label={t('Undo move')}
           className={cn(
             'flex size-14 items-center justify-center rounded-full border border-white/70 bg-white/90 landscape:size-11',
             'text-slate-800 shadow-md transition-transform active:scale-95 disabled:opacity-40 disabled:active:scale-100',
@@ -83,7 +84,7 @@ export function GameToolbar({
         </button>
         <div className="flex items-center gap-2">
         <button
-          aria-label={ORIENTATION_ARIA[orientationPreference]}
+          aria-label={t(ORIENTATION_ARIA[orientationPreference])}
           className={cn(
             'flex h-11 min-w-11 items-center gap-1.5 rounded-full border border-white/70 bg-white/90 px-3 landscape:justify-center landscape:px-0',
             'text-xs font-bold text-slate-700 shadow-md transition-transform active:scale-95',
@@ -103,7 +104,7 @@ export function GameToolbar({
               quarterTurns === 3 && '-rotate-90',
             )}
           />
-          <span className="landscape:sr-only">{ORIENTATION_LABEL[orientationPreference]}</span>
+          <span className="landscape:sr-only">{t(ORIENTATION_LABEL[orientationPreference])}</span>
         </button>
         <FullscreenIconButton
           className="h-11 min-w-11 rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-200"

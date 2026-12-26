@@ -5,6 +5,8 @@
  * availability = f(star, map) via the helpers below.
  */
 
+import { msg } from '@/i18n/translate'
+
 import type {
   ItemDef,
   ItemKind,
@@ -18,7 +20,7 @@ import type {
 export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   slab: {
     kind: 'slab',
-    name: 'Floor',
+    name: msg('Floor'),
     category: 'structure',
     width: 1,
     storeys: 1,
@@ -30,7 +32,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   lobby: {
     kind: 'lobby',
-    name: 'Lobby',
+    name: msg('Lobby'),
     category: 'structure',
     width: 1,
     storeys: 1,
@@ -42,7 +44,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   skylobby: {
     kind: 'skylobby',
-    name: 'Skylobby',
+    name: msg('Skylobby'),
     category: 'structure',
     width: 1,
     storeys: 1,
@@ -54,7 +56,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   skybridge: {
     kind: 'skybridge',
-    name: 'Skybridge',
+    name: msg('Skybridge'),
     category: 'structure',
     width: 1,
     storeys: 1,
@@ -65,7 +67,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   stairs: {
     kind: 'stairs',
-    name: 'Stairs',
+    name: msg('Stairs'),
     category: 'transit',
     width: 2,
     storeys: 1,
@@ -75,7 +77,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   escalator: {
     kind: 'escalator',
-    name: 'Escalator',
+    name: msg('Escalator'),
     category: 'transit',
     width: 4,
     storeys: 1,
@@ -86,7 +88,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   officeS: {
     kind: 'officeS',
-    name: 'Office (S)',
+    name: msg('Office (S)'),
     category: 'office',
     width: 6,
     storeys: 1,
@@ -100,7 +102,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   officeM: {
     kind: 'officeM',
-    name: 'Office (M)',
+    name: msg('Office (M)'),
     category: 'office',
     width: 9,
     storeys: 1,
@@ -114,7 +116,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   officeL: {
     kind: 'officeL',
-    name: 'Office (L)',
+    name: msg('Office (L)'),
     category: 'office',
     width: 12,
     storeys: 1,
@@ -128,7 +130,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   aptStudio: {
     kind: 'aptStudio',
-    name: 'Apartment (Studio)',
+    name: msg('Apartment (Studio)'),
     category: 'residential',
     width: 4,
     storeys: 1,
@@ -142,7 +144,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   apt1br: {
     kind: 'apt1br',
-    name: 'Apartment (1BR)',
+    name: msg('Apartment (1BR)'),
     category: 'residential',
     width: 6,
     storeys: 1,
@@ -156,7 +158,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   apt2br: {
     kind: 'apt2br',
-    name: 'Apartment (2BR)',
+    name: msg('Apartment (2BR)'),
     category: 'residential',
     width: 8,
     storeys: 1,
@@ -170,7 +172,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   aptPenthouse: {
     kind: 'aptPenthouse',
-    name: 'Apartment (Penthouse)',
+    name: msg('Apartment (Penthouse)'),
     category: 'residential',
     width: 16,
     storeys: 1,
@@ -184,7 +186,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   restroom: {
     kind: 'restroom',
-    name: 'Restroom',
+    name: msg('Restroom'),
     category: 'services',
     width: 4,
     storeys: 1,
@@ -195,7 +197,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   shop: {
     kind: 'shop',
-    name: 'Shop',
+    name: msg('Shop'),
     category: 'commerce',
     width: 8,
     storeys: 1,
@@ -209,7 +211,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   fastfood: {
     kind: 'fastfood',
-    name: 'Fast Food',
+    name: msg('Fast Food'),
     category: 'commerce',
     width: 12,
     storeys: 1,
@@ -223,7 +225,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   foodCourt: {
     kind: 'foodCourt',
-    name: 'Food Court',
+    name: msg('Food Court'),
     category: 'commerce',
     width: 16,
     storeys: 1,
@@ -236,7 +238,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   restaurant: {
     kind: 'restaurant',
-    name: 'Restaurant',
+    name: msg('Restaurant'),
     category: 'commerce',
     width: 10,
     storeys: 1,
@@ -249,7 +251,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   fancyRestaurant: {
     kind: 'fancyRestaurant',
-    name: 'Fancy Restaurant',
+    name: msg('Fancy Restaurant'),
     category: 'commerce',
     width: 12,
     storeys: 1,
@@ -262,7 +264,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   movieTheater: {
     kind: 'movieTheater',
-    name: 'Movie Theater',
+    name: msg('Movie Theater'),
     category: 'commerce',
     width: 20,
     storeys: 2,
@@ -275,7 +277,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   fitness: {
     kind: 'fitness',
-    name: 'Fitness Center',
+    name: msg('Fitness Center'),
     category: 'commerce',
     width: 12,
     storeys: 1,
@@ -288,7 +290,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   pool: {
     kind: 'pool',
-    name: 'Swimming Pool',
+    name: msg('Swimming Pool'),
     category: 'commerce',
     width: 20,
     storeys: 2,
@@ -300,7 +302,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   spa: {
     kind: 'spa',
-    name: 'Spa',
+    name: msg('Spa'),
     category: 'commerce',
     width: 12,
     storeys: 1,
@@ -312,7 +314,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   conferenceCenter: {
     kind: 'conferenceCenter',
-    name: 'Conference Center',
+    name: msg('Conference Center'),
     category: 'commerce',
     width: 24,
     storeys: 2,
@@ -323,7 +325,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   eventSpace: {
     kind: 'eventSpace',
-    name: 'Event Space',
+    name: msg('Event Space'),
     category: 'commerce',
     width: 30,
     storeys: 2,
@@ -335,7 +337,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   hotelReception: {
     kind: 'hotelReception',
-    name: 'Hotel Reception',
+    name: msg('Hotel Reception'),
     category: 'hotel',
     width: 10,
     storeys: 1,
@@ -346,7 +348,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   hotel1p: {
     kind: 'hotel1p',
-    name: 'Hotel Room (1p)',
+    name: msg('Hotel Room (1p)'),
     category: 'hotel',
     width: 4,
     storeys: 1,
@@ -360,7 +362,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   hotel2p: {
     kind: 'hotel2p',
-    name: 'Hotel Room (2p)',
+    name: msg('Hotel Room (2p)'),
     category: 'hotel',
     width: 6,
     storeys: 1,
@@ -374,7 +376,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   hotelSuite: {
     kind: 'hotelSuite',
-    name: 'Hotel Suite',
+    name: msg('Hotel Suite'),
     category: 'hotel',
     width: 10,
     storeys: 1,
@@ -388,7 +390,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   housekeeping: {
     kind: 'housekeeping',
-    name: 'Housekeeping',
+    name: msg('Housekeeping'),
     category: 'services',
     width: 8,
     storeys: 1,
@@ -398,7 +400,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   trashRoom: {
     kind: 'trashRoom',
-    name: 'Trash Room',
+    name: msg('Trash Room'),
     category: 'services',
     width: 6,
     storeys: 1,
@@ -409,7 +411,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   recyclingCenter: {
     kind: 'recyclingCenter',
-    name: 'Recycling Center',
+    name: msg('Recycling Center'),
     category: 'services',
     width: 20,
     storeys: 1,
@@ -420,7 +422,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   parkingRamp: {
     kind: 'parkingRamp',
-    name: 'Parking Ramp',
+    name: msg('Parking Ramp'),
     category: 'services',
     width: 6,
     storeys: 1,
@@ -431,7 +433,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   parkingSpace: {
     kind: 'parkingSpace',
-    name: 'Parking Space',
+    name: msg('Parking Space'),
     category: 'services',
     width: 2,
     storeys: 1,
@@ -442,7 +444,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   subway: {
     kind: 'subway',
-    name: 'Subway Station',
+    name: msg('Subway Station'),
     category: 'transit',
     width: 30,
     storeys: 1,
@@ -453,7 +455,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   securityOffice: {
     kind: 'securityOffice',
-    name: 'Security Office',
+    name: msg('Security Office'),
     category: 'services',
     width: 10,
     storeys: 1,
@@ -463,7 +465,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   medicalClinic: {
     kind: 'medicalClinic',
-    name: 'Medical Clinic',
+    name: msg('Medical Clinic'),
     category: 'services',
     width: 12,
     storeys: 1,
@@ -475,7 +477,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   cathedral: {
     kind: 'cathedral',
-    name: 'Cathedral',
+    name: msg('Cathedral'),
     category: 'special',
     width: 30,
     storeys: 2,
@@ -487,7 +489,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
   },
   observationDeck: {
     kind: 'observationDeck',
-    name: 'Observation Deck',
+    name: msg('Observation Deck'),
     category: 'special',
     width: 24,
     storeys: 2,
@@ -503,7 +505,7 @@ export const ITEM_DEFS: Record<ItemKind, ItemDef> = {
 export const SHAFT_DEFS: Record<ShaftKind, ShaftDef> = {
   standard: {
     kind: 'standard',
-    name: 'Elevator',
+    name: msg('Elevator'),
     width: 2,
     baseCost: 50_000,
     costPerFloor: 5000,
@@ -515,7 +517,7 @@ export const SHAFT_DEFS: Record<ShaftKind, ShaftDef> = {
   },
   express: {
     kind: 'express',
-    name: 'Express Elevator',
+    name: msg('Express Elevator'),
     width: 3,
     baseCost: 200_000,
     costPerFloor: 10_000,
@@ -527,7 +529,7 @@ export const SHAFT_DEFS: Record<ShaftKind, ShaftDef> = {
   },
   service: {
     kind: 'service',
-    name: 'Service Elevator',
+    name: msg('Service Elevator'),
     width: 2,
     baseCost: 80_000,
     costPerFloor: 5_000,
@@ -539,7 +541,7 @@ export const SHAFT_DEFS: Record<ShaftKind, ShaftDef> = {
   },
   glass: {
     kind: 'glass',
-    name: 'Glass Elevator',
+    name: msg('Glass Elevator'),
     width: 2,
     baseCost: 150_000,
     costPerFloor: 8_000,
@@ -558,7 +560,7 @@ export const UPGRADE_PATHS: readonly UpgradePath[] = [
     toKind: 'restaurant',
     cost: 40_000,
     starRequired: 2,
-    label: 'Upgrade to Restaurant',
+    label: msg('Upgrade to Restaurant'),
   },
   {
     id: 'restaurant-to-fancy',
@@ -566,7 +568,7 @@ export const UPGRADE_PATHS: readonly UpgradePath[] = [
     toKind: 'fancyRestaurant',
     cost: 80_000,
     starRequired: 4,
-    label: 'Upgrade to Fancy Restaurant',
+    label: msg('Upgrade to Fancy Restaurant'),
   },
   {
     id: 'hotel1p-to-luxury',
@@ -574,7 +576,7 @@ export const UPGRADE_PATHS: readonly UpgradePath[] = [
     toGrade: 'luxury',
     cost: 30_000,
     starRequired: 4,
-    label: 'Upgrade to Luxury Room (1p)',
+    label: msg('Upgrade to Luxury Room (1p)'),
   },
   {
     id: 'hotel2p-to-luxury',
@@ -582,7 +584,7 @@ export const UPGRADE_PATHS: readonly UpgradePath[] = [
     toGrade: 'luxury',
     cost: 50_000,
     starRequired: 4,
-    label: 'Upgrade to Luxury Room (2p)',
+    label: msg('Upgrade to Luxury Room (2p)'),
   },
   {
     id: 'hotelsuite-to-luxury',
@@ -590,7 +592,7 @@ export const UPGRADE_PATHS: readonly UpgradePath[] = [
     toGrade: 'luxury',
     cost: 80_000,
     starRequired: 4,
-    label: 'Upgrade to Luxury Suite',
+    label: msg('Upgrade to Luxury Suite'),
   },
   {
     id: 'trashroom-to-recycling',
@@ -598,7 +600,7 @@ export const UPGRADE_PATHS: readonly UpgradePath[] = [
     toGrade: 'recycling',
     cost: 60_000,
     starRequired: 4,
-    label: 'Upgrade to Recycling Trash Room',
+    label: msg('Upgrade to Recycling Trash Room'),
   },
 ]
 

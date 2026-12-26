@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -31,7 +33,7 @@ export const cityMap: MapDef = createMapDef({
     '###########################',
   ],
   theme: {
-    name: 'Future City',
+    name: msg('Future City'),
     skyTopColor: 0x2b32b2,
     skyBottomColor: 0x36c3dd,
     fogColor: 0x2a4a9e,

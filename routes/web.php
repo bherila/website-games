@@ -27,7 +27,7 @@ Route::get('/login', function (Request $request) {
     }
 
     return view('login');
-})->name('login');
+})->middleware('locale')->name('login');
 Route::get('/oauth/redirect', [OAuthLoginController::class, 'redirect'])
     ->middleware('throttle:20,1')
     ->name('oauth.redirect');
@@ -63,6 +63,9 @@ Route::middleware('auth')->group(function (): void {
         ->name('account.email.confirm');
 });
 
+// `locale` shows a page in the player's language; add it once the page's text is translated
+// (docs/localization.md).
+//
 // Routes are root-mounted (no '/games' prefix). Route *names* keep the 'games.'
 // prefix as an internal identifier, separate from the user-facing URL.
 Route::get('/sw.js', [GamePwaController::class, 'serviceWorker'])
@@ -70,45 +73,45 @@ Route::get('/sw.js', [GamePwaController::class, 'serviceWorker'])
 
 Route::get('/', function () {
     return view('games.index');
-})->name('games.index');
+})->middleware('locale')->name('games.index');
 
 Route::get('/parking-pickup', function () {
     return view('games.cars');
-})->name('games.parking-pickup');
+})->middleware('locale')->name('games.parking-pickup');
 
 Route::get('/marble-sort', function () {
     return view('games.marble-sort');
-})->name('games.marble-sort');
+})->middleware('locale')->name('games.marble-sort');
 
 Route::get('/marble-works', function () {
     return view('games.marble-works');
-})->name('games.marble-works');
+})->middleware('locale')->name('games.marble-works');
 
 Route::get('/tower-defense', function () {
     return view('games.tower-defense');
-})->name('games.tower-defense');
+})->middleware('locale')->name('games.tower-defense');
 
-Route::view('/plate-escape', 'games.plate-escape')->name('games.plate-escape');
+Route::view('/plate-escape', 'games.plate-escape')->middleware('locale')->name('games.plate-escape');
 
 Route::get('/block-blaster', function () {
     return view('games.block-blaster');
-})->name('games.block-blaster');
+})->middleware('locale')->name('games.block-blaster');
 
 Route::get('/math-horde', function () {
     return view('games.math-horde');
-})->name('games.math-horde');
+})->middleware('locale')->name('games.math-horde');
 
 Route::get('/hover', function () {
     return view('games.hover');
-})->name('games.hover');
+})->middleware('locale')->name('games.hover');
 
 Route::get('/chicks-challenge', function () {
     return view('games.chicks-challenge');
-})->name('games.chicks-challenge');
+})->middleware('locale')->name('games.chicks-challenge');
 
 Route::get('/tower-throwback', function () {
     return view('games.tower-throwback');
-})->name('games.tower-throwback');
+})->middleware('locale')->name('games.tower-throwback');
 
 // Unlisted prototype: not in the catalog, the PWA shell list or the sitemap.
 Route::view('/tower-2', 'games.tower-2')->name('games.tower-2');
@@ -121,4 +124,4 @@ Route::get('/admin', AdminPanelController::class)
 
 Route::get('/2048', function () {
     return view('games.2048');
-})->name('games.2048');
+})->middleware('locale')->name('games.2048');

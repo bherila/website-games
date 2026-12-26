@@ -1,6 +1,8 @@
 import { ArrowRight, Grid3x3, Pause, Play, RotateCcw, Star, Trophy, Users, X } from 'lucide-react'
 import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { t, tn } from '@/i18n/translate'
+
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
@@ -215,10 +217,10 @@ export function MathHordeGame(): ReactElement {
         <LevelSelectGrid
           emoji="🤖"
           exitHref="/"
-          footer="Break the gates. Build the horde. Beat the bosses."
+          footer={t('Break the gates. Build the horde. Beat the bosses.')}
           levelIds={LEVELS.map((entry) => entry.id)}
           progress={progress}
-          title="Math Horde"
+          title={t('Math Horde')}
           onSelectLevel={startLevel}
         />
       </PortraitGameShell>
@@ -289,14 +291,14 @@ function GameHud({ hud, level, muted, paused, onExit, onPause, onToggleMute }: G
           <span className="text-lg font-black tabular-nums" data-testid="army-size">{hud.armySize}</span>
         </div>
         <div className="rounded-full border border-violet-300/30 bg-slate-950/75 px-3 py-1.5 text-xs font-bold backdrop-blur">
-          SECTOR {level} · {hud.score.toLocaleString()}
+          {t('SECTOR :level · :score', { level, score: hud.score })}
         </div>
         <div className="pointer-events-auto flex gap-2">
           <SoundToggle muted={muted} onMutedChange={onToggleMute} iconClassName="size-4" className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 backdrop-blur active:scale-95" />
-          <button aria-label={paused ? 'Resume' : 'Pause'} className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 backdrop-blur active:scale-95" type="button" onClick={onPause}>
+          <button aria-label={paused ? t('Resume') : t('Pause')} className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 backdrop-blur active:scale-95" type="button" onClick={onPause}>
             {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
           </button>
-          <button aria-label="Level select" className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 backdrop-blur active:scale-95" type="button" onClick={onExit}>
+          <button aria-label={t('Level select')} className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/75 backdrop-blur active:scale-95" type="button" onClick={onExit}>
             <Grid3x3 aria-hidden="true" className="size-4" />
           </button>
           <FullscreenIconButton
@@ -310,7 +312,7 @@ function GameHud({ hud, level, muted, paused, onExit, onPause, onToggleMute }: G
       </div>
       {hud.bossCount !== null && (
         <div className="flex items-center gap-2 rounded-full border border-orange-300/30 bg-slate-950/75 px-3 py-1.5 backdrop-blur">
-          <span className="text-[10px] font-black tracking-widest text-orange-300">BOSS</span>
+          <span className="text-[10px] font-black tracking-widest text-orange-300">{t('BOSS')}</span>
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
             <div className="h-full bg-gradient-to-r from-orange-500 to-rose-500" style={{ width: `${hud.bossInitialCount ? Math.max(0, Math.min(100, hud.bossCount / hud.bossInitialCount * 100)) : 0}%` }} />
           </div>
@@ -323,12 +325,12 @@ function GameHud({ hud, level, muted, paused, onExit, onPause, onToggleMute }: G
 
 function TutorialOverlay({ onStart }: { onStart: () => void }): ReactElement {
   return (
-    <Overlay label="How to play">
+    <Overlay label={t('How to play')}>
       <div className="max-w-xs rounded-3xl border border-cyan-300/30 bg-slate-950/95 p-6 text-center text-white shadow-2xl">
         <div className="text-5xl">🤖</div>
-        <h2 className="mt-3 text-2xl font-black">Build your horde</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-300">Drag, swipe, or use the ←/→ keys to steer. Your squad fires automatically. Run through gates—blue grows your crowd, red shrinks it. Shoot gates to power them up or defuse the red ones. Outnumber the horde before you collide.</p>
-        <button className="mt-5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-6 py-3 font-black text-slate-950 shadow-lg active:scale-95" type="button" onClick={onStart}>START FIRING</button>
+        <h2 className="mt-3 text-2xl font-black">{t('Build your horde')}</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-300">{t('Drag, swipe, or use the ←/→ keys to steer. Your squad fires automatically. Run through gates—blue grows your crowd, red shrinks it. Shoot gates to power them up or defuse the red ones. Outnumber the horde before you collide.')}</p>
+        <button className="mt-5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-6 py-3 font-black text-slate-950 shadow-lg active:scale-95" type="button" onClick={onStart}>{t('START FIRING')}</button>
       </div>
     </Overlay>
   )
@@ -336,12 +338,12 @@ function TutorialOverlay({ onStart }: { onStart: () => void }): ReactElement {
 
 function PauseOverlay({ onExit, onResume, focusResume }: { onExit: () => void, onResume: () => void, focusResume: boolean }): ReactElement {
   return (
-    <Overlay label="Game paused">
+    <Overlay label={t('Game paused')}>
       <div className="flex flex-col items-center gap-5 text-white">
-        <h2 className="text-3xl font-black">PAUSED</h2>
+        <h2 className="text-3xl font-black">{t('PAUSED')}</h2>
         <div className="flex gap-3">
-          <RoundButton label="Resume" autoFocus={focusResume} onClick={onResume}><Play className="size-6" /></RoundButton>
-          <RoundButton label="Level select" onClick={onExit}><Grid3x3 className="size-6" /></RoundButton>
+          <RoundButton label={t('Resume')} autoFocus={focusResume} onClick={onResume}><Play className="size-6" /></RoundButton>
+          <RoundButton label={t('Level select')} onClick={onExit}><Grid3x3 className="size-6" /></RoundButton>
         </div>
       </div>
     </Overlay>
@@ -350,13 +352,13 @@ function PauseOverlay({ onExit, onResume, focusResume }: { onExit: () => void, o
 
 function LostOverlay({ onExit, onRetry }: { onExit: () => void, onRetry: () => void }): ReactElement {
   return (
-    <Overlay label="Level failed">
+    <Overlay label={t('Level failed')}>
       <div className="flex flex-col items-center gap-5 text-white">
         <X aria-hidden="true" className="size-16 text-rose-400" />
-        <h2 className="text-3xl font-black">HORDE LOST</h2>
+        <h2 className="text-3xl font-black">{t('HORDE LOST')}</h2>
         <div className="flex gap-3">
-          <RoundButton label="Retry" primary onClick={onRetry}><RotateCcw className="size-6" /></RoundButton>
-          <RoundButton label="Level select" onClick={onExit}><Grid3x3 className="size-6" /></RoundButton>
+          <RoundButton label={t('Retry')} primary onClick={onRetry}><RotateCcw className="size-6" /></RoundButton>
+          <RoundButton label={t('Level select')} onClick={onExit}><Grid3x3 className="size-6" /></RoundButton>
         </div>
       </div>
     </Overlay>
@@ -374,18 +376,18 @@ interface WonOverlayProps {
 
 function WonOverlay({ finalLevel, stars, survivors, onExit, onNext, onRetry }: WonOverlayProps): ReactElement {
   return (
-    <Overlay label="Level complete">
+    <Overlay label={t('Level complete')}>
       <div className="flex flex-col items-center gap-5 text-white">
-        <div aria-label={`${stars} stars`} className="flex gap-2" role="img">
+        <div aria-label={tn(':count star|:count stars', stars)} className="flex gap-2" role="img">
           {([1, 2, 3] as const).map((position) => <Star aria-hidden="true" className={`size-12 ${position <= stars ? 'fill-amber-400 text-amber-400' : 'text-white/20'}`} key={position} />)}
         </div>
-        <h2 className="text-3xl font-black">SECTOR CLEAR</h2>
-        <p className="text-sm font-bold text-cyan-200">{survivors} survivors</p>
+        <h2 className="text-3xl font-black">{t('SECTOR CLEAR')}</h2>
+        <p className="text-sm font-bold text-cyan-200">{tn(':count survivor|:count survivors', survivors)}</p>
         <div className="flex gap-3">
-          <RoundButton label="Replay" onClick={onRetry}><RotateCcw className="size-6" /></RoundButton>
+          <RoundButton label={t('Replay')} onClick={onRetry}><RotateCcw className="size-6" /></RoundButton>
           {finalLevel
-            ? <RoundButton label="Campaign complete" primary onClick={onExit}><Trophy className="size-6" /></RoundButton>
-            : <RoundButton label="Next level" primary onClick={onNext}><ArrowRight className="size-6" /></RoundButton>}
+            ? <RoundButton label={t('Campaign complete')} primary onClick={onExit}><Trophy className="size-6" /></RoundButton>
+            : <RoundButton label={t('Next level')} primary onClick={onNext}><ArrowRight className="size-6" /></RoundButton>}
         </div>
       </div>
     </Overlay>
@@ -404,13 +406,13 @@ function RoundButton({ children, label, onClick, primary = false, autoFocus = fa
 
 function GraphicsRecoveryOverlay({ loading, onRetry, onExit }: { loading: boolean, onRetry: () => void, onExit: () => void }): ReactElement {
   return (
-    <Overlay label="Graphics unavailable">
+    <Overlay label={t('Graphics unavailable')}>
       <div className="max-w-xs rounded-3xl border border-cyan-300/30 bg-slate-950 p-6 text-center text-white shadow-2xl">
-        <h2 className="text-2xl font-black">{loading ? 'Preparing graphics…' : 'Graphics could not start'}</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-300" role="status">{loading ? 'Your run is waiting.' : 'Your run is paused. Retry graphics to keep this run, or return to level select.'}</p>
+        <h2 className="text-2xl font-black">{loading ? t('Preparing graphics…') : t('Graphics could not start')}</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-300" role="status">{loading ? t('Your run is waiting.') : t('Your run is paused. Retry graphics to keep this run, or return to level select.')}</p>
         <div className="mt-5 flex flex-col gap-3">
-          {!loading && <button autoFocus className="rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950" type="button" onClick={onRetry}>Retry graphics</button>}
-          <button autoFocus={loading} className="rounded-full border border-white/30 px-5 py-3 font-bold" type="button" onClick={onExit}>Level select</button>
+          {!loading && <button autoFocus className="rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950" type="button" onClick={onRetry}>{t('Retry graphics')}</button>}
+          <button autoFocus={loading} className="rounded-full border border-white/30 px-5 py-3 font-bold" type="button" onClick={onExit}>{t('Level select')}</button>
         </div>
       </div>
     </Overlay>

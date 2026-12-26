@@ -1,6 +1,7 @@
 import { Gem, Lightbulb, Puzzle } from 'lucide-react'
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import type { LevelDef } from '../levels/levelTypes'
@@ -32,10 +33,10 @@ export function GameHud({ level, piecesUsed, gemsCollected, hintOpen, onToggleHi
       <div className={cn(PILL, 'pointer-events-none absolute left-2 top-2 z-10 flex max-w-[55%] flex-col gap-1')} data-testid="level-pill">
         <div className="flex items-baseline gap-2">
           <span className="text-xl font-black leading-none tabular-nums text-slate-900 dark:text-slate-50">{level.id}</span>
-          <span className="truncate text-xs font-bold text-slate-600 dark:text-slate-300">{level.title}</span>
+          <span className="truncate text-xs font-bold text-slate-600 dark:text-slate-300">{t(level.title)}</span>
         </div>
         {marbles.length > 1 || marbles[0]?.kind !== 'glass' ? (
-          <div aria-label={`Marbles: ${marbles.map((marble) => MARBLE_KINDS[marble.kind].label).join(', ')}`} className="flex items-center gap-1" data-testid="marble-queue" role="img">
+          <div aria-label={t('Marbles: :list', { list: marbles.map((marble) => t(MARBLE_KINDS[marble.kind].label)).join(', ') })} className="flex items-center gap-1" data-testid="marble-queue" role="img">
             {marbles.map((marble) => <MarbleChip key={`${marble.dropper}-${marble.releaseAt}`} kind={marble.kind} />)}
           </div>
         ) : null}
@@ -43,7 +44,10 @@ export function GameHud({ level, piecesUsed, gemsCollected, hintOpen, onToggleHi
 
       <div className="absolute right-2 top-2 z-10 flex items-center gap-1.5">
         <div
-          aria-label={`${piecesUsed} pieces placed, par ${level.par}.${gemsTotal > 0 ? ` ${gemsCollected} of ${gemsTotal} gems.` : ''}`}
+          aria-label={[
+            t(':count pieces placed, par :par.', { count: piecesUsed, par: level.par }),
+            ...(gemsTotal > 0 ? [t(':count of :total gems.', { count: gemsCollected, total: gemsTotal })] : []),
+          ].join(' ')}
           className={cn(PILL, 'flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200')}
           data-testid="par-pill"
           role="status"
@@ -63,7 +67,7 @@ export function GameHud({ level, piecesUsed, gemsCollected, hintOpen, onToggleHi
         {level.hint && (
           <button
             aria-expanded={hintOpen}
-            aria-label="Hint"
+            aria-label={t('Hint')}
             className={cn(PILL, 'flex size-9 items-center justify-center p-0 text-amber-500 transition-transform active:scale-95', hintOpen && 'bg-amber-100 dark:bg-amber-900/60')}
             data-testid="hint-button"
             type="button"

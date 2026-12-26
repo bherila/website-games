@@ -6,6 +6,8 @@
  */
 import { type MouseEvent, type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { useGameSounds } from './audio/useGameSounds'
@@ -104,18 +106,18 @@ const catchmentCache = new WeakMap<EngineState, CatchmentCache>()
 
 function storageFailureMessage(reason: 'storageUnavailable' | 'quotaExceeded' | 'slotOwnedByAnotherTab'): string {
   if (reason === 'slotOwnedByAnotherTab') {
-    return 'This save is open in another tab. Autosave stopped here to prevent overwriting newer progress.'
+    return t('This save is open in another tab. Autosave stopped here to prevent overwriting newer progress.')
   }
 
-  return reason === 'storageUnavailable' ? 'Browser storage is unavailable.' : 'Browser storage is full. The save was not written.'
+  return reason === 'storageUnavailable' ? t('Browser storage is unavailable.') : t('Browser storage is full. The save was not written.')
 }
 
 function importFailureMessage(reason: 'invalidJson' | 'invalidPayload' | 'storageUnavailable' | 'quotaExceeded' | 'slotOwnedByAnotherTab'): string {
   switch (reason) {
     case 'invalidJson':
-      return 'Import failed: the JSON is incomplete or malformed.'
+      return t('Import failed: the JSON is incomplete or malformed.')
     case 'invalidPayload':
-      return 'Import failed: the payload is not a compatible Tower Throwback save.'
+      return t('Import failed: the payload is not a compatible Tower Throwback save.')
     case 'storageUnavailable':
     case 'quotaExceeded':
     case 'slotOwnedByAnotherTab':
@@ -124,7 +126,7 @@ function importFailureMessage(reason: 'invalidJson' | 'invalidPayload' | 'storag
 }
 
 function slotLabel(slotId: SandboxSlotId): string {
-  return SANDBOX_SLOT_LABELS[slotId]
+  return t(SANDBOX_SLOT_LABELS[slotId])
 }
 
 /**
@@ -134,8 +136,8 @@ function slotLabel(slotId: SandboxSlotId): string {
  */
 function slotFailureMessage(slotId: SandboxSlotId): string {
   return sandboxLoadFailure(slotId) === 'unknownMap'
-    ? `${slotLabel(slotId)} was built on a map this version doesn't have. Update to load it.`
-    : `${slotLabel(slotId)} is empty or unreadable.`
+    ? t(":slot was built on a map this version doesn't have. Update to load it.", { slot: slotLabel(slotId) })
+    : t(':slot is empty or unreadable.', { slot: slotLabel(slotId) })
 }
 
 export function catchmentFieldForSelection(state: EngineState | null, selection: InspectSelection | null): Float32Array | null {
@@ -314,14 +316,14 @@ export function TowerGame(): ReactElement {
 
   const refusePendingRestore = useCallback((slotId: SandboxSlotId): SaveMessage | null => {
     if (deletingSlotsRef.current.has(slotId)) {
-      const message = { kind: 'error' as const, text: `Wait for the cloud deletion of ${slotLabel(slotId)} to finish.` }
+      const message = { kind: 'error' as const, text: t('Wait for the cloud deletion of :slot to finish.', { slot: slotLabel(slotId) }) }
       setSaveMessage(message)
       return message
     }
     if (!restoringSlotsRef.current.has(slotId)) {
       return null
     }
-    const message = { kind: 'error' as const, text: `Wait for the cloud restore of ${slotLabel(slotId)} to finish.` }
+    const message = { kind: 'error' as const, text: t('Wait for the cloud restore of :slot to finish.', { slot: slotLabel(slotId) }) }
     setSaveMessage(message)
     return message
   }, [])
@@ -336,7 +338,7 @@ export function TowerGame(): ReactElement {
       return
     }
     refreshSlots()
-    setSaveMessage({ kind: 'success', text: `Took over ${slotLabel(slotId)} in this browser. The saved tower is unchanged.` })
+    setSaveMessage({ kind: 'success', text: t('Took over :slot in this browser. The saved tower is unchanged.', { slot: slotLabel(slotId) }) })
   }, [refreshSlots, refusePendingRestore])
 
   // A running tower remains the writer for its slot until another tower loads.
@@ -357,7 +359,7 @@ export function TowerGame(): ReactElement {
     }
     const message = {
       kind: 'error' as const,
-      text: `Load a different slot before replacing or clearing ${slotLabel(slotId)}; its tower is currently running.`,
+      text: t('Load a different slot before replacing or clearing :slot; its tower is currently running.', { slot: slotLabel(slotId) }),
     }
     setSaveMessage(message)
     return message
@@ -385,11 +387,11 @@ export function TowerGame(): ReactElement {
         refreshSlots()
         setSaveMessage(
           restored
-            ? { kind: 'success', text: `Restored ${slotLabel(slotId)} from the cloud.` }
-            : { kind: 'error', text: `Could not restore ${slotLabel(slotId)} from the cloud.` },
+            ? { kind: 'success', text: t('Restored :slot from the cloud.', { slot: slotLabel(slotId) }) }
+            : { kind: 'error', text: t('Could not restore :slot from the cloud.', { slot: slotLabel(slotId) }) },
         )
       } catch {
-        setSaveMessage({ kind: 'error', text: `Could not restore ${slotLabel(slotId)} from the cloud.` })
+        setSaveMessage({ kind: 'error', text: t('Could not restore :slot from the cloud.', { slot: slotLabel(slotId) }) })
       } finally {
         restoringSlotsRef.current.delete(slotId)
       }
@@ -401,9 +403,9 @@ export function TowerGame(): ReactElement {
       const ok = await cloud.takeOver(slotId)
       if (ok) {
         mirrorToCloud(slotId)
-        setSaveMessage({ kind: 'success', text: `Took over ${slotLabel(slotId)}. Cloud sync resumed.` })
+        setSaveMessage({ kind: 'success', text: t('Took over :slot. Cloud sync resumed.', { slot: slotLabel(slotId) }) })
       } else {
-        setSaveMessage({ kind: 'error', text: `Could not take over ${slotLabel(slotId)}.` })
+        setSaveMessage({ kind: 'error', text: t('Could not take over :slot.', { slot: slotLabel(slotId) }) })
       }
     })()
   }, [cloud, mirrorToCloud])
@@ -438,7 +440,7 @@ export function TowerGame(): ReactElement {
     refreshSlots()
     setSaveMessage({
       kind: 'error',
-      text: `${slotLabel(slotId)} was opened in another tab, so this tab stopped autosaving to avoid overwriting newer progress.`,
+      text: t(':slot was opened in another tab, so this tab stopped autosaving to avoid overwriting newer progress.', { slot: slotLabel(slotId) }),
     })
   }, [refreshSlots, resetRunUi])
 
@@ -595,7 +597,7 @@ export function TowerGame(): ReactElement {
     if (result.ok) {
       refreshSlots()
       mirrorToCloud(slotId)
-      setSaveMessage({ kind: 'success', text: `Saved to ${slotLabel(slotId)}.` })
+      setSaveMessage({ kind: 'success', text: t('Saved to :slot.', { slot: slotLabel(slotId) }) })
       return
     }
 
@@ -623,19 +625,19 @@ export function TowerGame(): ReactElement {
     setRunId((id) => id + 1)
     setActiveSlotId(slotId)
     setShowSaveLoad(false)
-    setSaveMessage({ kind: 'success', text: `Loaded ${slotLabel(slotId)}.` })
+    setSaveMessage({ kind: 'success', text: t('Loaded :slot.', { slot: slotLabel(slotId) }) })
   }, [cloud, refusePendingRestore, resetRunUi])
 
   const exportSlot = useCallback((slotId: SandboxSlotId) => {
     const saved = loadSandbox(slotId)
     if (!saved) {
       setExportText('')
-      setSaveMessage({ kind: 'error', text: `${slotLabel(slotId)} is empty or unreadable.` })
+      setSaveMessage({ kind: 'error', text: t(':slot is empty or unreadable.', { slot: slotLabel(slotId) }) })
       return
     }
 
     setExportText(exportSandbox(saved))
-    setSaveMessage({ kind: 'success', text: `Exported ${slotLabel(slotId)}.` })
+    setSaveMessage({ kind: 'success', text: t('Exported :slot.', { slot: slotLabel(slotId) }) })
   }, [])
 
   const importToSlot = useCallback((slotId: SandboxSlotId, raw: string): SaveMessage => {
@@ -652,7 +654,7 @@ export function TowerGame(): ReactElement {
 
     refreshSlots()
     mirrorToCloud(slotId)
-    const message = { kind: 'success' as const, text: `Imported to ${slotLabel(slotId)}.` }
+    const message = { kind: 'success' as const, text: t('Imported to :slot.', { slot: slotLabel(slotId) }) }
     setSaveMessage(message)
     return message
   }, [mirrorToCloud, refreshSlots, refuseActiveSlotReplacement])
@@ -665,7 +667,7 @@ export function TowerGame(): ReactElement {
   const retryCloudDeletion = useCallback((slotId: SandboxSlotId) => {
     if (refuseActiveSlotReplacement(slotId)) return
     if (!isSandboxSlotEmpty(slotId)) {
-      setSaveMessage({ kind: 'error', text: 'This browser slot has changed. Its tower was kept. Use Clear again if you want to remove it and its cloud copy.' })
+      setSaveMessage({ kind: 'error', text: t('This browser slot has changed. Its tower was kept. Use Clear again if you want to remove it and its cloud copy.') })
       return
     }
     deleteCloudCopy(slotId, true)
@@ -679,8 +681,8 @@ export function TowerGame(): ReactElement {
     if (!result.ok) {
       const text = result.reason === 'removalFailed'
         ? result.saveRemoved
-          ? 'The local tower was removed, but this browser could not finish clearing the slot. The cloud copy is retained. Retry Clear to finish.'
-          : 'Could not clear this browser slot. Its saved tower and cloud copy are retained. Retry Clear.'
+          ? t('The local tower was removed, but this browser could not finish clearing the slot. The cloud copy is retained. Retry Clear to finish.')
+          : t('Could not clear this browser slot. Its saved tower and cloud copy are retained. Retry Clear.')
         : storageFailureMessage(result.reason)
       if (result.reason === 'removalFailed' && result.saveRemoved) {
         refreshSlots()
@@ -691,8 +693,8 @@ export function TowerGame(): ReactElement {
     refreshSlots()
     setExportText('')
     setSaveMessage({ kind: 'success', text: cloud.enabled
-      ? `Cleared ${slotLabel(slotId)} in this browser. See the slot's cloud deletion status below.`
-      : `Cleared ${slotLabel(slotId)} in this browser.` })
+      ? t("Cleared :slot in this browser. See the slot's cloud deletion status below.", { slot: slotLabel(slotId) })
+      : t('Cleared :slot in this browser.', { slot: slotLabel(slotId) }) })
     if (cloud.enabled) deleteCloudCopy(slotId, false, revision)
   }, [cloud.enabled, deleteCloudCopy, refreshSlots, refuseActiveSlotReplacement])
 
@@ -894,10 +896,10 @@ export function TowerGame(): ReactElement {
       <button
         type="button"
         onClick={toggleFinancials}
-        title="Shortcut: F"
+        title={t('Shortcut: F')}
         className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold shadow ${HUD_TOOLBAR_BUTTON}`}
       >
-        <span>Financials</span>
+        <span>{t('Financials')}</span>
         <kbd className="rounded bg-black/25 px-1 text-[10px]">F</kbd>
       </button>
       <button
@@ -906,7 +908,7 @@ export function TowerGame(): ReactElement {
         onClick={() => { close(); setShowInventory(true) }}
         className={`rounded-md px-3 py-1.5 text-sm font-semibold shadow ${HUD_TOOLBAR_BUTTON}`}
       >
-        Inventory
+        {t('Inventory')}
       </button>
       <button
         ref={saveLoadButtonRef}
@@ -914,14 +916,14 @@ export function TowerGame(): ReactElement {
         onClick={(event) => openSaves(event, close)}
         className={`rounded-md px-3 py-1.5 text-sm font-semibold shadow ${HUD_TOOLBAR_BUTTON}`}
       >
-        Saves
+        {t('Saves')}
       </button>
       <button
         type="button"
         onClick={() => { close(); saveCurrentTowerAndExit() }}
         className={`rounded-md px-3 py-1.5 text-sm font-semibold shadow ${HUD_TOOLBAR_SAVE_BUTTON}`}
       >
-        Save &amp; Exit
+        {t('Save & Exit')}
       </button>
       <ToastHistoryButton count={toastHistory.length} open={showToastHistory} onToggle={() => { close(); toggleToastHistory() }} />
     </>
@@ -939,8 +941,8 @@ export function TowerGame(): ReactElement {
   const soundAndHelp = (close: () => void): ReactElement => (
     <>
       <div className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 shadow ${HUD_TOOLBAR_BUTTON}`}>
-        <SoundToggle muted={muted} onMutedChange={toggleMute} title="Shortcut: M" className="inline-flex h-auto w-auto items-center gap-1.5 rounded-none text-sm hover:opacity-80">
-          <span>{narrowHud ? muted ? 'Unmute' : 'Mute' : muted ? '🔇' : '🔊'}</span>
+        <SoundToggle muted={muted} onMutedChange={toggleMute} title={t('Shortcut: M')} className="inline-flex h-auto w-auto items-center gap-1.5 rounded-none text-sm hover:opacity-80">
+          <span>{narrowHud ? muted ? t('Unmute') : t('Mute') : muted ? '🔇' : '🔊'}</span>
           <kbd className="hidden rounded bg-black/25 px-1 text-[10px] sm:inline">M</kbd>
         </SoundToggle>
         <input
@@ -950,19 +952,19 @@ export function TowerGame(): ReactElement {
           step={0.05}
           value={level}
           onChange={(e) => setLevel(Number.parseFloat(e.target.value))}
-          aria-label="Master volume"
-          title="Master volume"
+          aria-label={t('Master volume')}
+          title={t('Master volume')}
           className="h-11 w-16 cursor-pointer sm:h-1 accent-sky-400"
         />
       </div>
       <button
         type="button"
         onClick={() => { close(); toggleShortcutHelp() }}
-        aria-label="Keyboard shortcuts"
-        title="Keyboard shortcuts (?)"
+        aria-label={t('Keyboard shortcuts')}
+        title={t('Keyboard shortcuts (?)')}
         className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-semibold shadow ${HUD_TOOLBAR_BUTTON}`}
       >
-        {narrowHud ? <span>Help</span> : <kbd className="rounded bg-black/25 px-1 text-[10px]">?</kbd>}
+        {narrowHud ? <span>{t('Help')}</span> : <kbd className="rounded bg-black/25 px-1 text-[10px]">?</kbd>}
       </button>
     </>
   )
@@ -1028,12 +1030,12 @@ export function TowerGame(): ReactElement {
             <button
               type="button"
               onClick={toggleMode}
-              title="Shortcut: B"
+              title={t('Shortcut: B')}
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold shadow sm:min-h-0 ${
                 mode === 'build' ? 'bg-amber-500 text-black' : HUD_TOOLBAR_BUTTON
               }`}
             >
-              <span>{mode === 'build' ? 'Done' : 'Build'}</span>
+              <span>{mode === 'build' ? t('Done') : t('Build')}</span>
               <kbd className="hidden rounded bg-black/25 px-1 text-[10px] sm:inline">B</kbd>
             </button>
             {narrowHud && !visualTestMode && <GettingStarted snapshot={snapshot} />}
@@ -1046,7 +1048,7 @@ export function TowerGame(): ReactElement {
                 onClick={() => setShowMore(true)}
                 className={`min-h-11 min-w-11 rounded-md px-3 text-sm font-semibold shadow ${HUD_TOOLBAR_BUTTON}`}
               >
-                More
+                {t('More')}
               </button>
             ) : secondaryActions(() => {})}
             <OverlayToggles overlay={overlay} onSetOverlay={changeOverlay} paletteMode={presentation.diagnosticPalette} />
@@ -1064,7 +1066,7 @@ export function TowerGame(): ReactElement {
           role="status"
         >
           <span className="rounded-full border border-sky-400/50 bg-slate-950/90 px-3 py-1 text-[12px] font-bold text-sky-100 shadow-lg">
-            Paused — the tower resumes when you close this
+            {t('Paused — the tower resumes when you close this')}
           </span>
         </div>
       )}
@@ -1123,7 +1125,7 @@ export function TowerGame(): ReactElement {
         <div
           ref={inspectorPanelRef}
           tabIndex={-1}
-          aria-label="Item inspector"
+          aria-label={t('Item inspector')}
           className="absolute bottom-2 left-2 right-16 z-10 max-h-[42vh] w-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-sky-300 sm:left-auto sm:right-2 sm:top-16 sm:max-h-none sm:w-80"
         >
           <InspectPanel

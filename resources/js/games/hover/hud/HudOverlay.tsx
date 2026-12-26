@@ -1,5 +1,8 @@
 import type { ReactElement, RefObject } from 'react'
 
+import { tRich } from '@/i18n/rich'
+import { formatNumber, t } from '@/i18n/translate'
+
 import type { HudSnapshot } from '../gameTypes'
 import { MIRROR_LAYOUT } from '../scene/mirror'
 import { Dashboard } from './Dashboard'
@@ -35,15 +38,15 @@ export function HudOverlay({ hud, muted, minimapCanvasRef, minimapSizePx, hideCo
           height: `${MIRROR_LAYOUT.heightFrac * 100}%`,
         }}
         role="img"
-        aria-label="Rear-view mirror"
+        aria-label={t('Rear-view mirror')}
       />
 
       <div className="absolute top-3 left-4 rounded-xl bg-slate-950/60 px-4 py-2 backdrop-blur-sm">
-        <div className="text-[10px] font-bold tracking-widest text-white/50">SCORE</div>
+        <div className="text-[10px] font-bold tracking-widest text-white/50">{t('SCORE')}</div>
         <div className="text-2xl leading-tight font-black tabular-nums text-white" data-testid="score-value">
-          {hud.score.toLocaleString()}
+          {formatNumber(hud.score)}
         </div>
-        <div className="text-[11px] font-semibold tabular-nums text-amber-300/90">flags worth {hud.flagValue}</div>
+        <div className="text-[11px] font-semibold tabular-nums text-amber-300/90">{t('flags worth :points', { points: hud.flagValue })}</div>
       </div>
 
       <div className="absolute top-3 right-4">
@@ -61,9 +64,13 @@ export function HudOverlay({ hud, muted, minimapCanvasRef, minimapSizePx, hideCo
 
       {hideControlsHint ? null : (
         <div className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-lg bg-slate-950/50 px-3 py-1.5 text-[11px] font-semibold text-white/60 backdrop-blur-sm sm:block">
-          <kbd className="font-mono">W/S</kbd> drive · <kbd className="font-mono">A/D</kbd> strafe ·{' '}
-          <kbd className="font-mono">Arrows</kbd> look · <kbd className="font-mono">Space</kbd> jump ·{' '}
-          <kbd className="font-mono">Esc</kbd> pause
+          {tRich(':driveKeys drive · :strafeKeys strafe · :lookKeys look · :jumpKey jump · :pauseKey pause', {
+            driveKeys: <kbd className="font-mono">W/S</kbd>,
+            strafeKeys: <kbd className="font-mono">A/D</kbd>,
+            lookKeys: <kbd className="font-mono">{t('Arrows')}</kbd>,
+            jumpKey: <kbd className="font-mono">{t('Space')}</kbd>,
+            pauseKey: <kbd className="font-mono">{t('Esc')}</kbd>,
+          })}
         </div>
       )}
 

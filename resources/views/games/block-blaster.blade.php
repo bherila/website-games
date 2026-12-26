@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', 'Block Blaster')
+@section('title', __('Block Blaster'))
 
 {{-- The shared bottom toolbar pads itself with env(safe-area-inset-bottom), so the
      playfield can safely extend under a notch / home indicator. --}}

@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { ChicksLevelDef } from './levelTypes'
 
 /** Phase 6 — Monsters (26–30): one AI at a time, then mixed; wait becomes essential. */
@@ -16,7 +18,7 @@ export const PHASE6_LEVELS: readonly ChicksLevelDef[] = [
       '#############',
     ],
     par: 29,
-    hint: 'The bug always turns left. Wait for a gap, then dash through.',
+    hint: msg('The bug always turns left. Wait for a gap, then dash through.'),
     facingOverrides: { '6,1': 'left', '10,3': 'right' },
   },
   {

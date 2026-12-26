@@ -1,15 +1,17 @@
+import { msg } from '@/i18n/translate'
+
 export const GAME_PROGRESS_STORAGE_KEY = 'bwh.cars-game.progress.v3'
 
 export const CAR_COLORS = {
-  red: { label: 'Red', hex: '#f5333f' },
-  blue: { label: 'Blue', hex: '#2b7bf3' },
-  green: { label: 'Green', hex: '#2fc148' },
-  yellow: { label: 'Yellow', hex: '#ffc918' },
-  purple: { label: 'Purple', hex: '#a44df0' },
-  orange: { label: 'Orange', hex: '#ff8c1f' },
-  cyan: { label: 'Cyan', hex: '#2fd2e8' },
-  brown: { label: 'Brown', hex: '#9c5a28' },
-  lime: { label: 'Lime', hex: '#a1dd1d' },
+  red: { label: msg('red'), hex: '#f5333f' },
+  blue: { label: msg('blue'), hex: '#2b7bf3' },
+  green: { label: msg('green'), hex: '#2fc148' },
+  yellow: { label: msg('yellow'), hex: '#ffc918' },
+  purple: { label: msg('purple'), hex: '#a44df0' },
+  orange: { label: msg('orange'), hex: '#ff8c1f' },
+  cyan: { label: msg('cyan'), hex: '#2fd2e8' },
+  brown: { label: msg('brown'), hex: '#9c5a28' },
+  lime: { label: msg('lime'), hex: '#a1dd1d' },
 } as const
 
 export type CarColor = keyof typeof CAR_COLORS

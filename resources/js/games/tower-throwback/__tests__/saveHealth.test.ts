@@ -64,9 +64,9 @@ describe('describeLastSaved', () => {
   it('describes the common ranges', () => {
     expect(describeLastSaved(null, 0)).toBe('not yet saved')
     expect(describeLastSaved(1_000, 5_000)).toBe('just now')
-    expect(describeLastSaved(0, 30_000)).toBe('30s ago')
-    expect(describeLastSaved(0, 5 * 60_000)).toBe('5m ago')
-    expect(describeLastSaved(0, 3 * 3_600_000)).toBe('3h ago')
+    expect(describeLastSaved(0, 30_000)).toBe('30 s ago')
+    expect(describeLastSaved(0, 5 * 60_000)).toBe('5 min ago')
+    expect(describeLastSaved(0, 3 * 3_600_000)).toBe('3 h ago')
   })
 
   it('never reports a negative age from clock skew', () => {

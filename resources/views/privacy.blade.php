@@ -6,7 +6,7 @@
 <article class="mx-auto max-w-2xl px-4 py-12 text-foreground" aria-labelledby="privacy-title">
     <a href="{{ route('games.index') }}" class="mb-4 inline-flex text-sm font-medium text-muted-foreground hover:text-foreground hover:no-underline">← All games</a>
     <h1 id="privacy-title" class="text-3xl font-bold">Privacy</h1>
-    <p class="mt-1 text-sm text-muted-foreground">Last updated October 25, 2026</p>
+    <p class="mt-1 text-sm text-muted-foreground">Last updated December 24, 2026</p>
 
     <div class="mt-8 flex flex-col gap-8 text-sm leading-relaxed">
         <section aria-labelledby="anonymous">
@@ -28,7 +28,7 @@
 
         <section aria-labelledby="cookies">
             <h2 id="cookies" class="text-lg font-semibold">Cookies and browser storage</h2>
-            <p class="mt-2">We use a session cookie and a security token to keep you signed in and protect forms, and a remember-me cookie so you stay signed in for up to a year. A theme cookie remembers light or dark mode. Local storage keeps game progress and settings, and your browser keeps an offline copy of the games so they load without a connection. Pages showing your account are never stored offline. There are no advertising or analytics trackers.</p>
+            <p class="mt-2">We use a session cookie and a security token to keep you signed in and protect forms, and a remember-me cookie so you stay signed in for up to a year. Two more cookies, shared with other bherila.net sites, remember light or dark mode and the language you chose. Local storage keeps game progress and settings, and your browser keeps an offline copy of the games so they load without a connection. Pages showing your account are never stored offline. There are no advertising or analytics trackers.</p>
         </section>
 
         <section aria-labelledby="services">

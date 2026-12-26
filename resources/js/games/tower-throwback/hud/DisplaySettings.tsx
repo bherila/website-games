@@ -8,6 +8,8 @@
  */
 import { type ReactElement, useEffect, useRef, useState } from 'react'
 
+import { msg, t } from '@/i18n/translate'
+
 import type { DiagnosticPaletteMode, MotionPreference } from '../presentationPrefs'
 import { cssRamp } from '../scene/diagnosticPalette'
 import { HUD_TOOLBAR_BUTTON } from './hudButtonStyles'
@@ -24,14 +26,14 @@ interface DisplaySettingsProps {
 }
 
 const PALETTE_OPTIONS: Array<{ value: DiagnosticPaletteMode; label: string }> = [
-  { value: 'classic', label: 'Classic' },
-  { value: 'colorSafe', label: 'Colour-safe' },
+  { value: 'classic', label: msg('Classic') },
+  { value: 'colorSafe', label: msg('Colour-safe') },
 ]
 
 const MOTION_OPTIONS: Array<{ value: MotionPreference; label: string }> = [
-  { value: 'system', label: 'System' },
-  { value: 'full', label: 'Full' },
-  { value: 'reduced', label: 'Reduced' },
+  { value: 'system', label: msg('System') },
+  { value: 'full', label: msg('Full') },
+  { value: 'reduced', label: msg('Reduced') },
 ]
 
 export function DisplaySettings({
@@ -73,24 +75,24 @@ export function DisplaySettings({
         type="button"
         data-testid="display-settings-toggle"
         aria-expanded={open}
-        aria-label="Display and accessibility settings"
-        title="Display and accessibility settings"
+        aria-label={t('Display and accessibility settings')}
+        title={t('Display and accessibility settings')}
         onClick={() => setOpen((visible) => !visible)}
         className={`inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-semibold shadow ${
           open ? 'bg-sky-500/80 text-slate-950' : HUD_TOOLBAR_BUTTON
         }`}
       >
-        {inline ? 'Display' : <span aria-hidden="true">👁</span>}
+        {inline ? t('Display') : <span aria-hidden="true">👁</span>}
       </button>
 
       {open && (
         <div
           data-testid="display-settings-panel"
           role="group"
-          aria-label="Display and accessibility settings"
+          aria-label={t('Display and accessibility settings')}
           className={`${inline ? 'mt-2 w-full' : 'absolute right-0 z-30 mt-1 w-56'} rounded-lg border border-white/10 bg-slate-950/95 p-3 text-white shadow-xl backdrop-blur-sm`}
         >
-          <div className="text-[10px] font-bold uppercase tracking-wide text-white/60">Overlay colours</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-white/60">{t('Overlay colours')}</div>
           <div className="mt-1 flex overflow-hidden rounded-md bg-white/5 text-[12px]">
             {PALETTE_OPTIONS.map((option) => (
               <button
@@ -103,7 +105,7 @@ export function DisplaySettings({
                   paletteMode === option.value ? 'bg-sky-500/80 text-slate-950' : 'text-white/70 hover:bg-white/10'
                 }`}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
@@ -113,10 +115,10 @@ export function DisplaySettings({
             style={{ background: cssRamp(paletteMode) }}
           />
           <p className="mt-1 text-[10px] text-white/50">
-            Colour-safe replaces the red/green diagnostic ramp with blue → orange.
+            {t('Colour-safe replaces the red/green diagnostic ramp with blue → orange.')}
           </p>
 
-          <div className="mt-3 text-[10px] font-bold uppercase tracking-wide text-white/60">Motion</div>
+          <div className="mt-3 text-[10px] font-bold uppercase tracking-wide text-white/60">{t('Motion')}</div>
           <div className="mt-1 flex overflow-hidden rounded-md bg-white/5 text-[12px]">
             {MOTION_OPTIONS.map((option) => (
               <button
@@ -129,16 +131,18 @@ export function DisplaySettings({
                   motion === option.value ? 'bg-sky-500/80 text-slate-950' : 'text-white/70 hover:bg-white/10'
                 }`}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
           <p className="mt-1 text-[10px] text-white/50" data-testid="motion-resolved">
             {motion === 'system'
-              ? `Following your system setting (currently ${motionReduced ? 'reduced' : 'full'}).`
+              ? motionReduced
+                ? t('Following your system setting (currently reduced).')
+                : t('Following your system setting (currently full).')
               : motionReduced
-                ? 'Precipitation and glides are static.'
-                : 'All presentation motion is on.'}
+                ? t('Precipitation and glides are static.')
+                : t('All presentation motion is on.')}
           </p>
         </div>
       )}

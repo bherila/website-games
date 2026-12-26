@@ -1,5 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, type ReactElement, useEffect, useRef, useState } from 'react'
 
+import { t } from '@/i18n/translate'
+
 import { canvasSizeForContainer } from '../_shared/three/viewport'
 import { worldToCell } from './board/grid'
 import { type BoardLayout, screenToWorld } from './board/layout'
@@ -68,7 +70,7 @@ export function MarbleWorksScene(props: MarbleWorksSceneProps): ReactElement {
     let controller: MarbleWorksSceneController | null = null
     let observer: ResizeObserver | null = null
     const canvas = document.createElement('canvas')
-    canvas.setAttribute('aria-label', 'Marble run board')
+    canvas.setAttribute('aria-label', t('Marble run board'))
     canvas.dataset.testid = 'marble-works-canvas'
     canvas.className = 'block h-full w-full'
     container.prepend(canvas)
@@ -235,10 +237,10 @@ export function MarbleWorksScene(props: MarbleWorksSceneProps): ReactElement {
       {failed && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-sky-50 p-4 dark:bg-slate-950" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
           <div className="max-w-sm rounded-2xl bg-white p-5 text-center text-slate-900 shadow-lg dark:bg-slate-800 dark:text-white" role="alert">
-            <p className="font-bold">The board graphics could not start.</p>
-            <p className="my-3 text-sm">Your pieces are kept. Try the graphics again to return to building.</p>
-            <button className="m-1 rounded-lg bg-sky-700 px-4 py-3 font-bold text-white" type="button" onClick={() => setAttempt((value) => value + 1)}>Retry graphics</button>
-            <button className="m-1 rounded-lg border px-4 py-3 font-bold" type="button" onClick={props.onMenu}>Level select</button>
+            <p className="font-bold">{t('The board graphics could not start.')}</p>
+            <p className="my-3 text-sm">{t('Your pieces are kept. Try the graphics again to return to building.')}</p>
+            <button className="m-1 rounded-lg bg-sky-700 px-4 py-3 font-bold text-white" type="button" onClick={() => setAttempt((value) => value + 1)}>{t('Retry graphics')}</button>
+            <button className="m-1 rounded-lg border px-4 py-3 font-bold" type="button" onClick={props.onMenu}>{t('Level select')}</button>
           </div>
         </div>
       )}

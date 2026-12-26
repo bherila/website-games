@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { ChicksLevelDef } from './levelTypes'
 
 /**
@@ -26,7 +28,7 @@ export const PHASE9_LEVELS: readonly ChicksLevelDef[] = [
       '#########',
     ],
     par: 40,
-    hint: 'Blocks slide on ice too. Pushed one wrong? The undo button takes the move back.',
+    hint: msg('Blocks slide on ice too. Pushed one wrong? The undo button takes the move back.'),
   },
   {
     id: 42,

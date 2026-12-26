@@ -7,6 +7,8 @@
  */
 import type { ReactElement } from 'react'
 
+import { t } from '@/i18n/translate'
+
 interface CameraControlsProps {
   onZoomIn: () => void
   onZoomOut: () => void
@@ -21,16 +23,16 @@ export function CameraControls({ onZoomIn, onZoomOut, onFitTower }: CameraContro
     <div
       className="flex flex-col overflow-hidden rounded-lg bg-slate-950/70 shadow-lg backdrop-blur-sm"
       role="group"
-      aria-label="Camera zoom"
+      aria-label={t('Camera zoom')}
     >
-      <button type="button" data-testid="zoom-in" aria-label="Zoom in" title="Zoom in" onClick={onZoomIn} className={BUTTON_CLASS}>
+      <button type="button" data-testid="zoom-in" aria-label={t('Zoom in')} title={t('Zoom in')} onClick={onZoomIn} className={BUTTON_CLASS}>
         <span aria-hidden="true">+</span>
       </button>
       <button
         type="button"
         data-testid="zoom-out"
-        aria-label="Zoom out"
-        title="Zoom out"
+        aria-label={t('Zoom out')}
+        title={t('Zoom out')}
         onClick={onZoomOut}
         className={`${BUTTON_CLASS} border-t border-white/10`}
       >
@@ -39,8 +41,8 @@ export function CameraControls({ onZoomIn, onZoomOut, onFitTower }: CameraContro
       <button
         type="button"
         data-testid="zoom-fit"
-        aria-label="Fit whole tower"
-        title="Fit whole tower"
+        aria-label={t('Fit whole tower')}
+        title={t('Fit whole tower')}
         onClick={onFitTower}
         className={`${BUTTON_CLASS} border-t border-white/10 text-[11px]`}
       >

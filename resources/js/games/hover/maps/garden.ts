@@ -1,3 +1,5 @@
+import { msg } from '@/i18n/translate'
+
 import type { MapDef } from './mapTypes'
 import { createMapDef } from './mapTypes'
 
@@ -33,7 +35,7 @@ export const gardenMap: MapDef = createMapDef({
     '#########################',
   ],
   theme: {
-    name: 'Hedge Maze',
+    name: msg('Hedge Maze'),
     skyTopColor: 0x59b8ff,
     skyBottomColor: 0xcfe9a8,
     fogColor: 0xcfe4b8,

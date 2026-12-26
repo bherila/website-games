@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\RenewRememberCookie;
 use App\Http\Middleware\RequireIdentityProviderSession;
+use App\Http\Middleware\SetLocale;
+use App\Support\Locales;
 use BWH\Auth\Http\Middleware\RequireActiveProviderSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,11 +23,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // a pass-through for guests, unbound (Google-only) accounts, and until enforcement is on.
         // See docs/provider-identity.md.
         $middleware->web(append: [RenewRememberCookie::class, RequireActiveProviderSession::class]);
-        $middleware->alias(['identity-provider-session' => RequireIdentityProviderSession::class]);
+        $middleware->alias([
+            'identity-provider-session' => RequireIdentityProviderSession::class,
+            'locale' => SetLocale::class,
+        ]);
         $middleware->validateCsrfTokens(except: ['__e2e/login']);
-        // The theme cookie is written by client JS (shared across *.bherila.net),
-        // so it must stay readable server-side without Laravel's encryption.
-        $middleware->encryptCookies(except: ['theme']);
+        // The theme and language cookies are written by client JS (shared across *.bherila.net),
+        // so they must stay readable server-side without Laravel's encryption.
+        $middleware->encryptCookies(except: ['theme', Locales::COOKIE]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

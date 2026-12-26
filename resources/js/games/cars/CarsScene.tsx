@@ -2,6 +2,8 @@ import { type ReactElement, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
+import { t } from '@/i18n/translate'
+
 import { gameToolbarReservedHeightPx } from '../_shared/GameControlPrimitives'
 import { createHintPositionReporter } from '../_shared/hintPositionReporter'
 import type { TapHintPosition } from '../_shared/TapHint'
@@ -574,15 +576,15 @@ export function CarsScene({
       {graphicsFailed && (
         <div className="flex h-full flex-col items-center justify-center gap-4 px-6 pb-28 pt-24 text-center">
           <div role="alert">
-            <h2 className="text-xl font-bold">Graphics unavailable</h2>
-            <p>The parking lot could not start. Your level is paused and your progress is kept.</p>
+            <h2 className="text-xl font-bold">{t('Graphics unavailable')}</h2>
+            <p>{t('The parking lot could not start. Your level is paused and your progress is kept.')}</p>
           </div>
           <button
             className="rounded-xl bg-indigo-600 px-4 py-3 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             type="button"
             onClick={() => setAttempt((current) => current + 1)}
           >
-            Retry graphics
+            {t('Retry graphics')}
           </button>
         </div>
       )}

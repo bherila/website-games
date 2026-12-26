@@ -2,6 +2,8 @@ import '../../../css/app.css'
 
 import { createRoot } from 'react-dom/client'
 
+import { loadMessages } from '@/i18n/translate'
+
 import { MandarinGame } from './MandarinGame'
 import { createLiveRuntime } from './runtime/liveRuntime'
 import { createPreviewRuntime } from './runtime/previewRuntime'
@@ -15,10 +17,12 @@ import { renderLoadError } from './ui/renderLoadError'
 const root = document.getElementById('mandarin-game-root')
 if (root) {
   const reactRoot = createRoot(root)
+  const text = loadMessages([(locale) => import(`./lang/${locale}.json`)])
   if (root.dataset.runtime === 'preview') {
-    reactRoot.render(<MandarinGame runtime={createPreviewRuntime()} />)
+    void text.then(() => reactRoot.render(<MandarinGame runtime={createPreviewRuntime()} />))
   } else {
-    createLiveRuntime().then(
+    const runtime = createLiveRuntime()
+    text.then(() => runtime).then(
       (runtime) => reactRoot.render(<MandarinGame runtime={runtime} />),
       (error: unknown) => renderLoadError(root, error),
     )

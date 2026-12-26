@@ -6,10 +6,11 @@
 import { Play, RotateCcw, Snail } from 'lucide-react'
 import { type ReactElement, useEffect, useRef, useState } from 'react'
 
+import { msg, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import type { SourceStatus } from '../audio/audioManager'
-import type { AudioResolution, AudioSourceRef } from '../contracts/mandarin'
+import type { AudioErrorCode, AudioResolution, AudioSourceRef } from '../contracts/mandarin'
 import type { PlaybackOutcome } from '../domain/assessment'
 import { GameButton } from './primitives'
 import { useRuntime } from './RuntimeContext'
@@ -31,34 +32,60 @@ export interface PromptPlayerProps {
   autoPlay?: boolean
 }
 
+/** Sentences the server, the gateway or the audio manager sends that say more than their code. */
+const KNOWN_MESSAGES = [
+  msg('Audio for this line has not been generated yet.'),
+  msg('Still preparing after several checks. You can try again in a moment.'),
+]
+
+/** Server messages can name providers and settings; the player gets the reason in their language. */
+const PROBLEMS: Record<AudioErrorCode, string> = {
+  not_available_in_preview: msg('This recording is not part of the preview.'),
+  generation_disabled: msg('Audio for this line has not been generated yet.'),
+  not_generated: msg('Audio for this line has not been generated yet.'),
+  sign_in_required: msg('Your session has expired. Reload the page to keep listening.'),
+  provider_unconfigured: msg('Speech generation is not configured, so this line has no audio.'),
+  provider_unavailable: msg('The speech service did not respond. You can try again.'),
+  budget_exhausted: msg('No more recordings can be made today. Try again tomorrow.'),
+  storage_unavailable: msg('The recording could not be reached. Try again in a moment.'),
+  asset_missing: msg('This recording is missing.'),
+  unknown_source: msg('This recording is missing.'),
+  unsupported_language: msg('This recording could not be made.'),
+  unsupported_voice: msg('This recording could not be made.'),
+}
+
+function problemText(resolution: Extract<AudioResolution, { state: 'failed' | 'unavailable' }>): string {
+  return t(KNOWN_MESSAGES.includes(resolution.message) ? resolution.message : PROBLEMS[resolution.code] ?? PROBLEMS.unsupported_voice)
+}
+
 export function describeResolution(status: SourceStatus | null): { tone: 'preview' | 'pending' | 'failed' | 'unavailable' | 'ready' | 'idle'; label: string; retryable: boolean } {
   if (!status) return { tone: 'idle', label: '', retryable: false }
-  if (status.transportError) return { tone: 'failed', label: status.transportError, retryable: true }
+  if (status.transportError) return { tone: 'failed', label: t('Could not reach the audio service. Check your connection and try again.'), retryable: true }
   const resolution: AudioResolution | null = status.resolution
-  if (!resolution) return { tone: 'pending', label: 'Preparing audio…', retryable: false }
+  if (!resolution) return { tone: 'pending', label: t('Preparing audio…'), retryable: false }
   switch (resolution.state) {
     case 'preview':
       return {
         tone: 'preview',
         label: status.effectiveDelivery === 'device_voice'
-          ? 'Preview voice from this device. Not the final recording.'
-          : 'Simulated playback (no audio). Answers here are unscored.',
+          ? t('Preview voice from this device. Not the final recording.')
+          : t('Simulated playback (no audio). Answers here are unscored.'),
         retryable: false,
       }
     case 'ready':
       return { tone: 'ready', label: '', retryable: false }
     case 'queued':
-      return { tone: 'pending', label: `Preparing audio… (queued${status.pollCount ? `, check ${status.pollCount}` : ''})`, retryable: false }
+      return { tone: 'pending', label: status.pollCount ? t('Preparing audio… (queued, check :count)', { count: status.pollCount }) : t('Preparing audio… (queued)'), retryable: false }
     case 'generating':
-      return { tone: 'pending', label: `Preparing audio… (generating${status.pollCount ? `, check ${status.pollCount}` : ''})`, retryable: false }
+      return { tone: 'pending', label: status.pollCount ? t('Preparing audio… (generating, check :count)', { count: status.pollCount }) : t('Preparing audio… (generating)'), retryable: false }
     case 'failed':
-      return { tone: 'failed', label: resolution.message, retryable: resolution.retryable }
+      return { tone: 'failed', label: problemText(resolution), retryable: resolution.retryable }
     case 'unavailable':
-      return { tone: 'unavailable', label: resolution.message, retryable: resolution.retryable }
+      return { tone: 'unavailable', label: problemText(resolution), retryable: resolution.retryable }
   }
 }
 
-export function PromptPlayer({ source, slowSource = null, onPlayback, playLabel = 'Play', size = 'lg', className, disabled = false, autoPlay = false }: PromptPlayerProps): ReactElement {
+export function PromptPlayer({ source, slowSource = null, onPlayback, playLabel = t('Play'), size = 'lg', className, disabled = false, autoPlay = false }: PromptPlayerProps): ReactElement {
   const { audio } = useRuntime()
   const status = useSourceStatus(source)
   const slowStatus = useSourceStatus(slowSource)
@@ -106,12 +133,12 @@ export function PromptPlayer({ source, slowSource = null, onPlayback, playLabel 
           size={size}
           onClick={() => void run('normal')}
           disabled={disabled || !playable}
-          aria-label={played ? 'Replay the Mandarin prompt' : 'Play the Mandarin prompt'}
+          aria-label={played ? t('Replay the Mandarin prompt') : t('Play the Mandarin prompt')}
           data-testid="play-button"
           className={cn(size === 'lg' && 'min-w-36')}
         >
           {played ? <RotateCcw aria-hidden="true" className="size-5" /> : <Play aria-hidden="true" className="size-5" />}
-          {busy ? 'Playing…' : played ? 'Replay' : playLabel}
+          {busy ? t('Playing…') : played ? t('Replay') : playLabel}
         </GameButton>
         {slowSource && (
           <GameButton
@@ -119,21 +146,21 @@ export function PromptPlayer({ source, slowSource = null, onPlayback, playLabel 
             size={size}
             onClick={() => void run('slow')}
             disabled={disabled || !slowPlayable}
-            aria-label="Play slower"
+            aria-label={t('Play slower')}
             data-testid="slow-button"
           >
             <Snail aria-hidden="true" className="size-5" />
-            Slower
+            {t('Slower')}
           </GameButton>
         )}
         {showRetry && (
           <GameButton variant="secondary" size={size} onClick={() => { for (const ref of retryRefs) audio.retry(ref) }} data-testid="retry-audio">
-            {retryRefs.length === 1 && !info.retryable ? 'Retry slower audio' : 'Retry audio'}
+            {retryRefs.length === 1 && !info.retryable ? t('Retry slower audio') : t('Retry audio')}
           </GameButton>
         )}
       </div>
       {!info.label && slowInfo.tone === 'failed' && slowInfo.label && (
-        <p role="status" data-testid="audio-status" className="text-xs leading-snug text-[#8a3232] sm:text-sm">Slower audio: {slowInfo.label}</p>
+        <p role="status" data-testid="audio-status" className="text-xs leading-snug text-[#8a3232] sm:text-sm">{t('Slower audio: :problem', { problem: slowInfo.label })}</p>
       )}
       {info.label && (
         <p
@@ -151,10 +178,10 @@ export function PromptPlayer({ source, slowSource = null, onPlayback, playLabel 
         </p>
       )}
       {lastOutcome === 'blocked' && (
-        <p role="status" className="text-xs text-[#33465c] sm:text-sm">Your browser paused audio. Press Play to try again.</p>
+        <p role="status" className="text-xs text-[#33465c] sm:text-sm">{t('Your browser paused audio. Press Play to try again.')}</p>
       )}
       {lastOutcome === 'failed' && (
-        <p role="status" className="text-xs text-[#8a3232] sm:text-sm">Playback stopped before it finished. This attempt is not counted as heard.</p>
+        <p role="status" className="text-xs text-[#8a3232] sm:text-sm">{t('Playback stopped before it finished. This attempt is not counted as heard.')}</p>
       )}
     </div>
   )
