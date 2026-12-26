@@ -3,7 +3,9 @@
 @section('title', __('Games').' | '.config('app.name', 'Ben Herila'))
 
 @section('content')
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4">
+    {{-- The text from here is marked with its own language: offline, a stored copy of this page can be
+         older than the player's choice, which the layout puts on <html>. --}}
+    <div lang="{{ App\Support\Locales::htmlLang(app()->getLocale()) }}" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4">
         <a href="https://bherila.net" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground hover:no-underline">
             <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             bherila.net
@@ -151,11 +153,11 @@
         </div>
     </div>
     @if (session('status'))
-        <p role="status" class="mx-auto mt-3 max-w-5xl px-4 text-sm text-muted-foreground" data-testid="home-status">{{ __(session('status')) }}</p>
+        <p role="status" lang="{{ App\Support\Locales::htmlLang(app()->getLocale()) }}" class="mx-auto mt-3 max-w-5xl px-4 text-sm text-muted-foreground" data-testid="home-status">{{ __(session('status')) }}</p>
     @endif
     {{-- Mirrors the runtime /mandarin mounts, so the Mandarin card summarizes the same partition. --}}
     <div id="game-select-root" data-mandarin-runtime="{{ config('mandarin.runtime', 'live') === 'preview' ? 'preview' : 'live' }}"></div>
-    <footer class="mx-auto max-w-5xl px-4 pb-8 pt-4 text-center text-xs text-muted-foreground">
+    <footer lang="{{ App\Support\Locales::htmlLang(app()->getLocale()) }}" class="mx-auto max-w-5xl px-4 pb-8 pt-4 text-center text-xs text-muted-foreground">
         @include('partials.legal-links')
     </footer>
 @endsection

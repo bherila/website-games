@@ -48,6 +48,29 @@ test.describe('BWH Games PWA offline reload', () => {
     await context.setOffline(false)
   })
 
+  test('changes language offline, and leaves the older stored text marked as its own language', async ({ context, page }) => {
+    await seedPwa(page)
+    await context.setOffline(true)
+
+    const menu = page.locator('#language-menu')
+    await menu.locator('summary').click()
+    await menu.getByRole('button', { name: 'Français' }).click()
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+    await expect(menu.locator('summary')).toContainText('Français')
+    await expect(page.locator('#game-select-root')).toContainText('Marble Works')
+    await menu.locator('summary').click()
+    await expect(menu.getByRole('button', { name: 'Français' })).toHaveAttribute('aria-current', 'true')
+    await expect(menu.locator('[aria-current]')).toHaveCount(1)
+    expect(await page.getByRole('link', { name: 'Privacy' }).evaluate((link) => link.closest('[lang]')?.getAttribute('lang'))).toBe('en')
+
+    await context.setOffline(false)
+    await page.reload()
+    const privacy = page.getByRole('link', { name: 'Confidentialité' })
+    await expect(privacy).toBeVisible()
+    expect(await privacy.evaluate((link) => link.closest('[lang]')?.getAttribute('lang'))).toBe('fr')
+  })
+
   test('saves a clear made offline while signed in and sends it to the account on reconnecting', async ({ context, page }) => {
     test.setTimeout(180_000)
     await signInLocally(page)
