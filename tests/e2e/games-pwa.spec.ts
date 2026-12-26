@@ -34,6 +34,22 @@ test.describe('BWH Games PWA offline reload', () => {
     await expectOfflineReloads(context, page, SHARED_STORE_GAMES)
   })
 
+  test('reopens an unfinished board offline with undo still available', async ({ context, page }) => {
+    await seedPwa(page)
+    await waitForCachedShell(page, '/chicks-challenge')
+    await context.setOffline(true)
+    await page.goto('/chicks-challenge', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('level-tile-1').click()
+    await expect(page.getByTestId('chips-board')).toHaveAttribute('data-graphics-status', 'ready')
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('chips-board')).toHaveAttribute('data-graphics-status', 'ready')
+    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
+    await page.getByRole('button', { name: 'Undo move' }).click()
+    await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
+  })
+
   test('serves the mascot, icons and unvisited game artwork offline', async ({ context, page }) => {
     await seedPwa(page)
     await context.setOffline(true)
@@ -77,22 +93,6 @@ test.describe('BWH Games PWA offline reload', () => {
       await expect(page.getByText('Saved game data could not be loaded.')).toHaveCount(0)
     }
     await context.setOffline(false)
-  })
-
-  test('reopens an unfinished board offline with undo still available', async ({ context, page }) => {
-    await seedPwa(page)
-    await waitForCachedShell(page, '/chicks-challenge')
-    await context.setOffline(true)
-    await page.goto('/chicks-challenge', { waitUntil: 'domcontentloaded' })
-    await page.getByTestId('level-tile-1').click()
-    await expect(page.getByTestId('chips-board')).toHaveAttribute('data-graphics-status', 'ready')
-    await page.keyboard.press('ArrowDown')
-    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await expect(page.getByTestId('chips-board')).toHaveAttribute('data-graphics-status', 'ready')
-    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
-    await page.getByRole('button', { name: 'Undo move' }).click()
-    await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
   })
 
   test('changes language offline, and leaves the older stored text marked as its own language', async ({ context, page }) => {

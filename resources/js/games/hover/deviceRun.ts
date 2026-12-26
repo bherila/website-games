@@ -2,7 +2,8 @@ import { z } from 'zod'
 
 import { createEngineState } from './engine/engine'
 import { createRng } from './engine/rng'
-import { type EngineState, TOTAL_LEVELS } from './gameTypes'
+import type { EngineState } from './gameTypes'
+import { TOTAL_LEVELS } from './maps/maps'
 
 const point = z.object({ x: z.number(), z: z.number() })
 const craft = z.object({

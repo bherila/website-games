@@ -1,10 +1,9 @@
 import { type ReactElement, useCallback, useMemo, useRef, useState } from 'react'
 
-import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { TapHint } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { BlockBlasterScene } from './BlockBlasterScene'
-import { restoreBlocks } from './deviceRun'
+import { loadBlockRun, useBlockCheckpoint } from './deviceRun'
 import { GameHud } from './GameHud'
 import { GameOverOverlay } from './GameOverOverlay'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
@@ -40,12 +39,11 @@ export function BlockBlasterGame(): ReactElement {
   const devJumpLevel = useMemo(() => resolveDevJumpLevel(), [])
 
   const [progress, setProgress] = useState<SavedProgress>(() => loadProgress())
-  const [resume] = useState(() => devJumpLevel ? null : readRun('block-blaster', (data) => restoreBlocks(data, progress.unlockedLevel)))
+  const [resume] = useState(() => devJumpLevel ? null : loadBlockRun(progress.unlockedLevel))
   const initial = devJumpLevel ?? resume?.level
   const budget = (initial?.balls ?? 0) - (resume?.state.shots ?? 0)
   const [status, setStatus] = useState<GameStatus>(initial ? 'playing' : 'select')
-  const checkpointRef = useRef<(() => unknown) | null>(null)
-  useDeviceRun('block-blaster', status === 'playing', () => checkpointRef.current?.(), !devJumpLevel)
+  const checkpointRef = useBlockCheckpoint(status === 'playing', !devJumpLevel)
   const [levelId, setLevelId] = useState<number | null>(initial?.id ?? null)
   const [ballsRemaining, setBallsRemaining] = useState(budget)
   const [attempt, setAttempt] = useState(devJumpLevel ? 1 : 0)

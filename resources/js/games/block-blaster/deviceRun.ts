@@ -1,6 +1,8 @@
 import type { Body } from 'cannon-es'
+import { useRef } from 'react'
 import { z } from 'zod'
 
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { LEVELS } from './levels/levels'
 import type { LevelWorld } from './scene/physics/levelWorld'
 
@@ -16,6 +18,16 @@ const run = z.object({
   balls: z.array(z.object({ body: bodySchema, age: z.number().nonnegative() })),
 })
 export type BlockRun = z.infer<typeof run>
+
+export function loadBlockRun(unlocked: number) {
+  return readRun('block-blaster', (data) => restoreBlocks(data, unlocked))
+}
+
+export function useBlockCheckpoint(active: boolean, enabled: boolean) {
+  const checkpointRef = useRef<(() => unknown) | null>(null)
+  useDeviceRun('block-blaster', active, () => checkpointRef.current?.(), enabled)
+  return checkpointRef
+}
 
 function capture(body: Body) {
   const { x, y, z, w } = body.quaternion

@@ -22,7 +22,7 @@ export interface HintScreenPosition {
  * simulation and reports events. Remounting the scene (React `key`) restarts the level.
  */
 export interface SceneProps {
-  resume?: BlockRun
+  resume?: BlockRun | undefined
   checkpoint?: { current: (() => unknown) | null }
   level: LevelDef
   ballsRemaining: number
