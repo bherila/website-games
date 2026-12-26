@@ -140,6 +140,7 @@ export class HttpMandarinGateway implements MandarinGateway<Course> {
 
   async getProgress(signal?: AbortSignal): Promise<ProgressProjection> {
     const bootstrap = this.bootstrapCache ?? (await this.bootstrap(signal))
+    if (this.usingOfflineCourse) throw new Error('Offline course')
     if (!bootstrap.account.signedIn) {
       return {
         courseId: bootstrap.course.courseId,
@@ -155,7 +156,6 @@ export class HttpMandarinGateway implements MandarinGateway<Course> {
         listeningCards: {},
       }
     }
-    if (this.usingOfflineCourse) throw new Error('Offline course')
     const response = await this.request('GET', MANDARIN_API.progress, undefined, signal ?? AbortSignal.timeout(4000))
     if (!response.ok) throw new GatewayHttpError(response.status, `progress failed (${response.status})`)
     const projection = (await response.json()) as ProgressProjection

@@ -58,7 +58,7 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>, rou
     for (const asset of chunk.assets ?? []) files.add(asset)
     for (const imported of chunk.imports ?? []) visit(imported, seen)
     for (const imported of chunk.dynamicImports ?? []) {
-      if (/\/lang\/[^/]+\.json$/.test(imported)) visit(imported, seen)
+      if (/\/lang\/[^/]+\.json$/.test(imported) || imported === 'resources/js/games/mandarin/scene/dioramaRenderer.ts') visit(imported, seen)
     }
   }
   const folder = route === '/' ? 'game-select' : route === '/parking-pickup' ? 'cars' : route?.slice(1)

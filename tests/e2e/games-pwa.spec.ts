@@ -1,6 +1,6 @@
-import { type BrowserContext, expect, type Page, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
-import publicCourse from '../../resources/data/mandarin/foundations.v1.json'
+import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 
 const ALL_GAMES = [
   ['/math-horde', '#math-horde-root'],
@@ -82,6 +82,7 @@ test.describe('BWH Games PWA offline reload', () => {
   })
 
   test('starts Mandarin lessons offline without saving account or session data in the course', async ({ context, page }) => {
+    const publicCourse: unknown = JSON.parse(readFileSync('resources/data/mandarin/foundations.v1.json', 'utf8'))
     await context.route('**/api/games/mandarin/bootstrap', (route) => route.fulfill({
       json: { runtime: 'live', course: publicCourse, account: { accountPartitionId: 'private-id' } },
       headers: { 'X-CSRF-TOKEN': 'private-token' },
@@ -93,6 +94,7 @@ test.describe('BWH Games PWA offline reload', () => {
       return [response?.headers.get('X-CSRF-TOKEN'), await response?.json()]
     })
     expect(saved).toEqual([null, publicCourse])
+    await context.unroute('**/api/games/mandarin/bootstrap')
     await context.setOffline(true)
     await page.goto('/mandarin')
     await page.getByTestId('onboarding-skip').click()
