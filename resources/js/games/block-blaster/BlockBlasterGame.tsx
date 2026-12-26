@@ -1,8 +1,10 @@
 import { type ReactElement, useCallback, useMemo, useRef, useState } from 'react'
 
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { TapHint } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { BlockBlasterScene } from './BlockBlasterScene'
+import { restoreBlocks } from './deviceRun'
 import { GameHud } from './GameHud'
 import { GameOverOverlay } from './GameOverOverlay'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
@@ -38,21 +40,26 @@ export function BlockBlasterGame(): ReactElement {
   const devJumpLevel = useMemo(() => resolveDevJumpLevel(), [])
 
   const [progress, setProgress] = useState<SavedProgress>(() => loadProgress())
-  const [status, setStatus] = useState<GameStatus>(devJumpLevel ? 'playing' : 'select')
-  const [levelId, setLevelId] = useState<number | null>(devJumpLevel?.id ?? null)
-  const [ballsRemaining, setBallsRemaining] = useState(devJumpLevel?.balls ?? 0)
+  const [resume] = useState(() => devJumpLevel ? null : readRun('block-blaster', (data) => restoreBlocks(data, progress.unlockedLevel)))
+  const initial = devJumpLevel ?? resume?.level
+  const budget = (initial?.balls ?? 0) - (resume?.state.shots ?? 0)
+  const [status, setStatus] = useState<GameStatus>(initial ? 'playing' : 'select')
+  const checkpointRef = useRef<(() => unknown) | null>(null)
+  useDeviceRun('block-blaster', status === 'playing', () => checkpointRef.current?.(), !devJumpLevel)
+  const [levelId, setLevelId] = useState<number | null>(initial?.id ?? null)
+  const [ballsRemaining, setBallsRemaining] = useState(budget)
   const [attempt, setAttempt] = useState(devJumpLevel ? 1 : 0)
   const [graphicsUnavailable, setGraphicsUnavailable] = useState(false)
   const [hintVisible, setHintVisible] = useState(Boolean(devJumpLevel?.hint))
   const [hintPosition, setHintPosition] = useState<HintScreenPosition | null>(null)
-  const [blocksCleared, setBlocksCleared] = useState(0)
+  const [blocksCleared, setBlocksCleared] = useState(resume?.state.blocks.filter((block) => !block).length ?? 0)
   const [lastWinStars, setLastWinStars] = useState<1 | 2 | 3>(1)
 
   // Synchronous mirrors: scene callbacks arrive from native listeners/rAF, where React state can
   // lag a frame. The ended latch keeps a late onWin from overwriting a shown Game Over (and vice
   // versa); the ball mirror keeps star computation exact on same-frame win+shot interleavings.
   const endedRef = useRef(false)
-  const ballsRemainingRef = useRef(devJumpLevel?.balls ?? 0)
+  const ballsRemainingRef = useRef(budget)
 
   const level = useMemo(() => LEVELS.find((candidate) => candidate.id === levelId) ?? null, [levelId])
 
@@ -137,6 +144,8 @@ export function BlockBlasterGame(): ReactElement {
       <section className="relative min-h-0 flex-1">
         <BlockBlasterScene
           key={`${level.id}-${attempt}`}
+          resume={attempt === 0 ? resume?.state : undefined}
+          checkpoint={checkpointRef}
           ballsRemaining={ballsRemaining}
           hintVisible={hintVisible}
           level={level}

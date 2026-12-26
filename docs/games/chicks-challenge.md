@@ -311,7 +311,7 @@ interface SavedChicksProgress {
 Load defensively via `_shared/progressParsers` (corrupt/missing → fresh default). Winning level N sets
 `unlockedLevel = max(unlockedLevel, min(N+1, TOTAL_LEVELS))`, `stars[N] = max(old, earned)`,
 `bestMoves[N] = min(old ?? ∞, moves)`. `loadProgress()` returns the `LevelSelectProgress` shape
-directly (no adapter needed). No mid-level snapshots.
+directly (no adapter needed). A device checkpoint replays accepted moves to recover an interrupted board and its undo history.
 
 `levelLayoutRevisions.ts` versions every released layout. Levels 7, 8, 12, 22, 23, 24, 37,
 39 and 40 use revision 2 after their redraws; unchanged levels use revision 1. Loading a best

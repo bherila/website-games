@@ -161,7 +161,7 @@ not WebGL context loss during an active level.
   ```
   Load defensively via `_shared/progressParsers` (corrupt/missing → fresh default). Winning level N sets
   `unlockedLevel = max(unlockedLevel, N+1)` (capped at 25) and `stars[N] = max(old, earned)`.
-- No mid-level snapshot persistence (levels are < 2 minutes); leaving mid-level abandons the attempt.
+- Closing the page keeps a device checkpoint with the remaining budget, moving balls, platforms and blocks. Returning to the level menu abandons the attempt.
 
 ## Level definition schema
 
