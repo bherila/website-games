@@ -65,7 +65,8 @@
     </script>
     {{-- The language choice is a `locale` cookie shared like `theme`, holding an <html lang> code.
          The server renders it (App\Http\Middleware\SetLocale); this corrects a page the service
-         worker cached before the choice changed, so the game loads its text in the right language. --}}
+         worker cached before the choice changed, so the game loads its text in the right language.
+         Text from Blade can't follow until the page is fetched again, so it carries its own `lang`. --}}
     <script>
       (function() {
         try {

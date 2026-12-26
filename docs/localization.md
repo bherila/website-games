@@ -21,7 +21,9 @@ the BWH sites share, from `bwh-ui/locale`. Laravel's half is `App\Support\Locale
 covers the same cases.
 
 The service worker keeps one copy of each page. Changing the language refreshes the copies, and
-a script in the layout corrects `<html lang>` on a copy made before the change.
+a script in the layout corrects `<html lang>` on a copy made before the change. Offline, that
+gives the game its text in the new language, but text from Blade stays in the old one until the
+next visit online. So visible Blade text on a stored page has its own `lang`.
 
 ## Text
 
@@ -29,7 +31,8 @@ The English sentence is the key, in both halves. A missing translation shows Eng
 
 - **Games:** `t`, `tn` and `msg` from `@/i18n/translate`, with a `lang/<language>.json` in the
   game's folder. Shared parts and `components/` use `games/_shared/lang/`.
-- **Blade and flashed messages:** `__()` with `lang/<locale>.json` (`zh_Hans`, `zh_Hant`).
+- **Blade and flashed messages:** `__()` with `resources/lang/<locale>.json` (`zh_Hans`, `zh_Hant`).
+  Not a top-level `lang/`: the deploy doesn't upload one.
 
 ```tsx
 t('Undo')
