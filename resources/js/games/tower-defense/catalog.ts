@@ -1,5 +1,6 @@
 import { msg } from '@/i18n/translate'
 
+import { conditions } from './conditions'
 import type { ElementId, EnemyKind, HeroUpgrade, TowerId } from './gameTypes'
 
 export interface ElementDef {
@@ -129,13 +130,13 @@ export interface TowerStats {
   scale: number
 }
 
-export function towerStats(tower: TowerId, tier: number): TowerStats {
+export function towerStats(tower: TowerId, tier: number, levelId = 1): TowerStats {
   const def = TOWERS[tower]
   const index = Math.max(0, Math.min(MAX_TIER - 1, tier - 1))
   const scale = DAMAGE_BY_TIER[index] ?? 1
 
   return {
-    range: def.range > 0 ? def.range + (RANGE_BY_TIER[index] ?? 0) : 0,
+    range: def.range > 0 ? (def.range + (RANGE_BY_TIER[index] ?? 0)) * (1 + (conditions(levelId).range ?? 0) / 100) : 0,
     damage: def.damage * scale,
     hp: Math.round(def.hp * (HP_BY_TIER[index] ?? 1)),
     scale,
@@ -184,6 +185,7 @@ export interface HeroUpgradeDef {
 }
 
 export const HERO_UPGRADES: Record<HeroUpgrade, HeroUpgradeDef> = {
+  weapon: { id: 'weapon', name: msg('Ranger bow'), blurb: msg('Chase stragglers and shoot air or ground.'), costs: [45, 95, 185] },
   boots: { id: 'boots', name: msg('Swift Boots'), blurb: msg('The hero runs faster.'), costs: [40, 90, 180] },
   magnet: { id: 'magnet', name: msg('Coin Magnet'), blurb: msg('Coins fly to the hero from further away.'), costs: [30, 70, 150] },
 }

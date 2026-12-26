@@ -21,7 +21,7 @@ import wall from './icons/wall.webp'
 import water from './icons/water.webp'
 
 const ICONS: Record<TowerId | ElementId | HeroUpgrade, string> = {
-  arrow, boots, boulder, dark, earth, ember, fire, frost, hex, light, magnet, nature, sun, thorn, wall, water,
+  weapon: arrow, arrow, boots, boulder, dark, earth, ember, fire, frost, hex, light, magnet, nature, sun, thorn, wall, water,
 }
 
 /** A decorative picture: the text or label beside it always names the same thing. */

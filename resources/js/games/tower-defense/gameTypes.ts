@@ -10,7 +10,7 @@ export type TowerId = 'wall' | 'arrow' | 'ember' | 'frost' | 'thorn' | 'boulder'
 export type EnemyKind = 'grunt' | 'swift' | 'brute' | 'swarm' | 'flyer' | 'sapper' | 'boss'
 export type ThemeId = 'meadow' | 'dunes' | 'tundra' | 'ember' | 'dusk'
 export type Terrain = 'ground' | 'pad' | 'rock' | 'water' | 'spawn' | 'exit'
-export type HeroUpgrade = 'boots' | 'magnet'
+export type HeroUpgrade = 'boots' | 'magnet' | 'weapon'
 export type GameStatus = 'playing' | 'won' | 'lost'
 
 export interface CellPosition {
@@ -19,6 +19,7 @@ export interface CellPosition {
 }
 
 export interface LevelDef {
+  hard?: boolean
   id: number
   title: string
   theme: ThemeId
@@ -52,6 +53,7 @@ export interface WaveDef {
 }
 
 export interface Building {
+  airFirst?: boolean | undefined
   id: number
   tower: TowerId
   tier: number
@@ -156,6 +158,8 @@ export interface Hero {
   navKey: string
   speedLevel: number
   magnetLevel: number
+  weaponLevel: number
+  cooldown: number
   walk: number
 }
 
@@ -247,6 +251,7 @@ export interface HudSnapshot {
   pendingPicks: number
   heroSpeedLevel: number
   heroMagnetLevel: number
+  heroWeaponLevel: number
   plans: number
   buildingCount: number
   status: GameStatus

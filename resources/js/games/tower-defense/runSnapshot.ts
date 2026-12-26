@@ -25,7 +25,7 @@ const tier = integer.min(1).max(3)
 const distance = positive.nullable()
 const field = z.array(distance).length(COLS * ROWS)
 const building = z.object({
-  id, tower, tier, col, row, hp: positive, maxHp: positive.min(1), progress: fraction,
+  id, tower, tier, col, row, airFirst: z.boolean().optional(), hp: positive, maxHp: positive.min(1), progress: fraction,
   cooldown: number, invested: positive, hitAge: positive, aim: number,
 })
 const plan = z.object({
@@ -48,7 +48,7 @@ const projectile = z.object({
 const coin = z.object({ id, x, y, value: positive, age: positive, settle: positive })
 
 const schema = z.object({
-  version: z.literal(RUN_VERSION), levelId: id, levelSignature: z.string().max(4000),
+  version: z.literal(RUN_VERSION), hard: z.boolean().default(false), levelId: id, levelSignature: z.string().max(4000),
   status: z.enum(['playing', 'won', 'lost']), clock: positive, gold: positive,
   lives: integer.max(20), maxLives: z.literal(20), randomState: integer.max(0xffffffff), nextId: id,
   gridVersion: integer, gridDirty: z.boolean(), pathBlocked: z.boolean(),
@@ -58,7 +58,7 @@ const schema = z.object({
     x, y, heading: number, moving: z.boolean(), working: z.boolean(), moveTarget: point.nullable(),
     input: z.object({ x: number.min(-1).max(1), y: number.min(-1).max(1) }),
     navKey: z.string().max(20), navField: field.nullable(),
-    speedLevel: integer.max(3), magnetLevel: integer.max(3), walk: positive,
+    speedLevel: integer.max(3), magnetLevel: integer.max(3), weaponLevel: integer.max(3).default(0), cooldown: positive.max(1).default(0), walk: positive,
   }),
   openField: field, breachField: field,
   waveNumber: integer, waveClock: positive,
@@ -76,6 +76,7 @@ export function snapshotRun(state: GameState): RunSnapshot {
   return {
     ...runtime,
     version: RUN_VERSION,
+    hard: level.hard ?? false,
     maxLives: 20,
     levelId: level.id,
     levelSignature: JSON.stringify(level),
@@ -103,7 +104,7 @@ export function parseRunSnapshot(value: unknown): RunSnapshot | null {
   const result = schema.safeParse(value)
   if (!result.success) return null
   const saved = result.data
-  const level = levelById(saved.levelId)
+  const level = levelById(saved.levelId, saved.hard)
   if (!level || saved.levelSignature !== JSON.stringify(level) || saved.waveNumber > level.waves) return null
   if (new Set(saved.unlocked).size !== saved.unlocked.length || saved.pendingPicks + saved.unlocked.length > 6) return null
   if (saved.spawnQueue.some((entry) => entry.spawnIndex >= level.map.join('').split('S').length - 1)) return null
@@ -135,10 +136,10 @@ export function parseRunSnapshot(value: unknown): RunSnapshot | null {
 export function restoreRun(saved: RunSnapshot): GameState {
   const snapshot = parseRunSnapshot(saved)
   if (!snapshot) throw new Error('This Tower Defense run is incompatible or damaged.')
-  const level = levelById(snapshot.levelId)
+  const level = levelById(snapshot.levelId, snapshot.hard)
   if (!level) throw new Error('Unknown Tower Defense level')
   const state = createGameState(level, snapshot.randomState)
-  const { version: _version, levelId: _id, levelSignature: _signature, randomState, ...runtime } = snapshot
+  const { version: _version, hard: _hard, levelId: _id, levelSignature: _signature, randomState, ...runtime } = snapshot
   Object.assign(state, runtime, {
     random: createRandom(randomState),
     hero: { ...runtime.hero, navField: restoreField(runtime.hero.navField) },

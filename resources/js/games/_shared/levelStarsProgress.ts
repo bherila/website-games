@@ -14,12 +14,14 @@ export interface LevelStarsProgress {
   unlockedLevel: number
   /** Best stars earned per level id (0-3). */
   stars: Record<number, number>
+  hardStars?: Record<number, number>
 }
 
 export interface LevelStarsProgressConfig {
   game: DatabaseGameSlug
   storageKey: string
   totalLevels: number
+  hardMode?: boolean
   /**
    * Bump when the campaign is rebuilt so old progress no longer applies. Rows carry it as
    * `campaign_revision`; the server replaces rows from an older campaign instead of merging
@@ -42,7 +44,7 @@ export interface LevelStarsProgressApi {
  * Builds the progress codec shared by star-rated campaigns: a versioned localStorage blob
  * plus the `profile/default {unlocked_level}` + `level/N {stars}` database rows.
  */
-export function defineLevelStarsProgress({ game, storageKey, totalLevels, campaignRevision }: LevelStarsProgressConfig): LevelStarsProgressApi {
+export function defineLevelStarsProgress({ game, storageKey, totalLevels, hardMode, campaignRevision }: LevelStarsProgressConfig): LevelStarsProgressApi {
   const revisionData = campaignRevision === undefined ? {} : { campaign_revision: campaignRevision }
   const isThisCampaign = (data: Record<string, unknown>): boolean => (data.campaign_revision ?? 1) === (campaignRevision ?? 1)
 
@@ -61,9 +63,11 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, campai
       return null
     }
 
+    const completed = hardMode ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
     return {
       version: 1,
-      unlockedLevel: Math.min(totalLevels, unlockedLevel),
+      ...(hardMode ? { hardStars: parseStars(value.hardStars) ?? {} } : {}),
+      unlockedLevel: Math.min(totalLevels, Math.max(unlockedLevel, ...completed.map((level) => level + 1))),
       stars,
     }
   }
@@ -87,7 +91,10 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, campai
         .map(([level, stars]) => ({
           scope: 'level' as const,
           slot: level,
-          data: { version: 1, stars, ...revisionData },
+          data: {
+            version: 1, stars, ...revisionData,
+            ...(hardMode && progress.hardStars?.[Number(level)] ? { hard: { stars: progress.hardStars[Number(level)] } } : {}),
+          },
         })),
     ],
     decode: (rows) => {
@@ -95,6 +102,7 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, campai
       const profile = profileRow?.data.version === 1 && isThisCampaign(profileRow.data) ? profileRow : undefined
       let unlockedLevel = parseInteger(profile?.data.unlocked_level, 1) ?? 1
       const stars: Record<number, number> = {}
+      const hardStars: Record<number, number> = {}
       let found = Boolean(profile)
 
       for (let level = 1; level <= totalLevels; level += 1) {
@@ -110,10 +118,14 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, campai
 
         found = true
         stars[level] = rowStars
+        if (hardMode && isRecord(row.data.hard)) {
+          const best = parseInteger(row.data.hard.stars, 1)
+          if (best !== null && best <= 3) hardStars[level] = best
+        }
         unlockedLevel = Math.max(unlockedLevel, Math.min(level + 1, totalLevels))
       }
 
-      return found ? parseSavedProgress({ version: 1, unlockedLevel, stars }) : null
+      return found ? parseSavedProgress({ version: 1, unlockedLevel, stars, hardStars }) : null
     },
   })
 
@@ -150,7 +162,7 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, campai
     const existingStars = progress.stars[levelId] ?? 0
 
     return {
-      version: 1,
+      ...progress,
       unlockedLevel: Math.min(totalLevels, Math.max(progress.unlockedLevel, levelId + 1)),
       stars: { ...progress.stars, [levelId]: Math.max(existingStars, earnedStars) },
     }

@@ -1,3 +1,4 @@
+import { Flame, FlaskConical, Snowflake } from 'lucide-react'
 import { type ReactElement, type RefObject, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
@@ -9,6 +10,8 @@ import { COLS, type GameState, type HudSnapshot, ROWS } from './gameTypes'
 import { frameBoard } from './scene/boardCamera'
 import { type BoardOverlay, createBuildingView } from './scene/buildingView'
 import { createEffects } from './scene/effects'
+import { enemyLabels } from './scene/enemyLabels'
+import { pinchCamera } from './scene/pinch'
 import { createTerrainView } from './scene/terrainView'
 import { THEMES } from './scene/themes'
 import { createUnitView } from './scene/unitView'
@@ -28,6 +31,7 @@ export interface BoardPointer {
   col: number
   row: number
   inBoard: boolean
+  nearBottom?: boolean
   /** A building under the pointer, allowing for how tall it stands on screen. */
   buildingId: number | null
 }
@@ -45,6 +49,7 @@ interface TowerDefenseSceneProps {
 }
 
 export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, onPointer, onHud, onFinish, onGraphicsAvailable }: TowerDefenseSceneProps): ReactElement {
+  const labelTemplate = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const latestRef = useRef({ active, speed, playSfx, onPointer, onHud, onFinish, onGraphicsAvailable })
 
@@ -54,7 +59,7 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
 
   useEffect(() => {
     const container = containerRef.current
-    if (!container) {
+    if (!container || !labelTemplate.current) {
       return
     }
     const scene = new THREE.Scene()
@@ -121,12 +126,19 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
       const buildingView = createBuildingView(scene)
       const unitView = createUnitView(scene)
       const effects = createEffects(scene, reducedMotion)
+      const labels = document.createElement('div')
+      labels.className = 'pointer-events-none absolute inset-0 z-[2] overflow-hidden'
+      labels.setAttribute('aria-hidden', 'true')
+      container.appendChild(labels)
+      const updateLabels = enemyLabels(labels, labelTemplate.current)
+      stopCallbacks.push(() => labels.remove())
 
       function resize(): void {
         if (!running || !container) {
           return
         }
         const { width, height } = canvasSizeForContainer(container.clientWidth, container.clientHeight)
+        camera.clearViewOffset()
         renderer.setSize(width, height)
         const frame = frameBoard(width, height)
         const halfWidth = (width * frame.unitsPerPixel) / 2
@@ -185,62 +197,70 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
         const col = Math.floor(spot.x)
         const row = Math.floor(spot.z)
 
-        return { phase, pressed, x: spot.x, y: spot.z, col, row, inBoard: col >= 0 && col < COLS && row >= 0 && row < ROWS, buildingId }
+        return { phase, pressed, nearBottom: point.y < -0.48, x: spot.x, y: spot.z, col, row, inBoard: col >= 0 && col < COLS && row >= 0 && row < ROWS, buildingId }
       }
 
-      let activePointer: number | null = null
-
+      const canvas = renderer.domElement
+      const contacts = new Map<number, PointerEvent>()
+      let gesture: ReturnType<typeof pinchCamera> | null = null
+      let pending: PointerEvent | null = null
+      function point(event: PointerEvent) {
+        const rect = canvas.getBoundingClientRect()
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      }
+      function emit(event: PointerEvent, phase: BoardPointer['phase']): void {
+        const pointer = readPointer(event, phase, phase === 'down' || (phase === 'move' && contacts.size > 0))
+        if (pointer) latestRef.current.onPointer(pointer)
+      }
       function handleDown(event: PointerEvent): void {
-        if (!running || activePointer !== null || (event.pointerType === 'mouse' && event.button !== 0)) {
-          return
-        }
-        activePointer = event.pointerId
-        renderer.domElement.setPointerCapture?.(event.pointerId)
-        const pointer = readPointer(event, 'down', true)
-        if (pointer) {
-          latestRef.current.onPointer(pointer)
-        }
+        if (!running || gesture || event.button !== 0) return
+        canvas.setPointerCapture?.(event.pointerId)
+        contacts.set(event.pointerId, event)
+        const [a, b] = contacts.values()
+        if (a && b) {
+          pending = null
+          emit(a, 'cancel')
+          gesture = pinchCamera(camera, canvas.clientWidth, canvas.clientHeight, point(a), point(b))
+        } else if (event.pointerType === 'touch') {
+          // Defer even wall painting and hero orders until this is a single-finger gesture.
+          pending = event
+        } else emit(event, 'down')
       }
       function handleMove(event: PointerEvent): void {
-        if (!running || (activePointer !== null && event.pointerId !== activePointer)) {
+        if (!running || (contacts.size && !contacts.has(event.pointerId))) return
+        if (contacts.has(event.pointerId)) contacts.set(event.pointerId, event)
+        if (gesture) {
+          const [a, b] = contacts.values()
+          if (a && b) gesture(point(a), point(b))
           return
         }
-        const pointer = readPointer(event, 'move', activePointer !== null)
-        if (pointer) {
-          latestRef.current.onPointer(pointer)
+        if (pending) {
+          if (Math.hypot(pending.clientX - event.clientX, pending.clientY - event.clientY) < 10) return
+          emit(pending, 'down')
+          pending = null
         }
+        emit(event, 'move')
       }
       function handleUp(event: PointerEvent): void {
-        if (!running || event.pointerId !== activePointer) {
-          return
+        if (!running || !contacts.delete(event.pointerId)) return
+        if (!gesture) {
+          const cancelled = event.type === 'pointercancel'
+          if (pending && !cancelled) emit(pending, 'down')
+          emit(event, cancelled ? 'cancel' : 'up')
         }
-        activePointer = null
-        const pointer = readPointer(event, 'up', false)
-        if (pointer) {
-          latestRef.current.onPointer(pointer)
-        }
+        pending = null
+        if (!contacts.size) gesture = null
       }
-      function handleCancel(event: PointerEvent): void {
-        if (!running || event.pointerId !== activePointer) {
-          return
-        }
-        activePointer = null
-        const pointer = readPointer(event, 'cancel', false)
-        if (pointer) {
-          latestRef.current.onPointer(pointer)
-        }
-      }
-      const canvas = renderer.domElement
       stopCallbacks.push(() => {
         canvas.removeEventListener('pointerdown', handleDown)
         canvas.removeEventListener('pointermove', handleMove)
         canvas.removeEventListener('pointerup', handleUp)
-        canvas.removeEventListener('pointercancel', handleCancel)
+        canvas.removeEventListener('pointercancel', handleUp)
       })
       canvas.addEventListener('pointerdown', handleDown)
       canvas.addEventListener('pointermove', handleMove)
       canvas.addEventListener('pointerup', handleUp)
-      canvas.addEventListener('pointercancel', handleCancel)
+      canvas.addEventListener('pointercancel', handleUp)
 
       let previous = performance.now()
       let accumulator = 0
@@ -254,6 +274,7 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
         unitView.update(state, camera, reducedMotion, overlay.heroSelected)
         effects.update(frameDelta, camera)
         renderer.render(scene, camera)
+        updateLabels(state, camera)
       }
 
       function renderFrame(now: number): void {
@@ -309,6 +330,14 @@ export function TowerDefenseScene({ state, active, speed, overlayRef, playSfx, o
 
   return (
     <div className="absolute inset-0 overflow-hidden" data-testid="tower-defense-scene" ref={containerRef}>
+      <div hidden>
+        <div ref={labelTemplate} className="absolute left-0 top-0 whitespace-nowrap rounded-md bg-slate-950/90 px-1 text-[11px] font-black leading-4 tabular-nums text-white">
+          <span data-hp="" />
+          <span data-ice=""><Snowflake className="ml-0.5 inline size-3 text-cyan-300" /></span>
+          <span data-fire=""><Flame className="ml-0.5 inline size-3 fill-orange-500 text-amber-300" /></span>
+          <span data-poison="" className="text-lime-300"><FlaskConical className="ml-0.5 inline size-3" /><span data-stacks="" /></span>
+        </div>
+      </div>
       {/* Darkens the screen's edges to draw the eye to the board; pointers pass straight through. */}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 68%, rgba(0,0,0,0.16) 100%)' }} />
     </div>

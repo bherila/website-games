@@ -2,7 +2,7 @@
 
 A mazing tower defense at `/tower-defense`. Waves of enemies walk across open terrain toward
 the keep. The player's hero runs around the field building towers and walls, and collects the
-gold coins defeated enemies drop. Eight levels, each with its own map and 8 to 20 waves.
+gold coins defeated enemies drop. Thirty levels, each with its own map and 8 to 25 waves.
 
 ## Implementation
 
@@ -11,7 +11,7 @@ gold coins defeated enemies drop. Eight levels, each with its own map and 8 to 2
 - `pathfinding.ts`: Dijkstra flow fields and the step rule walkers use to descend them.
 - `catalog.ts`: elements, towers, enemies and hero upgrades. All the balance numbers but the
   wave curve live here.
-- `levels.ts`: the eight maps as ASCII, and `buildWaves`, the one rule all waves come from.
+- `levels.ts`: the thirty maps as ASCII, and `buildWaves`, the one rule all waves come from.
 - `TowerDefenseScene.tsx` + `scene/`: rendering only. An orthographic camera (`boardCamera.ts`)
   fits the board and turns a quarter turn on a wide screen, so one map fills a phone in portrait
   and an iPad in landscape. Pointer rays hit a level above the ground first, because tall
@@ -42,10 +42,23 @@ gold coins defeated enemies drop. Eight levels, each with its own map and 8 to 2
   returns 70%, or everything if the hero had not finished building it.
 - **Winning.** Starting from 20 lives, stars come from lives left: 18+ is three, 10+ is two.
 
+## Replay and combat
+
+- Winning a map unlocks Hard on that map. Hard multiplies base HP by 1.30 and counts by 1.15
+  before rounding. Its best stars are saved separately in each level row under `hard.stars`.
+  A prior win on map 8 unlocks 9. Original level signatures are unchanged.
+- After the tutorial map, conditions in `conditions.ts` change range, reload time or travel
+  speed. A cyan flight line appears when planning a build. Air first makes a selected
+  anti-air tower prefer flyers and fall back to its usual targeting when none are in reach.
+- Manual orders and construction take priority. Otherwise the hero pursues enemies within
+  five cells of the keep. The bow does 4, 8, 16 or 32 damage and gains range with each upgrade.
+- Damaged enemies show remaining HP. Ice glows blue, fire burns orange and poison shows stacks.
+
 ## Controls
 
-Tap a tray card, then tap the ground. Towers land on release, after a ghost shows the spot and
-range. Walls paint as you drag, and the card stays armed until tapped again. With nothing armed,
+Tap a tray card to see targeting, attack effects, damage and effective range. Tap a tile
+to preview the range, then the same tile again to build. A new tile moves the preview.
+Pinch and pan with two fingers to inspect the board. Zooming out fully recenters it. Walls paint as you drag, and the card stays armed until tapped again. With nothing armed,
 tap the ground to send the hero (holding keeps it chasing the finger), a building to upgrade or
 sell it, or a queued ghost to cancel and refund it. Keys: arrows or WASD steer, 1-8 pick a
 card, N sends the next wave, Space pauses, Escape clears the selection. A hidden tab pauses.
@@ -53,7 +66,7 @@ card, N sends the next wave, Space pauses, Escape clears the selection. A hidden
 ## Progress
 
 `_shared/levelStarsProgress.ts`, in `bwh.tower-defense.progress.v1`. `GameSlug::TowerDefense`
-allows levels 1-8, profile `default`, and `save/autosave`. `runProgress.ts` registers a separate
+allows levels 1-30, profile `default`, and `save/autosave`. `runProgress.ts` registers a separate
 `bwh.tower-defense.run.v1` key through the shared persistence facade: anonymous runs stay in the
 browser, and signed-in runs use the account save with its offline shadow and revision guards.
 

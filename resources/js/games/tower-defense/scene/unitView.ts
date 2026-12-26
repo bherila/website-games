@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { ENEMIES, heroMagnet } from '../catalog'
+import { heroMagnet } from '../catalog'
 import { COIN_LIFETIME_SECONDS, COIN_SETTLE_SECONDS, COIN_WARNING_SECONDS } from '../gameEngine'
 import { COLS, type Enemy, type EnemyKind, type GameState } from '../gameTypes'
 import { createGlowMaterial } from './glow'
@@ -26,7 +26,7 @@ function faceAngle(heading: number): number {
 export function createUnitView(scene: THREE.Scene): UnitView {
   const dummy = new THREE.Object3D()
   const color = new THREE.Color()
-  const SLOWED = new THREE.Color(0x7dd3fc)
+  const SLOWED = new THREE.Color(0x22bfff)
 
   // Enemies: one instanced model per kind, tinted by the wave's element.
   const enemyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, flatShading: true })
@@ -141,15 +141,14 @@ export function createUnitView(scene: THREE.Scene): UnitView {
     mesh.setMatrixAt(index, dummy.matrix)
     color.setHex(ELEMENT_TINT[enemy.element ?? 'neutral'] ?? 0xffffff)
     if (enemy.slowTimer > 0) {
-      color.lerp(SLOWED, 0.6)
+      color.lerp(SLOWED, 0.95)
     } else if (enemy.burnTimer > 0) {
-      color.offsetHSL(0, 0, -0.08)
+      color.setHex(0xff8533)
+    } else if (enemy.poisonTimer > 0) {
+      color.setHex(0x9bef57)
     }
     mesh.setColorAt(index, color)
-    if (enemy.hp < enemy.maxHp) {
-      const def = ENEMIES[enemy.kind]
-      pushBar(enemy.x, flyHeight + (def.size * 2.6) + 0.3, enemy.y, Math.max(0.34, def.size * 1.5), Math.max(0, enemy.hp / enemy.maxHp))
-    }
+
   }
 
   return {
