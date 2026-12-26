@@ -348,6 +348,11 @@ export function HoverGame(): ReactElement {
         levels={MAPS.map((map, index) => ({ index, name: map.theme.name, unlocked: index < unlockedLevel }))}
         onStart={handleStart}
         onResume={togglePause}
+        onLevelSelect={() => {
+          engineRef.current = null
+          setHud(null)
+          setPhase('attract')
+        }}
         onPlayAgain={handleStart}
       /> : null}
       {graphicsStatus === 'ready' && (phase === 'attract' || phase === 'paused' || phase === 'gameOver') ? (
