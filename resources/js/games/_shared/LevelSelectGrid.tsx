@@ -18,6 +18,7 @@ interface LevelSelectGridProps {
   progress: LevelSelectProgress
   exitHref?: string
   footer?: string
+  isUnlocked?: (id: number) => boolean
   onSelectLevel: (levelId: number) => void
 }
 
@@ -25,8 +26,8 @@ interface LevelSelectGridProps {
  * Shared campaign level-select grid: locked tiles past the unlock watermark,
  * best-star rows on unlocked tiles, and a pulse on the next unplayed level.
  */
-export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, footer, onSelectLevel }: LevelSelectGridProps): ReactElement {
-  const nextUnplayedLevelId = findNextUnplayedLevelId(levelIds, progress)
+export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, footer, isUnlocked, onSelectLevel }: LevelSelectGridProps): ReactElement {
+  const nextUnplayedLevelId = findNextUnplayedLevelId(isUnlocked ? levelIds.filter(isUnlocked) : levelIds, progress)
 
   return (
     <div className="h-full overflow-y-auto px-3 py-4">
@@ -51,14 +52,14 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, fo
         </div>
         <span aria-hidden="true" className="text-4xl">{emoji}</span>
         <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
-        <div className="grid gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
+        <div className="grid gap-1 min-[350px]:gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
           {levelIds.map((levelId) => (
             <LevelTile
               key={levelId}
               levelId={levelId}
               pulsing={levelId === nextUnplayedLevelId}
               stars={progress.stars[levelId] ?? 0}
-              unlocked={levelId <= progress.unlockedLevel}
+              unlocked={isUnlocked ? isUnlocked(levelId) : levelId <= progress.unlockedLevel}
               onSelect={onSelectLevel}
             />
           ))}
@@ -82,7 +83,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
     return (
       <div
         aria-label={t('Level :level locked', { level: levelId })}
-        className="flex size-14 items-center justify-center rounded-xl border border-slate-300/70 bg-slate-200/70 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-600"
+        className="flex size-[3.25rem] min-[350px]:size-14 items-center justify-center rounded-xl border border-slate-300/70 bg-slate-200/70 text-slate-400 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-600"
         data-testid={`level-tile-${levelId}`}
         data-unlocked="false"
         role="img"
@@ -96,7 +97,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
     <button
       aria-label={tn('Level :level, :count star|Level :level, :count stars', stars, { level: levelId })}
       className={cn(
-        'flex size-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/70 bg-white/90 text-slate-900 shadow-md shadow-slate-950/10 transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-50',
+        'flex size-[3.25rem] min-[350px]:size-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/70 bg-white/90 text-slate-900 shadow-md shadow-slate-950/10 transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-50',
         pulsing && 'animate-pulse',
       )}
       data-testid={`level-tile-${levelId}`}

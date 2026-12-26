@@ -5,8 +5,8 @@ import { tRich } from '@/i18n/rich'
 import { formatNumber, t } from '@/i18n/translate'
 
 import { ELEMENTS, HERO_UPGRADES, MAX_TIER, TOWERS, towerStats, upgradeCost } from '../catalog'
-import { sellValue } from '../gameEngine'
-import type { Building, HeroUpgrade, HudSnapshot } from '../gameTypes'
+import { bowDamage, sellValue } from '../gameEngine'
+import type { Building, HeroUpgrade, HudSnapshot, TowerId } from '../gameTypes'
 import { ElementName } from './ElementName'
 import { GameIcon, INLINE_ICON } from './GameIcon'
 
@@ -31,7 +31,34 @@ function PanelShell({ title, onClose, children, testId }: { title: ReactNode; on
   )
 }
 
+function towerTraits(tower: TowerId): string {
+  const def = TOWERS[tower]
+  if (!def.damage) return t(def.blurb)
+  const traits = [def.hitsAir ? t('Air + ground') : t('Ground only')]
+  if (def.splash) traits.push(t('Splash :radius', { radius: def.splash }))
+  if (def.chain) traits.push(t('Chain ×:count', { count: def.chain }))
+  if (def.burn) traits.push(t('Burn'))
+  if (def.poison) traits.push(t('Poison ×:count', { count: def.poison.maxStacks }))
+  if (def.slow) traits.push(t('Chill'))
+  if (def.targetsToughest) traits.push(t('Strongest first'))
+
+  return traits.join(' · ')
+}
+
+export function TowerPreview({ tower, levelId }: { tower: TowerId; levelId: number }): ReactElement {
+  const stats = towerStats(tower, 1, levelId)
+  return (
+    <div className="pointer-events-none absolute inset-x-1 bottom-1 z-10 mx-auto w-fit max-w-full rounded-2xl border border-white/20 bg-slate-950/90 px-3 py-1.5 text-center text-xs font-semibold text-slate-100" data-testid="tower-preview">
+      <div className="font-black text-amber-200">{t(TOWERS[tower].name)} · {towerTraits(tower)}</div>
+      {stats.damage > 0 && <div>{t('Damage :damage · Range :range', { damage: stats.damage, range: formatRange(stats.range) })}</div>}
+      <div className="text-emerald-200">{tower === 'wall' ? t('Drag to build walls.') : t('Tap to preview. Tap the same tile to build.')}</div>
+    </div>
+  )
+}
+
 interface BuildingPanelProps {
+  levelId: number
+  onPriority: () => void
   building: Building
   gold: number
   upgradeQueued: boolean
@@ -40,10 +67,10 @@ interface BuildingPanelProps {
   onClose: () => void
 }
 
-export function BuildingPanel({ building, gold, upgradeQueued, onUpgrade, onSell, onClose }: BuildingPanelProps): ReactElement {
+export function BuildingPanel({ levelId, onPriority, building, gold, upgradeQueued, onUpgrade, onSell, onClose }: BuildingPanelProps): ReactElement {
   const def = TOWERS[building.tower]
-  const stats = towerStats(building.tower, building.tier)
-  const next = building.tier < MAX_TIER ? towerStats(building.tower, building.tier + 1) : null
+  const stats = towerStats(building.tower, building.tier, levelId)
+  const next = building.tier < MAX_TIER ? towerStats(building.tower, building.tier + 1, levelId) : null
   const cost = upgradeCost(building.tower, building.tier)
   const canAfford = cost !== null && gold >= cost
   const element = def.element ? ELEMENTS[def.element] : null
@@ -54,6 +81,14 @@ export function BuildingPanel({ building, gold, upgradeQueued, onUpgrade, onSell
         {t(def.blurb)}
         {element && <>{' '}{tRich('Strong against :element.', { element: <ElementName element={element.strongAgainst} /> })}</>}
       </p>
+      <div className="mb-2 flex items-center justify-between gap-1 text-xs font-bold text-cyan-200">
+        {towerTraits(building.tower)}
+        {def.hitsAir && (
+          <button type="button" aria-pressed={Boolean(building.airFirst)} className="min-h-10 shrink-0 rounded-xl bg-white/10 px-3 aria-pressed:bg-cyan-300 aria-pressed:text-slate-950" onClick={onPriority}>
+            {t('Air first')}
+          </button>
+        )}
+      </div>
       <dl className="mb-2 flex gap-3 text-xs font-bold tabular-nums">
         <div><dt className="text-slate-400">{t('Health')}</dt><dd>{Math.ceil(building.hp)}/{building.maxHp}{next && <span className="text-emerald-300"> → {next.hp}</span>}</dd></div>
         {def.damage > 0 && <div><dt className="text-slate-400">{t('Damage')}</dt><dd>{stats.damage}{next && <span className="text-emerald-300"> → {next.damage}</span>}</dd></div>}
@@ -96,7 +131,7 @@ export function HeroPanel({ hud, onBuy, onClose }: HeroPanelProps): ReactElement
       <div className="flex flex-col gap-2">
         {(Object.keys(HERO_UPGRADES) as HeroUpgrade[]).map((id) => {
           const def = HERO_UPGRADES[id]
-          const level = id === 'boots' ? hud.heroSpeedLevel : hud.heroMagnetLevel
+          const level = id === 'weapon' ? hud.heroWeaponLevel : id === 'boots' ? hud.heroSpeedLevel : hud.heroMagnetLevel
           const cost = def.costs[level]
 
           return (
@@ -111,7 +146,7 @@ export function HeroPanel({ hud, onBuy, onClose }: HeroPanelProps): ReactElement
               <GameIcon className="size-9" name={id} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-black">{t(':name · level :level/:max', { name: t(def.name), level, max: def.costs.length })}</span>
-                <span className="block truncate text-xs text-slate-300">{t(def.blurb)}</span>
+                <span className="block text-xs text-slate-300">{t(def.blurb)}{id === 'weapon' && <span className="block text-amber-200">{t('Damage')} {bowDamage(level)}{cost !== undefined && ` → ${bowDamage(level + 1)}`}</span>}</span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-sm font-black tabular-nums text-amber-300">
                 {cost === undefined ? t('Max') : <><Coins aria-hidden="true" className="size-4" />{cost}</>}

@@ -33,7 +33,7 @@ function ActionButton({ children, label, onClick, primary = false }: { children:
 
 export function TutorialOverlay({ onStart }: { onStart: () => void }): ReactElement {
   const steps: readonly (readonly [ReactElement, string])[] = [
-    [<GameIcon className="size-8" key="arrow" name="arrow" />, t('Pick a tower or wall from the tray, then tap the ground. Your hero runs over and builds it.')],
+    [<GameIcon className="size-8" key="arrow" name="arrow" />, t('Pick a tower and tap to preview its range. Tap the same tile again to confirm. Your hero runs over and builds it.')],
     [<GameIcon className="size-8" key="wall" name="wall" />, t('Enemies follow the arrows to your keep. Build walls to make their path longer. Block it completely and they will smash their way through.')],
     [<GameIcon className="size-8" key="magnet" name="magnet" />, t('Defeated enemies drop gold coins. Tap near them so your hero collects them before they fade.')],
     [<ArrowUpCircle aria-hidden="true" className="size-8 shrink-0 text-emerald-300" key="upgrade" />, t('Tap a tower to upgrade or sell it. Waves get tougher, so spend your gold well!')],

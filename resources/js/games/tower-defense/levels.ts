@@ -70,12 +70,191 @@ export const LEVELS: readonly LevelDef[] = [
       OPEN_ROW, OPEN_ROW, '.#.........#.', OPEN_ROW, OPEN_ROW, '...~~~.~~~...', OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
     ],
   },
+  {
+    id: 9, title: msg('Reed Delta'), theme: 'meadow', waves: 13, startGold: 175, hpScale: 0.97, countScale: 0.97,
+    picksAfter: [0, 4, 8], elementOrder: ['light', 'dark', 'water', 'fire', 'nature', 'earth'],
+    map: [
+      '.S.........S.', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..~~~...~~~..', OPEN_ROW, OPEN_ROW, '~~~~,,~,,~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW,
+      '.....###.....', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~,,~~~~~,,~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 10, title: msg('The Narrows'), theme: 'dunes', waves: 14, startGold: 165, hpScale: 1.15, countScale: 1,
+    picksAfter: [0, 4, 8, 12], elementOrder: ['earth', 'light', 'dark', 'water', 'fire', 'nature'],
+    map: [
+      'S............', OPEN_ROW, OPEN_ROW, OPEN_ROW, '#########,...', OPEN_ROW, OPEN_ROW, OPEN_ROW, '...##########', OPEN_ROW, OPEN_ROW,
+      OPEN_ROW, '####...######', OPEN_ROW, OPEN_ROW, OPEN_ROW, '...,,########', OPEN_ROW, OPEN_ROW, OPEN_ROW, '............E',
+    ],
+  },
+  {
+    id: 11, title: msg('North Wind'), theme: 'tundra', waves: 15, startGold: 180, hpScale: 0.99, countScale: 1,
+    picksAfter: [0, 4, 8, 12], elementOrder: ['nature', 'earth', 'light', 'dark', 'water', 'fire'],
+    map: [
+      '...S.....S...', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '##..~~~~~..##', '....~~~~~....', OPEN_ROW, OPEN_ROW, '..##.....##..', OPEN_ROW,
+      OPEN_ROW, OPEN_ROW, '.....###.....', OPEN_ROW, OPEN_ROW, '~~,,~~~~~,,~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 12, title: msg('Ash Steps'), theme: 'ember', waves: 15, startGold: 165, hpScale: 1.12, countScale: 0.97,
+    picksAfter: [0, 4, 8, 12], elementOrder: ['fire', 'nature', 'earth', 'light', 'dark', 'water'],
+    map: [
+      '............S', OPEN_ROW, OPEN_ROW, '.........##..', OPEN_ROW, '......##.....', OPEN_ROW, '...##........', OPEN_ROW, '##....#######', OPEN_ROW,
+      OPEN_ROW, '..######.....', OPEN_ROW, OPEN_ROW, '........#..##', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, 'E............',
+    ],
+  },
+  {
+    id: 13, title: msg('Moon Orchard'), theme: 'dusk', waves: 16, startGold: 195, hpScale: 0.86, countScale: 0.95,
+    picksAfter: [0, 4, 8, 12], elementOrder: ['water', 'fire', 'nature', 'earth', 'light', 'dark'],
+    map: [
+      'S.....S.....S', OPEN_ROW, OPEN_ROW, OPEN_ROW, '.#..#...#..#.', OPEN_ROW, OPEN_ROW, '...#..#..#...', OPEN_ROW, OPEN_ROW, '.#..#...#..#.',
+      OPEN_ROW, OPEN_ROW, '...#..#..#...', OPEN_ROW, OPEN_ROW, '~~~~~,,,~~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 14, title: msg('Three Bridges'), theme: 'meadow', waves: 16, startGold: 165, hpScale: 1.09, countScale: 1,
+    picksAfter: [0, 4, 8, 12], elementOrder: ['dark', 'water', 'fire', 'nature', 'earth', 'light'],
+    map: [
+      '......S......', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~,,~~,~~,,~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '....~~.~~....', '....~~.~~....', OPEN_ROW,
+      OPEN_ROW, '~~~~~~,~~~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~,,~~~~~,,~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..E..........',
+    ],
+  },
+  {
+    id: 15, title: msg('Sunken Court'), theme: 'dunes', waves: 17, startGold: 185, hpScale: 1, countScale: 1,
+    picksAfter: [0, 4, 8, 12], elementOrder: ['light', 'dark', 'water', 'fire', 'nature', 'earth'],
+    map: [
+      '..S.......S..', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '...#######...', '...#.....#...', '...#.....#...', OPEN_ROW, OPEN_ROW, '...#.....#...',
+      '...#######...', OPEN_ROW, OPEN_ROW, OPEN_ROW, '###...#...###', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 16, title: msg('Shattered Ice'), theme: 'tundra', waves: 18, startGold: 185, hpScale: 1.04, countScale: 1,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['earth', 'light', 'dark', 'water', 'fire', 'nature'],
+    map: [
+      '.S......S....', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~~~~,,~~~~~~', OPEN_ROW, '.....##...##.', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~,,~~~~~~~,,',
+      '....~~.......', OPEN_ROW, OPEN_ROW, '.~~....~~....', OPEN_ROW, '~~~~~~,,~~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '...........E.',
+    ],
+  },
+  {
+    id: 17, title: msg('Furnace Mouth'), theme: 'ember', waves: 18, startGold: 185, hpScale: 1.06, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['nature', 'earth', 'light', 'dark', 'water', 'fire'],
+    map: [
+      'S...........S', OPEN_ROW, OPEN_ROW, '....#...#....', OPEN_ROW, OPEN_ROW, '###..###..###', OPEN_ROW, OPEN_ROW, '~~~~~,,,~~~~~', OPEN_ROW,
+      OPEN_ROW, '###..###..###', OPEN_ROW, OPEN_ROW, '....#...#....', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 18, title: msg('Lantern Road'), theme: 'dusk', waves: 19, startGold: 170, hpScale: 1.15, countScale: 1,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['fire', 'nature', 'earth', 'light', 'dark', 'water'],
+    map: [
+      '......S......', OPEN_ROW, OPEN_ROW, OPEN_ROW, '....#####....', '..#.......#..', OPEN_ROW, OPEN_ROW, '...#.....#...', OPEN_ROW, OPEN_ROW,
+      '....#...#....', OPEN_ROW, OPEN_ROW, '#####...#####', OPEN_ROW, OPEN_ROW, '......#......', OPEN_ROW, OPEN_ROW, '............E',
+    ],
+  },
+  {
+    id: 19, title: msg('Floodplain'), theme: 'meadow', waves: 20, startGold: 200, hpScale: 0.98, countScale: 1,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['water', 'fire', 'nature', 'earth', 'light', 'dark'],
+    map: [
+      'S....S......S', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~~,,~~~~,,~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '...~~~....~~~', '...~~~....~~~', OPEN_ROW,
+      OPEN_ROW, OPEN_ROW, '~~,,~~~~,,~~~', OPEN_ROW, OPEN_ROW, '~~~~...~~~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..E..........',
+    ],
+  },
+  {
+    id: 20, title: msg('High Mesa'), theme: 'dunes', waves: 20, startGold: 190, hpScale: 0.98, countScale: 1,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['dark', 'water', 'fire', 'nature', 'earth', 'light'],
+    map: [
+      'S...........S', OPEN_ROW, OPEN_ROW, '....#####....', OPEN_ROW, OPEN_ROW, '...#######...', '...#######...', OPEN_ROW, OPEN_ROW, '..##.....##..',
+      OPEN_ROW, OPEN_ROW, '..#########..', '.....###.....', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 21, title: msg('Whiteout'), theme: 'tundra', waves: 18, startGold: 190, hpScale: 1.13, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['light', 'dark', 'water', 'fire', 'nature', 'earth'],
+    map: [
+      'S...........S', OPEN_ROW, OPEN_ROW, OPEN_ROW, '###,,,#######', OPEN_ROW, OPEN_ROW, '..~~~...~~~..', OPEN_ROW, OPEN_ROW, '#######,,,###',
+      OPEN_ROW, OPEN_ROW, '....~~~~.....', OPEN_ROW, OPEN_ROW, '###,,,#######', OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 22, title: msg('Charred Fork'), theme: 'ember', waves: 19, startGold: 175, hpScale: 1.07, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['earth', 'light', 'dark', 'water', 'fire', 'nature'],
+    map: [
+      '......S......', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..#########..', OPEN_ROW, OPEN_ROW, '....~~~~~....', '....~~~~~....', '.....~~~.....', OPEN_ROW,
+      OPEN_ROW, '~~~,,~~~,,~~~', OPEN_ROW, OPEN_ROW, '#####,,,#####', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 23, title: msg('Ghost Harbor'), theme: 'dusk', waves: 20, startGold: 205, hpScale: 0.97, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['nature', 'earth', 'light', 'dark', 'water', 'fire'],
+    map: [
+      '.S....S....S.', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..~~.....~~..', OPEN_ROW, OPEN_ROW, '~~~~~,,,~~~~~', OPEN_ROW, OPEN_ROW, '..##..#..##..',
+      OPEN_ROW, OPEN_ROW, '....~~.~~....', OPEN_ROW, OPEN_ROW, '~~~,,~~~,,~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 24, title: msg('Twin Orchards'), theme: 'meadow', waves: 20, startGold: 190, hpScale: 1.11, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['fire', 'nature', 'earth', 'light', 'dark', 'water'],
+    map: [
+      'S...........S', OPEN_ROW, OPEN_ROW, '..##.....##..', OPEN_ROW, OPEN_ROW, '..##.....##..', OPEN_ROW, '~~~~,,~~~~~~~', OPEN_ROW, OPEN_ROW,
+      '..##.....##..', OPEN_ROW, OPEN_ROW, '~~~~~~~,,~~~~', OPEN_ROW, '..##.....##..', OPEN_ROW, OPEN_ROW, OPEN_ROW, '.E...........',
+    ],
+  },
+  {
+    id: 25, title: msg('Blinding Sands'), theme: 'dunes', waves: 20, startGold: 195, hpScale: 1.08, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['water', 'fire', 'nature', 'earth', 'light', 'dark'],
+    map: [
+      '...S.....S...', OPEN_ROW, OPEN_ROW, OPEN_ROW, '....#...#....', OPEN_ROW, OPEN_ROW, '..##.....##..', OPEN_ROW, OPEN_ROW, '##...###...##',
+      OPEN_ROW, '..##.....##..', OPEN_ROW, OPEN_ROW, '....#...#....', OPEN_ROW, '~~~.......~~~', OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 26, title: msg('Icebound'), theme: 'tundra', waves: 21, startGold: 210, hpScale: 1.08, countScale: 1.08,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['dark', 'water', 'fire', 'nature', 'earth', 'light'],
+    map: [
+      'S.....S.....S', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~~,,~~~,,~~~', OPEN_ROW, '.....###.....', OPEN_ROW, OPEN_ROW, '~~~~~~,~~~~~~', OPEN_ROW,
+      OPEN_ROW, '....#...#....', OPEN_ROW, OPEN_ROW, '~~,,~~~~~,,~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 27, title: msg('River of Fire'), theme: 'ember', waves: 21, startGold: 195, hpScale: 1.17, countScale: 1.06,
+    picksAfter: [0, 4, 8, 12, 16], elementOrder: ['light', 'dark', 'water', 'fire', 'nature', 'earth'],
+    map: [
+      'S.........S..', OPEN_ROW, OPEN_ROW, '~~...~~~~~~~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '~~~~~~~...~~~', OPEN_ROW, OPEN_ROW, '...###.......',
+      OPEN_ROW, OPEN_ROW, '~~~...~~~~~~~', OPEN_ROW, OPEN_ROW, '~~~~~~~~...~~', OPEN_ROW, OPEN_ROW, OPEN_ROW, '............E',
+    ],
+  },
+  {
+    id: 28, title: msg('Night Watch'), theme: 'dusk', waves: 22, startGold: 210, hpScale: 0.92, countScale: 1.05,
+    picksAfter: [0, 4, 8, 12, 16, 20], elementOrder: ['earth', 'light', 'dark', 'water', 'fire', 'nature'],
+    map: [
+      'S.....S.....S', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..##..#..##..', OPEN_ROW, OPEN_ROW, '#####...#####', OPEN_ROW, OPEN_ROW, '....~~~~~....',
+      '....~~~~~....', OPEN_ROW, OPEN_ROW, '.###.....###.', OPEN_ROW, '....#...#....', OPEN_ROW, OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 29, title: msg('Crown Ridge'), theme: 'dunes', waves: 23, startGold: 195, hpScale: 1.16, countScale: 1.07,
+    picksAfter: [0, 4, 8, 12, 16, 20], elementOrder: ['nature', 'earth', 'light', 'dark', 'water', 'fire'],
+    map: [
+      'S...........S', OPEN_ROW, OPEN_ROW, '...#.....#...', OPEN_ROW, '.###..#..###.', OPEN_ROW, '.....###.....', OPEN_ROW, '###...#...###', OPEN_ROW,
+      OPEN_ROW, '....#####....', OPEN_ROW, OPEN_ROW, '##..#####..##', OPEN_ROW, '.....#.#.....', OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
+  {
+    id: 30, title: msg('Citadel of Dawn'), theme: 'dusk', waves: 25, startGold: 230, hpScale: 1.06, countScale: 1.06,
+    picksAfter: [0, 4, 8, 12, 16, 20], elementOrder: ['fire', 'nature', 'earth', 'light', 'dark', 'water'],
+    map: [
+      'S...S...S...S', OPEN_ROW, OPEN_ROW, OPEN_ROW, '..##..#..##..', OPEN_ROW, OPEN_ROW, '~~,,~~~~~,,~~', OPEN_ROW, OPEN_ROW, '....#####....',
+      '....#...#....', OPEN_ROW, '..#.......#..', OPEN_ROW, '~~~,,~~~,,~~~', OPEN_ROW, '...##...##...', OPEN_ROW, OPEN_ROW, '......E......',
+    ],
+  },
 ]
 
 export const TOTAL_LEVELS = LEVELS.length
 
-export function levelById(id: number): LevelDef | null {
-  return LEVELS.find((level) => level.id === id) ?? null
+export function levelById(id: number, hard = false): LevelDef | null {
+  const level = LEVELS.find((level) => level.id === id) ?? null
+  if (!level || !hard) return level
+
+  return { ...level, hard: true, hpScale: level.hpScale * 1.3, countScale: level.countScale * 1.15 }
 }
 
 interface Pattern {
@@ -120,7 +299,9 @@ export function buildWaves(level: LevelDef): WaveDef[] {
       groups.push({ kind: number % 2 === 0 ? 'swift' : 'grunt', count: Math.round(baseCount * 0.5), interval: 0.9, delay: 2 })
     } else {
       const index = number - 1 - Math.floor(number / 5)
-      const pattern = INTRO_PATTERNS[index] ?? CYCLE_PATTERNS[(index - INTRO_PATTERNS.length) % CYCLE_PATTERNS.length] ?? INTRO_PATTERNS[0]
+      // Later maps rotate the mixed groups and vary when anti-air is needed.
+      const offset = level.id <= 8 ? 0 : level.id % CYCLE_PATTERNS.length
+      const pattern = INTRO_PATTERNS[index] ?? CYCLE_PATTERNS[(index - INTRO_PATTERNS.length + offset) % CYCLE_PATTERNS.length]
       let delay = 0
       for (const group of pattern?.groups ?? []) {
         const count = Math.max(1, Math.round(baseCount * group.share))

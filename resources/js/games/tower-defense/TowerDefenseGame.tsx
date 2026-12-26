@@ -12,6 +12,7 @@ import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
 import { ELEMENTS } from './catalog'
+import { describeConditions } from './conditions'
 import {
   buildHudSnapshot,
   buyHeroUpgrade,
@@ -26,6 +27,7 @@ import {
   placementProblem,
   sellBuilding,
   setHeroInput,
+  toggleAirPriority,
 } from './gameEngine'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import type { ElementId, GameState, HeroUpgrade, HudSnapshot, TowerId } from './gameTypes'
@@ -38,7 +40,7 @@ import { BuildTray } from './ui/BuildTray'
 import { GameHud } from './ui/GameHud'
 import { GraphicsUnavailable } from './ui/GraphicsUnavailable'
 import { ElementPickOverlay, LostOverlay, PauseOverlay, TutorialOverlay, WonOverlay } from './ui/Overlays'
-import { BuildingPanel, HeroPanel } from './ui/Panels'
+import { BuildingPanel, HeroPanel, TowerPreview } from './ui/Panels'
 
 const TUTORIAL_STORAGE_KEY = 'bwh.tower-defense.tutorial.v1'
 const MUTED_STORAGE_KEY = 'bwh.tower-defense.muted.v1'
@@ -67,6 +69,7 @@ export function TowerDefenseGame(): ReactElement {
   const [progress, setProgress] = useState(loadProgress)
   const [recovery, setRecovery] = useState(loadRun)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [hard, setHard] = useState(false)
   const [pendingLevel, setPendingLevel] = useState<number | null>(null)
   const [phase, setPhase] = useState<Phase>('select')
   const [game, setGame] = useState<GameState | null>(null)
@@ -90,6 +93,7 @@ export function TowerDefenseGame(): ReactElement {
 
   // The scene reads this every frame, so hovering never has to re-render React.
   const overlayRef = useRef<BoardOverlay>({ tool: null, hover: null, selectedId: null, heroSelected: false })
+  const previewRef = useRef<string | null>(null)
   const paintedCellRef = useRef<string | null>(null)
   const noticeTimerRef = useRef<number | undefined>(undefined)
   const heldKeysRef = useRef(new Set<string>())
@@ -113,6 +117,8 @@ export function TowerDefenseGame(): ReactElement {
   }, [])
 
   const setTool = useCallback((next: TowerId | null): void => {
+    previewRef.current = null
+    paintedCellRef.current = null
     overlayRef.current.tool = next
     overlayRef.current.hover = null
     setToolState(next)
@@ -180,8 +186,9 @@ export function TowerDefenseGame(): ReactElement {
     checkpointTimerRef.current = window.setTimeout(checkpoint, 750)
   }, [checkpoint])
 
-  const startLevel = useCallback((id: number): boolean => {
-    const level = levelById(id)
+  const startLevel = useCallback((id: number, difficult = hard): boolean => {
+    if (difficult && !progress.stars[id]) return false
+    const level = levelById(id, difficult)
     if (!level) {
       return false
     }
@@ -207,6 +214,7 @@ export function TowerDefenseGame(): ReactElement {
     savedWaveRef.current = next.waveNumber
     window.clearTimeout(checkpointTimerRef.current)
     clearSelections()
+    setHard(Boolean(next.level.hard))
     setGame(next)
     setHud(buildHudSnapshot(next))
     setPhase('playing')
@@ -216,7 +224,7 @@ export function TowerDefenseGame(): ReactElement {
     setShowTutorial(!tutorialSeen())
     setPendingLevel(null)
     return true
-  }, [clearSelections, recovery.problem, recovery.snapshot, retainedRun, sfx])
+  }, [clearSelections, hard, progress.stars, recovery.problem, recovery.snapshot, retainedRun, sfx])
 
   const requestLevel = useCallback((id: number): void => {
     if (retainedRun || recovery.snapshot || recovery.problem === 'invalid') {
@@ -239,6 +247,7 @@ export function TowerDefenseGame(): ReactElement {
     activeRunRef.current = next
     savedWaveRef.current = next.waveNumber
     clearSelections()
+    setHard(Boolean(next.level.hard))
     setGame(next)
     setHud(buildHudSnapshot(next))
     setPhase('paused')
@@ -295,7 +304,7 @@ export function TowerDefenseGame(): ReactElement {
     const stars = computeStars(finished)
     setEarned(stars)
     setPhase('won')
-    const next = recordWin(loadProgress(), finished.level.id, stars)
+    const next = recordWin(loadProgress(), finished.level.id, stars, finished.level.hard)
     setProgress(next)
     // Queue/commit the victory first. Deleting its recovery point before the
     // progress write would lose both if the write fails or the page exits.
@@ -337,6 +346,13 @@ export function TowerDefenseGame(): ReactElement {
     }
     const armed = overlayRef.current.tool
     if (armed) {
+      if (pointer.phase === 'cancel' || (pointer.phase === 'up' && !pointer.inBoard)) {
+        previewRef.current = null
+        paintedCellRef.current = null
+        overlayRef.current.hover = null
+        return
+      }
+      if (previewRef.current && !pointer.pressed && pointer.phase === 'move') return
       overlayRef.current.hover = pointer.inBoard
         ? { col: pointer.col, row: pointer.row, valid: placementProblem(game, armed, pointer.col, pointer.row) === null }
         : null
@@ -349,10 +365,16 @@ export function TowerDefenseGame(): ReactElement {
           placeTool(game, armed, pointer.col, pointer.row, !firstCell)
         }
       } else if (armed !== 'wall' && pointer.phase === 'up' && pointer.inBoard) {
-        // A tower lands on release, after the finger has lined up its ghost.
+        const key = `${pointer.col},${pointer.row}`
+        if (overlayRef.current.hover?.valid && previewRef.current !== key) {
+          previewRef.current = key
+          setNotice(null)
+          return
+        }
+        previewRef.current = null
         placeTool(game, armed, pointer.col, pointer.row, false)
       }
-      if (pointer.phase === 'up' || pointer.phase === 'cancel') {
+      if (pointer.phase === 'up') {
         paintedCellRef.current = null
         overlayRef.current.hover = null
       }
@@ -521,13 +543,21 @@ export function TowerDefenseGame(): ReactElement {
               <button type="button" data-testid="resume-run" className="min-h-12 rounded-full bg-amber-400 px-5 font-black text-amber-950" onClick={resumeRun}>{retainedRun ? t('Resume current run') : t('Resume saved run')}</button>
             </div>
           )}
+          <div className="mx-auto mt-3 flex shrink-0 gap-1 rounded-full bg-slate-950/60 p-1 text-sm font-bold text-white">
+            {[false, true].map((mode) => (
+              <button key={String(mode)} type="button" aria-pressed={hard === mode} className="min-h-11 rounded-full px-5 aria-pressed:bg-amber-300 aria-pressed:text-slate-950" onClick={() => setHard(mode)}>
+                {mode ? t('Hard') : t('Normal')}
+              </button>
+            ))}
+          </div>
           <div className="min-h-0 flex-1">
         <LevelSelectGrid
           emoji="🏰"
           exitHref="/"
-          footer={t('Build a maze, collect the gold, and hold the keep.')}
+          footer={hard ? t('Win each map on Normal to unlock it here.') : t('Build a maze, collect the gold, and hold the keep.')}
+          isUnlocked={(id) => hard ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
           levelIds={LEVELS.map((level) => level.id)}
-          progress={progress}
+          progress={hard ? { unlockedLevel: progress.unlockedLevel, stars: progress.hardStars ?? {} } : progress}
           title={t('Tower Defense')}
           onSelectLevel={requestLevel}
         />
@@ -556,10 +586,10 @@ export function TowerDefenseGame(): ReactElement {
   const level = game.level
   const needsPick = hud.pendingPicks > 0
   const active = graphicsReady && phase === 'playing' && !showTutorial && !needsPick
-  const hint = level.id === 1 && phase === 'playing' && !notice ? firstLevelHint(hud, tool) : null
+  const hint = level.id === 1 && phase === 'playing' && !notice && !tool ? firstLevelHint(hud, tool) : null
 
   return (
-    <PortraitGameShell allowLandscape className="bg-slate-950">
+    <PortraitGameShell allowLandscape className="select-none bg-slate-950 [-webkit-touch-callout:none]">
       <div
         className={`relative flex min-h-0 flex-1 flex-col ${GAME_TOOLBAR_PADDING_CLASS}`}
         data-buildings={hud.buildingCount}
@@ -568,9 +598,11 @@ export function TowerDefenseGame(): ReactElement {
         data-testid="tower-defense-play"
         ref={playRef}
       >
+        {!graphicsReady && !graphicsFailed && <div className="absolute inset-0 z-30 grid place-items-center bg-slate-950 text-lg font-bold text-white" role="status">{t('Loading battlefield…')}</div>}
         <div className="contents" inert={!graphicsReady}>
           {saveError && <p className="absolute inset-x-3 top-16 z-40 rounded-xl bg-amber-950/95 p-2 text-center text-xs font-bold text-amber-100" role="alert">{saveError}</p>}
-          <GameHud hud={hud} title={`${level.id}. ${t(level.title)}`} />
+          <GameHud hud={hud} title={`${level.hard ? t('Hard') + ' · ' : ''}${level.id}. ${t(level.title)}`} />
+          {level.id > 1 && <p className="bg-slate-800 px-2 py-1 text-center text-[11px] font-bold text-cyan-100">{describeConditions(level.id)}</p>}
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
             <section aria-label={t('Battlefield')} className="relative min-h-0 flex-1 overflow-hidden md:order-2">
               <TowerDefenseScene
@@ -586,6 +618,7 @@ export function TowerDefenseGame(): ReactElement {
                 onPointer={handlePointer}
               />
 
+              {tool && !notice && <TowerPreview tower={tool} levelId={level.id} />}
               {hud.pathBlocked && (
                 <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex justify-center" data-testid="path-blocked" role="status">
                   <span className="rounded-full bg-rose-600/95 px-3 py-1 text-xs font-black text-white shadow-lg">{t('Path blocked: enemies will smash through!')}</span>
@@ -600,6 +633,11 @@ export function TowerDefenseGame(): ReactElement {
               {selected && phase === 'playing' && (
                 <BuildingPanel
                   building={selected}
+                  levelId={level.id}
+                  onPriority={() => {
+                    toggleAirPriority(selected)
+                    refreshHud(game)
+                  }}
                   gold={hud.gold}
                   upgradeQueued={game.plans.some((plan) => plan.buildingId === selected.id && plan.type === 'upgrade')}
                   onClose={() => setSelectedId(null)}
@@ -678,7 +716,7 @@ export function TowerDefenseGame(): ReactElement {
           {phase === 'lost' && <LostOverlay wave={hud.waveNumber} onExit={toSelect} onRetry={() => startLevel(level.id)} />}
           {phase === 'won' && (
             <WonOverlay
-              finalLevel={level.id >= TOTAL_LEVELS}
+              finalLevel={Boolean(level.hard) || level.id >= TOTAL_LEVELS}
               lives={hud.lives}
               maxLives={hud.maxLives}
               stars={earned}
