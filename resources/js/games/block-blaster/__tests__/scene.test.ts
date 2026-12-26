@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 
-import { cameraDollyPosition, createCamera, easeOutCubic, projectToScreen, updateCameraAspect } from '../scene/cameraRig'
+import { LEVELS } from '../levels/levels'
+import { blockWorldAabb } from '../levels/levelValidation'
+import { cameraDollyPosition, createCamera, easeOutCubic, levelFrame, projectToScreen, updateCameraAspect } from '../scene/cameraRig'
 import { CAMERA_DOLLY_DURATION_S, CAMERA_DOLLY_START_OFFSET, CAMERA_POSITION } from '../scene/sceneConstants'
 
 describe('easeOutCubic', () => {
@@ -64,8 +66,30 @@ describe('createCamera / updateCameraAspect', () => {
 
   it('updates aspect from width/height', () => {
     const camera = createCamera(1)
-    updateCameraAspect(camera, 400, 800)
+    updateCameraAspect(camera, 400, 800, new THREE.Vector2(0.2, 0.2))
     expect(camera.aspect).toBeCloseTo(0.5)
+    expect(camera.zoom).toBe(1)
+  })
+
+  it.each(LEVELS)('keeps level $id in view on narrow phones and after resizing', (level) => {
+    const camera = createCamera(1)
+    const frame = levelFrame(level)
+    camera.updateMatrixWorld()
+    for (const [width, height] of [[375, 812], [600, 800]] as const) {
+      updateCameraAspect(camera, width, height, frame)
+      for (const platform of level.platforms) {
+        for (const block of platform.blocks) {
+          const box = blockWorldAabb(platform, block)
+          for (const x of [box.minX, box.maxX]) {
+            for (const z of [box.minZ, box.maxZ]) {
+              const corner = new THREE.Vector3(x, box.maxY, z).project(camera)
+              expect(Math.abs(corner.x)).toBeLessThan(0.95)
+              expect(corner.y).toBeLessThan(0.85)
+            }
+          }
+        }
+      }
+    }
   })
 })
 

@@ -13,6 +13,7 @@ import {
 export interface PhysicsMaterials {
   ball: CANNON.Material
   block: CANNON.Material
+  flatPlank: CANNON.Material
   platform: CANNON.Material
   ground: CANNON.Material
 }
@@ -31,10 +32,21 @@ export function createPhysicsWorld(): PhysicsWorldHandles {
   const materials: PhysicsMaterials = {
     ball: new CANNON.Material('ball'),
     block: new CANNON.Material('block'),
+    flatPlank: new CANNON.Material('flatPlank'),
     platform: new CANNON.Material('platform'),
     ground: new CANNON.Material('ground'),
   }
 
+  // A flat plank is thinner than the ball radius. Let grazing shots
+  // grip its top and slide it across the table instead of pinning it down.
+  world.addContactMaterial(new CANNON.ContactMaterial(materials.flatPlank, materials.platform, {
+    friction: 0.015,
+    restitution: RESTITUTION_BLOCK_PLATFORM,
+  }))
+  world.addContactMaterial(new CANNON.ContactMaterial(materials.ball, materials.flatPlank, {
+    friction: 1,
+    restitution: RESTITUTION_BALL_BLOCK,
+  }))
   world.addContactMaterial(new CANNON.ContactMaterial(materials.block, materials.platform, {
     friction: FRICTION_BLOCK_PLATFORM,
     restitution: RESTITUTION_BLOCK_PLATFORM,

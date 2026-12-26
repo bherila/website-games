@@ -196,6 +196,22 @@ describe('CarsGame', () => {
     expect(screen.getByTestId('portrait-game-viewport').getAttribute('style')).toContain('calc(100dvh * 3 / 4)')
   })
 
+  it('counts only the active loop and updates the colors as passengers board', () => {
+    saveProgressV3({ unlockedLevel: 9 })
+    render(<CarsGame />)
+    enterLevel(9)
+
+    const counts = screen.getByRole('list', { name: 'Passengers in the loop' })
+    expect(counts).toHaveTextContent('red 4')
+    expect(counts).toHaveTextContent('purple 2')
+    expect(counts).not.toHaveTextContent('cyan')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move mock car' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Board mock passenger' }))
+    expect(counts).toHaveTextContent('red 3')
+    expect(counts).toHaveTextContent('purple 3')
+  })
+
   it('shows hard difficulty indicators on hard authored levels', () => {
     saveProgressV3({ unlockedLevel: 10 })
 
@@ -270,7 +286,6 @@ describe('CarsGame', () => {
     render(<CarsGame />)
     enterLevel(1)
 
-    // Desktop header and mobile bar each render a level badge; either works.
     const levelBadges = screen.getAllByRole('button', { name: /^Level 1 ?, back to level select$/ })
     expect(levelBadges.length).toBeGreaterThan(0)
     fireEvent.click(levelBadges[0]!)

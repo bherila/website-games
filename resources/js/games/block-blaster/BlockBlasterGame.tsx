@@ -45,6 +45,7 @@ export function BlockBlasterGame(): ReactElement {
   const [graphicsUnavailable, setGraphicsUnavailable] = useState(false)
   const [hintVisible, setHintVisible] = useState(Boolean(devJumpLevel?.hint))
   const [hintPosition, setHintPosition] = useState<HintScreenPosition | null>(null)
+  const [blocksCleared, setBlocksCleared] = useState(0)
   const [lastWinStars, setLastWinStars] = useState<1 | 2 | 3>(1)
 
   // Synchronous mirrors: scene callbacks arrive from native listeners/rAF, where React state can
@@ -64,6 +65,7 @@ export function BlockBlasterGame(): ReactElement {
     setGraphicsUnavailable(false)
     endedRef.current = false
     ballsRemainingRef.current = target.balls
+    setBlocksCleared(0)
     setLevelId(id)
     setBallsRemaining(target.balls)
     setStatus('playing')
@@ -98,8 +100,6 @@ export function BlockBlasterGame(): ReactElement {
     setBallsRemaining(ballsRemainingRef.current)
     setHintVisible(false)
   }, [])
-
-  const handleBlocksCleared = useCallback((): void => {}, [])
 
   const handleWin = useCallback((): void => {
     if (level === null || endedRef.current) {
@@ -141,7 +141,7 @@ export function BlockBlasterGame(): ReactElement {
           hintVisible={hintVisible}
           level={level}
           status={status === 'won' || status === 'lost' ? status : 'playing'}
-          onBlocksCleared={handleBlocksCleared}
+          onBlocksCleared={setBlocksCleared}
           onGraphicsUnavailable={setGraphicsUnavailable}
           onReturnToMenu={handleGoToSelect}
           onHintPosition={setHintPosition}
@@ -150,7 +150,7 @@ export function BlockBlasterGame(): ReactElement {
           onWin={handleWin}
         />
 
-        {!graphicsUnavailable && <GameHud ballsRemaining={ballsRemaining} level={level.id} onLevelSelect={handleGoToSelect} onRetry={handleRetry} />}
+        {!graphicsUnavailable && <GameHud ballsRemaining={ballsRemaining} blocksCleared={blocksCleared} level={level} onLevelSelect={handleGoToSelect} onRetry={handleRetry} />}
 
         <TapHint position={!graphicsUnavailable && hintVisible ? hintPosition : null} />
 

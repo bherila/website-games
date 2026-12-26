@@ -1,21 +1,20 @@
-import { ChevronDown, Crown, HelpCircle, LayoutGrid, Plus, RotateCcw, Shuffle, Users } from 'lucide-react'
+import { Accessibility, Crown, HelpCircle, LayoutGrid, Plus, RotateCcw, Shuffle, Users } from 'lucide-react'
 import { type Dispatch, type ReactElement, type SetStateAction, useEffect, useState } from 'react'
 
 import { formatNumber, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { createMuteStorage } from '../_shared/audio/muteStorage'
-import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
-import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
+import { SoundToggle } from '../_shared/audio/SoundToggle'
+import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import {
   BottomControlButton,
   ColorblindToggle,
   GameBottomToolbar,
-  Metric,
   type PowerUpConfirmation,
 } from '../_shared/GameControlPrimitives'
 import { preloadSfx, setMuted } from './audio/audioManager'
-import { type GameState, getLevelDifficulty } from './gameEngine'
+import { CAR_COLORS, CAR_PATTERNS, type CarColor, type CarPattern, type GameState, getLevelDifficulty, visibleQueuePassengers } from './gameEngine'
 
 export interface GameStats {
   hasLockedRegularSlot: boolean
@@ -46,58 +45,74 @@ const mute = createMuteStorage(AUDIO_MUTED_STORAGE_KEY, 'flag')
 interface StatsHeaderProps {
   colorblindMode: boolean
   state: GameState
+  statsExpanded: boolean
   onBackToMenu: () => void
   onColorblindModeChange: (enabled: boolean) => void
-}
-
-interface MobileStatsHeaderProps extends StatsHeaderProps {
-  statsExpanded: boolean
   onStatsExpandedChange: Dispatch<SetStateAction<boolean>>
 }
 
-export function MobileStatsOverlay({
+export function StatsHeader({
   colorblindMode,
   statsExpanded,
   state,
   onBackToMenu,
   onColorblindModeChange,
   onStatsExpandedChange,
-}: MobileStatsHeaderProps): ReactElement {
+}: StatsHeaderProps): ReactElement {
+  const [audioMuted, setAudioMuted] = useState(mute.load)
+  useEffect(() => {
+    setMuted(audioMuted)
+    mute.save(audioMuted)
+  }, [audioMuted])
+
   return (
-    <header className="pointer-events-none absolute inset-x-2 top-2 z-30 sm:hidden">
-      <div className="pointer-events-auto flex min-h-12 w-full items-stretch gap-1.5 rounded-xl border border-white/70 bg-white/85 p-1.5 shadow-sm shadow-slate-950/5 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/80 dark:shadow-slate-950/25">
+    <header className="@container relative z-30 mx-1 mt-1 rounded-xl border border-white/70 bg-white/90 p-1.5 shadow-sm sm:m-0 sm:px-3 dark:border-white/10 dark:bg-slate-900/90">
+      <div className="flex items-center gap-1 @lg:gap-2">
         <button
-          className="flex min-w-14 flex-col items-center justify-center rounded-lg bg-gradient-to-b from-violet-600 to-indigo-700 px-2 py-1 text-white shadow-sm shadow-indigo-950/25 active:scale-95"
+          className="flex min-h-11 min-w-14 flex-col items-center justify-center rounded-lg bg-gradient-to-b from-violet-600 to-indigo-700 px-1.5 py-1 text-white shadow-sm active:scale-95 @lg:min-w-20"
           type="button"
           onClick={onBackToMenu}
         >
-          <span className="block text-[10px] font-semibold uppercase text-white">{t('Level')}</span>
+          <span className="text-[10px] font-semibold uppercase leading-none">{t('Level')}</span>
           {' '}
-          <span className="block text-xl font-bold leading-none">{state.level}</span>
-          <DifficultyBadge level={state.level} compact />
+          <span className="text-xl font-black leading-none">{state.level}</span>
+          <DifficultyBadge level={state.level} />
           <span className="sr-only">{t(', back to level select')}</span>
         </button>
+        <div className="flex min-w-0 flex-1 items-center gap-1 pl-1 text-sm @min-[325px]:gap-2 @min-[325px]:text-base @lg:gap-3">
+          <div className="@max-[280px]:sr-only">
+            <div className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">{t('Score')}</div>
+            <div className="font-black leading-none tabular-nums @lg:text-lg">{formatNumber(state.levelScore)}</div>
+          </div>
+          <div>
+            <div className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">{t('Queue')}</div>
+            <div className="font-black leading-none tabular-nums @lg:text-lg">{formatNumber(state.passengerQueue.length)}</div>
+          </div>
+        </div>
+        <ColorblindToggle
+          checked={colorblindMode}
+          className="hidden @lg:flex"
+          id="cars-colorblind-desktop"
+          onCheckedChange={onColorblindModeChange}
+        />
         <button
-          className="flex flex-1 items-center justify-between gap-3 rounded-lg px-1.5 text-left"
+          aria-controls="cars-mobile-stats-panel"
+          aria-expanded={statsExpanded}
+          aria-label={t('Display options')}
+          className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 @max-[325px]:w-9 @lg:hidden dark:bg-white/10"
           type="button"
           onClick={() => onStatsExpandedChange((current) => !current)}
         >
-          <span className="flex items-center gap-3">
-            <span>
-              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">{t('Score')}</span>
-              <span className="block text-xl font-bold leading-none tabular-nums">{formatNumber(state.levelScore)}</span>
-            </span>
-            <span>
-              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">{t('Queue')}</span>
-              <span className="block text-xl font-bold leading-none tabular-nums">{formatNumber(state.passengerQueue.length)}</span>
-            </span>
-          </span>
-          <ChevronDown className={cn('size-5 text-slate-500 transition-transform', statsExpanded && 'rotate-180')} />
+          <Accessibility aria-hidden="true" className="size-5" />
         </button>
+        <SoundToggle className="rounded-xl bg-slate-100 @max-[325px]:w-9 @max-[325px]:min-w-9 dark:bg-white/10" muted={audioMuted} onMutedChange={setAudioMuted} />
+        <FullscreenIconButton className="rounded-xl bg-slate-100 @max-[325px]:w-9 @max-[325px]:min-w-9 dark:bg-white/10" />
       </div>
+      <LoopPassengers colorblindMode={colorblindMode} state={state} />
       <div
-        className={cn('pointer-events-auto mt-2 rounded-xl border border-white/60 bg-white/70 p-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/70', !statsExpanded && 'hidden')}
+        className={cn('absolute inset-x-0 top-full mt-1 rounded-xl bg-white p-1 shadow-md @lg:hidden dark:bg-slate-900', !statsExpanded && 'hidden')}
         data-testid="cars-mobile-stats-panel"
+        id="cars-mobile-stats-panel"
       >
         <ColorblindToggle
           checked={colorblindMode}
@@ -109,32 +124,52 @@ export function MobileStatsOverlay({
   )
 }
 
-export function DesktopStatsHeader({ colorblindMode, state, onBackToMenu, onColorblindModeChange }: StatsHeaderProps): ReactElement {
+// Match the cues on the car roofs, including when several hues look alike.
+const PATTERN_SYMBOLS: Record<CarPattern, string> = {
+  dot: '∷',
+  stripe: '≡',
+  triangle: '△',
+  star: '☆',
+  diamond: '◇',
+  chevron: '≫',
+  ring: '◎',
+  crosshatch: '#',
+  plus: '+',
+}
+
+const COLOR_ORDER = Object.keys(CAR_COLORS) as CarColor[]
+
+function LoopPassengers({ colorblindMode, state }: Pick<StatsHeaderProps, 'colorblindMode' | 'state'>): ReactElement {
+  const counts = new Map<CarColor, number>()
+  for (const { color } of visibleQueuePassengers(state)) {
+    counts.set(color, (counts.get(color) ?? 0) + 1)
+  }
+
+  // Keep the row at a fixed height so boarding never resizes the canvas.
   return (
-    <header className="hidden items-center justify-between gap-4 rounded-xl border border-white/70 bg-white/75 px-3 py-2 shadow-sm shadow-slate-950/5 backdrop-blur-md sm:flex dark:border-white/10 dark:bg-slate-900/75 dark:shadow-slate-950/25">
-      <div className="flex min-w-0 items-center gap-3">
-        <button
-          className="flex min-w-24 flex-col items-center rounded-2xl bg-gradient-to-b from-violet-600 to-indigo-700 px-3 py-2 text-white shadow-md shadow-indigo-950/25 transition-transform hover:-translate-y-0.5 active:scale-95"
-          type="button"
-          onClick={onBackToMenu}
+    <ul aria-label={t('Passengers in the loop')} className="mt-1.5 flex h-6 items-center justify-center gap-0.5 @lg:gap-1">
+      {COLOR_ORDER.filter((color) => counts.has(color)).map((color) => (
+        <li
+          className="flex min-w-0 items-center justify-center gap-0.5 rounded-lg bg-slate-100 px-1 py-0.5 text-xs font-extrabold tabular-nums @lg:gap-1 @lg:px-2 @lg:text-sm dark:bg-white/10"
+          key={color}
+          title={t(CAR_COLORS[color].label)}
         >
-          <span className="text-[10px] font-bold uppercase leading-none text-white">{t('Level')}</span>
-          {' '}
-          <span className="text-2xl font-black leading-none tabular-nums">{state.level}</span>
-          <DifficultyBadge level={state.level} />
-          <span className="sr-only">{t(', back to level select')}</span>
-        </button>
-        <div className="flex items-center gap-1.5">
-          <Metric label={t('Score')} value={formatNumber(state.levelScore)} />
-          <Metric label={t('Queue')} value={formatNumber(state.passengerQueue.length)} />
-        </div>
-      </div>
-      <ColorblindToggle
-        checked={colorblindMode}
-        id="cars-colorblind-desktop"
-        onCheckedChange={onColorblindModeChange}
-      />
-    </header>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'grid size-4 shrink-0 place-items-center rounded-full border border-black/20 text-sm leading-none shadow-inner',
+              colorblindMode && 'rounded bg-white text-slate-950',
+              colorblindMode && CAR_PATTERNS[color] === 'chevron' && 'rotate-90',
+            )}
+            style={colorblindMode ? { borderColor: CAR_COLORS[color].hex } : { backgroundColor: CAR_COLORS[color].hex }}
+          >
+            {colorblindMode && PATTERN_SYMBOLS[CAR_PATTERNS[color]]}
+          </span>
+          <span className="sr-only">{t(CAR_COLORS[color].label)} </span>
+          {formatNumber(counts.get(color) ?? 0)}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -166,13 +201,6 @@ export function BottomControls({
   onVipSelectionActiveChange,
 }: BottomControlsProps): ReactElement {
   const levelEnded = Boolean(state.completedLevel || state.failedLevel)
-  const [audioMuted, setAudioMuted] = useState(mute.load)
-
-  useEffect(() => {
-    setMuted(audioMuted)
-    mute.save(audioMuted)
-  }, [audioMuted])
-
   useEffect(() => {
     void preloadSfx()
   }, [])
@@ -238,13 +266,11 @@ export function BottomControls({
           variant="ghost"
           onClick={onTutorialOpen}
         />
-        <SoundBottomControlButton muted={audioMuted} onMutedChange={setAudioMuted} />
-        <FullscreenBottomControlButton />
     </GameBottomToolbar>
   )
 }
 
-function DifficultyBadge({ compact = false, level }: { compact?: boolean, level: number }): ReactElement | null {
+function DifficultyBadge({ level }: { level: number }): ReactElement | null {
   const difficulty = getLevelDifficulty(level)
   if (difficulty.kind === 'regular') {
     return null
@@ -254,7 +280,7 @@ function DifficultyBadge({ compact = false, level }: { compact?: boolean, level:
     <span
       className={cn(
         'mt-1 rounded bg-red-600 px-1.5 py-0.5 font-black uppercase leading-none tracking-normal text-white shadow-sm shadow-red-950/25 dark:bg-red-500 dark:text-white',
-        compact ? 'text-[8px]' : 'text-[9px]',
+        'text-[8px] @lg:text-[9px]',
         difficulty.kind === 'super-hard' && 'bg-red-700 dark:bg-red-600',
       )}
     >

@@ -1,4 +1,5 @@
 {
+  ":cleared of :total blocks cleared": "已擊落 :cleared 個方塊，共 :total 個",
   ":count star|:count stars": ":count 顆星",
   "All levels complete": "所有關卡已完成",
   "Balls remaining :count": "剩餘球數：:count",

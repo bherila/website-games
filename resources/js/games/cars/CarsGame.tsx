@@ -9,9 +9,8 @@ import { playSfx } from './audio/audioManager'
 import { CarsScene } from './CarsScene'
 import {
   BottomControls,
-  DesktopStatsHeader,
   type GameStats,
-  MobileStatsOverlay,
+  StatsHeader,
 } from './GameControls'
 import {
   advanceToNextLevel,
@@ -309,14 +308,16 @@ export function CarsGame(): ReactElement {
   return (
     <div className="bg-sky-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
       <PortraitGameShell contentClassName="gap-1 px-0 py-0 sm:gap-2.5 sm:px-4 sm:py-3 lg:px-5">
-        <DesktopStatsHeader
+        <StatsHeader
           colorblindMode={colorblindMode}
+          statsExpanded={statsExpanded}
           state={state}
           onBackToMenu={handleBackToMenu}
           onColorblindModeChange={handleColorblindModeChange}
+          onStatsExpandedChange={setStatsExpanded}
         />
 
-        <section className="relative min-h-0 flex-1">
+        <section className="relative min-h-0 flex-1 [&_[data-game-bottom-toolbar]]:max-w-full max-sm:[&_[data-game-bottom-toolbar]]:gap-1 [&_[data-game-bottom-toolbar]_button]:max-w-full">
           <CarsScene
             blockedCarAttempt={blockedCarAttempt}
             colorblindMode={colorblindMode}
@@ -331,15 +332,6 @@ export function CarsGame(): ReactElement {
           />
 
           <TapHint position={graphicsReady && hintCarId ? hintPosition : null} />
-
-          <MobileStatsOverlay
-            colorblindMode={colorblindMode}
-            statsExpanded={statsExpanded}
-            state={state}
-            onBackToMenu={handleBackToMenu}
-            onColorblindModeChange={handleColorblindModeChange}
-            onStatsExpandedChange={setStatsExpanded}
-          />
 
           <BottomControls
             gameplayPaused={!graphicsReady}
@@ -385,8 +377,8 @@ export function CarsGame(): ReactElement {
           `}</style>
           <div
             className={cn(
-              'pointer-events-none absolute left-3 top-[4.75rem] z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full border border-white/70 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-lg shadow-slate-950/10 backdrop-blur-md sm:left-4 sm:top-4 sm:max-w-[calc(100%-2rem)] sm:text-sm dark:border-white/10 dark:bg-slate-950/75 dark:text-slate-100',
-              statsExpanded && 'top-[7.5rem] sm:top-4',
+              'pointer-events-none absolute left-3 top-2 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full border border-white/70 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-lg shadow-slate-950/10 backdrop-blur-md sm:left-4 sm:top-4 sm:max-w-[calc(100%-2rem)] sm:text-sm dark:border-white/10 dark:bg-slate-950/75 dark:text-slate-100',
+              statsExpanded && 'top-14 sm:top-4',
               blockedCarAttempt && 'cars-blocked-toast-pulse border-rose-300 bg-rose-50/90 text-rose-950 dark:border-rose-500/50 dark:bg-rose-950/75 dark:text-rose-100',
             )}
             key={blockedCarAttempt?.nonce ?? 'cars-message'}

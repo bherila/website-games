@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 
+import type { LevelDef } from '../levels/levelTypes'
+import { blockWorldAabb } from '../levels/levelValidation'
 import {
   CAMERA_DOLLY_DURATION_S,
   CAMERA_DOLLY_START_OFFSET,
@@ -23,8 +25,40 @@ export function createCamera(aspect: number): THREE.PerspectiveCamera {
   return camera
 }
 
-export function updateCameraAspect(camera: THREE.PerspectiveCamera, width: number, height: number): void {
+/**
+ * Measure once in the settled camera's square view. Keep the framing fixed while
+ * the camera moves in, the platforms turn and pieces fall away.
+ */
+export function levelFrame(level: LevelDef): THREE.Vector2 {
+  const camera = createCamera(1)
+  camera.updateMatrixWorld()
+  const frame = new THREE.Vector2()
+  const point = new THREE.Vector3()
+  function include(x: number, y: number, z: number): void {
+    point.set(x, y, z).project(camera)
+    frame.x = Math.max(frame.x, Math.abs(point.x))
+    frame.y = Math.max(frame.y, Math.abs(point.y))
+  }
+
+  for (const platform of level.platforms) {
+    const { center: [x, z], topY, radius } = platform
+    // Include the near corners so pieces left on the rim are still targetable.
+    include(Math.abs(x) + radius, topY, z + radius)
+    for (const block of platform.blocks) {
+      const { minX, maxX, maxY, minZ, maxZ } = blockWorldAabb(platform, block)
+      const outerX = Math.max(Math.abs(minX), Math.abs(maxX))
+      include(outerX, maxY, maxZ)
+      include(outerX, maxY, minZ)
+    }
+  }
+
+  return frame
+}
+
+export function updateCameraAspect(camera: THREE.PerspectiveCamera, width: number, height: number, frame: THREE.Vector2): void {
   camera.aspect = width / Math.max(1, height)
+  // Leave a little room at the sides and above the tallest stack for the HUD.
+  camera.zoom = Math.min(1, 0.94 * camera.aspect / frame.x, 0.84 / frame.y)
   camera.updateProjectionMatrix()
 }
 

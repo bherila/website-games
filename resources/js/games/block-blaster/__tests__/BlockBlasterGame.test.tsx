@@ -9,7 +9,7 @@ jest.mock('../levels/levels', () => ({
       id: 1,
       balls: 3,
       starThresholds: { twoStar: 1, threeStar: 2 },
-      platforms: [],
+      platforms: [{ blocks: [{}, {}] }],
       hint: { platform: 0, block: 0 },
     },
     {
@@ -31,12 +31,14 @@ jest.mock('../BlockBlasterScene', () => ({
   BlockBlasterScene: (props: {
     ballsRemaining: number
     onHintPosition?: (position: { x: number, y: number } | null) => void
+    onBlocksCleared: (cleared: number, total: number) => void
     onLose: () => void
     onShotFired: () => void
     onWin: () => void
   }) => (
     <div data-balls-remaining={props.ballsRemaining} data-testid="scene-stub">
       <button type="button" onClick={props.onShotFired}>fire</button>
+      <button type="button" onClick={() => props.onBlocksCleared(1, 2)}>clear</button>
       <button type="button" onClick={props.onWin}>win</button>
       <button type="button" onClick={props.onLose}>lose</button>
       <button type="button" onClick={() => props.onHintPosition?.({ x: 10, y: 20 })}>reveal-hint</button>
@@ -90,6 +92,19 @@ describe('BlockBlasterGame', () => {
     fireEvent.click(screen.getByRole('button', { name: 'fire' }))
 
     expect(screen.getByLabelText('Balls remaining 2')).toBeInTheDocument()
+  })
+
+  it('updates cleared blocks and available stars, resetting both on retry', () => {
+    render(<BlockBlasterGame />)
+    fireEvent.click(screen.getByRole('button', { name: 'Level 1, 0 stars' }))
+    fireEvent.click(screen.getByText('fire'))
+    fireEvent.click(screen.getByText('clear'))
+    fireEvent.click(screen.getByText('fire'))
+    expect(screen.getByLabelText('1 of 2 blocks cleared')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '2 stars' })).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('Retry'))
+    expect(screen.getByLabelText('0 of 2 blocks cleared')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '3 stars' })).toBeInTheDocument()
   })
 
   it('shows the win overlay with the correct star count and unlocks the next tile', () => {

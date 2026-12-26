@@ -1,4 +1,11 @@
-import { generateLevel, starsForState, TOTAL_LEVELS } from '../gameEngine'
+import {
+  canMoveCar,
+  generateLevel,
+  starsForState,
+  TOTAL_LEVELS,
+  validateParkingSolution,
+  visibleQueuePassengers,
+} from '../gameEngine'
 import { STARTING_REGULAR_SLOTS } from '../gameTypes'
 import { PARKING_LEVELS } from '../levels/levels'
 import { validateLevelDef } from '../levels/levelValidation'
@@ -19,6 +26,29 @@ describe('parking pickup authored levels', () => {
       expect(result.errors).toEqual([])
     },
   )
+
+  it.each(PARKING_LEVELS.slice(8).map((level) => level.id))(
+    'level %i rewards reading the queue at the start and along the solution',
+    (id) => {
+      const state = generateLevel(id)
+      const visibleColors = new Set(visibleQueuePassengers(state).map((passenger) => passenger.color))
+      const choices = state.cars.filter((car) => canMoveCar(state, car.id))
+
+      expect(choices.some((car) => visibleColors.has(car.color))).toBe(true)
+      expect(choices.some((car) => !visibleColors.has(car.color))).toBe(true)
+
+      // The planner looks beyond the active loop into the next feeder passengers.
+      // An opening choice alone shouldn't account for the whole puzzle.
+      const solution = validateParkingSolution(state)
+      expect(solution?.metrics.decisionPointCount).toBeGreaterThanOrEqual(2)
+      expect(solution?.metrics.wrongMoveTrapCount).toBeGreaterThanOrEqual(1)
+    },
+  )
+
+  it('hides half the colors in the mystery lot until their lanes clear', () => {
+    const { cars } = generateLevel(22)
+    expect(cars.filter((car) => car.colorHidden)).toHaveLength(cars.length / 2)
+  })
 
   it('is deterministic: the same level generates identically twice', () => {
     for (const def of PARKING_LEVELS) {

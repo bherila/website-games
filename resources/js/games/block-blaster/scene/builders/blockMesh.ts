@@ -47,9 +47,20 @@ function drawPattern(context: CanvasRenderingContext2D, size: number, spec: Bloc
   switch (spec.pattern) {
     case 'frame': {
       const border = size * 0.12
+      context.fillStyle = accent
+      for (const fraction of [1 / 3, 2 / 3]) {
+        context.fillRect(size * fraction, 0, size * 0.028, size)
+      }
       context.strokeStyle = accent
       context.lineWidth = border
       context.strokeRect(border / 2, border / 2, size - border, size - border)
+      context.beginPath()
+      context.moveTo(border / 2, size - border / 2)
+      context.lineTo(size - border / 2, border / 2)
+      context.stroke()
+      context.strokeStyle = '#ffb553'
+      context.lineWidth = border * 0.58
+      context.stroke()
       break
     }
     case 'zigzag': {
@@ -102,6 +113,10 @@ function drawPattern(context: CanvasRenderingContext2D, size: number, spec: Bloc
       break
     }
     case 'flat':
+      context.strokeStyle = '#ffe898'
+      context.lineWidth = size * 0.12
+      context.strokeRect(0, 0, size, size)
+      break
     default:
       break
   }
