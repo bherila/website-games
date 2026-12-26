@@ -16,5 +16,6 @@
   "Retry": "Reintentar",
   "Retry graphics": "Reintentar los gráficos",
   "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "No se pudieron iniciar los gráficos. El nivel no ha empezado. Vuelve a intentarlo o regresa al menú de niveles.",
+  "Three stars in one shot.": "Tres estrellas en un solo tiro.",
   "Three stars in :shots shots or fewer.": "Tres estrellas en :shots tiros o menos."
 }

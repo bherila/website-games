@@ -23,7 +23,8 @@ export function LevelSelect({ levels, progress, onSelectLevel }: LevelSelectProp
           best={(id) => t(':stars/3 stars', { stars: progress.stars[id] ?? 0 })}
           objective={(id) => {
             const level = levels[id - 1]
-            return t('Three stars in :shots shots or fewer.', { shots: level ? level.balls - (level.starThresholds?.threeStar ?? 0) : 0 })
+            const shots = level ? level.balls - (level.starThresholds?.threeStar ?? 0) : 0
+            return shots === 1 ? t('Three stars in one shot.') : t('Three stars in :shots shots or fewer.', { shots })
           }}
           onPlay={onSelectLevel}
         />
