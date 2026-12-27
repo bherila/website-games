@@ -15,6 +15,7 @@ export interface GameCacheNames {
 export const GAME_SHELL_ROUTES = [
   '/',
   '/2048',
+  '/bingo',
   '/block-blaster',
   '/chicks-challenge',
   '/hover',
