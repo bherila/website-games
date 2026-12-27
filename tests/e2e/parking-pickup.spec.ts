@@ -64,11 +64,25 @@ test.describe('Parking Pickup visual smoke', () => {
     await expect(page.getByTestId('level-tile-25')).toBeVisible()
   })
 
-  test('exposes the styled power-up and action controls', async ({ page }) => {
+  test('exposes the styled power-up and action controls', async ({ page, isMobile }) => {
+    if (isMobile) {
+      const session = await page.context().newCDPSession(page)
+      await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
+    }
     await page.goto('/parking-pickup')
     await page.getByTestId('level-tile-1').click()
 
     await expect(page.getByText(LEVEL_ONE_INTRO)).toBeVisible()
+    if (isMobile) {
+      const header = await page.locator('header').boundingBox()
+      const toolbar = await page.getByRole('toolbar', { name: 'Game controls' }).boundingBox()
+      await expect(page.locator('canvas')).toBeVisible()
+      const board = await page.locator('canvas').boundingBox()
+      expect(header!.y).toBeGreaterThanOrEqual(59)
+      expect(board!.y).toBeGreaterThanOrEqual(header!.y + header!.height)
+      expect(board!.y + board!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 34)
+      expect(toolbar!.y + toolbar!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 34)
+    }
     for (const name of [/^VIP, \d+$/, /^Shuffle, \d+$/, /^Fill, \d+$/, 'Open Spot', 'Reset', 'Level select', 'Tutorial']) {
       await expect(page.getByRole('button', { exact: true, name })).toBeVisible()
     }
