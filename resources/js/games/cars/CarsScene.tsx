@@ -570,11 +570,13 @@ export function CarsScene({
   return (
     <div
       ref={containerRef}
-      className="h-full min-h-0 w-full overflow-hidden rounded-2xl border border-white/70 bg-slate-200 shadow-2xl shadow-slate-950/15 dark:border-white/10 dark:bg-slate-900 dark:shadow-slate-950/35"
+      // The camera already reserves the standard toolbar height. Its extra lift
+      // above the home indicator must also stay clear of the last row of cars.
+      className="h-[calc(100%-env(safe-area-inset-bottom))] min-h-0 w-full overflow-hidden rounded-2xl border border-white/70 bg-slate-200 shadow-2xl shadow-slate-950/15 dark:border-white/10 dark:bg-slate-900 dark:shadow-slate-950/35"
       data-vip-selection={vipSelectionActive}
     >
       {graphicsFailed && (
-        <div className="flex h-full flex-col items-center justify-center gap-4 px-6 pb-28 pt-24 text-center">
+        <div className="flex h-full flex-col items-center justify-center-safe gap-4 overflow-y-auto px-6 pb-28 pt-24 text-center">
           <div role="alert">
             <h2 className="text-xl font-bold">{t('Graphics unavailable')}</h2>
             <p>{t('The parking lot could not start. Your level is paused and your progress is kept.')}</p>

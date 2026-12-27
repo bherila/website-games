@@ -145,7 +145,7 @@ function LevelCompleteCard({
   const isFinalLevel = completedLevel.level >= TOTAL_LEVELS
 
   return (
-    <div className="cars-level-complete-card pointer-events-auto relative w-full max-w-md overflow-hidden rounded-lg border border-emerald-200 bg-white/95 p-5 text-center shadow-2xl shadow-slate-950/25 sm:p-6 dark:border-emerald-900 dark:bg-slate-950/95">
+    <div className="cars-level-complete-card pointer-events-auto relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-lg border border-emerald-200 bg-white/95 p-5 text-center shadow-2xl shadow-slate-950/25 sm:p-6 dark:border-emerald-900 dark:bg-slate-950/95">
       <div className="absolute right-4 top-4 text-amber-400" aria-hidden="true">
         <Sparkles className="size-5" />
       </div>
@@ -192,7 +192,7 @@ function LevelCompleteCard({
 
 function LevelFailedCard({ failedLevel, onRestart }: { failedLevel: FailedLevel, onRestart: () => void }): ReactElement {
   return (
-    <div className="cars-level-complete-card pointer-events-auto relative w-full max-w-md overflow-hidden rounded-lg border border-red-300 bg-white/95 p-5 text-center shadow-2xl shadow-red-950/25 sm:p-6 dark:border-red-900 dark:bg-slate-950/95">
+    <div className="cars-level-complete-card pointer-events-auto relative max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-lg border border-red-300 bg-white/95 p-5 text-center shadow-2xl shadow-red-950/25 sm:p-6 dark:border-red-900 dark:bg-slate-950/95">
       <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-red-100 text-red-700 ring-8 ring-red-100/45 dark:bg-red-950 dark:text-red-300 dark:ring-red-900/25">
         <AlertTriangle className="size-7" />
       </div>
