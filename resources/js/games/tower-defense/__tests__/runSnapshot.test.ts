@@ -166,3 +166,14 @@ it('restores pre-bow saves and preserves a hard replay with its weapon', () => {
   hard.hero.cooldown = 0.55
   expect(roundTrip(hard).waves).toEqual(hard.waves)
 })
+
+it('keeps the original Hard finish line across reloads without trusting a modified layout', () => {
+  const base = levelById(8)!
+  const original = createGameState({ ...base, hard: true, hpScale: base.hpScale * 1.3, countScale: base.countScale * 1.15 })
+  const resumed = roundTrip(original)
+  expect(resumed.waves).toEqual(original.waves)
+  expect(resumed.waves).toHaveLength(20)
+  expect(levelById(8, true)?.waves).toBe(25)
+  const forged = { ...original.level, startGold: 9999 }
+  expect(parseRunSnapshot({ ...snapshotRun(original), levelSignature: JSON.stringify(forged) })).toBeNull()
+})

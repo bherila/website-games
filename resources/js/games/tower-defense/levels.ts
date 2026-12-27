@@ -254,7 +254,10 @@ export function levelById(id: number, hard = false): LevelDef | null {
   const level = LEVELS.find((level) => level.id === id) ?? null
   if (!level || !hard) return level
 
-  return { ...level, hard: true, hpScale: level.hpScale * 1.3, countScale: level.countScale * 1.15 }
+  // Play through the next boss. The additional waves already scale up health
+  // and group sizes, so keep the opening close to the map the player learned.
+  const waves = (Math.floor(level.waves / 5) + 1) * 5
+  return { ...level, hard: true, waves, hpScale: level.hpScale * 1.05, countScale: level.countScale * 1.03 }
 }
 
 interface Pattern {
