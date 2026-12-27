@@ -12,6 +12,9 @@ import { LEVELS } from './levels/levels'
 import type { LevelDef } from './levels/levelTypes'
 import { LevelSelect } from './LevelSelect'
 
+// The camera, tutorial marker and taps all use the same inset playfield.
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'
+
 /**
  * Dev jump: `?level=N` starts directly in level N (read once, at mount) without touching
  * persisted unlock progress — allowed in production per docs/games/block-blaster.md criteria H.
@@ -126,15 +129,15 @@ export function BlockBlasterGame(): ReactElement {
 
   if (status === 'select' || level === null) {
     return (
-      <PortraitGameShell>
+      <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
       </PortraitGameShell>
     )
   }
 
   return (
-    <PortraitGameShell>
-      <section className="relative min-h-0 flex-1">
+    <PortraitGameShell className={`${GAME_VIEWPORT} bg-slate-950`}>
+      <section className="relative min-h-0 flex-1 @container">
         <BlockBlasterScene
           key={`${level.id}-${attempt}`}
           ballsRemaining={ballsRemaining}
