@@ -42,6 +42,10 @@ import { GraphicsUnavailable } from './ui/GraphicsUnavailable'
 import { ElementPickOverlay, LostOverlay, PauseOverlay, TutorialOverlay, WonOverlay } from './ui/Overlays'
 import { BuildingPanel, HeroPanel, TowerPreview } from './ui/Panels'
 
+// Pin both screens to the dynamic viewport. The page behind them can be taller
+// when Safari shows its address bar. Keep the notch outside every child, including dialogs.
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0 touch-manipulation select-none pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] [-webkit-touch-callout:none]'
+
 const TUTORIAL_STORAGE_KEY = 'bwh.tower-defense.tutorial.v1'
 const MUTED_STORAGE_KEY = 'bwh.tower-defense.muted.v1'
 const mute = createMuteStorage(MUTED_STORAGE_KEY, 'flag')
@@ -529,7 +533,7 @@ export function TowerDefenseGame(): ReactElement {
 
   if (phase === 'select' || !game || !hud) {
     return (
-      <PortraitGameShell className="dark touch-manipulation select-none bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)]">
+      <PortraitGameShell className={`${GAME_VIEWPORT} dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)] pb-[env(safe-area-inset-bottom)]`}>
         <div className="flex min-h-0 flex-1 flex-col" ref={selectRef}>
           {pendingLevel === null && (saveError || recovery.problem) && (
             <p className="mx-auto mt-3 max-w-md px-4 text-center text-sm font-bold text-amber-200" role="alert">
@@ -592,7 +596,7 @@ export function TowerDefenseGame(): ReactElement {
   const hint = level.id === 1 && phase === 'playing' && !notice && !tool ? firstLevelHint(hud, tool) : null
 
   return (
-    <PortraitGameShell allowLandscape className="touch-manipulation select-none bg-slate-950 [-webkit-touch-callout:none]">
+    <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} bg-slate-950`}>
       <div
         className={`relative flex min-h-0 flex-1 flex-col ${GAME_TOOLBAR_PADDING_CLASS}`}
         data-buildings={hud.buildingCount}
@@ -606,7 +610,8 @@ export function TowerDefenseGame(): ReactElement {
           {saveError && <p className="absolute inset-x-3 top-16 z-40 rounded-xl bg-amber-950/95 p-2 text-center text-xs font-bold text-amber-100" role="alert">{saveError}</p>}
           <GameHud hud={hud} title={`${level.hard ? t('Hard') + ' · ' : ''}${level.id}. ${t(level.title)}`} />
           {level.id > 1 && <p className="bg-slate-800 px-2 py-1 text-center text-[11px] font-bold text-cyan-100">{describeConditions(level.id)}</p>}
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          {/* The toolbar moves up above the home indicator. Reserve that space for the tray too. */}
+          <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] md:flex-row">
             <section aria-label={t('Battlefield')} className="relative min-h-0 flex-1 overflow-hidden md:order-2">
               <TowerDefenseScene
                 active={active}

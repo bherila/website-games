@@ -17,7 +17,7 @@ function formatRange(range: number): string {
 function PanelShell({ title, onClose, children, testId }: { title: ReactNode; onClose: () => void; children: ReactNode; testId: string }): ReactElement {
   return (
     <div
-      className="absolute inset-x-2 bottom-2 z-20 mx-auto max-w-md rounded-2xl border border-white/15 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur"
+      className="absolute inset-x-2 bottom-2 z-20 mx-auto max-h-[calc(100%-1rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur"
       data-testid={testId}
     >
       <div className="mb-2 flex items-center gap-2">
