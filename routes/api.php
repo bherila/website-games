@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\GameDataController;
+use App\Http\Controllers\Api\TowerDefenseResultController;
 use App\Http\Controllers\Api\TowerSaveController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +21,5 @@ Route::middleware(['web', 'auth', 'throttle:120,1'])->group(function (): void {
     Route::delete('/games/tower-throwback/saves/{slot}/lease', [TowerSaveController::class, 'release']);
     Route::delete('/games/tower-throwback/saves/{slot}', [TowerSaveController::class, 'destroy']);
 });
+
+Route::middleware(['web', 'auth', 'throttle:30,1'])->post('/games/tower-defense/results', TowerDefenseResultController::class);
