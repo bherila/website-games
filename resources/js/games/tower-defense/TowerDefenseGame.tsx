@@ -33,7 +33,7 @@ import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import type { ElementId, GameState, HeroUpgrade, HudSnapshot, TowerId } from './gameTypes'
 import { levelById, LEVELS, TOTAL_LEVELS } from './levels'
 import { clearRun, discardInvalidBrowserRun, loadRun, saveRun } from './runProgress'
-import { restoreRun } from './runSnapshot'
+import { restoreRun, savedLevel } from './runSnapshot'
 import type { BoardOverlay } from './scene/buildingView'
 import { type BoardPointer, TowerDefenseScene } from './TowerDefenseScene'
 import { BuildTray } from './ui/BuildTray'
@@ -541,7 +541,7 @@ export function TowerDefenseGame(): ReactElement {
               <span>{(retainedRun?.level.hard ?? recovery.snapshot?.hard) && t('Hard') + ' · '}{t('Level :level · wave :wave/:total', {
                 level: retainedRun?.level.id ?? recovery.snapshot?.levelId ?? 0,
                 wave: retainedRun?.waveNumber ?? recovery.snapshot?.waveNumber ?? 0,
-                total: retainedRun?.level.waves ?? levelById(recovery.snapshot?.levelId ?? 0)?.waves ?? 0,
+                total: retainedRun?.level.waves ?? (recovery.snapshot ? savedLevel(recovery.snapshot)?.waves : 0) ?? 0,
               })}</span>
               <button type="button" data-testid="resume-run" className="min-h-12 rounded-full bg-amber-400 px-5 font-black text-amber-950" onClick={resumeRun}>{retainedRun ? t('Resume current run') : t('Resume saved run')}</button>
             </div>
@@ -557,7 +557,7 @@ export function TowerDefenseGame(): ReactElement {
         <LevelSelectGrid
           emoji="🏰"
           exitHref="/"
-          footer={hard ? t('Win each map on Normal to unlock it here.') : t('Build a maze, collect the gold, and hold the keep.')}
+          footer={hard ? t('Win on Normal to unlock Hard. Defend through the next boss, up to wave 30.') : t('Build a maze, collect the gold, and hold the keep.')}
           isUnlocked={(id) => hard ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
           levelIds={LEVELS.map((level) => level.id)}
           progress={hard ? { unlockedLevel: progress.unlockedLevel, stars: progress.hardStars ?? {} } : progress}

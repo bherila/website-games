@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { createGameState, createRandom } from './gameEngine'
-import { COLS, type GameState, ROWS } from './gameTypes'
+import { COLS, type GameState, type LevelDef, ROWS } from './gameTypes'
 import { levelById } from './levels'
 
 /** Bump when simulation/catalog changes make continuing an older run unsafe. */
@@ -99,13 +99,24 @@ export function snapshotRun(state: GameState): RunSnapshot {
   }
 }
 
+// Earlier Hard runs keep their original finish line and wave strength. Only
+// accept an exact known layout, never a level supplied by a saved game.
+export function savedLevel(saved: RunSnapshot): LevelDef | null {
+  const level = levelById(saved.levelId, saved.hard)
+  if (!level || saved.levelSignature === JSON.stringify(level)) return level
+  const base = saved.hard ? levelById(saved.levelId) : null
+  if (!base) return null
+  const previous = { ...base, hard: true, hpScale: base.hpScale * 1.3, countScale: base.countScale * 1.15 }
+  return saved.levelSignature === JSON.stringify(previous) ? previous : null
+}
+
 /** Validate and copy at the trust boundary; unknown/prototype properties never enter the engine. */
 export function parseRunSnapshot(value: unknown): RunSnapshot | null {
   const result = schema.safeParse(value)
   if (!result.success) return null
   const saved = result.data
-  const level = levelById(saved.levelId, saved.hard)
-  if (!level || saved.levelSignature !== JSON.stringify(level) || saved.waveNumber > level.waves) return null
+  const level = savedLevel(saved)
+  if (!level || saved.waveNumber > level.waves) return null
   if (new Set(saved.unlocked).size !== saved.unlocked.length || saved.pendingPicks + saved.unlocked.length > 6) return null
   if (saved.spawnQueue.some((entry) => entry.spawnIndex >= level.map.join('').split('S').length - 1)) return null
   const ids = new Set<number>()
@@ -136,7 +147,7 @@ export function parseRunSnapshot(value: unknown): RunSnapshot | null {
 export function restoreRun(saved: RunSnapshot): GameState {
   const snapshot = parseRunSnapshot(saved)
   if (!snapshot) throw new Error('This Tower Defense run is incompatible or damaged.')
-  const level = levelById(snapshot.levelId, snapshot.hard)
+  const level = savedLevel(snapshot)
   if (!level) throw new Error('Unknown Tower Defense level')
   const state = createGameState(level, snapshot.randomState)
   const { version: _version, hard: _hard, levelId: _id, levelSignature: _signature, randomState, ...runtime } = snapshot
