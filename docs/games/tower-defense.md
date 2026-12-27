@@ -266,3 +266,11 @@ Roughly in the order they seem worth doing. None of these are decided.
 5. **Device polish.** Measure the frame rate with a full board on a real iPad. If it struggles, the
    shadow map in `TowerDefenseScene.tsx` is the first thing to try turning down, then one mesh per
    wall, which `scene/buildingView.ts` could instance.
+
+## Balance report
+
+Run `php artisan tower-defense:balance` to see the win rate, remaining lives on wins, average simulated duration and losses by wave. Compare rounds with the same map, mode and total wave count. The report separates older, shorter Hard campaigns.
+
+The unit is a finished round from signed-in play. Several retries by one player count as several rounds. Guests, open saves and abandoned runs are absent. Treat small samples cautiously. Results are client-reported and never influence progress or rewards.
+
+The browser sends a random receipt per result so a network retry counts once. It retries up to 20 results for one week on the same account and device. Laravel keeps the receipt and gameplay figures without an account ID, and groups them by the month received. The scheduled `tower-defense:balance --prune` removes rows before the current and preceding two months.

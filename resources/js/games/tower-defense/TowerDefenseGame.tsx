@@ -11,6 +11,7 @@ import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } fr
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
+import { recordResult, retryResultsOnReconnect } from './balance'
 import { ELEMENTS } from './catalog'
 import { describeConditions } from './conditions'
 import {
@@ -66,6 +67,7 @@ function tutorialSeen(): boolean {
 const SHORTCUT_TARGETS = 'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], [role="textbox"], [contenteditable]:not([contenteditable="false"])'
 
 export function TowerDefenseGame(): ReactElement {
+  useEffect(retryResultsOnReconnect, [])
   const [progress, setProgress] = useState(loadProgress)
   const [recovery, setRecovery] = useState(loadRun)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -284,6 +286,7 @@ export function TowerDefenseGame(): ReactElement {
   }, [checkpoint, clearSelections, resetPhysicalInput])
 
   const handleFinish = useCallback((finished: GameState): void => {
+    if (activeRunRef.current === finished) recordResult(finished)
     activeRunRef.current = null
     window.clearTimeout(checkpointTimerRef.current)
     const removeFinishedRun = (): void => {
