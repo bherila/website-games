@@ -79,6 +79,28 @@ test.describe('BWH Games PWA offline reload', () => {
     await context.setOffline(false)
   })
 
+  test('generates printable Bingo cards offline and clears stale results on edits', async ({ context, page }) => {
+    await seedPwa(page)
+    await waitForCachedShell(page, '/bingo')
+    await context.setOffline(true)
+    await page.goto('/bingo')
+
+    const items = page.getByLabel('List of items')
+    await items.fill('one\none')
+    await page.getByRole('button', { name: 'Generate cards' }).click()
+    await expect(page.getByRole('alert')).toHaveText('Enter at least 25 different items.')
+    await items.fill(Array.from({ length: 25 }, (_, i) => `<b>${i}</b>`).join('\n'))
+    await page.getByLabel('Number of cards').fill('2')
+    await page.getByRole('button', { name: 'Generate cards' }).click()
+    await expect(page.getByRole('status')).toHaveText('2 cards ready.')
+    await expect(page.getByRole('table')).toHaveCount(2)
+    await expect(page.getByRole('cell', { name: '<b>0</b>', exact: true })).toHaveCount(2)
+    await expect(page.getByRole('button', { name: 'Print cards' })).toBeVisible()
+    await page.getByLabel('Use a free space in the center').check()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Print cards' })).toBeHidden()
+  })
+
   test('changes language offline, and leaves the older stored text marked as its own language', async ({ context, page }) => {
     await seedPwa(page)
     await context.setOffline(true)

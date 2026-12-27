@@ -1,0 +1,10 @@
+{
+  ":count card ready.|:count cards ready.": ":count grille prête.|:count grilles prêtes.",
+  "Bingo card :number": "Grille de Bingo :number",
+  "Choose between 1 and 1,000 cards.": "Choisis entre 1 et 1 000 grilles.",
+  "Could not generate enough unique cards. Try fewer cards.": "Impossible de créer assez de grilles uniques. Essaie avec moins de grilles.",
+  "Enter at least 25 different items.": "Saisis au moins 25 éléments différents.",
+  "Free space": "Case libre",
+  "Generate cards again to use your changes.": "Crée à nouveau les grilles pour appliquer tes modifications.",
+  "Unable to generate cards.": "Impossible de créer les grilles."
+}

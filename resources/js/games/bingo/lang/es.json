@@ -1,0 +1,10 @@
+{
+  ":count card ready.|:count cards ready.": ":count cartón listo.|:count cartones listos.",
+  "Bingo card :number": "Cartón de Bingo :number",
+  "Choose between 1 and 1,000 cards.": "Elige entre 1 y 1000 cartones.",
+  "Could not generate enough unique cards. Try fewer cards.": "No se pudieron generar suficientes cartones únicos. Prueba con menos cartones.",
+  "Enter at least 25 different items.": "Escribe al menos 25 elementos diferentes.",
+  "Free space": "Casilla libre",
+  "Generate cards again to use your changes.": "Vuelve a generar los cartones para aplicar los cambios.",
+  "Unable to generate cards.": "No se pudieron generar los cartones."
+}
