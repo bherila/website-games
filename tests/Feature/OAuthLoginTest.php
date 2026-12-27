@@ -69,7 +69,7 @@ class OAuthLoginTest extends TestCase
 
         $response = $this->actingAs($user)->withSession(['old' => true])
             ->post('/logout', ['redirect' => 'https://other.example.test'], ['Accept' => 'text/html,application/xhtml+xml,*/*;q=0.8'])
-            ->assertOk()->assertSessionMissing('old')
+            ->assertOk()->assertViewIs('bherila-auth::signing-out')->assertSessionMissing('old')
             ->assertHeader('Referrer-Policy', 'no-referrer')
             ->assertSee('http-equiv="refresh" content="0;url='.e($target).'"', false)
             ->assertSee('href="'.e($target).'"', false)
@@ -79,19 +79,24 @@ class OAuthLoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_browser_sign_out_leaves_local_and_impersonation_exits_alone(): void
+    public function test_browser_sign_out_redirects_locally_for_google_but_navigates_separately_to_stop_impersonation(): void
     {
         $headers = ['Accept' => 'text/html'];
         $user = User::factory()->create(['oauth_subject' => null]);
         $this->actingAs($user)->post('/logout', [], $headers)->assertRedirect('/');
 
+        $target = 'https://identity.example.test/oauth/end-session?client_id=games-client&'.ImpersonationLaunch::PARAMETER.'=view-session';
         $this->actingAs($user)->withSession([ImpersonationContext::SESSION_KEY => [
             'user' => (string) $user->getKey(), 'subject' => 'viewed', 'actor_subject' => 'operator',
             'actor_name' => 'Operator', 'id' => 'view-session', 'reason' => 'Support',
             'expires_at' => now()->addMinutes(5)->getTimestamp(), 'checked_at' => now()->getTimestamp(),
-        ]])->post('/logout', [], $headers)->assertRedirect(
-            'https://identity.example.test/oauth/end-session?client_id=games-client&'.ImpersonationLaunch::PARAMETER.'=view-session',
-        );
+        ]])->post('/logout', [], $headers)
+            ->assertOk()->assertHeaderMissing('Location')
+            ->assertSee('content="0;url='.e($target).'"', false)
+            ->assertSee('href="'.e($target).'"', false)
+            ->assertSeeText('Stop viewing as')
+            ->assertDontSee('post_logout_redirect_uri');
+        $this->assertGuest();
     }
 
     public function test_inertia_logout_keeps_its_external_location_response(): void
@@ -163,7 +168,7 @@ class OAuthLoginTest extends TestCase
 
         $user = User::factory()->create(['oauth_subject' => 'localised-account']);
         $this->actingAs($user)->post('/logout', [], ['Accept' => 'text/html'])
-            ->assertOk()->assertSee('<html lang="fr"', false)->assertSeeText('Continuer la déconnexion');
+            ->assertOk()->assertSee('<html lang="fr"', false)->assertSeeText('Poursuivre la déconnexion');
     }
 
     public function test_a_guest_can_end_a_remembered_provider_session_and_return_to_the_game(): void

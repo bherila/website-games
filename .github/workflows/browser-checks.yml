@@ -119,6 +119,10 @@ jobs:
             {
               echo 'APP_ENV=e2e'
               echo 'E2E_USER_ID=1'
+              # Playwright intercepts the browser handoff. No external account is involved.
+              echo 'OAUTH_PROVIDER_URL=https://identity.example.test'
+              echo 'OAUTH_CLIENT_ID=games-client'
+              echo "OAUTH_CLIENT_SECRET=$(openssl rand -hex 32)"
               echo "E2E_AUTH_TOKEN=$e2e_auth_token"
             } >> .env
             echo "E2E_AUTH_TOKEN=$e2e_auth_token" >> "$GITHUB_ENV"

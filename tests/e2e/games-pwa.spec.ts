@@ -173,17 +173,49 @@ test.describe('BWH Games PWA offline reload', () => {
       }
     })
 
+    // Make the browser enforce the same-origin form constraint even on a local server.
+    await page.evaluate(() => {
+      const policy = document.createElement('meta')
+      policy.httpEquiv = 'Content-Security-Policy'
+      policy.content = "form-action 'self'"
+      document.head.append(policy)
+    })
+    const origin = new URL(page.url()).origin
+    const endpoint = 'https://identity.example.test/oauth/end-session'
+    const visits: { method: string, referer: string | undefined, query: string[][] }[] = []
+    await page.route(endpoint + '**', async (route) => {
+      const request = route.request()
+      visits.push({
+        method: request.method(), referer: request.headers().referer,
+        query: [...new URL(request.url()).searchParams],
+      })
+      await route.fulfill({ contentType: 'text/html', body: 'Provider sign-out' })
+    })
     const logoutResponse = page.waitForResponse((response) => (
       new URL(response.url()).pathname === '/logout'
       && response.request().method() === 'POST'
     ))
     await page.getByRole('button', { name: 'Sign out' }).click()
-    expect((await logoutResponse).status()).toBe(302)
+    expect((await logoutResponse).status()).toBe(200)
+    await expect(page.getByText('Provider sign-out')).toBeVisible()
+    expect(visits).toEqual([{
+      method: 'GET', referer: undefined,
+      query: [['client_id', 'games-client'], ['post_logout_redirect_uri', origin]],
+    }])
+    await page.goto('/')
     await expect(page.getByRole('link', { name: 'Sign in to sync progress' })).toBeVisible()
     const gameCachesAtLogout = await page.evaluate(() => JSON.parse(
       sessionStorage.getItem('e2e-game-caches-at-logout') ?? 'null',
     ) as string[] | null)
     expect(gameCachesAtLogout).toEqual([])
+
+    await page.goto('/login?next=/mandarin')
+    await page.getByRole('link', { name: 'Use another account' }).click()
+    await expect(page.getByText('Provider sign-out')).toBeVisible()
+    expect(visits[1]).toEqual({
+      method: 'GET', referer: undefined,
+      query: [['client_id', 'games-client'], ['post_logout_redirect_uri', origin + '/oauth/redirect']],
+    })
   })
 })
 
