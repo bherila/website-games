@@ -63,7 +63,7 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>, rou
       if (/\/lang\/[^/]+\.json$/.test(imported) || imported === 'resources/js/games/mandarin/scene/dioramaRenderer.ts') visit(imported, seen)
     }
   }
-  const folder = route === '/' ? 'game-select' : route === '/parking-pickup' ? 'cars' : route?.slice(1)
+  const folder = route === '/' ? 'game-select' : route?.slice(1)
   const base = `resources/js/games/${folder}/index.ts`
   const entry = manifest[base]?.isEntry ? base : `${base}x`
   if (folder && !manifest[entry]?.isEntry) return []

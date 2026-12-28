@@ -35,19 +35,19 @@ export interface ParkingView {
 const UP = new THREE.Vector3(0, 1, 0)
 const RADIANS = Math.PI / 180
 const TILT = 61 * RADIANS
+const DECAL_SCALE = 128
 const FONT = "'Space Grotesk Variable', system-ui, sans-serif"
 
 type Draw = (context: CanvasRenderingContext2D, width: number, height: number) => void
 
 /** A flat picture on the ground, drawn in lot units. */
 function decal(width: number, height: number, draw: Draw): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
-  const scale = 128
   const canvas = document.createElement('canvas')
-  canvas.width = Math.round(width * scale)
-  canvas.height = Math.round(height * scale)
+  canvas.width = Math.round(width * DECAL_SCALE)
+  canvas.height = Math.round(height * DECAL_SCALE)
   const context = canvas.getContext('2d')
   if (context) {
-    context.scale(scale, scale)
+    context.scale(DECAL_SCALE, DECAL_SCALE)
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     draw(context, width, height)
@@ -62,10 +62,13 @@ function decal(width: number, height: number, draw: Draw): THREE.Mesh<THREE.Plan
 
 /** Shrinks text until it fits, since translations differ in length. */
 function fitText(context: CanvasRenderingContext2D, text: string, size: number, width: number, x: number, y: number): void {
-  context.font = `700 ${size}px ${FONT}`
-  const wide = context.measureText(text).width
-  if (wide > width) context.font = `700 ${size * width / wide}px ${FONT}`
-  context.fillText(text, x, y)
+  // At lot scale these fonts are under 1px. Mobile Chromium can round every
+  // letter advance to zero, so lay out the text in texture pixels instead.
+  context.save()
+  context.resetTransform()
+  context.font = `700 ${size * DECAL_SCALE}px ${FONT}`
+  context.fillText(text, x * DECAL_SCALE, y * DECAL_SCALE, width * DECAL_SCALE)
+  context.restore()
 }
 
 function drawSpace(context: CanvasRenderingContext2D, width: number, height: number, space: number, open: boolean, next: boolean, price: string): void {

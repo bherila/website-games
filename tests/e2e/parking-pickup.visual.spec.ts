@@ -75,6 +75,11 @@ test.describe('Parking Pickup visual harness', () => {
       timeout: 30_000,
     })
 
+    const first = page.locator('[data-vehicle]').filter({ hasText: 'Can leave' }).first()
+    await first.press('Enter')
+    expect(await page.evaluate(() => localStorage.getItem('bwh.parking-pickup.progress.v1'))).toBeNull()
+    expect(await page.evaluate(() => localStorage.getItem('bwh.parking-pickup.round.v1'))).toBeNull()
+    expect(await page.evaluate(() => localStorage.getItem('bwh.parking-pickup.coins.v1'))).toBeNull()
     const progress = await page.evaluate(() => window.localStorage.getItem('bwh.cars-game.progress.v3'))
     const snapshot = await page.evaluate(() => window.localStorage.getItem('bwh.cars-game.snapshot.v3'))
 

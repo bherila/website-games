@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 export const GAMEPLAY_GAMES = [
   { game: '2048', ui: ['Game2048.tsx'], specs: ['2048.journey.spec.ts'] },
   { game: 'block-blaster', ui: ['BlockBlasterGame.tsx', 'BlockBlasterScene.tsx'], specs: ['block-blaster.spec.ts'] },
-  { game: 'cars', ui: ['CarsGame.tsx', 'CarsScene.tsx'], specs: ['parking-pickup.spec.ts'] },
+  { game: 'parking-pickup', ui: ['ParkingPickupGame.tsx', 'ParkingScene.tsx'], specs: ['parking-pickup.spec.ts'] },
   { game: 'chicks-challenge', ui: ['ChicksGame.tsx', 'ChicksScene.tsx'], specs: ['chicks-challenge.spec.ts'] },
   { game: 'hover', ui: ['HoverGame.tsx', 'HoverScene.tsx'], specs: ['hover.spec.ts'] },
   { game: 'klondike', ui: ['KlondikeGame.tsx', 'NewGameDialog.tsx', 'RotateHint.tsx'], specs: ['klondike.spec.ts'] },

@@ -20,11 +20,11 @@ The harness is activated only when `visualTest=1` is present. The query string i
 | Param           | Required | Values                | Effect                                                                 |
 | --------------- | -------- | --------------------- | ---------------------------------------------------------------------- |
 | `visualTest`    | yes      | `1`                   | Activates the harness. Any other value is a no-op.                     |
-| `level`         | yes      | integer ≥ 1           | Loads that level directly via `generateLevel()`.                       |
-| `seed`          | no       | any string            | Reserved for future use. `generateLevel(level)` is already deterministic. |
-| `hud`           | no       | `compact` / `normal`  | `compact` (default) keeps the mobile stats overlay collapsed; `normal` initialises it expanded. |
-| `reducedMotion` | no       | `1`                   | Reserved for future use. CSS animation-disable is already handled by Playwright's `use.animations`. |
-| `colorblind`    | no       | `1` / `0`             | Forces colorblind mode on or off, overriding stored preference.        |
+| `level` | yes | 1–40 | Opens the selected campaign board directly. |
+| `seed` | no | any string | Identifies the run in readiness data. The boards are fixed. |
+| `hud` | no | `compact` / `normal` | Accepted for existing URLs. Both use the same controls. |
+| `reducedMotion` | no | `1` | Immediately shows the result of each move. |
+| `colorblind` | no | `1` / `0` | Turns color shapes on or off, overriding the device setting. |
 
 Example URLs:
 
@@ -36,15 +36,9 @@ Example URLs:
 
 ## Behaviour in visualTest mode
 
-When `visualTest=1`:
-
-- The game **bypasses** `loadProgress()` and `loadLevelSnapshot()`.
-- The game **does not write** `bwh.cars-game.progress.v3` or `bwh.cars-game.snapshot.v3`.
-- The tutorial overlay is suppressed.
-- The colorblind preference is forced from the URL when `colorblind` is present; otherwise the stored value is used and **not** written back to localStorage.
-- `generateLevel(level)` runs with the deterministic per-level seed (`seedForLevel(level)`), so the same URL produces the same layout across runs.
-
-The normal production path is **inert** unless `visualTest=1` is present. Removing the query param restores normal saved-progress behaviour.
+When `visualTest=1`, the game opens the requested board instead of resuming a round. Moves and wins leave
+campaign progress, coins, the daily challenge, and the unfinished round unchanged. The tap hint is hidden.
+Switching sound or shapes does not change preferences in this mode.
 
 ## Readiness signal
 
@@ -64,46 +58,11 @@ declare global {
 }
 ```
 
-The marker flips to `true` after the third rendered frame, by which point:
+After the second frame the renderer has sized the scene to the current viewport. Playwright waits for
+`window.__PARKING_PICKUP_VISUAL_READY__` before capturing the image.
 
-- React has mounted the game.
-- The requested level has been generated.
-- The Three.js renderer has sized to the current viewport.
-- The scene has rendered three full frames (camera fit + dynamic mesh setup have settled).
+## Scenarios
 
-In the Playwright spec:
-
-```ts
-await page.waitForFunction(() => window.__PARKING_PICKUP_VISUAL_READY__ === true, undefined, {
-  timeout: 30_000,
-})
-```
-
-## Scenarios captured today
-
-`tests/e2e/parking-pickup.visual.spec.ts` covers:
-
-- `level-1` — tutorial composition, lowest density.
-- `level-8` — mid-curve density.
-- `level-20` — high density, near the car-count cap.
-
-Each scenario runs in both Playwright projects (`chromium-desktop` and `chromium-mobile`), producing six PNGs per run.
-
-## Adding a new scenario
-
-Append to the `SCENARIOS` array in `tests/e2e/parking-pickup.visual.spec.ts`:
-
-```ts
-{
-  name: 'level-42',
-  url: '/parking-pickup?visualTest=1&level=42&seed=parking-style-a&hud=compact&reducedMotion=1',
-},
-```
-
-Update the `scenarioLevel` helper at the bottom of the file if the level expectation matters.
-
-## Notes for visual-art PRs
-
-- Generate before/after pairs by running the harness on `main` and on your branch, then attach both sets of PNGs to the PR.
-- Keep changes additive — do not alter game rules, scoring, car movement, or generation difficulty in a visual-art PR. Those changes belong in separate engine-focused PRs.
-- The harness must remain safe for production: never change scene/game behaviour outside the `visualTest=1` gate.
+`tests/e2e/parking-pickup.visual.spec.ts` covers the first level, the end of the first group of levels
+(level 8), and a two-line queue with a taxi (level 20). Both `chromium-desktop` and `chromium-mobile-375`
+run each scenario. A separate test plays a move and verifies that no save is written.

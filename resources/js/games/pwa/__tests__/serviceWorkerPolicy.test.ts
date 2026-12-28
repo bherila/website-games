@@ -25,7 +25,7 @@ describe('games service worker policy', () => {
     const manifest = {
       'resources/css/app.css': { file: 'assets/app.css', isEntry: true },
       'resources/js/games/pwa/register.ts': { file: 'assets/register.js', isEntry: true },
-      'resources/js/games/cars/index.tsx': { file: 'assets/cars.js', isEntry: true, imports: ['_engine'] },
+      'resources/js/games/parking-pickup/index.tsx': { file: 'assets/cars.js', isEntry: true, imports: ['_engine'] },
       'resources/js/games/2048/index.tsx': { file: 'assets/2048.js', isEntry: true },
       '_engine': { file: 'assets/engine.js' },
     }

@@ -2,7 +2,9 @@ import { type KeyboardEvent, type ReactElement, useCallback, useEffect, useEffec
 
 import { formatNumber, t, tn } from '@/i18n/translate'
 
+import { TapHint } from '../_shared/TapHint'
 import { attachContextLossHandlers } from '../_shared/three/contextLoss'
+import { markParkingPickupVisualReady, type ParkingPickupVisualTestOptions, resetParkingPickupVisualReadiness } from '../cars/visualTestMode'
 import { pathIsClear } from './engine/rules'
 import { type Vehicle, VEHICLES } from './engine/types'
 import { COLOR_NAMES, KIND_NAMES, RIDER_NAMES } from './names'
@@ -13,13 +15,13 @@ interface Props {
   round: Round
   marks: boolean
   sign: string
+  onReady: (ready: boolean) => void
+  showHint: boolean
+  visual: ParkingPickupVisualTestOptions | null
 }
 
-/** Room for the controls that lie over the lot, in pixels. */
-const INSETS = { top: 8, bottom: 112 }
-/** On narrower phones the counts at the top meet in the middle, so the station sign goes below them. */
-const NARROW = 360
-const NARROW_TOP = 48
+/** The header and toolbar have their own space outside the canvas. */
+const INSETS = { top: 4, bottom: 4 }
 /** People in line that a screen reader hears about. */
 const PEOPLE_AHEAD = 6
 const TARGET = 44
@@ -63,11 +65,12 @@ function summarize(round: Round): { key: string, text: string }[] {
   ]
 }
 
-export function ParkingScene({ marks, round, sign }: Props): ReactElement {
+export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: Props): ReactElement {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<ParkingView | null>(null)
   const focusedRef = useRef<number | null>(null)
   const buttonsRef = useRef(new Map<number, HTMLButtonElement>())
+  const [lost, setLost] = useState(false)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [locate, setLocate] = useState<((vehicle: Vehicle) => { x: number, y: number }) | null>(null)
@@ -87,6 +90,8 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
   useEffect(() => {
     const host = hostRef.current
     if (!host || failed) return
+    onReady(false)
+    if (visual) resetParkingPickupVisualReadiness()
     let view: ParkingView
     try {
       view = createParkingView()
@@ -102,7 +107,7 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
     host.prepend(canvas)
 
     const resize = (): void => {
-      view.resize(host.clientWidth, host.clientHeight, host.clientWidth < NARROW ? { ...INSETS, top: NARROW_TOP } : INSETS)
+      view.resize(host.clientWidth, host.clientHeight, INSETS)
       // A new function each time, so the buttons follow the picture.
       setLocate(() => (vehicle: Vehicle) => view.project(vehicle, 0.5))
     }
@@ -111,25 +116,38 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
     resize()
 
     const tap = (event: PointerEvent): void => {
-      if (event.button !== 0) return
+      if (!event.isPrimary || event.button !== 0 || viewRef.current !== view) return
       const bounds = canvas.getBoundingClientRect()
       tapAt(event.clientX - bounds.left, event.clientY - bounds.top)
     }
     canvas.addEventListener('pointerdown', tap)
 
+    let draws = 0
     let frame = 0
     let last: number | null = null
     const animate = (now: number): void => {
       const seconds = last === null ? 0 : Math.min(0.05, (now - last) / 1000)
       last = now
       drawFrame(view, seconds)
+      if (visual && ++draws === 2) {
+        markParkingPickupVisualReady({ frameCount: draws, level: visual.level ?? 1, renderedAt: now, seed: visual.seed })
+      }
       frame = requestAnimationFrame(animate)
     }
     frame = requestAnimationFrame(animate)
+    onReady(true)
 
     const detach = attachContextLossHandlers(canvas, {
-      onLost: () => cancelAnimationFrame(frame),
-      onRestored: () => setAttempt((count) => count + 1),
+      onLost: () => {
+        cancelAnimationFrame(frame)
+        viewRef.current = null
+        setLost(true)
+        onReady(false)
+      },
+      onRestored: () => {
+        setLost(false)
+        setAttempt((count) => count + 1)
+      },
     })
 
     return () => {
@@ -140,7 +158,7 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
       viewRef.current = null
       view.dispose()
     }
-  }, [attempt, failed])
+  }, [attempt, failed, onReady, visual])
 
   // Coins float up from a vehicle as it leaves. The count in the corner says the same in text.
   useEffect(() => round.listen((event) => {
@@ -195,7 +213,7 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
 
   if (failed) {
     return (
-      <div className="flex h-full flex-col items-center justify-center-safe gap-4 overflow-y-auto px-6 py-24 text-center">
+      <div className="flex h-full flex-col items-center justify-center-safe gap-4 overflow-y-auto bg-slate-800 px-6 py-4 text-center [&_p]:text-white">
         <div role="alert">
           <h2 className="text-xl font-bold">{t('Graphics unavailable')}</h2>
           <p>{t('The parking lot could not start. Your level is paused.')}</p>
@@ -214,9 +232,23 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
     )
   }
 
+  const hint = showHint && moves === 0 && choices.length === round.state.vehicles.length && !round.status.towing && !ending
+    ? round.state.vehicles[round.level.solution[0]!]
+    : null
+
   return (
     <div ref={hostRef} className="relative h-full min-h-0 w-full overflow-hidden" data-testid="parking-scene">
-      <div aria-describedby="parking-pickup-scene" aria-label={t('Vehicles in the lot')} role="group">
+      {lost && (
+        <button
+          className="absolute inset-x-4 top-1/2 z-20 min-h-11 rounded-lg bg-white font-bold text-slate-950"
+          type="button"
+          onClick={() => { setLost(false); setAttempt((count) => count + 1) }}
+        >
+          {t('Try again')}
+        </button>
+      )}
+      <TapHint position={hint && locate && !lost ? locate(hint) : null} />
+      <div inert={lost} aria-describedby="parking-pickup-scene" aria-label={t('Vehicles in the lot')} role="group">
         {choices.map(({ id, vehicle }) => {
           const at = locate?.(vehicle)
           return (
