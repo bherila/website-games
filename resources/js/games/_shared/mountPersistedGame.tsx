@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { loadMessages, type MessageLoader, t } from '@/i18n/translate'
 
 import { type GameDataDefinition, initializeGameDataPersistence } from './gameDataPersistence'
+import { prepareLearning } from './learning'
+import { LEARNING_DATA } from './learning/state'
 
 /** The text shared by every game; `mountPersistedGame` loads it, a game that mounts itself has to. */
 export const loadSharedMessages: MessageLoader = (locale) => import(`./lang/${locale}.json`)
@@ -27,9 +29,10 @@ export function mountPersistedGame(
     .then(() => {
       root.render(<div role="status">{t('Loading saved game…')}</div>)
 
-      return initializeGameDataPersistence(definitions)
+      return initializeGameDataPersistence([...definitions, LEARNING_DATA])
     })
     .then(() => {
+      void prepareLearning()
       root.render(
         <StrictMode>
           <PersistedGameRoot renderGame={renderGame} />

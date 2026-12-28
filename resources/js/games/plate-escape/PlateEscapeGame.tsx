@@ -11,6 +11,7 @@ import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
+import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { StarRow } from '../_shared/StarRow'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -43,6 +44,7 @@ export function PlateEscapeGame(): ReactElement {
     sfx.setMuted(muted)
     plateMute.save(muted)
   }, [sfx, muted])
+  const openLevel = (id: number): void => learning.breakThen(() => setLevelId(id))
   const recordClear = (id: number): void => {
     if (!LEVELS.some((level) => level.id === id)) return
     const next = recordWin(progress, id, 3)
@@ -52,11 +54,11 @@ export function PlateEscapeGame(): ReactElement {
   if (levelId === null) {
     return (
       <PortraitGameShell className="bg-[#e9edf0] text-slate-800 dark:bg-[#121a21] dark:text-slate-100" contentClassName="plate-escape">
-        <LevelSelectGrid emoji="🔩" title={t('Plate Escape')} levelIds={LEVELS.map((level) => level.id)} progress={progress} exitHref="/" footer={t('Turn the house. Match three. Free every plate.')} onSelectLevel={setLevelId} />
+        <LevelSelectGrid emoji="🔩" title={t('Plate Escape')} levelIds={LEVELS.map((level) => level.id)} progress={progress} exitHref="/" footer={t('Turn the house. Match three. Free every plate.')} onSelectLevel={openLevel} />
       </PortraitGameShell>
     )
   }
-  return <LevelSession resume={resume?.id === levelId ? resume : null} key={levelId} level={getLevel(levelId)} cleared={(progress.stars[levelId] ?? 0) > 0} onSelect={setLevelId} onLevels={() => { setResume(null); setLevelId(null) }} onWin={recordClear} play={sfx.play} unlockSound={sfx.unlock} muted={muted} onMutedChange={setMuted} />
+  return <LevelSession resume={resume?.id === levelId ? resume : null} key={levelId} level={getLevel(levelId)} cleared={(progress.stars[levelId] ?? 0) > 0} onSelect={openLevel} onLevels={() => { setResume(null); setLevelId(null) }} onWin={recordClear} play={sfx.play} unlockSound={sfx.unlock} muted={muted} onMutedChange={setMuted} />
 }
 
 /** A plate's or screw's name in the middle of a sentence. */
@@ -166,7 +168,7 @@ function LevelSession({ resume, level, cleared, onSelect, onLevels, onWin, play,
     if (lock?.kind === 'cover') return t('The :cover covers that screw. Release it first.', { cover: plate(lock.plate).toLowerCase() })
     return t('No room for that screw. Collect a matching color or undo.')
   }
-  const restart = (): void => {
+  const restart = (): void => learning.breakThen(() => {
     if (moveTimerRef.current) clearTimeout(moveTimerRef.current)
     movesRef.current = []
     setPuzzle(createPuzzle(level.id))
@@ -181,7 +183,7 @@ function LevelSession({ resume, level, cleared, onSelect, onLevels, onWin, play,
     setError('')
     setMessage(t('Fresh start. Drag to turn; tap a screw to unscrew it.'))
     setSceneKey((current) => current + 1)
-  }
+  })
   const unscrew = (id: string, button: HTMLButtonElement): void => {
     if (!graphicsReadyRef.current || busy || won || lost || error) return
     const next = removeScrew(puzzle, id)
@@ -191,6 +193,7 @@ function LevelSession({ resume, level, cleared, onSelect, onLevels, onWin, play,
     }
     const screw = SCREWS.find((candidate) => candidate.id === id)!
     movesRef.current.push([id, 0])
+    if (next.overflow !== null || hasWon(next)) learning.attemptEnded()
     if (next.overflow !== null) {
       setHistory((previous) => [...previous, puzzle])
       setPuzzle(next)

@@ -1,4 +1,5 @@
 {
+  ":count extra gold": ":count de oro extra",
   ":count star|:count stars": ":count estrella|:count estrellas",
   ":element beats it": ":element le gana",
   ":lives of :total lives left. Keep at least 18 for three stars.": "Te quedan :lives de :total vidas. Conserva al menos 18 para tres estrellas.",

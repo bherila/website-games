@@ -1,4 +1,5 @@
 {
+  "1 extra undo": "1 annulation en plus",
   ":count point on the :size board. Keep going for a bigger tile?|:count points on the :size board. Keep going for a bigger tile?": ":count point sur la grille :size. Tu continues pour une plus grande tuile ?|:count points sur la grille :size. Tu continues pour une plus grande tuile ?",
   ":count point · best :best · highest tile :tile|:count points · best :best · highest tile :tile": ":count point · record :best · plus grande tuile :tile|:count points · record :best · plus grande tuile :tile",
   ":size by :size board": "Grille de :size sur :size",

@@ -24,6 +24,8 @@ export const GAMEPLAY_GAMES = [
     ui: ['TowerGame.tsx', 'TowerScene.tsx', 'useTowerKeyboardShortcuts.ts'],
     specs: ['tower-throwback.visual.spec.ts', 'tower-throwback.drawcalls.spec.ts', 'tower-throwback.journey.spec.ts'],
   },
+  // Reaches every game, and lives in shared code, so it runs with the full suite.
+  { game: '_shared/learning', ui: [], specs: ['learning-mode.spec.ts'] },
 ]
 
 export const GAMEPLAY_PROJECTS = ['chromium-desktop', 'chromium-mobile-375']

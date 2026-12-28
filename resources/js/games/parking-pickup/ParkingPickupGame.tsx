@@ -11,6 +11,7 @@ import { SoundToggle } from '../_shared/audio/SoundToggle'
 import type { SynthSfx } from '../_shared/audio/synthSfx'
 import { DailyChallenge, recordDaily } from '../_shared/DailyChallenge'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
+import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
@@ -30,6 +31,9 @@ const prefersCalm = (): boolean => window.matchMedia?.('(prefers-reduced-motion:
 /** A device setting, kept the same way as the mute setting. */
 const shapesSetting = createMuteStorage('bwh.parking-pickup.shapes.v1')
 const LEVEL_IDS = LEVELS.map((_, index) => index + 1)
+
+/** What a boost adds: half of the first extra space. */
+const EXTRA_COINS = 50
 
 interface Play { level: number, round: Round }
 
@@ -55,15 +59,23 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
   useEffect(() => () => sfx.dispose(), [sfx])
 
   const save = ({ level, round }: Play): void => saveLevel({ level, ...round.save() })
-  const start = (level: number): void => {
-    const next = begin(level, campaign.coins)
+  const start = (level: number): void => learning.breakThen((boosted) => {
+    let { coins } = campaign
+    if (boosted) {
+      const richer = { ...campaign, coins: coins += EXTRA_COINS }
+      saveWin(richer)
+      setCampaign(richer)
+    }
+    const next = begin(level, coins)
     // Saved at once, so reloading does not bring back the attempt that was just given up.
-    if (!visual) save(next)
+    if (play && !visual) save(next)
     setPlay(next)
-  }
+  }, t(':count extra coins', { count: EXTRA_COINS }))
   const select = (level: number): void => {
     sfx.unlock()
-    setPlay(pickUp(campaign, level) ?? begin(level, campaign.coins))
+    const unfinished = pickUp(campaign, level)
+    if (unfinished) setPlay(unfinished)
+    else start(level)
   }
   const keep = (played: Play): void => {
     if (visual) return
@@ -157,6 +169,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
   const changed = useEffectEvent(() => onChange(play))
   // A round starts at 0 moves, also when it was picked up from a save.
   useEffect(() => { if (status.moves > 0) changed() }, [round, status.moves])
+  useEffect(() => { if (status.ending) learning.attemptEnded() }, [round, status.ending])
 
   useEffect(() => round.listen((event) => sfx.play(...soundFor(round, event))), [round, sfx])
   // Phones only allow sound once a finger lifts, and a level can open without a tap.

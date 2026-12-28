@@ -1,4 +1,5 @@
 {
+  ":count extra gold": "多 :count 金币",
   ":count star|:count stars": ":count 颗星",
   ":element beats it": ":element 能克制它",
   ":lives of :total lives left. Keep at least 18 for three stars.": "还剩 :lives / :total 条命。至少保留 18 条才能得三颗星。",

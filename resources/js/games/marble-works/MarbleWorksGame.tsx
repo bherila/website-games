@@ -8,6 +8,7 @@ import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GameBottomToolbar } from '../_shared/GameControlPrimitives'
+import { learning } from '../_shared/learning'
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -237,7 +238,7 @@ export function MarbleWorksGame(): ReactElement {
     sfx.play('remove')
   }
 
-  const startLevel = useCallback((id: number): void => {
+  const startLevel = useCallback((id: number): void => learning.breakThen(() => {
     const target = LEVELS.find((candidate) => candidate.id === id)
     if (!target) {
       return
@@ -262,7 +263,7 @@ export function MarbleWorksGame(): ReactElement {
     setHintPiece(null)
     setFailures(0)
     setIntroOpen(true)
-  }, [])
+  }), [])
 
   const goToSelect = useCallback((): void => {
     clearFailTimer()
@@ -618,6 +619,7 @@ export function MarbleWorksGame(): ReactElement {
     }
     setLiveGems(result.gems)
     if (result.status === 'won') {
+      learning.attemptEnded()
       const breakdown = computeStars(placements.length, level, result.gems)
       setLastWin({ ...breakdown, pieces: placements.length, parPieces: level.par, gemsCollected: result.gems, gemsTotal: level.gems.length })
       setPhase('won')
@@ -643,11 +645,11 @@ export function MarbleWorksGame(): ReactElement {
     }, FAIL_RESET_DELAY_MS)
   }, [level, placements.length, sfx])
 
-  const handleReplay = (): void => {
+  const handleReplay = (): void => learning.breakThen(() => {
     setLastWin(null)
     setPhase('edit')
     setRunToken(null)
-  }
+  })
 
   const handleClear = (): void => {
     if (!graphicsReadyRef.current) return

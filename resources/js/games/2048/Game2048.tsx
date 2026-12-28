@@ -13,6 +13,7 @@ import {
   GameBottomToolbar,
   Metric,
 } from '../_shared/GameControlPrimitives'
+import { learning } from '../_shared/learning'
 import { directionFromKey, isTouchDevice } from '../_shared/swipeInput'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { loadMuted, saveMuted } from './audio/muteStorage'
@@ -32,7 +33,7 @@ import {
   saveRun,
 } from './gameProgress'
 import type { BoardSize, Direction, GameRun, SavedProgress, Tile } from './gameTypes'
-import { BOARD_SIZES, DEFAULT_BOARD_SIZE, GHOST_LIFETIME_MS } from './gameTypes'
+import { BOARD_SIZES, DEFAULT_BOARD_SIZE, GHOST_LIFETIME_MS, MAX_UNDOS_PER_RUN } from './gameTypes'
 import { OverlayButton, RunOverlay } from './overlays/RunOverlay'
 
 interface MoveAnimation {
@@ -81,6 +82,8 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
 
   useEffect(() => {
     mountedRef.current = true
+    // Opens on a board in play, so giving that one up counts as well.
+    learning.attemptStarted()
     return () => { mountedRef.current = false; sfx.dispose() }
   }, [sfx])
 
@@ -149,6 +152,7 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
     }
 
     const moved = application.run
+    if (moved.status !== 'playing') learning.attemptEnded()
     if (moved.status === 'won') {
       playSfx('win')
       // Recorded without counting a game: the run continues if the player
@@ -182,7 +186,7 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
     playSfx('undo')
   }, [pendingSize, playSfx, recovery.problem, run])
 
-  const startNewRun = useCallback((size: BoardSize): void => {
+  const startNewRun = useCallback((size: BoardSize): void => learning.breakThen((boosted) => {
     sfx.unlock()
     // A run abandoned mid-game is still a game played, and its high-water marks
     // still count towards the best for that board size. `recordRunEnd` is what
@@ -193,8 +197,8 @@ export function Game2048({ initialSeed }: Game2048Props): ReactElement {
     }
     setAnimation(IDLE_ANIMATION)
     setPendingSize(null)
-    setRun(startRun(size, nextSeed()))
-  }, [nextSeed, run, sfx])
+    setRun(startRun(size, nextSeed(), boosted ? MAX_UNDOS_PER_RUN + 1 : MAX_UNDOS_PER_RUN))
+  }, t('1 extra undo')), [nextSeed, run, sfx])
 
   /** Starts play only after the explicitly chosen replacement commits. */
   const replaceRun = useCallback(async (): Promise<void> => {

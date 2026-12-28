@@ -4,6 +4,7 @@ import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { GAME_TOOLBAR_PADDING_CLASS } from '../_shared/GameControlPrimitives'
+import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -27,6 +28,7 @@ import {
   loadProgress,
   MARBLE_LEVELS,
   openBox,
+  type PowerUpInventory,
   processBeltTick,
   recordWin,
   restartLevel,
@@ -92,6 +94,7 @@ export function MarbleSortGame(): ReactElement {
     if (!state) {
       return
     }
+    if (state.completedLevel || state.gameOver) learning.attemptEnded()
 
     if (state.completedLevel) {
       const winKey = `${state.completedLevel.level}:${state.completedLevel.score}`
@@ -197,17 +200,16 @@ export function MarbleSortGame(): ReactElement {
     saveColorblindMode(enabled)
   }, [])
 
-  const handleNextLevel = useCallback((): void => {
+  /** Moves on to another attempt, with one more Magnet if the player bought it. */
+  const beginAttempt = useCallback((next: (current: GameState) => GameState): void => learning.breakThen((boosted) => {
     clearLevelSnapshot()
     recordedWinKeyRef.current = null
-    setState((current) => (current ? advanceToNextLevel(current) : current))
-  }, [])
+    setState((current) => current && next(boosted ? { ...current, powerUps: withExtraMagnet(current.powerUps) } : current))
+  }, t('1 extra Magnet')), [])
 
-  const handleReset = useCallback((): void => {
-    clearLevelSnapshot()
-    recordedWinKeyRef.current = null
-    setState((current) => (current ? restartLevel(current) : current))
-  }, [])
+  const handleNextLevel = useCallback((): void => beginAttempt(advanceToNextLevel), [beginAttempt])
+
+  const handleReset = useCallback((): void => beginAttempt(restartLevel), [beginAttempt])
 
   const handleSelectLevel = useCallback((levelId: number): void => {
     recordedWinKeyRef.current = null
@@ -220,8 +222,10 @@ export function MarbleSortGame(): ReactElement {
       return
     }
 
-    clearLevelSnapshot()
-    setState(startLevel(levelId, progress))
+    learning.breakThen((boosted) => {
+      clearLevelSnapshot()
+      setState(startLevel(levelId, boosted ? { ...progress, powerUps: withExtraMagnet(progress.powerUps) } : progress))
+    }, t('1 extra Magnet'))
   }, [progress])
 
   const handleBackToMenu = useCallback((): void => {
@@ -312,6 +316,10 @@ export function MarbleSortGame(): ReactElement {
       <TutorialOverlay open={tutorialOpen} onOpenChange={setTutorialOpen} />
     </div>
   )
+}
+
+function withExtraMagnet(powerUps: PowerUpInventory): PowerUpInventory {
+  return { ...powerUps, magnet: powerUps.magnet + 1 }
 }
 
 function loadColorblindMode(): boolean {

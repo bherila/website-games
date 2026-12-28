@@ -44,12 +44,16 @@ export function saveBlocks(level: LevelDef, world: LevelWorld, shots: number, ba
   }
 }
 
+/** The level as it is played with a ball bought with learning points. */
+export const withExtraBall = (level: LevelDef): LevelDef => ({ ...level, balls: level.balls + 1 })
+
 // Only accept layouts we shipped. The arches gained one ball without moving
 // any pieces. Keep the old courtyard floor until retry so a suspended piece
 // resting on a square corner still has a surface under it.
 function checkpointLevel(state: BlockRun): LevelDef | null {
   const level = LEVELS[state.id - 1]
   if (!level || state.layout === JSON.stringify(level)) return level ?? null
+  if (state.layout === JSON.stringify(withExtraBall(level))) return withExtraBall(level)
   if (level.id === 26 && state.shots <= 9 && state.layout === JSON.stringify({ ...level, balls: 9 })) return level
   if (level.id === 30) {
     const square: LevelDef = {
