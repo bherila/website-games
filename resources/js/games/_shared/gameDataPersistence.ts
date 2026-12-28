@@ -19,6 +19,7 @@ export const DATABASE_GAME_SLUGS = [
   'tower-2',
   'tower-defense',
   'klondike',
+  'mandarin',
 ] as const
 
 export type DatabaseGameSlug = (typeof DATABASE_GAME_SLUGS)[number]

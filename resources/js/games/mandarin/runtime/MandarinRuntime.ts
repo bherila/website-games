@@ -9,12 +9,14 @@ import type { AudioManager } from '../audio/audioManager'
 import type { MandarinGateway } from '../contracts/mandarin'
 import type { CourseIndex } from '../domain/course'
 import type { Course } from '../domain/courseSchema'
+import type { UnitProgressStore } from '../domain/unitProgress'
 
 export interface MandarinRuntime {
   course: CourseIndex
   gateway: MandarinGateway<Course>
   audio: AudioManager
   store: PreviewStore
+  unitProgress: UnitProgressStore
   /** Present only for the preview composition root. A live runtime passes null. */
   scenario: PreviewScenario | null
   clientInstanceId: string

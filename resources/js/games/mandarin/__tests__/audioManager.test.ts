@@ -1,6 +1,7 @@
 import { MockMandarinGateway } from '../adapters/MockMandarinGateway'
 import { findPreviewScenario } from '../adapters/previewScenarios'
 import { type AudioManager, createAudioManager } from '../audio/audioManager'
+import type { SpeechSynthesisLike } from '../audio/deviceVoice'
 import { NULL_SFX_PLAYER, type SfxPlayer } from '../audio/sfxRecipes'
 import { createSpeechChannel } from '../audio/speechChannel'
 import type { AudioSourceRef } from '../contracts/mandarin'
@@ -9,14 +10,14 @@ import { loadCourse } from '../domain/course'
 const course = loadCourse()
 const source: AudioSourceRef = { sourceKind: 'utterance', sourceId: '01a', variant: 'normal' }
 
-function manager(scenarioId: string, options: { maxPolls?: number; sfx?: SfxPlayer; simulatedMs?: number } = {}): AudioManager {
+function manager(scenarioId: string, options: { maxPolls?: number; sfx?: SfxPlayer; simulatedMs?: number; speechSynthesis?: SpeechSynthesisLike } = {}): AudioManager {
   const gateway = new MockMandarinGateway(course, findPreviewScenario(scenarioId))
   return createAudioManager({
     gateway,
     course,
     channel: createSpeechChannel({ speechSynthesis: null, simulatedDurationMs: () => options.simulatedMs ?? 5 }),
     sfx: options.sfx ?? NULL_SFX_PLAYER,
-    speechSynthesis: null,
+    speechSynthesis: options.speechSynthesis ?? null,
     settings: { speechVolume: 1, sfxVolume: 1, deviceVoicePreview: true },
     maxPolls: options.maxPolls ?? 3,
     minPollDelayMs: 1,
@@ -52,6 +53,25 @@ describe('audio manager', () => {
     await waitFor(() => audio.getStatus(source).phase === 'settled')
     expect(audio.getStatus(source).resolution).toMatchObject({ state: 'unavailable', retryable: false })
     audio.dispose()
+  })
+
+  it('lets the device read a unit line that has no recording, but never a story line', async () => {
+    const unit: AudioSourceRef = { sourceKind: 'unit', sourceId: 'line-its-me', variant: 'normal' }
+    const speechSynthesis = { getVoices: () => [{ lang: 'zh-CN', name: 'Mandarin' } as SpeechSynthesisVoice], speak: () => {}, cancel: () => {}, speaking: false }
+    for (const scenario of ['providerUnavailable', 'offline']) {
+      const audio = manager(scenario, { speechSynthesis })
+      audio.ensure([unit, source])
+      await waitFor(() => audio.getStatus(unit).phase === 'settled' && audio.getStatus(source).phase === 'settled')
+      expect(audio.getStatus(unit).effectiveDelivery).toBe('device_voice')
+      expect(audio.getStatus(source).effectiveDelivery).toBeNull()
+      audio.dispose()
+    }
+    const silent = manager('providerUnavailable')
+    silent.ensure([unit])
+    await waitFor(() => silent.getStatus(unit).phase === 'settled')
+    expect(silent.getStatus(unit).effectiveDelivery).toBeNull()
+    await expect(silent.play(unit)).resolves.toBe('unavailable')
+    silent.dispose()
   })
 
   it('bounds polling and turns an endless queue into a retryable failure', async () => {

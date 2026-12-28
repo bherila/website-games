@@ -6,6 +6,7 @@ import { capture, ONBOARDED, openPreview } from './mandarin.helpers'
 test.describe('Mandarin Quest visual harness', () => {
   test('captures onboarding and home', async ({ page }, testInfo) => {
     await openPreview(page, null)
+    await page.getByTestId('continue-button').click()
     await expect(page.getByTestId('onboarding-screen')).toBeVisible()
     await capture(page, testInfo, 'onboarding')
     await page.getByTestId('onboarding-skip').click()
@@ -151,7 +152,8 @@ test.describe('Mandarin Quest visual harness', () => {
 
     await page.getByLabel('Use 2D scenery').check()
     await page.getByRole('button', { name: 'Back to journey' }).click()
+    await page.getByTestId('continue-button').click()
     await expect(page.getByTestId('diorama')).toHaveAttribute('data-diorama-status', 'poster')
-    await capture(page, testInfo, 'home-2d-fallback')
+    await capture(page, testInfo, 'teaching-2d-fallback')
   })
 })

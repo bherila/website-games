@@ -41,7 +41,7 @@ interface GameShellProps {
 
 export function GameShell({ children, scenery = true, title }: GameShellProps): ReactElement {
   const game = useGame()
-  const inLesson = game.route.name !== 'home' && game.route.name !== 'settings' && game.route.name !== 'onboarding'
+  const inLesson = game.route.name !== 'home' && game.route.name !== 'settings' && game.route.name !== 'onboarding' && game.route.name !== 'unit'
   const [confirmGlossary, setConfirmGlossary] = useState(false)
   // Absent on iPhone Safari (no Element Fullscreen API) and inside the installed
   // PWA (already chrome-less). Settings explains the Add to Home Screen route
@@ -190,8 +190,8 @@ export function GameShell({ children, scenery = true, title }: GameShellProps): 
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 lg:border-l lg:border-[#e6dfcf]"
           style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}
         >
-          <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 lg:max-w-none">
-            <div className="sm:hidden"><SaveStatusChip state={game.saveState} notAccepted={game.deadLetterCount} /></div>
+          <div className={cn('mx-auto flex w-full flex-col gap-3', scenery ? 'max-w-2xl lg:max-w-none' : 'max-w-2xl lg:max-w-6xl')}>
+            <div className={cn('sm:hidden', game.route.name === 'unit' && 'hidden')}><SaveStatusChip state={game.saveState} notAccepted={game.deadLetterCount} /></div>
             {game.schedulerOutdated && <UpdateBanner />}
             {children}
           </div>

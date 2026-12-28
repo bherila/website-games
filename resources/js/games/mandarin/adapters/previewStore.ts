@@ -20,6 +20,8 @@ export const PREVIEW_KEYS = {
   outbox: `${PREVIEW_STORAGE_PREFIX}outbox.v1`,
   deadLetters: `${PREVIEW_STORAGE_PREFIX}outbox-dead.v1`,
   client: `${PREVIEW_STORAGE_PREFIX}client.v1`,
+  units: `${PREVIEW_STORAGE_PREFIX}units.v1`,
+  unitRun: `${PREVIEW_STORAGE_PREFIX}unit-run.v1`,
 } as const
 
 export interface PreviewStore {
@@ -33,6 +35,12 @@ export interface PreviewStore {
   loadDeadLetters(): DeadLetter[]
   /** False when the list could not be persisted; the caller must keep the events queued. */
   addDeadLetters(entries: readonly DeadLetter[]): boolean
+  /** Unit lesson progress of the preview. A real player's is kept with their account's game data. */
+  loadUnits(): unknown
+  saveUnits(progress: unknown): void
+  /** The unit lesson to resume on this device. */
+  loadUnitRun(): unknown
+  saveUnitRun(run: unknown): void
   /** Stable per-browser identifier for `clientInstanceId`. */
   clientInstanceId(create: () => string): string
   /** Removes every `mandarin.preview.*` key. */
@@ -75,6 +83,8 @@ export function createLocalStore(storage: StorageLike | null, prefix: string): P
     outbox: `${prefix}outbox.v1`,
     deadLetters: `${prefix}outbox-dead.v1`,
     client: `${prefix}client.v1`,
+    units: `${prefix}units.v1`,
+    unitRun: `${prefix}unit-run.v1`,
   }
   const loadDeadLetters = (): DeadLetter[] => {
     const value = readJson(storage, KEYS.deadLetters)
@@ -100,6 +110,10 @@ export function createLocalStore(storage: StorageLike | null, prefix: string): P
       const added = entries.filter((entry) => !seen.has(entry.event.clientEventId) && seen.add(entry.event.clientEventId))
       return writeJson(storage, KEYS.deadLetters, [...existing, ...added].slice(-DEAD_LETTER_LIMIT))
     },
+    loadUnits: () => readJson(storage, KEYS.units),
+    saveUnits: (progress) => writeJson(storage, KEYS.units, progress),
+    loadUnitRun: () => readJson(storage, KEYS.unitRun),
+    saveUnitRun: (run) => writeJson(storage, KEYS.unitRun, run),
     clientInstanceId: (create) => {
       const existing = readJson(storage, KEYS.client)
       if (typeof existing === 'string' && existing.length > 0) return existing

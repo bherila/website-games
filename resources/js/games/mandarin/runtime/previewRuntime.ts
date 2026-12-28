@@ -14,6 +14,7 @@ import { createSpeechChannel, type SpeechChannelDeps } from '../audio/speechChan
 import { type CourseIndex, loadCourse } from '../domain/course'
 import { randomId } from '../domain/random'
 import { parseSettings } from '../domain/settings'
+import { EMPTY_UNIT_PROGRESS, parseUnitProgress } from '../domain/unitProgress'
 import type { MandarinRuntime } from './MandarinRuntime'
 
 export interface PreviewRuntimeOptions {
@@ -65,6 +66,10 @@ export function createPreviewRuntime(options: PreviewRuntimeOptions = {}): Manda
     gateway,
     audio,
     store,
+    unitProgress: {
+      load: () => parseUnitProgress(store.loadUnits()) ?? EMPTY_UNIT_PROGRESS,
+      save: (progress) => store.saveUnits(progress),
+    },
     scenario,
     clientInstanceId: store.clientInstanceId(() => randomId('client')),
     sessionId: randomId('session'),

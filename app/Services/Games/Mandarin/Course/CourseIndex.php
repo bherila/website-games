@@ -41,13 +41,17 @@ class CourseIndex
     /** @var array<string, array<string, mixed>> */
     public readonly array $sfx;
 
+    /** @var array<string, array<string, mixed>> words and lines of the unit lessons, which are the same for every revision */
+    public readonly array $units;
+
     /** @var list<string> node ids in journey order */
     public readonly array $nodeOrder;
 
     /**
      * @param  array<string, mixed>  $course
+     * @param  list<array<string, mixed>>  $unitSpeech
      */
-    public function __construct(public readonly array $course)
+    public function __construct(public readonly array $course, array $unitSpeech = [])
     {
         $by = static fn (array $items): array => array_combine(array_column($items, 'id'), $items) ?: [];
         $this->scenes = $by($course['scenes']);
@@ -61,6 +65,7 @@ class CourseIndex
         $this->recalls = $by($course['recallExercises'] ?? []);
         $this->roles = $by($course['roles']);
         $this->sfx = $by($course['sfx']);
+        $this->units = $by($unitSpeech);
         $scenes = $course['scenes'];
         usort($scenes, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
         $order = [];
@@ -100,6 +105,7 @@ class CourseIndex
             'utterance' => isset($this->utterances[$sourceId]) ? (string) $this->utterances[$sourceId]['speechText'] : null,
             'target' => isset($this->targets[$sourceId]) ? (string) $this->targets[$sourceId]['speechText'] : null,
             'support' => isset($this->supports[$sourceId]) ? (string) $this->supports[$sourceId]['zh'] : null,
+            'unit' => isset($this->units[$sourceId]) ? (string) $this->units[$sourceId]['zh'] : null,
             default => null,
         };
     }
@@ -126,6 +132,7 @@ class CourseIndex
             'utterance' => isset($this->utterances[$sourceId]) && in_array($variant, $this->utterances[$sourceId]['audioVariants'], true),
             'target' => isset($this->targets[$sourceId]) && in_array($variant, ['normal', 'slow'], true),
             'support' => isset($this->supports[$sourceId]) && in_array($variant, ['normal', 'slow'], true),
+            'unit' => isset($this->units[$sourceId]) && $variant === 'normal',
             'sfx' => isset($this->sfx[$sourceId]) && $variant === 'default',
             default => false,
         };

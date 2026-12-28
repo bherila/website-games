@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "words": [
+    {"id": "you", "zh": "你", "pinyin": "nǐ", "en": "you", "tip": "The left side, 亻, is a person. Watch for it in other characters."},
+    {"id": "good", "zh": "好", "pinyin": "hǎo", "en": "good", "tip": "On its own it also means “okay”."},
+    {"id": "hello", "zh": "你好", "pinyin": "nǐ hǎo", "en": "hello", "tip": "You + good. That is how you say hello.", "parts": ["you", "good"]},
+    {"id": "i", "zh": "我", "pinyin": "wǒ", "en": "I, me", "tip": "One character does both jobs: I and me."},
+    {"id": "group", "zh": "们", "pinyin": "men", "en": "more than one person", "tip": "It never stands alone. It clicks onto a person to make a group. There is 亻 again."},
+    {"id": "we", "zh": "我们", "pinyin": "wǒmen", "en": "we, us", "tip": "Me + more people.", "parts": ["i", "group"]},
+    {"id": "you-all", "zh": "你们", "pinyin": "nǐmen", "en": "you all", "tip": "You + more people.", "parts": ["you", "group"]},
+    {"id": "be", "zh": "是", "pinyin": "shì", "en": "am, is, are", "tip": "It never changes, whoever you talk about."},
+    {"id": "who", "zh": "谁", "pinyin": "shéi", "en": "who", "tip": "You will see it a lot in shows. Somebody is always hiding something."},
+    {"id": "not", "zh": "不", "pinyin": "bù", "en": "not, no", "tip": "Put it in front of a word to flip the meaning."},
+    {"id": "is-not", "zh": "不是", "pinyin": "bú shì", "en": "is not", "tip": "Not + is. Before 是, the 不 is said with a rising tone: bú.", "parts": ["not", "be"]},
+    {"id": "say", "zh": "说", "pinyin": "shuō", "en": "say, speak", "tip": "The left side, 讠, means speech. It is in 谁 too."},
+    {"id": "can", "zh": "能", "pinyin": "néng", "en": "can", "tip": "Able to do something."},
+    {"id": "cannot", "zh": "不能", "pinyin": "bù néng", "en": "cannot", "tip": "Not + can.", "parts": ["not", "can"]},
+    {"id": "know", "zh": "知道", "pinyin": "zhīdào", "en": "know", "tip": "Two characters that nearly always travel together, so learn them as one piece."},
+    {"id": "dont-know", "zh": "不知道", "pinyin": "bù zhīdào", "en": "do not know", "tip": "Not + know. You will hear this in almost any show.", "parts": ["not", "know"]}
+  ],
+  "lines": [
+    {"id": "line-hello", "zh": "你好！", "pinyin": "Nǐ hǎo!", "en": "Hello!", "wrong": ["You all.", "We."]},
+    {"id": "line-hello-all", "zh": "你们好！", "pinyin": "Nǐmen hǎo!", "en": "Hello, everyone!", "wrong": ["We are good.", "Hello, me!"], "note": "你们 + 好: the hello you use for a group."},
+    {"id": "line-we", "zh": "我们。", "pinyin": "Wǒmen.", "en": "Us.", "wrong": ["You all.", "Hello."]},
+    {"id": "line-who-are-you", "zh": "你是谁？", "pinyin": "Nǐ shì shéi?", "en": "Who are you?", "wrong": ["I am who?", "Hello, everyone!"], "note": "Word for word: you are who? The question word stays at the end.", "tiles": ["你", "是", "谁"]},
+    {"id": "line-its-me", "zh": "是我。", "pinyin": "Shì wǒ.", "en": "It’s me.", "wrong": ["It’s you.", "Who is it?"], "note": "This is what people say at a door."},
+    {"id": "line-not-me", "zh": "不是我！", "pinyin": "Bú shì wǒ!", "en": "It wasn’t me!", "wrong": ["It was me!", "Who am I?"], "note": "是我 is “it’s me”. Put 不 in front and it flips."},
+    {"id": "line-its-you", "zh": "是你！", "pinyin": "Shì nǐ!", "en": "It’s you!", "wrong": ["It’s me!", "Who is it?"]},
+    {"id": "line-who", "zh": "谁？", "pinyin": "Shéi?", "en": "Who is it?"},
+    {"id": "line-its-us", "zh": "是我们！", "pinyin": "Shì wǒmen!", "en": "It’s us!"},
+    {"id": "line-cannot-say", "zh": "我不能说。", "pinyin": "Wǒ bù néng shuō.", "en": "I can’t say.", "wrong": ["I don’t speak.", "You can say it."], "note": "Left to right: I, cannot, say.", "tiles": ["我", "不能", "说"]},
+    {"id": "line-know-who", "zh": "我知道是谁。", "pinyin": "Wǒ zhīdào shì shéi.", "en": "I know who it is.", "wrong": ["I don’t know who it is.", "Who knows?"], "note": "Left to right: I, know, is, who."},
+    {"id": "line-dont-know", "zh": "我不知道。", "pinyin": "Wǒ bù zhīdào.", "en": "I don’t know.", "wrong": ["I know.", "I can’t say."]},
+    {"id": "line-you-say", "zh": "你说！", "pinyin": "Nǐ shuō!", "en": "You say it!"},
+    {"id": "line-late", "zh": "这回你可不能说我迟到了。", "pinyin": "Zhè huí nǐ kě bù néng shuō wǒ chídào le.", "en": "You can’t say I’m late this time."}
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "order": 1,
+      "title": "Who is it?",
+      "lessons": [
+        {
+          "id": "u1-l1",
+          "title": "Four characters, three free words",
+          "scene": "cake",
+          "words": ["you", "good", "hello", "i", "group", "we", "you-all"],
+          "steps": [
+            {"kind": "meet", "word": "you"},
+            {"kind": "meaning", "word": "you"},
+            {"kind": "meet", "word": "good"},
+            {"kind": "meaning", "word": "good"},
+            {"kind": "guess", "word": "hello", "wrong": ["goodbye", "who are you"]},
+            {"kind": "find", "word": "you"},
+            {"kind": "meet", "word": "i"},
+            {"kind": "meaning", "word": "i"},
+            {"kind": "make", "word": "hello"},
+            {"kind": "find", "word": "i"},
+            {"kind": "meet", "word": "group"},
+            {"kind": "meaning", "word": "group"},
+            {"kind": "guess", "word": "we", "wrong": ["you all", "hello"]},
+            {"kind": "find", "word": "good"},
+            {"kind": "make", "word": "you-all"},
+            {"kind": "meaning", "word": "we"},
+            {"kind": "find", "word": "hello"},
+            {"kind": "read", "line": "line-hello-all"},
+            {"kind": "meaning", "word": "you-all"},
+            {"kind": "subtitle", "line": "line-hello", "ms": 4000},
+            {"kind": "subtitle", "line": "line-hello-all", "ms": 2500},
+            {"kind": "subtitle", "line": "line-we", "ms": 1200}
+          ],
+          "story": [
+            {"speaker": "Mei", "line": "line-hello"},
+            {"speaker": "Bo", "line": "line-hello"},
+            {"speaker": "Mei, to the whole room", "line": "line-hello-all"}
+          ],
+          "ending": "There is a cake on the table. Remember the cake."
+        },
+        {
+          "id": "u1-l2",
+          "title": "Who is it?",
+          "scene": "door",
+          "words": ["be", "who", "not", "is-not"],
+          "steps": [
+            {"kind": "find", "word": "we"},
+            {"kind": "meaning", "word": "good"},
+            {"kind": "meet", "word": "be"},
+            {"kind": "meaning", "word": "be"},
+            {"kind": "meet", "word": "who"},
+            {"kind": "meaning", "word": "who"},
+            {"kind": "find", "word": "be"},
+            {"kind": "read", "line": "line-who-are-you"},
+            {"kind": "find", "word": "who"},
+            {"kind": "read", "line": "line-its-me"},
+            {"kind": "meet", "word": "not"},
+            {"kind": "meaning", "word": "not"},
+            {"kind": "guess", "word": "is-not", "wrong": ["is good", "who is"]},
+            {"kind": "find", "word": "not"},
+            {"kind": "make", "word": "is-not"},
+            {"kind": "read", "line": "line-not-me"},
+            {"kind": "order", "line": "line-who-are-you"},
+            {"kind": "subtitle", "line": "line-who-are-you", "ms": 4000},
+            {"kind": "subtitle", "line": "line-not-me", "ms": 2200},
+            {"kind": "subtitle", "line": "line-its-you", "ms": 1200}
+          ],
+          "story": [
+            {"speaker": "Mei, behind the door", "line": "line-who"},
+            {"speaker": "Bo", "line": "line-its-me"},
+            {"speaker": "Mei", "line": "line-who-are-you"},
+            {"speaker": "Bo", "line": "line-its-us"}
+          ],
+          "ending": "Everybody comes in. The plate is empty. Someone has eaten the cake."
+        },
+        {
+          "id": "u1-l3",
+          "title": "I can’t say",
+          "scene": "plate",
+          "words": ["say", "can", "cannot", "know", "dont-know"],
+          "steps": [
+            {"kind": "meaning", "word": "who"},
+            {"kind": "find", "word": "is-not"},
+            {"kind": "meet", "word": "say"},
+            {"kind": "meaning", "word": "say"},
+            {"kind": "meet", "word": "can"},
+            {"kind": "meaning", "word": "can"},
+            {"kind": "guess", "word": "cannot", "wrong": ["is not", "can speak"]},
+            {"kind": "find", "word": "say"},
+            {"kind": "make", "word": "cannot"},
+            {"kind": "read", "line": "line-cannot-say"},
+            {"kind": "find", "word": "can"},
+            {"kind": "meet", "word": "know"},
+            {"kind": "meaning", "word": "know"},
+            {"kind": "make", "word": "dont-know"},
+            {"kind": "read", "line": "line-know-who"},
+            {"kind": "find", "word": "know"},
+            {"kind": "meaning", "word": "dont-know"},
+            {"kind": "order", "line": "line-cannot-say"},
+            {"kind": "subtitle", "line": "line-dont-know", "ms": 4000},
+            {"kind": "subtitle", "line": "line-know-who", "ms": 2200},
+            {"kind": "subtitle", "line": "line-cannot-say", "ms": 1300},
+            {"kind": "spot", "line": "line-late", "words": ["you", "not", "can", "say", "i"]}
+          ],
+          "story": [
+            {"speaker": "Mei", "line": "line-who"},
+            {"speaker": "Bo", "line": "line-not-me"},
+            {"speaker": "Mei", "line": "line-know-who"},
+            {"speaker": "Bo", "line": "line-you-say"},
+            {"speaker": "Mei", "line": "line-cannot-say"}
+          ],
+          "ending": "Bo has cream on their nose."
+        }
+      ]
+    }
+  ],
+  "goals": [
+    {"id": "short-video", "afterUnit": 1, "title": "A short video with Chinese and English subtitles", "detail": "You are not trying to follow it all yet. Catch these characters as they go by.", "words": ["you", "i", "not", "can", "say"], "url": "https://www.youtube.com/watch?v=YVDWj2LU-nk"},
+    {"id": "peppa", "afterUnit": 5, "title": "One episode of Peppa Pig in Mandarin (小猪佩奇)", "detail": "Short, slow and repetitive, so it is a fair first test of following a whole episode.", "words": []},
+    {"id": "white-snake", "afterUnit": 10, "title": "One scene of The Legend of White Snake (2019)", "detail": "Watch a scene with Chinese subtitles, then again with English.", "words": []}
+  ]
+}

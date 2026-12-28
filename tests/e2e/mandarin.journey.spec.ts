@@ -160,11 +160,13 @@ test.describe('Mandarin Quest preview journey', () => {
     await expect(settings).toContainText('mandarin.preview.')
     await page.getByLabel('Use 2D scenery').check()
     await page.getByRole('button', { name: 'Back to journey' }).click()
+    await page.getByTestId('continue-button').click()
     await expect(page.getByTestId('diorama')).toHaveAttribute('data-diorama-status', 'poster')
     await page.getByLabel('Settings').click()
     await page.getByTestId('reset-preview').click()
     await expect(page.getByTestId('reset-confirm')).toBeVisible()
     await page.getByTestId('reset-confirm-button').click()
+    await page.getByTestId('continue-button').click()
     await expect(page.getByTestId('onboarding-screen')).toBeVisible()
   })
 

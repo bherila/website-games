@@ -12,6 +12,7 @@ import { PreviewBanner } from '../PreviewBanner'
 import { Chip, CourseText, Eyebrow, GameButton, MUTED, Panel, SectionTitle } from '../primitives'
 import { useRuntime } from '../RuntimeContext'
 import { saveStateLabel } from '../SaveStatusChip'
+import { UnitHome } from '../unit/UnitHome'
 
 export function HomeScreen(): ReactElement {
   const game = useGame()
@@ -36,12 +37,18 @@ export function HomeScreen(): ReactElement {
 
   function openCurrent(): void {
     if (!currentNode) return
+    if (!progress.onboardingComplete) {
+      game.navigate({ name: 'onboarding' })
+      return
+    }
     game.navigate(currentStatus === 'introduced' ? { name: 'lesson', nodeId: currentNode.id } : { name: 'teaching', nodeId: currentNode.id })
   }
 
   return (
     <div className="flex flex-col gap-3" data-testid="home-screen">
       <PreviewBanner />
+      <UnitHome />
+      <h2 className="mt-4 text-lg font-bold">{t('Earlier story lessons')}</h2>
       <Panel className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -52,7 +59,7 @@ export function HomeScreen(): ReactElement {
           <Chip tone={account.tone}>{mock ? <span lang="en">{bootstrap.account.signedIn ? 'Mock account' : 'Preview'}</span> : bootstrap.account.signedIn ? t('Signed in') : t('Guest')}</Chip>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <GameButton variant="primary" size="lg" onClick={openCurrent} disabled={allDone && !currentNode} data-testid="continue-button">
+          <GameButton variant="secondary" size="lg" onClick={openCurrent} disabled={allDone && !currentNode} data-testid="continue-button">
             <Play aria-hidden="true" className="size-5" />
             {progress.completedNodeIds.length > 0 || currentStatus === 'introduced' ? t('Continue') : t('Start')}
           </GameButton>
@@ -69,11 +76,6 @@ export function HomeScreen(): ReactElement {
             {checkpointOpen ? t('Listening check') : t('Listening check (locked)')}
           </GameButton>
         </div>
-        {!mock && !bootstrap.account.signedIn && (
-          <p className={cn('text-sm', MUTED)} data-testid="guest-notice">
-            {tRich('You can play as a guest. :signIn to save progress across devices.', { signIn: <a className="font-semibold underline decoration-dotted underline-offset-2" href="/login">{t('Sign in')}</a> })}
-          </p>
-        )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className={cn('text-xs', MUTED)}>{account.label}</p>
           <GameButton variant="quiet" onClick={() => game.navigate({ name: 'settings' })}>

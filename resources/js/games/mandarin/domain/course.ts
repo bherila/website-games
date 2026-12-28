@@ -17,6 +17,7 @@ import {
   parseCourse,
   type RecallExercise,
 } from './courseSchema'
+import { unitSpeech } from './units'
 
 export interface SpokenText {
   zh: string
@@ -113,6 +114,10 @@ export function buildCourseIndex(course: Course): CourseIndex {
         const support = supportById.get(ref.sourceId)
         return support ? { zh: support.zh, pinyin: support.pinyin, en: support.en, roleId: null } : null
       }
+      if (ref.sourceKind === 'unit') {
+        const spoken = unitSpeech(ref.sourceId)
+        return spoken ? { zh: spoken.zh, pinyin: spoken.pinyin, en: spoken.en, roleId: null } : null
+      }
       return null
     },
     nextNodeId(nodeId) {
@@ -155,6 +160,6 @@ export function sourceKey(ref: AudioSourceRef): string {
 }
 
 export function withVariant(ref: AudioSourceRef, variant: 'normal' | 'slow'): AudioSourceRef {
-  if (ref.sourceKind === 'sfx') return ref
+  if (ref.sourceKind === 'sfx' || ref.sourceKind === 'unit') return ref
   return { sourceKind: ref.sourceKind, sourceId: ref.sourceId, variant }
 }

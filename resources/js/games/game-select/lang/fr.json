@@ -3,7 +3,6 @@
   ":cleared / :count level|:cleared / :count levels": ":cleared / :count niveau|:cleared / :count niveaux",
   ":count board size · not played yet|:count board sizes · not played yet": ":count taille de grille · jamais joué|:count tailles de grille · jamais joué",
   ":count level · not played yet|:count levels · not played yet": ":count niveau · jamais joué|:count niveaux · jamais joué",
-  ":count scene · not played yet|:count scenes · not played yet": ":count scène · jamais joué|:count scènes · jamais joué",
   ":ready of :total games saved offline": ":ready jeux sur :total disponibles hors ligne",
   ":size MB on this device": ":size Mo sur cet appareil",
   "Aim the cannon and clear every block tower with a limited supply of balls.": "Vise avec le canon et fais tomber toutes les tours de blocs avec un nombre limité de boulets.",
@@ -32,8 +31,8 @@
   "Install BWH Games": "Installer BWH Games",
   "Install BWH Games for quick access and offline play after visiting a game.": "Installe BWH Games pour y accéder rapidement et jouer hors ligne après avoir ouvert un jeu.",
   "Install app": "Installer",
-  "Join Xiaolin and an aspiring cook across ten scenes of sword-school adventure. Listen to Mandarin first, then recognize written Chinese.": "Accompagne Xiaolin et un apprenti cuisinier dans dix scènes d’aventure entre écoles d’épée. Écoute d’abord le mandarin, puis reconnais le chinois écrit.",
   "Klondike Solitaire": "Solitaire Klondike",
+  "Learn Chinese characters, snap them into words, and read them at TV subtitle speed. No sound needed.": "Apprends des caractères chinois, assemble-les en mots et lis-les à la vitesse des sous-titres. Pas besoin de son.",
   "Lessons": "Leçons",
   "Mandarin Quest": "Mandarin Quest",
   "Mandarin audio saves as you listen.": "Les pistes en mandarin sont enregistrées à l’écoute.",
@@ -52,8 +51,10 @@
   "Refresh downloads": "Actualiser les téléchargements",
   "Run your hero around the field to build towers and mazes, collect the gold, and hold back wave after wave.": "Déplace ton héros sur le terrain pour bâtir des tours et des labyrinthes, ramasse l’or et repousse vague après vague.",
   "Scenes": "Scènes",
+  "Start with four characters · not played yet": "Commence par quatre caractères · jamais joué",
   "Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.": "Fais glisser et fusionne des tuiles numérotées jusqu’à 2048, avec annulation, quatre tailles de grille et aucun niveau à finir.",
   "Tower Defense": "Tower Defense",
   "Tower Throwback": "Tower Throwback",
-  "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "Fais tourner un assemblage 3D, trie des vis colorées et libère chaque plaque dans un casse-tête mécanique tout en douceur."
+  "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "Fais tourner un assemblage 3D, trie des vis colorées et libère chaque plaque dans un casse-tête mécanique tout en douceur.",
+  "Words": "Mots"
 }

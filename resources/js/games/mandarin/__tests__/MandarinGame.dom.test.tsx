@@ -108,7 +108,8 @@ describe('MandarinGame ten-scene preview', () => {
     })
     render(<MandarinGame runtime={runtime} />)
 
-    // Onboarding first for a fresh partition; the DOM screen never waits on WebGL.
+    // A fresh partition opens on the unit lessons; the story has its own introduction.
+    click(await screen.findByTestId('continue-button'))
     const onboarding = await screen.findByTestId('onboarding-screen')
     expect(screen.getAllByTestId('preview-banner')[0]).toHaveTextContent(PREVIEW_BANNER_TEXT)
     expect(screen.getByTestId('diorama')).toHaveAttribute('data-diorama-status', 'poster')
@@ -234,6 +235,8 @@ describe('MandarinGame ten-scene preview', () => {
     expect((store.loadProgress() as { completedNodeIds: string[] }).completedNodeIds).toEqual(['s1n1'])
     click(screen.getByTestId('reset-preview'))
     click(screen.getByTestId('reset-confirm-button'))
+    await waitFor(() => expect(screen.queryByTestId('settings-screen')).toBeNull())
+    click(await screen.findByTestId('continue-button'))
     await screen.findByTestId('onboarding-screen')
     click(screen.getByTestId('onboarding-skip'))
     expect(await screen.findByTestId('teaching-screen')).toHaveAttribute('data-node-id', 's1n1')

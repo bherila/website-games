@@ -40,6 +40,8 @@ export async function openPreview(page: Page, scenario: string | null, options: 
 }
 
 export async function skipOnboarding(page: Page): Promise<void> {
+  // Home opens on the unit lessons; the story starts with its own introduction.
+  await page.getByTestId('continue-button').click()
   await expect(page.getByTestId('onboarding-screen')).toBeVisible()
   await page.getByTestId('onboarding-skip').click()
   await expect(page.getByTestId('teaching-screen')).toBeVisible()

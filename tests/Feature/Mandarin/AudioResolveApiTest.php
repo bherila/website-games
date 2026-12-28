@@ -118,6 +118,32 @@ class AudioResolveApiTest extends MandarinTestCase
             ->assertOk()->assertJsonPath('results.0.code', 'unknown_source');
     }
 
+    public function test_unit_lesson_audio_is_generated_once_for_everyone_and_reuses_a_course_recording(): void
+    {
+        Bus::fake([GenerateMandarinAudioJob::class]);
+        $admin = User::factory()->administrator()->create();
+        $line = ['sourceKind' => 'unit', 'sourceId' => 'line-hello-all', 'variant' => 'normal'];
+        $this->resolve(null, [$line])->assertOk()->assertJsonPath('results.0.code', 'not_generated');
+
+        $requestId = (int) $this->resolve($admin, [$line])->assertStatus(202)->json('results.0.requestId');
+        $this->app->make(AudioAssetService::class)->generate($requestId);
+        $this->assertSame('你们好！', $this->speech->requests[0]->text);
+        $this->resolve(null, [$line])->assertOk()->assertJsonPath('results.0.state', 'ready');
+
+        // The same text spoken by the course is the same clip.
+        $service = $this->app->make(AudioAssetService::class);
+        $course = $this->app->make(CourseRepository::class)->publishedOrFail();
+        $this->assertSame(
+            $service->recipeFor($course, ['sourceKind' => 'target', 'sourceId' => 'hello', 'variant' => 'normal'])->hash,
+            $service->recipeFor($course, ['sourceKind' => 'unit', 'sourceId' => 'hello', 'variant' => 'normal'])->hash,
+        );
+
+        foreach ([['line-missing', 'normal'], ['hello', 'slow']] as [$id, $variant]) {
+            $this->resolve($admin, [['sourceKind' => 'unit', 'sourceId' => $id, 'variant' => $variant]])
+                ->assertOk()->assertJsonPath('results.0.code', 'unknown_source');
+        }
+    }
+
     public function test_miss_is_claimed_once_then_generated_stored_and_served(): void
     {
         Bus::fake([GenerateMandarinAudioJob::class]);

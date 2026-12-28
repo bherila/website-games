@@ -12,6 +12,8 @@ export interface MandarinSettings {
   pinyinAssist: 'always' | 'on_request'
   /** Opt-in: use a Mandarin device voice as a labelled preview when one exists. */
   deviceVoicePreview: boolean
+  /** Speak the words of a unit lesson as they come up. The Hear it buttons work either way. */
+  speakInLessons: boolean
 }
 
 export const DEFAULT_SETTINGS: MandarinSettings = {
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: MandarinSettings = {
   twoDMode: false,
   pinyinAssist: 'on_request',
   deviceVoicePreview: true,
+  speakInLessons: true,
 }
 
 function clamp01(value: unknown, fallback: number): number {
@@ -37,5 +40,6 @@ export function parseSettings(value: unknown): MandarinSettings {
     twoDMode: record.twoDMode === true,
     pinyinAssist: record.pinyinAssist === 'always' ? 'always' : 'on_request',
     deviceVoicePreview: record.deviceVoicePreview !== false,
+    speakInLessons: record.speakInLessons !== false,
   }
 }

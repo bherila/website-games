@@ -111,7 +111,7 @@ class MandarinAudioAdminController extends Controller
     private function forSource(Request $request, CourseRepository $courses, AudioCatalog $catalog, bool $confirm, callable $action): JsonResponse
     {
         $request->validate([
-            'source' => ['required', 'string', 'max:160', 'regex:/^(utterance|target|support|sfx):[A-Za-z0-9_-]{1,64}:(normal|slow|default)$/'],
+            'source' => ['required', 'string', 'max:160', 'regex:/^(utterance|target|support|unit|sfx):[A-Za-z0-9_-]{1,64}:(normal|slow|default)$/'],
             ...($confirm ? ['confirm' => ['accepted']] : []),
         ]);
         $course = $courses->published();

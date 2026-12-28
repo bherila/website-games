@@ -92,7 +92,7 @@ class AudioCatalog
     }
 
     /**
-     * Speech sources (utterances, targets, supporting glossary, each in every variant the
+     * Speech sources (utterances, targets, supporting glossary, unit lessons, each in every variant the
      * revision allows), then the UI cues.
      *
      * @return list<CatalogSource>
@@ -100,7 +100,7 @@ class AudioCatalog
     public function sources(CourseIndex $course): array
     {
         $sources = [];
-        foreach (['utterance' => $course->utterances, 'target' => $course->targets, 'support' => $course->supports] as $kind => $items) {
+        foreach (['utterance' => $course->utterances, 'target' => $course->targets, 'support' => $course->supports, 'unit' => $course->units] as $kind => $items) {
             foreach (array_keys($items) as $id) {
                 foreach (['normal', 'slow'] as $variant) {
                     if ($course->hasSource($kind, (string) $id, $variant)) {
@@ -155,6 +155,7 @@ class AudioCatalog
             'utterance' => $course->utterances[$source['sourceId']] ?? [],
             'target' => $course->targets[$source['sourceId']] ?? [],
             'support' => $course->supports[$source['sourceId']] ?? [],
+            'unit' => $course->units[$source['sourceId']] ?? [],
             default => [],
         };
         $roleId = $course->roleFor($source['sourceKind'], $source['sourceId']);

@@ -21,6 +21,12 @@ return [
     ],
 
     /*
+     * The unit lessons the page bundles. They are read here only for the text of their audio
+     * sources, so they are not a course revision and no deploy waits for their recordings.
+     */
+    'units_source' => resource_path('data/mandarin/units.v1.json'),
+
+    /*
      * Disk for NEW audio objects. Existing rows keep the disk they were written
      * to. Multi-host deployments need a genuinely shared disk (typically s3).
      */
