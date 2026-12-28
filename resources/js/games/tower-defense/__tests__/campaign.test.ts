@@ -1,7 +1,7 @@
 import { definitionRowKey } from '../../_shared/gameDataPersistence'
 import { campaignRoster, equip } from '../campaign'
 import { callNextWave, createGameState, pickElement, tickGame } from '../gameEngine'
-import { bank, createInitialProgress, dailyBest, finish, paidTiers, purchase, score, TOWER_DEFENSE_GAME_DATA } from '../gameProgress'
+import { bank, createInitialProgress, dailyBest, finish, loadProgress, paidTiers, purchase, score, TOWER_DEFENSE_GAME_DATA } from '../gameProgress'
 import { levelById } from '../levels'
 import { parseRunSnapshot, restoreRun, snapshotRun } from '../runSnapshot'
 
@@ -91,9 +91,11 @@ it('keeps the original six ranks, caps branches and charges once per paid slot',
   for (let i = 0; i < 3; i++) campaign = purchase(campaign, 'boots')!
   for (let i = 0; i < 3; i++) campaign = purchase(campaign, 'magnet')!
   const rows = TOWER_DEFENSE_GAME_DATA.encode(campaign)
-  const saved = TOWER_DEFENSE_GAME_DATA.decode(new Map(rows.map((row) => [
+  const decoded = TOWER_DEFENSE_GAME_DATA.decode(new Map(rows.map((row) => [
     definitionRowKey(row.scope, row.slot), { ...row, game: 'tower-defense' as const, revision: 1, updatedAt: null },
   ])))!
+  expect(decoded).toEqual({ ...campaign, hardStars: {} })
+  const saved = loadProgress({ getItem: () => JSON.stringify(decoded) })
   expect(paidTiers(saved)).toBe(9)
   expect(bank(saved)).toBe(1625)
   expect(purchase(saved)).toBeNull()
