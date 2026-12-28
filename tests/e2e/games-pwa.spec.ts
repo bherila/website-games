@@ -160,7 +160,7 @@ test.describe('BWH Games PWA offline reload', () => {
       await route.abort().catch(() => undefined)
     })
     await page.goto('/parking-pickup', { waitUntil: 'domcontentloaded' })
-    await expect(page.locator('#cars-game-root > *').first()).toBeAttached()
+    await expect(page.locator('#parking-pickup-root > *').first()).toBeAttached()
     await context.setOffline(true)
     await page.goto('/block-blaster')
     await expect(page.locator('#block-blaster-root > *').first()).toBeAttached()
