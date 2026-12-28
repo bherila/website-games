@@ -1,4 +1,5 @@
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
+import type { BlockRun } from './deviceRun'
 import { LEVELS } from './levels/levels'
 import type { LevelDef, StarThresholds } from './levels/levelTypes'
 
@@ -21,6 +22,8 @@ export interface HintScreenPosition {
  * simulation and reports events. Remounting the scene (React `key`) restarts the level.
  */
 export interface SceneProps {
+  resume?: BlockRun | undefined
+  checkpoint?: { current: (() => unknown) | null }
   level: LevelDef
   ballsRemaining: number
   status: 'playing' | 'won' | 'lost'

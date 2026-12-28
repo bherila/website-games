@@ -2,8 +2,10 @@ import { type ReactElement, useCallback, useEffect, useRef, useState } from 'rea
 
 import { t } from '@/i18n/translate'
 
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { createSfxEngine, type SfxEngine } from './audio/sfx'
+import { restoreRound, saveRound } from './deviceRun'
 import { createEngineState } from './engine/engine'
 import { createRng } from './engine/rng'
 import { loadProgress, loadSavedProgress, loadSettings, saveProgress, saveSettings } from './gameProgress'
@@ -30,15 +32,21 @@ export function HoverGame(): ReactElement {
   const shellRef = useRef<HTMLDivElement | null>(null)
   const retryingRef = useRef(false)
   const retryRef = useRef<HTMLButtonElement | null>(null)
-  const [phase, setPhase] = useState<GamePhase>('attract')
-  const [hud, setHud] = useState<HudSnapshot | null>(null)
+  const [resume] = useState(() => readHoverVisualTestOptions().enabled ? null : readRun('hover', (data) => restoreRound(data, loadProgress().unlockedLevel)))
+  const [phase, setPhase] = useState<GamePhase>(resume ? 'paused' : 'attract')
+  const [hud, setHud] = useState<HudSnapshot | null>(() => resume && buildHudSnapshot(resume.state))
   const [muted, setMuted] = useState(() => loadSettings().muted)
   const [bestScore, setBestScore] = useState(() => loadSavedProgress().bestScore)
   const [unlockedLevel, setUnlockedLevel] = useState(() => loadProgress().unlockedLevel)
   const [touchHandle] = useState<TouchInputHandle | null>(() => (isTouchDevice() ? createTouchInput() : null))
   const [minimapSizePx] = useState(() => (isTouchDevice() || (typeof window !== 'undefined' && window.innerWidth < 640) ? 132 : 200))
 
-  const engineRef = useRef<EngineState | null>(null)
+  const engineRef = useRef<EngineState | null>(resume?.state ?? null)
+  const seedRef = useRef(resume?.seed ?? 0)
+  useDeviceRun('hover', phase === 'playing' || phase === 'paused', () => {
+    const state = engineRef.current
+    return state?.outcome === 'playing' ? saveRound(state, seedRef.current) : null
+  }, !readHoverVisualTestOptions().enabled)
   const sfxRef = useRef<SfxEngine | null>(null)
   const inputRef = useRef<InputSource | null>(null)
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -81,6 +89,7 @@ export function HoverGame(): ReactElement {
       const visual = readHoverVisualTestOptions()
       const seed =
         visual.enabled && visual.seed !== null ? (visual.seed + roundIndex) >>> 0 : (Date.now() ^ (roundIndex * 0x9e3779b9)) >>> 0
+      seedRef.current = seed
       engineRef.current = createEngineState({ roundIndex, rng: createRng(seed), score, lossesOnMap })
       setHud(buildHudSnapshot(engineRef.current))
       setPhase('mapIntro')
@@ -339,6 +348,11 @@ export function HoverGame(): ReactElement {
         levels={MAPS.map((map, index) => ({ index, name: map.theme.name, unlocked: index < unlockedLevel }))}
         onStart={handleStart}
         onResume={togglePause}
+        onLevelSelect={() => {
+          engineRef.current = null
+          setHud(null)
+          setPhase('attract')
+        }}
         onPlayAgain={handleStart}
       /> : null}
       {graphicsStatus === 'ready' && (phase === 'attract' || phase === 'paused' || phase === 'gameOver') ? (

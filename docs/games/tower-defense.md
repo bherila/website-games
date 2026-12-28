@@ -44,8 +44,10 @@ gold coins defeated enemies drop. Thirty levels, each with its own map and 8 to 
 
 ## Replay and combat
 
-- Winning a map unlocks Hard on that map. Hard multiplies base HP by 1.30 and counts by 1.15
-  before rounding. Its best stars are saved separately in each level row under `hard.stars`.
+- Winning a map unlocks Hard on that map. Hard runs through the next boss after the
+  Normal finish, adding one to five waves for a total of 10 to 30. Base health rises by 5%
+  and counts by 3% before rounding. Saved rounds from the shorter Hard campaign keep their
+  original enemies and finish line. Its best stars are saved separately in each level row under `hard.stars`.
   A prior win on map 8 unlocks 9. Original level signatures are unchanged.
 - After the tutorial map, conditions in `conditions.ts` change range, reload time or travel
   speed. A cyan flight line appears when planning a build. Air first makes a selected
@@ -266,3 +268,11 @@ Roughly in the order they seem worth doing. None of these are decided.
 5. **Device polish.** Measure the frame rate with a full board on a real iPad. If it struggles, the
    shadow map in `TowerDefenseScene.tsx` is the first thing to try turning down, then one mesh per
    wall, which `scene/buildingView.ts` could instance.
+
+## Balance report
+
+Run `php artisan tower-defense:balance` to see the win rate, remaining lives on wins, average simulated duration and losses by wave. Compare rounds with the same map, mode and total wave count. The report separates older, shorter Hard campaigns.
+
+The unit is a finished round from signed-in play. Several retries by one player count as several rounds. Guests, open saves and abandoned runs are absent. Treat small samples cautiously. Results are client-reported and never influence progress or rewards.
+
+The browser sends a random receipt per result so a network retry counts once. It retries up to 20 results for one week on the same account and device. Laravel keeps the receipt and gameplay figures without an account ID, and groups them by the month received. The scheduled `tower-defense:balance --prune` removes rows before the current and preceding two months.

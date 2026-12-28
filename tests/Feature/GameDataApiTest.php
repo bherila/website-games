@@ -260,6 +260,15 @@ class GameDataApiTest extends TestCase
             'data' => ['version' => 1],
         ])->assertUnprocessable()->assertJsonValidationErrors('slot');
 
+        foreach (['block-blaster' => 30, 'parking-pickup' => 40] as $game => $last) {
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/{$last}", [
+                'data' => ['version' => 1, 'stars' => 3],
+            ])->assertOk();
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/".($last + 1), [
+                'data' => ['version' => 1, 'stars' => 3],
+            ])->assertUnprocessable()->assertJsonValidationErrors('slot');
+        }
+
         $this->actingAs($user)->putJson('/api/games/math-horde/data/level/13', [
             'data' => ['version' => 1, 'stars' => 1],
         ])->assertUnprocessable()->assertJsonValidationErrors('slot');
@@ -412,21 +421,6 @@ class GameDataApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.game', GameSlug::MarbleWorks->value)
             ->assertJsonPath('data.slot', '24');
-    }
-
-    public function test_parking_pickup_accepts_its_final_campaign_level(): void
-    {
-        $this->actingAs(User::factory()->create())
-            ->putJson('/api/games/parking-pickup/data/level/40', [
-                'data' => ['version' => 1, 'stars' => 3, 'campaign_revision' => 2],
-            ])
-            ->assertOk()
-            ->assertJsonPath('data.game', GameSlug::ParkingPickup->value)
-            ->assertJsonPath('data.slot', '40');
-
-        $this->putJson('/api/games/parking-pickup/data/level/41', [
-            'data' => ['version' => 1, 'stars' => 3],
-        ])->assertUnprocessable();
     }
 
     public function test_a_rebuilt_campaign_replaces_the_inventory_and_lets_coins_go_down(): void

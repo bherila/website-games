@@ -104,3 +104,4 @@ vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks
 - Point the `/parking-pickup` route, its Blade view and `vite.config.ts` at `parking-pickup/index.tsx`.
 - Replace `CARS_GAME_DATA` and `CARS_CATALOG_GAME_DATA` in `_shared/databaseGameData.ts`.
 - Move the Playwright specs and `scripts/select-gameplay-tests.mjs` over, then remove `resources/js/games/cars`.
+- Bring over the daily challenge, which the current game has on its level select (`_shared/DailyChallenge.tsx`).

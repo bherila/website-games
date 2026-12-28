@@ -3,6 +3,7 @@ import { type ReactElement, type SetStateAction, useCallback, useEffect, useMemo
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
+import { recordDaily } from '../_shared/DailyChallenge'
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { playSfx } from './audio/audioManager'
@@ -38,6 +39,9 @@ import { LevelCompleteOverlay } from './LevelCompleteOverlay'
 import { LevelSelect } from './LevelSelect'
 import { TutorialOverlay } from './TutorialOverlay'
 import { readParkingPickupVisualTestOptions } from './visualTestMode'
+
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-sky-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50'
+const GAME_CONTENT = 'gap-1 sm:gap-2.5 sm:px-4 sm:py-3 lg:px-5 [@media(max-height:500px)]:max-w-lg!'
 
 const COLORBLIND_MODE_STORAGE_KEY = 'bwh.cars-game.colorblind.v1'
 
@@ -100,7 +104,9 @@ export function CarsGame(): ReactElement {
       if (winKey && winKey !== recordedWinKeyRef.current) {
         recordedWinKeyRef.current = winKey
         playSfx('level-complete')
-        commitProgress(recordWin(loadProgress(), state))
+        const previous = loadProgress()
+        recordDaily('parking-pickup', state.completedLevel.level, state.completedLevel.stars, Math.min(PARKING_LEVELS.length, previous.unlockedLevel))
+        commitProgress(recordWin(previous, state))
       }
       // Queue durable progress first; save-slot clears are delayed/coalesced by
       // the shared adapter so a completed board cannot disappear first.
@@ -296,19 +302,17 @@ export function CarsGame(): ReactElement {
 
   if (!state) {
     return (
-      <div className="bg-sky-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
-        <PortraitGameShell contentClassName="gap-1 px-0 py-0 sm:gap-2.5 sm:px-4 sm:py-3 lg:px-5">
-          <section className="relative min-h-0 flex-1">
-            <LevelSelect levels={PARKING_LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
-          </section>
-        </PortraitGameShell>
-      </div>
+      <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`} contentClassName={GAME_CONTENT}>
+        <section className="relative min-h-0 flex-1">
+          <LevelSelect levels={PARKING_LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
+        </section>
+      </PortraitGameShell>
     )
   }
 
   return (
-    <div className="bg-sky-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
-      <PortraitGameShell contentClassName="gap-1 px-0 py-0 sm:gap-2.5 sm:px-4 sm:py-3 lg:px-5">
+    <>
+      <PortraitGameShell className={GAME_VIEWPORT} contentClassName={GAME_CONTENT}>
         <StatsHeader
           colorblindMode={colorblindMode}
           statsExpanded={statsExpanded}
@@ -407,7 +411,7 @@ export function CarsGame(): ReactElement {
       </PortraitGameShell>
 
       <TutorialOverlay open={tutorialOpen} onOpenChange={setTutorialOpen} />
-    </div>
+    </>
   )
 }
 

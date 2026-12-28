@@ -34,6 +34,22 @@ test.describe('BWH Games PWA offline reload', () => {
     await expectOfflineReloads(context, page, SHARED_STORE_GAMES)
   })
 
+  test('reopens an unfinished board offline with undo still available', async ({ context, page }) => {
+    await seedPwa(page)
+    await waitForCachedShell(page, '/chicks-challenge')
+    await context.setOffline(true)
+    await page.goto('/chicks-challenge', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('level-tile-1').click()
+    await expect(page.getByTestId('chips-board')).toHaveAttribute('data-graphics-status', 'ready')
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.getByTestId('chips-board')).toHaveAttribute('data-graphics-status', 'ready')
+    await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
+    await page.getByRole('button', { name: 'Undo move' }).click()
+    await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
+  })
+
   test('serves the mascot, icons and unvisited game artwork offline', async ({ context, page }) => {
     await seedPwa(page)
     await context.setOffline(true)
@@ -77,6 +93,28 @@ test.describe('BWH Games PWA offline reload', () => {
       await expect(page.getByText('Saved game data could not be loaded.')).toHaveCount(0)
     }
     await context.setOffline(false)
+  })
+
+  test('generates printable Bingo cards offline and clears stale results on edits', async ({ context, page }) => {
+    await seedPwa(page)
+    await waitForCachedShell(page, '/bingo')
+    await context.setOffline(true)
+    await page.goto('/bingo')
+
+    const items = page.getByLabel('List of items')
+    await items.fill('one\none')
+    await page.getByRole('button', { name: 'Generate cards' }).click()
+    await expect(page.getByRole('alert')).toHaveText('Enter at least 25 different items.')
+    await items.fill(Array.from({ length: 25 }, (_, i) => `<b>${i}</b>`).join('\n'))
+    await page.getByLabel('Number of cards').fill('2')
+    await page.getByRole('button', { name: 'Generate cards' }).click()
+    await expect(page.getByRole('status')).toHaveText('2 cards ready.')
+    await expect(page.getByRole('table')).toHaveCount(2)
+    await expect(page.getByRole('cell', { name: '<b>0</b>', exact: true })).toHaveCount(2)
+    await expect(page.getByRole('button', { name: 'Print cards' })).toBeVisible()
+    await page.getByLabel('Use a free space in the center').check()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Print cards' })).toBeHidden()
   })
 
   test('changes language offline, and leaves the older stored text marked as its own language', async ({ context, page }) => {
@@ -173,17 +211,49 @@ test.describe('BWH Games PWA offline reload', () => {
       }
     })
 
+    // Make the browser enforce the same-origin form constraint even on a local server.
+    await page.evaluate(() => {
+      const policy = document.createElement('meta')
+      policy.httpEquiv = 'Content-Security-Policy'
+      policy.content = "form-action 'self'"
+      document.head.append(policy)
+    })
+    const origin = new URL(page.url()).origin
+    const endpoint = 'https://identity.example.test/oauth/end-session'
+    const visits: { method: string, referer: string | undefined, query: string[][] }[] = []
+    await page.route(endpoint + '**', async (route) => {
+      const request = route.request()
+      visits.push({
+        method: request.method(), referer: request.headers().referer,
+        query: [...new URL(request.url()).searchParams],
+      })
+      await route.fulfill({ contentType: 'text/html', body: 'Provider sign-out' })
+    })
     const logoutResponse = page.waitForResponse((response) => (
       new URL(response.url()).pathname === '/logout'
       && response.request().method() === 'POST'
     ))
     await page.getByRole('button', { name: 'Sign out' }).click()
-    expect((await logoutResponse).status()).toBe(302)
+    expect((await logoutResponse).status()).toBe(200)
+    await expect(page.getByText('Provider sign-out')).toBeVisible()
+    expect(visits).toEqual([{
+      method: 'GET', referer: undefined,
+      query: [['client_id', 'games-client'], ['post_logout_redirect_uri', origin]],
+    }])
+    await page.goto('/')
     await expect(page.getByRole('link', { name: 'Sign in to sync progress' })).toBeVisible()
     const gameCachesAtLogout = await page.evaluate(() => JSON.parse(
       sessionStorage.getItem('e2e-game-caches-at-logout') ?? 'null',
     ) as string[] | null)
     expect(gameCachesAtLogout).toEqual([])
+
+    await page.goto('/login?next=/mandarin')
+    await page.getByRole('link', { name: 'Use another account' }).click()
+    await expect(page.getByText('Provider sign-out')).toBeVisible()
+    expect(visits[1]).toEqual({
+      method: 'GET', referer: undefined,
+      query: [['client_id', 'games-client'], ['post_logout_redirect_uri', origin + '/oauth/redirect']],
+    })
   })
 })
 

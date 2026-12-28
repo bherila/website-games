@@ -184,3 +184,7 @@ The Fill button opens a confirmation dialog before passengers are pulled from th
 - Final tuning for level difficulty, score penalties, and power-up award rates.
 - Whether to add sounds, level-complete animation, or more explicit blocked-path feedback.
 - Whether feeder path size should vary per level or stay fixed for readability.
+
+### Daily challenge and extended campaign
+
+Levels 26–30 add the four exit banks, hidden back row, four garages, alternating bus lanes and the pinwheel. The four-slot solver checks each one. The daily card chooses from unlocked puzzles by local calendar day and keeps that pick as progress advances. It shows today's best stars on this device and the saved campaign score. A clean run needs no assists.

@@ -85,11 +85,16 @@ test.describe('Block Blaster gameplay', () => {
     expect(errors).toEqual([])
   })
 
-  test('the tutorial shot earns stars, unlocks the next level, and keeps progress after reload', async ({ page }) => {
+  test('the tutorial shot earns stars, unlocks the next level, and keeps progress after reload', async ({ page, isMobile }) => {
+    if (isMobile) {
+      const session = await page.context().newCDPSession(page)
+      await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
+    }
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto('/block-blaster')
     await expect(page.getByRole('heading', { name: 'Block Blaster' })).toBeVisible()
+    if (isMobile) expect((await page.getByTestId('level-select-exit').boundingBox())!.y).toBeGreaterThanOrEqual(59)
     await expect(page.getByTestId('level-tile-2')).toHaveAttribute('data-unlocked', 'false')
     await page.getByTestId('level-tile-1').click()
     await expect(page.getByLabel('Balls remaining 5', { exact: true })).toBeVisible()
@@ -101,6 +106,13 @@ test.describe('Block Blaster gameplay', () => {
     expect(box.y).toBeGreaterThanOrEqual(-1)
     expect(box.x + box.width).toBeLessThanOrEqual(viewport!.width + 1)
     expect(box.y + box.height).toBeLessThanOrEqual(viewport!.height + 1)
+    if (isMobile) {
+      for (const label of ['Level 1', 'Balls remaining 5']) {
+        expect((await page.getByLabel(label, { exact: true }).boundingBox())!.y).toBeGreaterThanOrEqual(59)
+      }
+      const controls = await page.getByRole('toolbar', { name: 'Game controls' }).boundingBox()
+      expect(controls!.y + controls!.height).toBeLessThanOrEqual(viewport!.height - 34)
+    }
     await shootHint(page)
     await expect(page.getByLabel('Balls remaining 4', { exact: true })).toBeVisible()
     await expect(page.getByTestId('tap-hint')).toHaveCount(0)

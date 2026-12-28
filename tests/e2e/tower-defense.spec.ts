@@ -229,6 +229,41 @@ test.describe('Tower Defense', () => {
     await expect.poll(async () => Number(await page.getByTestId('lives').textContent()), { timeout: 120_000 }).toBeLessThan(20)
   })
 
+  test('iPhone safe areas keep the menu, wave counter and build controls clear in both orientations', async ({ page }) => {
+    const session = await page.context().newCDPSession(page)
+    await page.setViewportSize({ width: 393, height: 852 })
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
+    await page.goto('/tower-defense')
+    const normal = page.getByRole('button', { name: 'Normal', exact: true })
+    await expect(normal).toBeVisible()
+    expect((await normal.boundingBox())!.y).toBeGreaterThanOrEqual(59)
+
+    await page.getByTestId('level-tile-1').click()
+    const tutorial = page.getByRole('dialog', { name: 'How to play' })
+    await expect(tutorial).toBeVisible()
+    await page.setViewportSize({ width: 852, height: 393 })
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 59, right: 59, bottom: 21 } })
+    // A tall tutorial must scroll from its beginning on a short screen.
+    await expect.poll(async () => (await tutorial.getByRole('heading').boundingBox())!.y).toBeGreaterThanOrEqual(0)
+    await tutorial.getByRole('button', { name: 'Start building' }).click()
+    const wave = page.getByTestId('wave')
+    await expect(wave).toBeVisible()
+    const field = page.getByTestId('tower-defense-canvas')
+    await expect.poll(async () => {
+      const box = await field.boundingBox()
+      return box ? box.x + box.width : Infinity
+    }).toBeLessThanOrEqual(852 - 59)
+    expect((await page.getByTestId('tray-hero').boundingBox())!.x).toBeGreaterThanOrEqual(59)
+
+    await page.setViewportSize({ width: 393, height: 720 })
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } })
+    await expect.poll(async () => (await wave.boundingBox())!.y).toBeGreaterThanOrEqual(59)
+    const tray = await page.getByTestId('build-tray').boundingBox()
+    const toolbar = await page.getByRole('toolbar', { name: 'Game controls' }).boundingBox()
+    expect(tray!.y + tray!.height).toBeLessThanOrEqual(toolbar!.y)
+    expect(toolbar!.y + toolbar!.height).toBeLessThanOrEqual(720 - 34)
+  })
+
   test('the field fits the viewport, and the hero panel and pause open', async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'seen'), TUTORIAL_KEY)
     await page.goto('/tower-defense')

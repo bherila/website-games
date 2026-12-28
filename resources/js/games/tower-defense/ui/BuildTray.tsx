@@ -30,8 +30,8 @@ export function BuildTray({ hud, tool, heroOpen, disabled, onTool, onHero }: Bui
     <div
       aria-label={t('Build tray')}
       className={cn(
-        'z-10 flex shrink-0 select-none gap-1.5 overflow-x-auto border-t border-white/10 bg-slate-900/95 py-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]',
-        'md:flex-col md:gap-2 md:overflow-x-visible md:overflow-y-auto md:border-r md:border-t-0 md:py-3 md:pl-[max(1.25rem,env(safe-area-inset-left))] md:pr-4',
+        'z-10 flex shrink-0 select-none gap-1.5 overflow-x-auto border-t border-white/10 bg-slate-900/95 px-3 py-2',
+        'md:flex-col md:gap-2 md:overflow-x-visible md:overflow-y-auto md:border-r md:border-t-0 md:py-3 md:pl-5 md:pr-4',
         disabled && 'pointer-events-none opacity-50',
       )}
       data-testid="build-tray"

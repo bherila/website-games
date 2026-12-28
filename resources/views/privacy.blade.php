@@ -21,6 +21,7 @@
                 <li>Your name and email address, from the service you sign in with, and changes you make on your Account page.</li>
                 <li>The account identifier that service gives us (never your password; we do not receive it).</li>
                 <li>Your game progress and saves, and practice history in games that track it.</li>
+                <li>To tune Tower Defense difficulty, we count completed and lost rounds from signed-in play. Each result contains the map, difficulty, wave reached, total waves, remaining lives, play time rounded to half a minute, the month received and a random receipt to prevent double counting. These results contain no account or device identifier. Up to 20 pending results can be retried on this device for a week.</li>
                 <li>A record of changes to your account, such as email confirmations and newly linked sign-in methods.</li>
                 <li>Ordinary server logs (IP address, browser, pages requested and times), used to keep the site running and secure.</li>
             </ul>
@@ -28,7 +29,7 @@
 
         <section aria-labelledby="cookies">
             <h2 id="cookies" class="text-lg font-semibold">Cookies and browser storage</h2>
-            <p class="mt-2">We use a session cookie and a security token to keep you signed in and protect forms, and a remember-me cookie so you stay signed in for up to a year. Two more cookies, shared with other bherila.net sites, remember light or dark mode and the language you chose. Local storage keeps game progress and settings, and your browser keeps an offline copy of the games so they load without a connection. Pages showing your account are never stored offline. There are no advertising or analytics trackers.</p>
+            <p class="mt-2">We use a session cookie and a security token to keep you signed in and protect forms, and a remember-me cookie so you stay signed in for up to a year. Two more cookies, shared with other bherila.net sites, remember light or dark mode and the language you chose. Local storage keeps game progress and settings, and your browser keeps an offline copy of the games so they load without a connection. Pages showing your account are never stored offline. We use no third-party analytics or advertising trackers.</p>
         </section>
 
         <section aria-labelledby="services">
@@ -44,7 +45,7 @@
 
         <section aria-labelledby="retention">
             <h2 id="retention" class="text-lg font-semibold">Keeping and deleting your data</h2>
-            <p class="mt-2">We keep your account and progress until you delete them. You can delete your account at any time from the Account page: this removes the account, its synced progress and saves, and its sign-in links. A record that an account was deleted is kept, without your name or email. Server logs are kept only as long as needed to run and secure the site. Progress kept only in your browser is not affected; clear it from your browser settings.</p>
+            <p class="mt-2">We keep Tower Defense balance results for the current month and the two preceding months. We keep your account and progress until you delete them. You can delete your account at any time from the Account page: this removes the account, its synced progress and saves, and its sign-in links. A record that an account was deleted is kept, without your name or email. Server logs are kept only as long as needed to run and secure the site. Progress kept only in your browser is not affected; clear it from your browser settings.</p>
         </section>
 
         <section aria-labelledby="california">

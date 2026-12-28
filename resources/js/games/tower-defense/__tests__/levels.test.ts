@@ -1,7 +1,7 @@
 import { ELEMENTS, ENEMIES } from '../catalog'
 import { createGameState, drainEvents, pickElement, tickGame } from '../gameEngine'
 import { COLS, ROWS } from '../gameTypes'
-import { buildWaves, LEVELS, TOTAL_LEVELS } from '../levels'
+import { buildWaves, levelById, LEVELS, TOTAL_LEVELS } from '../levels'
 import { cellIndex } from '../pathfinding'
 import { runPilot, STEP } from './pilot'
 
@@ -77,6 +77,14 @@ describe('balance, played headlessly', () => {
     expect({ wave: state.waveNumber, status: state.status }).toEqual({ wave: level.waves, status: 'won' })
     expect(state.lives).toBeGreaterThanOrEqual(3)
     expect(state.goldCollected).toBeGreaterThan(level.startGold)
+  })
+
+  it('the hard finale is beatable with a maze and coverage of the flight line', () => {
+    const finale = levelById(TOTAL_LEVELS, true)!
+    const { state } = runPilot(finale, { style: 'maze-covering-flyers', thinkSeconds: 0.7, maxTowers: 25 })
+    expect(state.status).toBe('won')
+    expect(state.waveNumber).toBe(finale.waves)
+    expect(state.lives).toBeGreaterThan(0)
   })
 
   it('later levels are harder than the first ones', () => {

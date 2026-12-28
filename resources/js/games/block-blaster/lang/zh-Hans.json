@@ -1,6 +1,7 @@
 {
   ":cleared of :total blocks cleared": "已击落 :cleared 个方块，共 :total 个",
   ":count star|:count stars": ":count 颗星",
+  ":stars/3 stars": ":stars/3 星",
   "All levels complete": "所有关卡已完成",
   "Balls remaining :count": "剩余球数：:count",
   "Block Blaster": "积木炮手",
@@ -14,5 +15,7 @@
   "Replay level": "重玩本关",
   "Retry": "重试",
   "Retry graphics": "重新加载画面",
-  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "无法启动游戏画面。本关还没有开始。请重试，或返回关卡菜单。"
+  "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "无法启动游戏画面。本关还没有开始。请重试，或返回关卡菜单。",
+  "Three stars in one shot.": "一发拿三星。",
+  "Three stars in :shots shots or fewer.": "在 :shots 次射击内获得三星。"
 }

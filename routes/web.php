@@ -75,6 +75,8 @@ Route::get('/', function () {
     return view('games.index');
 })->middleware('locale')->name('games.index');
 
+Route::view('/bingo', 'games.bingo')->middleware('locale')->name('games.bingo');
+
 Route::get('/parking-pickup', function () {
     return view('games.cars');
 })->middleware('locale')->name('games.parking-pickup');

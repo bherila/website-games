@@ -288,6 +288,14 @@ test.describe('Hover gameplay', () => {
         .toMatchObject({ muted: true })
     }
     await page.reload()
+    const restored = page.getByRole('dialog', { name: 'Game paused' })
+    await expect(restored).toBeVisible()
+    const runKey = 'bwh.run.v1.hover.guest'
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as { flagValue: number, elapsedSec: number }, runKey)
+    expect(saved.elapsedSec).toBeGreaterThan(0)
+    await expect(flagValue).toHaveText(`flags worth ${saved.flagValue}`)
+    await restored.getByRole('button', { name: 'LEVEL SELECT' }).click()
+    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), runKey)).toBeNull()
     await expect(page.getByRole('heading', { name: 'HOVER', exact: true })).toBeVisible()
     await expect(page.getByTestId('level-select-1')).toBeDisabled()
     await page.getByTestId('level-select-0').click()

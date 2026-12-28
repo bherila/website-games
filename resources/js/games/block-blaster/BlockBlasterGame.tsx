@@ -1,8 +1,10 @@
 import { type ReactElement, useCallback, useMemo, useRef, useState } from 'react'
 
+import { recordDaily } from '../_shared/DailyChallenge'
 import { TapHint } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { BlockBlasterScene } from './BlockBlasterScene'
+import { loadBlockRun, useBlockCheckpoint } from './deviceRun'
 import { GameHud } from './GameHud'
 import { GameOverOverlay } from './GameOverOverlay'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
@@ -11,6 +13,9 @@ import { LevelCompleteOverlay } from './LevelCompleteOverlay'
 import { LEVELS } from './levels/levels'
 import type { LevelDef } from './levels/levelTypes'
 import { LevelSelect } from './LevelSelect'
+
+// The camera, tutorial marker and taps all use the same inset playfield.
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'
 
 /**
  * Dev jump: `?level=N` starts directly in level N (read once, at mount) without touching
@@ -38,21 +43,25 @@ export function BlockBlasterGame(): ReactElement {
   const devJumpLevel = useMemo(() => resolveDevJumpLevel(), [])
 
   const [progress, setProgress] = useState<SavedProgress>(() => loadProgress())
-  const [status, setStatus] = useState<GameStatus>(devJumpLevel ? 'playing' : 'select')
-  const [levelId, setLevelId] = useState<number | null>(devJumpLevel?.id ?? null)
-  const [ballsRemaining, setBallsRemaining] = useState(devJumpLevel?.balls ?? 0)
+  const [resume] = useState(() => devJumpLevel ? null : loadBlockRun(progress.unlockedLevel))
+  const initial = devJumpLevel ?? resume?.level
+  const budget = (initial?.balls ?? 0) - (resume?.state.shots ?? 0)
+  const [status, setStatus] = useState<GameStatus>(initial ? 'playing' : 'select')
+  const checkpointRef = useBlockCheckpoint(status === 'playing', !devJumpLevel)
+  const [levelId, setLevelId] = useState<number | null>(initial?.id ?? null)
+  const [ballsRemaining, setBallsRemaining] = useState(budget)
   const [attempt, setAttempt] = useState(devJumpLevel ? 1 : 0)
   const [graphicsUnavailable, setGraphicsUnavailable] = useState(false)
   const [hintVisible, setHintVisible] = useState(Boolean(devJumpLevel?.hint))
   const [hintPosition, setHintPosition] = useState<HintScreenPosition | null>(null)
-  const [blocksCleared, setBlocksCleared] = useState(0)
+  const [blocksCleared, setBlocksCleared] = useState(resume?.state.blocks.filter((block) => !block).length ?? 0)
   const [lastWinStars, setLastWinStars] = useState<1 | 2 | 3>(1)
 
   // Synchronous mirrors: scene callbacks arrive from native listeners/rAF, where React state can
   // lag a frame. The ended latch keeps a late onWin from overwriting a shown Game Over (and vice
   // versa); the ball mirror keeps star computation exact on same-frame win+shot interleavings.
   const endedRef = useRef(false)
-  const ballsRemainingRef = useRef(devJumpLevel?.balls ?? 0)
+  const ballsRemainingRef = useRef(budget)
 
   const level = useMemo(() => LEVELS.find((candidate) => candidate.id === levelId) ?? null, [levelId])
 
@@ -110,7 +119,9 @@ export function BlockBlasterGame(): ReactElement {
     const stars = computeStars(ballsRemainingRef.current, level.starThresholds)
     setLastWinStars(stars)
     setStatus('won')
-    const next = recordWin(loadProgress(), level.id, stars)
+    const previous = loadProgress()
+    recordDaily('block-blaster', level.id, stars, previous.unlockedLevel)
+    const next = recordWin(previous, level.id, stars)
     saveProgress(next)
     setProgress(next)
   }, [level])
@@ -126,17 +137,19 @@ export function BlockBlasterGame(): ReactElement {
 
   if (status === 'select' || level === null) {
     return (
-      <PortraitGameShell>
+      <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
       </PortraitGameShell>
     )
   }
 
   return (
-    <PortraitGameShell>
-      <section className="relative min-h-0 flex-1">
+    <PortraitGameShell className={`${GAME_VIEWPORT} bg-slate-950`}>
+      <section className="relative min-h-0 flex-1 @container">
         <BlockBlasterScene
           key={`${level.id}-${attempt}`}
+          resume={attempt === 0 ? resume?.state : undefined}
+          checkpoint={checkpointRef}
           ballsRemaining={ballsRemaining}
           hintVisible={hintVisible}
           level={level}

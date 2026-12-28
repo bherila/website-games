@@ -20,6 +20,7 @@ export default defineConfig({
     laravel({
       input: [
         'resources/css/app.css',
+        'resources/js/games/bingo/index.ts',
         'resources/js/games/cars/index.tsx',
         'resources/js/games/marble-sort/index.tsx',
         'resources/js/games/marble-works/index.tsx',
