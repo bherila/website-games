@@ -13,6 +13,7 @@
   "Break math gates, multiply your neon army, and blast through enemy hordes and bosses.": "衝破數學大門，讓你的霓虹大軍成倍增長，擊潰成群的敵人和頭目。",
   "Build a marble run from ramps, tubes, turns and jumps to roll the marble into the basket.": "用坡道、管道、彎道和跳台搭一條軌道，讓彈珠滾進籃子。",
   "Build each suit up from its ace. Draw one card or three, and deal only games that can be won.": "從 A 開始收齊每種花色。每次翻一張或三張，還可以只發有解的牌局。",
+  "Check for updates": "檢查更新",
   "Check your connection and storage, then try again.": "請檢查網路和儲存空間後重試。",
   "Chick's Challenge": "小雞大挑戰",
   "Continue playing": "繼續玩",
@@ -39,6 +40,7 @@
   "Marble Sort": "彈珠分類",
   "Marble Works": "彈珠工坊",
   "Math Horde": "數學大軍",
+  "Offline update pending": "離線更新待完成",
   "Park color-matched cars and board the passenger queue before the lot overflows.": "停好顏色相配的車，讓排隊的乘客上車，別讓停車場擠滿。",
   "Parking Pickup": "停車接人",
   "Pick a game to play. Progress saves automatically, so you can switch games any time and pick up where you left off.": "選一個遊戲來玩。進度會自動儲存，你可以隨時換遊戲，再從上次的地方繼續。",
@@ -53,8 +55,10 @@
   "Scenes": "場景",
   "Start with four characters · not played yet": "從四個字開始 · 還沒玩過",
   "Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.": "滑動並合併數字方塊，拼出 2048。可以復原，有四種棋盤大小，沒有關卡限制。",
+  "The previous version stays available until the update finishes.": "更新完成前仍可使用舊版本。",
   "Tower Defense": "塔防",
   "Tower Throwback": "懷舊摩天樓",
   "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "轉動 3D 組件，給彩色螺絲分類，取下每一塊板。一款輕鬆的機械解謎遊戲。",
+  "Updating offline games…": "正在更新離線遊戲…",
   "Words": "詞語"
 }

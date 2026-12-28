@@ -73,10 +73,7 @@ export function CardBreak({ boost, cards, onDone }: CardBreakProps): ReactElemen
               className={`${BUTTON} border-2 border-[#d9a441] bg-[#fdf0cf] hover:bg-[#fae5b0]`}
               data-testid="card-boost"
               type="button"
-              onClick={() => {
-                updateLearning({ points: points - BOOST_PRICE })
-                onDone(true)
-              }}
+              onClick={() => onDone(true)}
             >
               {tn('Use :count point: :boost|Use :count points: :boost', BOOST_PRICE, { boost })}
             </button>
