@@ -295,3 +295,9 @@ Run `php artisan tower-defense:balance` to see the win rate, remaining lives on 
 The unit is a finished round from signed-in play. Several retries by one player count as several rounds. Guests, open saves and abandoned runs are absent. Treat small samples cautiously. Results are client-reported and never influence progress or rewards.
 
 The browser sends a random receipt per result so a network retry counts once. It retries up to 20 results for one week on the same account and device. Laravel keeps the receipt and gameplay figures without an account ID, and groups them by the month received. The scheduled `tower-defense:balance --prune` removes rows before the current and preceding two months.
+
+The administrator panel groups results across the retention window by map, difficulty and
+wave count. It shows a win rate and the most common loss wave after 20 completed rounds per
+group. Ties show the earlier wave. This is a screening threshold for follow-up playtesting.
+Retries, different equipment and changes to game balance can all affect the observed rate.
+No receipts or individual rounds appear in the panel.

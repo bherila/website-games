@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Games\TowerDefenseReview;
 use Illuminate\Http\Response;
 
 /**
@@ -12,11 +13,12 @@ use Illuminate\Http\Response;
  */
 class AdminPanelController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(TowerDefenseReview $review): Response
     {
         return response()->view('admin.index', [
             'panel' => [
                 'usersUrl' => self::usersUrl(),
+                'towerDefense' => $review->summary(),
                 'qaUrl' => route('games.mandarin.qa'),
                 // The QA sheet 404s in production until the deployment switches it on.
                 'qaAvailable' => ! app()->environment('production') || (bool) config('mandarin.qa_enabled'),

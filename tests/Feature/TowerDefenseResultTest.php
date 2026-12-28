@@ -39,6 +39,36 @@ final class TowerDefenseResultTest extends TestCase
         $this->assertDatabaseCount('user_game_data', 0);
     }
 
+    public function test_admin_review_excludes_small_samples_and_shows_the_earliest_peak_loss_wave(): void
+    {
+        $this->withoutVite();
+        $month = now()->startOfMonth();
+        $rows = [];
+        for ($i = 0; $i < 20; $i++) {
+            $rows[] = [
+                'month' => $month->copy()->subMonths($i % 3)->toDateString(),
+                'wave' => $i < 10 ? 30 : ($i < 15 ? 21 : 27),
+                'lives' => $i < 10 ? 12 : 0,
+            ] + $this->round();
+        }
+        $rows[] = ['month' => $month->toDateString(), 'hard' => false] + $this->round();
+        $rows[] = ['month' => $month->toDateString(), 'waves' => 25, 'wave' => 18] + $this->round();
+        $rows[] = ['month' => $month->copy()->subMonths(3)->toDateString()] + $this->round();
+        DB::table('tower_defense_results')->insert($rows);
+
+        $this->actingThroughIdentityProvider(User::factory()->create())->get('/admin')->assertForbidden();
+        $response = $this->actingThroughIdentityProvider(User::factory()->administrator()->create())->get('/admin')->assertOk();
+        $response->assertDontSee($rows[0]['receipt']);
+        $this->assertSame([
+            'minimum' => 20,
+            'rounds' => 22,
+            'groups' => [[
+                'level' => 30, 'hard' => true, 'waves' => 30, 'rounds' => 20,
+                'wins' => 10, 'peak' => 21, 'losses' => 5,
+            ]],
+        ], $response->viewData('panel')['towerDefense']);
+    }
+
     public function test_report_separates_modes_counts_losses_and_expires_old_receipts(): void
     {
         $this->actingAs(User::factory()->create());
