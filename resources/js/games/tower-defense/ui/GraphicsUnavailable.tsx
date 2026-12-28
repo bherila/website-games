@@ -14,7 +14,7 @@ export function GraphicsUnavailable({ onRetry, onExit, onRestoreFocus }: {
   const { onDialogKeyDown } = useDialogFocus({ dialogRef, initialFocusRef: retryRef, onRestoreFocus })
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950 p-4">
+    <div className="absolute inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] [&>*]:my-auto">
       <section ref={dialogRef} role="alertdialog" aria-modal="true" aria-labelledby="tower-defense-graphics-title" aria-describedby="tower-defense-graphics-description" onKeyDown={onDialogKeyDown} className="max-w-sm rounded-3xl border border-amber-400/40 bg-slate-900 p-5 text-white shadow-2xl">
         <h2 id="tower-defense-graphics-title" className="text-xl font-black">{t('Graphics unavailable')}</h2>
         <p id="tower-defense-graphics-description" className="mt-3 text-sm text-slate-200">

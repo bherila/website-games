@@ -163,6 +163,15 @@
     @endif
     {{-- Mirrors the runtime /mandarin mounts, so the Mandarin card summarizes the same partition. --}}
     <div id="game-select-root" data-mandarin-runtime="{{ config('mandarin.runtime', 'live') === 'preview' ? 'preview' : 'live' }}"></div>
+    <div lang="{{ App\Support\Locales::htmlLang(app()->getLocale()) }}" class="mx-auto max-w-5xl px-4 pb-4">
+        <a href="{{ route('games.bingo') }}" class="flex items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4 font-semibold">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+            </svg>
+            {{ __('Make printable Bingo cards') }}
+            <span aria-hidden="true" class="ml-auto">→</span>
+        </a>
+    </div>
     <footer lang="{{ App\Support\Locales::htmlLang(app()->getLocale()) }}" class="mx-auto max-w-5xl px-4 pb-8 pt-4 text-center text-xs text-muted-foreground">
         @include('partials.legal-links')
     </footer>

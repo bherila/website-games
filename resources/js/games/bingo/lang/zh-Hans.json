@@ -1,0 +1,10 @@
+{
+  ":count card ready.|:count cards ready.": "已生成 :count 张卡片。",
+  "Bingo card :number": "宾果卡 :number",
+  "Choose between 1 and 1,000 cards.": "请选择 1 到 1,000 张卡片。",
+  "Could not generate enough unique cards. Try fewer cards.": "无法生成足够多的不重复卡片。请减少卡片数量。",
+  "Enter at least 25 different items.": "请输入至少 25 个不同的项目。",
+  "Free space": "自由格",
+  "Generate cards again to use your changes.": "请重新生成卡片以应用更改。",
+  "Unable to generate cards.": "无法生成卡片。"
+}

@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // Expired delegated access nonces, and operation receipts past their 30 days.
 Schedule::command('bherila-auth:prune-delegated-nonces')->daily();
+
+Schedule::command('tower-defense:balance --prune')->daily();

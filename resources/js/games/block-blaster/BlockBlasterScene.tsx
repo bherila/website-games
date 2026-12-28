@@ -710,8 +710,8 @@ export function BlockBlasterScene({
         data-testid="block-blaster-scene"
       />
       {graphicsUnavailable && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-6 text-white">
-          <div role="alert" className="max-w-sm space-y-4 rounded-2xl bg-slate-900 p-6 text-center">
+        <div className="absolute inset-0 z-40 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/80 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
+          <div role="alert" className="my-auto max-w-sm space-y-4 rounded-2xl bg-slate-900 p-6 text-center">
             <h2 className="text-xl font-bold">{t('Graphics unavailable')}</h2>
             <p>{t('The game could not start its graphics. Your level has not started. Try again or return to the level menu.')}</p>
             <div className="flex flex-wrap justify-center gap-3">

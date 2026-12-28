@@ -37,7 +37,7 @@ export function GameHud({ title, hud }: GameHudProps): ReactElement {
   const counter = wave ? elementWeakTo(wave.element ?? 'fire') : null
 
   return (
-    <header className="z-10 flex shrink-0 flex-col gap-1 bg-slate-900 px-[max(0.75rem,env(safe-area-inset-left))] pb-1.5 pt-[max(0.4rem,env(safe-area-inset-top))] text-white" data-testid="tower-defense-hud">
+    <header className="z-10 flex shrink-0 flex-col gap-1 bg-slate-900 px-3 py-1.5 text-white" data-testid="tower-defense-hud">
       <div className="flex flex-wrap items-center gap-1.5">
         <h1 className="mr-auto min-w-0 truncate text-sm font-black md:text-base">{title}</h1>
         <Stat icon={<Flag aria-hidden="true" className="size-4 text-sky-300" />} label={t('Wave')} testId="wave" value={`${hud.waveNumber}/${hud.totalWaves}`} />

@@ -11,6 +11,7 @@ import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } fr
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
+import { recordResult, retryResultsOnReconnect } from './balance'
 import { ELEMENTS } from './catalog'
 import { describeConditions } from './conditions'
 import {
@@ -33,7 +34,7 @@ import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import type { ElementId, GameState, HeroUpgrade, HudSnapshot, TowerId } from './gameTypes'
 import { levelById, LEVELS, TOTAL_LEVELS } from './levels'
 import { clearRun, discardInvalidBrowserRun, loadRun, saveRun } from './runProgress'
-import { restoreRun } from './runSnapshot'
+import { restoreRun, savedLevel } from './runSnapshot'
 import type { BoardOverlay } from './scene/buildingView'
 import { type BoardPointer, TowerDefenseScene } from './TowerDefenseScene'
 import { BuildTray } from './ui/BuildTray'
@@ -41,6 +42,10 @@ import { GameHud } from './ui/GameHud'
 import { GraphicsUnavailable } from './ui/GraphicsUnavailable'
 import { ElementPickOverlay, LostOverlay, PauseOverlay, TutorialOverlay, WonOverlay } from './ui/Overlays'
 import { BuildingPanel, HeroPanel, TowerPreview } from './ui/Panels'
+
+// Pin both screens to the dynamic viewport. The page behind them can be taller
+// when Safari shows its address bar. Keep the notch outside every child, including dialogs.
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0 touch-manipulation select-none pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] [-webkit-touch-callout:none]'
 
 const TUTORIAL_STORAGE_KEY = 'bwh.tower-defense.tutorial.v1'
 const MUTED_STORAGE_KEY = 'bwh.tower-defense.muted.v1'
@@ -66,6 +71,7 @@ function tutorialSeen(): boolean {
 const SHORTCUT_TARGETS = 'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], [role="textbox"], [contenteditable]:not([contenteditable="false"])'
 
 export function TowerDefenseGame(): ReactElement {
+  useEffect(retryResultsOnReconnect, [])
   const [progress, setProgress] = useState(loadProgress)
   const [recovery, setRecovery] = useState(loadRun)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -284,6 +290,7 @@ export function TowerDefenseGame(): ReactElement {
   }, [checkpoint, clearSelections, resetPhysicalInput])
 
   const handleFinish = useCallback((finished: GameState): void => {
+    if (activeRunRef.current === finished) recordResult(finished)
     activeRunRef.current = null
     window.clearTimeout(checkpointTimerRef.current)
     const removeFinishedRun = (): void => {
@@ -529,7 +536,7 @@ export function TowerDefenseGame(): ReactElement {
 
   if (phase === 'select' || !game || !hud) {
     return (
-      <PortraitGameShell className="dark touch-manipulation select-none bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)]">
+      <PortraitGameShell className={`${GAME_VIEWPORT} dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)] pb-[env(safe-area-inset-bottom)]`}>
         <div className="flex min-h-0 flex-1 flex-col" ref={selectRef}>
           {pendingLevel === null && (saveError || recovery.problem) && (
             <p className="mx-auto mt-3 max-w-md px-4 text-center text-sm font-bold text-amber-200" role="alert">
@@ -541,7 +548,7 @@ export function TowerDefenseGame(): ReactElement {
               <span>{(retainedRun?.level.hard ?? recovery.snapshot?.hard) && t('Hard') + ' · '}{t('Level :level · wave :wave/:total', {
                 level: retainedRun?.level.id ?? recovery.snapshot?.levelId ?? 0,
                 wave: retainedRun?.waveNumber ?? recovery.snapshot?.waveNumber ?? 0,
-                total: retainedRun?.level.waves ?? levelById(recovery.snapshot?.levelId ?? 0)?.waves ?? 0,
+                total: retainedRun?.level.waves ?? (recovery.snapshot ? savedLevel(recovery.snapshot)?.waves : 0) ?? 0,
               })}</span>
               <button type="button" data-testid="resume-run" className="min-h-12 rounded-full bg-amber-400 px-5 font-black text-amber-950" onClick={resumeRun}>{retainedRun ? t('Resume current run') : t('Resume saved run')}</button>
             </div>
@@ -557,7 +564,7 @@ export function TowerDefenseGame(): ReactElement {
         <LevelSelectGrid
           emoji="🏰"
           exitHref="/"
-          footer={hard ? t('Win each map on Normal to unlock it here.') : t('Build a maze, collect the gold, and hold the keep.')}
+          footer={hard ? t('Win on Normal to unlock Hard. Defend through the next boss, up to wave 30.') : t('Build a maze, collect the gold, and hold the keep.')}
           isUnlocked={(id) => hard ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
           levelIds={LEVELS.map((level) => level.id)}
           progress={hard ? { unlockedLevel: progress.unlockedLevel, stars: progress.hardStars ?? {} } : progress}
@@ -592,7 +599,7 @@ export function TowerDefenseGame(): ReactElement {
   const hint = level.id === 1 && phase === 'playing' && !notice && !tool ? firstLevelHint(hud, tool) : null
 
   return (
-    <PortraitGameShell allowLandscape className="touch-manipulation select-none bg-slate-950 [-webkit-touch-callout:none]">
+    <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} bg-slate-950`}>
       <div
         className={`relative flex min-h-0 flex-1 flex-col ${GAME_TOOLBAR_PADDING_CLASS}`}
         data-buildings={hud.buildingCount}
@@ -606,7 +613,8 @@ export function TowerDefenseGame(): ReactElement {
           {saveError && <p className="absolute inset-x-3 top-16 z-40 rounded-xl bg-amber-950/95 p-2 text-center text-xs font-bold text-amber-100" role="alert">{saveError}</p>}
           <GameHud hud={hud} title={`${level.hard ? t('Hard') + ' · ' : ''}${level.id}. ${t(level.title)}`} />
           {level.id > 1 && <p className="bg-slate-800 px-2 py-1 text-center text-[11px] font-bold text-cyan-100">{describeConditions(level.id)}</p>}
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          {/* The toolbar moves up above the home indicator. Reserve that space for the tray too. */}
+          <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] md:flex-row">
             <section aria-label={t('Battlefield')} className="relative min-h-0 flex-1 overflow-hidden md:order-2">
               <TowerDefenseScene
                 active={active}

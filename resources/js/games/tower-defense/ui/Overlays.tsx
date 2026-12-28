@@ -12,7 +12,7 @@ import { GameIcon } from './GameIcon'
 
 function Overlay({ children, label, testId }: { children: ReactNode; label: string; testId?: string }): ReactElement {
   return (
-    <OverlayDialog data-testid={testId} aria-label={label} aria-modal="true" className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm">
+    <OverlayDialog data-testid={testId} aria-label={label} aria-modal="true" className="absolute inset-0 z-30 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/75 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm [&>*]:my-auto">
       {children}
     </OverlayDialog>
   )
