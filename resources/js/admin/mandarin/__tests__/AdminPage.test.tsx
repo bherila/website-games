@@ -202,3 +202,19 @@ describe('audioIndexUrl', () => {
     expect(audioIndexUrl('/api/admin/mandarin/audio', { state: 'failed', q: '你好', page: 3 })).toBe('/api/admin/mandarin/audio?state=failed&q=%E4%BD%A0%E5%A5%BD&page=3')
   })
 })
+
+it('separates low-sample campaigns and lists the lowest win rate first', async () => {
+  const api = fakeApi()
+  const report = { rounds: 46, minimum: 20, groups: [
+    { level: 3, hard: false, waves: 12, rounds: 20, wins: 20, peak: null, losses: 0 },
+    { level: 8, hard: true, waves: 25, rounds: 22, wins: 11, peak: 21, losses: 9 },
+  ] }
+  const { rerender } = render(<AdminPage api={api} panel={{ ...PANEL, towerDefense: { ...report, groups: [] } }} />)
+  await screen.findByTestId('audio-summary')
+  expect(screen.getByText(/Waiting for more rounds/)).toBeInTheDocument()
+  rerender(<AdminPage api={api} panel={{ ...PANEL, towerDefense: report }} />)
+  const table = within(screen.getByRole('region', { name: 'Tower Defense balance' }))
+  expect(table.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['8', '3'])
+  expect(table.getByText('50.0%')).toBeInTheDocument()
+  expect(table.getByText('Wave 21 (9)')).toBeInTheDocument()
+})

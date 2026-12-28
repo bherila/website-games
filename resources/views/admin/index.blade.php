@@ -3,7 +3,7 @@
 @section('title', 'Admin | ' . config('app.name', 'Ben Herila'))
 
 @push('data-head')
-    {{-- Links and endpoints only: no credentials, no account details. --}}
+    {{-- Aggregate results and links only. No receipts, credentials or account details. --}}
     <script id="admin-panel-data" type="application/json">{!! json_encode($panel, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) !!}</script>
 @endpush
 
