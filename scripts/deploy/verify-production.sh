@@ -76,6 +76,7 @@ eventually() {
 }
 
 serves_page() {
+    echo "Checking public page $path"
     curl --fail "${curl_options[@]}" --dump-header "$work/page.headers" \
         --output /dev/null "$base$path"
 }

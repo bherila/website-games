@@ -304,7 +304,8 @@ jobs:
     # Include a status check so a skipped optional job upstream of Run Tests does not
     # trigger GitHub Actions' implicit success() guard and skip deployment.
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.result == 'success' && needs['frontend-build'].result == 'success' }}
-    runs-on: ubuntu-24.04-arm
+    # Use the same hosted runner image as the independent production check.
+    runs-on: ubuntu-24.04
     concurrency:
       group: website-games-production
       cancel-in-progress: false

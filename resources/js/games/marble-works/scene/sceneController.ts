@@ -4,7 +4,7 @@ import { type ConfettiBurst, createConfettiBurst, disposeConfettiBurst, updateCo
 import { advanceFixedSteps, createFixedStepClock, type FixedStepClock } from '../../_shared/three/physicsStep'
 import { clearGroup, disposeObject } from '../../_shared/three/threeUtils'
 import { cellCenter, placementSize, placementWalls } from '../board/grid'
-import { type BoardLayout, computeBoardLayout, orthoFrustum } from '../board/layout'
+import { type BoardLayout, computeBoardLayout, type HudArea, NO_HUD, orthoFrustum } from '../board/layout'
 import type { Cell, LevelDef, PiecePlacement, PlacedPiece } from '../levels/levelTypes'
 import { FIXED_STEP_S, GRAVITY_Y, MAX_STEPS_PER_FRAME } from '../physics/constants'
 import { MARBLE_KINDS } from '../physics/marbles'
@@ -49,6 +49,8 @@ export interface RunCallbacks {
   onEnd: (result: RunResult) => void
   /** A gem was collected (for the HUD counter). */
   onGem?: (collected: number) => void
+  /** Everything that happens during the run, as it happens (for sound). */
+  onEvent?: (event: RunEvent) => void
 }
 
 interface PlacedMesh {
@@ -82,6 +84,9 @@ const SINK_DURATION_S = 0.3
 const GEM_BURST_S = 0.7
 const TRAIL_LENGTH = 22
 const FRONT_Z = (PIECE_DEPTH / 2) + 0.05
+const GHOST_PATH_OPACITY = 0.4
+/** Paths of a build that has been edited since: still a guide, no longer the truth. */
+const STALE_PATH_OPACITY = 0.2
 /** Queued marbles wait in a row on top of their dropper, at this scale. */
 const QUEUE_SCALE = 0.7
 
@@ -131,7 +136,7 @@ export class MarbleWorksSceneController {
   private environment: THREE.Texture | undefined
   private environmentTarget: THREE.WebGLRenderTarget | undefined
   private readonly onError: () => void
-  private layout: BoardLayout = { width: 1, height: 1, cellSize: 1, left: 0, top: 0 }
+  private layout: BoardLayout = { width: 1, height: 1, cellSize: 1, left: 0, top: 0, hud: NO_HUD }
   private readonly pieces = new Map<string, PlacedMesh>()
   private placementsByIndex: PlacedPiece[] = []
   private readonly fixedMeshes: PieceMesh[] = []
@@ -163,6 +168,7 @@ export class MarbleWorksSceneController {
   private bursts: ConfettiBurst[] = []
   private basketBobs: { basket: BasketMesh; startedAt: number }[] = []
   private wonAt: number | null = null
+  private speed = 1
   private editing = true
   private frame = 0
   private disposed = false
@@ -266,7 +272,7 @@ export class MarbleWorksSceneController {
 
       this.schedule.push(...marbleSchedule(level))
       for (const marble of this.schedule) {
-        const trail = createDotTrail(512, 0.035, marble.kind === 'steel' ? '#334155' : '#1e293b', 0.4)
+        const trail = createDotTrail(512, 0.035, marble.kind === 'steel' ? '#334155' : '#1e293b', GHOST_PATH_OPACITY)
         this.scene.add(trail.mesh)
         this.ghostPaths.push(trail)
       }
@@ -301,9 +307,9 @@ export class MarbleWorksSceneController {
     this.frame = requestAnimationFrame(this.loop)
   }
 
-  resize(width: number, height: number): BoardLayout {
-    this.layout = computeBoardLayout(this.level, width, height)
-    const frustum = orthoFrustum(this.layout)
+  resize(width: number, height: number, hud: HudArea = NO_HUD): BoardLayout {
+    this.layout = computeBoardLayout(this.level, width, height, hud)
+    const frustum = orthoFrustum(this.level, this.layout)
     this.camera.left = frustum.left
     this.camera.right = frustum.right
     this.camera.top = frustum.top
@@ -404,11 +410,17 @@ export class MarbleWorksSceneController {
     }
   }
 
-  /** The last failed run's paths, one dotted line per marble. */
-  setGhostPaths(paths: readonly (readonly Vec2[])[] | null): void {
+  /** The last failed run's paths, one dotted line per marble; fainter once the build has changed. */
+  setGhostPaths(paths: readonly (readonly Vec2[])[] | null, stale = false): void {
     this.ghostPaths.forEach((ghost, index) => {
+      ;(ghost.mesh.material as THREE.MeshBasicMaterial).opacity = stale ? STALE_PATH_OPACITY : GHOST_PATH_OPACITY
       setDotTrail(ghost, paths?.[index] ? thinPath(paths[index] ?? [], 2) : [], PEGBOARD_Z + 0.03, false)
     })
+  }
+
+  /** Plays runs at this multiple of real time. The steps stay the same, so the outcome does too. */
+  setSpeed(speed: number): void {
+    this.speed = speed
   }
 
   startRun(placements: readonly PiecePlacement[], callbacks: RunCallbacks): void {
@@ -610,6 +622,7 @@ export class MarbleWorksSceneController {
 
   private handleRunEvent(event: RunEvent): void {
     const now = this.timer.getElapsed()
+    this.runCallbacks?.onEvent?.(event)
     switch (event.kind) {
       case 'release': {
         const dropper = this.schedule[event.marble]?.dropper ?? 0
@@ -728,7 +741,7 @@ export class MarbleWorksSceneController {
       const run = this.run
       if (run && this.runCallbacks) {
         let status = run.status
-        advanceFixedSteps(this.clock, dt, { fixedStep: FIXED_STEP_S, maxSubsteps: MAX_STEPS_PER_FRAME }, () => {
+        advanceFixedSteps(this.clock, dt * this.speed, { fixedStep: FIXED_STEP_S, maxSubsteps: MAX_STEPS_PER_FRAME * this.speed }, () => {
           status = run.tick((event) => this.handleRunEvent(event))
 
           return status === 'running'

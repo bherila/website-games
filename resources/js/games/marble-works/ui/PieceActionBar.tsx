@@ -13,7 +13,7 @@ const FALLBACK_BAR_HEIGHT = 62
 const EDGE_MARGIN = 8
 /** Gap between the bar and the piece it belongs to. */
 const PIECE_GAP = 8
-/** The HUD pills occupy the top of the board area; the bar never goes above this. */
+/** The HUD pills occupy the top of the board area; the bar never goes above this until they are measured. */
 export const TOOLBAR_TOP_LIMIT = 56
 
 /**
@@ -53,6 +53,8 @@ interface PieceActionBarProps {
   /** Size of the board area the bar must stay inside (CSS px). */
   containerWidth: number
   containerHeight: number
+  /** The bar never goes above this (CSS px), so it stays clear of the HUD pills. */
+  topLimit?: number
   /** Horizontal centre and top / bottom edges of the selected piece (container CSS px). */
   x: number
   pieceTop: number
@@ -87,7 +89,7 @@ function Preview({ pieceId, variant, flipped, badge }: { pieceId: PieceId; varia
  * as it will look afterwards, and are disabled when that would not fit where it stands.
  */
 export function PieceActionBar(props: PieceActionBarProps): ReactElement {
-  const { pieceId, variant, flipped, containerWidth, containerHeight, x, pieceTop, pieceBottom, canRotate, canFlip, rotateFits, flipFits, onRotate, onFlip, onRemove } = props
+  const { pieceId, variant, flipped, containerWidth, containerHeight, x, pieceTop, pieceBottom, canRotate, canFlip, rotateFits, flipFits, topLimit, onRotate, onFlip, onRemove } = props
   const barRef = useRef<HTMLDivElement | null>(null)
   const [barSize, setBarSize] = useState({ width: FALLBACK_BAR_WIDTH, height: FALLBACK_BAR_HEIGHT })
 
@@ -100,7 +102,7 @@ export function PieceActionBar(props: PieceActionBarProps): ReactElement {
   }, [barSize, canFlip, canRotate])
 
   const left = containerWidth > 0 ? clampToolbarX(x, barSize.width, containerWidth) : x
-  const top = placeToolbarY(pieceTop, pieceBottom, barSize.height, containerHeight > 0 ? containerHeight : Number.POSITIVE_INFINITY)
+  const top = placeToolbarY(pieceTop, pieceBottom, barSize.height, containerHeight > 0 ? containerHeight : Number.POSITIVE_INFINITY, topLimit)
   const variants = PIECES[pieceId].variants.length
 
   return (

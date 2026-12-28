@@ -12,6 +12,8 @@ describe('Marble Works LevelSelect', () => {
     expect(screen.getByTestId('level-tile-1')).toHaveAttribute('aria-label', 'Level 1, 3 stars')
     expect(screen.getByTestId('level-tile-3')).toHaveClass('animate-pulse')
     expect(screen.getByTestId('level-tile-4')).toHaveAttribute('data-unlocked', 'false')
+    expect(screen.getByText('Bank Shot')).toBeInTheDocument()
+    expect(screen.queryByText('Turn Around')).not.toBeInTheDocument()
     fireEvent.click(screen.getByTestId('level-tile-3'))
     expect(onSelectLevel).toHaveBeenCalledWith(3)
   })

@@ -16,6 +16,12 @@ async function cellPoint(page: Page, cols: number, rows: number, col: number, ro
   return { x: box.x + left + ((col + 0.5) * cell), y: box.y + top + ((row + 0.5) * cell) }
 }
 
+/** Picks a level and passes its start screen. */
+async function pickLevel(page: Page, level: number): Promise<void> {
+  await page.getByTestId(`level-tile-${level}`).click()
+  await page.getByTestId('level-intro').getByRole('button', { name: 'Start', exact: true }).click()
+}
+
 test.describe('Marble Works', () => {
   test('blocked graphics restore editing after retry', async ({ page }) => {
     const errors: string[] = []
@@ -32,7 +38,7 @@ test.describe('Marble Works', () => {
       } as typeof original
     })
     await page.goto('/marble-works')
-    await page.getByTestId('level-tile-1').click()
+    await pickLevel(page, 1)
     await expect(page.getByRole('alert')).toContainText('Your pieces are kept')
     await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeDisabled()
     await expect(page.getByTestId('tray-ramp-steep')).toBeDisabled()
@@ -58,7 +64,7 @@ test.describe('Marble Works', () => {
       await page.getByTestId('marble-works-canvas').dispatchEvent('webglcontextlost', { cancelable: true })
       await expect(page.getByRole('alert')).toBeVisible()
       await page.getByRole('alert').getByRole('button', { name: recovery, exact: true }).click()
-      if (recovery === 'Level select') await page.getByTestId('level-tile-1').click()
+      if (recovery === 'Level select') await pickLevel(page, 1)
       await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
       await expect(page.getByTestId('tutorial-message')).toContainText('Press Go')
       await expect(page.getByTestId('tray-ramp-steep')).toHaveAccessibleName('Steep Ramp, 0 left')
@@ -104,7 +110,7 @@ test.describe('Marble Works', () => {
     page.on('pageerror', (error) => errors.push(String(error)))
 
     await page.goto('/marble-works')
-    await page.getByTestId('level-tile-1').click()
+    await pickLevel(page, 1)
     await expect(page.getByTestId('marble-works-canvas')).toBeVisible()
     await expect(page.getByTestId('tutorial-message')).toContainText('Tap the ramp')
 
@@ -124,9 +130,30 @@ test.describe('Marble Works', () => {
     await page.reload()
     await expect(page.getByTestId('level-tile-1')).toHaveAttribute('aria-label', 'Level 1, 3 stars')
     await expect(page.getByTestId('level-tile-2')).toBeEnabled()
-    await page.getByTestId('level-tile-2').click()
+    await pickLevel(page, 2)
     await expect(page.getByTestId('marble-works-canvas')).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test('a failed run can be edited, undone and run again at double speed', async ({ page }) => {
+    await page.goto('/marble-works?level=1')
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
+    await page.getByRole('button', { name: 'Go', exact: true }).click()
+    await page.getByRole('button', { name: 'Double speed' }).click()
+    await expect(page.getByTestId('run-failed')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
+
+    await page.getByTestId('tray-ramp-steep').click()
+    const target = await cellPoint(page, 5, 6, 1, 3)
+    await page.mouse.click(target.x, target.y)
+    await expect(page.getByTestId('run-failed')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByTestId('tray-ramp-steep')).toHaveAccessibleName('Steep Ramp, 1 left')
+
+    await page.getByTestId('tray-ramp-steep').click()
+    await page.mouse.click(target.x, target.y)
+    await page.getByRole('button', { name: 'Go', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Level complete' })).toBeVisible({ timeout: 15_000 })
   })
 
   test('the board stays inside the viewport without page overflow', async ({ page }) => {
@@ -142,6 +169,35 @@ test.describe('Marble Works', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(1)
+  })
+
+  test('iPhone safe areas keep the level pills, board, tray and toolbar clear in both orientations', async ({ page }) => {
+    const session = await page.context().newCDPSession(page)
+    await page.setViewportSize({ width: 393, height: 852 })
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
+    await page.goto('/marble-works')
+    await expect(page.getByTestId('level-tile-1')).toBeVisible()
+    expect((await page.getByTestId('level-select-exit').boundingBox())!.y).toBeGreaterThanOrEqual(59)
+
+    await page.goto('/marble-works?level=19')
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
+    for (const pill of ['level-pill', 'par-pill', 'hint-button']) {
+      expect((await page.getByTestId(pill).boundingBox())!.y).toBeGreaterThanOrEqual(59)
+    }
+    // The sky still runs to the top of the screen, behind the status bar.
+    expect((await page.getByTestId('marble-works-canvas').boundingBox())!.y).toBe(0)
+    const tray = await page.getByTestId('piece-tray').boundingBox()
+    const toolbar = await page.getByRole('toolbar', { name: 'Game controls' }).boundingBox()
+    expect(tray!.y + tray!.height).toBeLessThanOrEqual(toolbar!.y)
+    expect(toolbar!.y + toolbar!.height).toBeLessThanOrEqual(852 - 34)
+
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 59, right: 59, bottom: 21 } })
+    await page.setViewportSize({ width: 852, height: 393 })
+    await expect.poll(async () => {
+      const box = await page.getByTestId('hint-button').boundingBox()
+      return box ? box.x + box.width : Infinity
+    }).toBeLessThanOrEqual(852 - 59)
+    expect((await page.getByTestId('piece-tray').getByRole('button').first().boundingBox())!.x).toBeGreaterThanOrEqual(59)
   })
 
   test.describe('on an iPad', () => {

@@ -5,9 +5,9 @@ import { MARBLE_KIND_ORDER } from '../physics/marbles'
 import { PIECES } from '../pieces/pieceCatalog'
 
 describe('Marble Works level catalogue', () => {
-  it('ships 19 levels with sequential ids', () => {
-    expect(TOTAL_LEVELS).toBe(19)
-    expect(LEVELS.map((level) => level.id)).toEqual(Array.from({ length: 19 }, (_, index) => index + 1))
+  it('ships 24 levels with sequential ids', () => {
+    expect(TOTAL_LEVELS).toBe(24)
+    expect(LEVELS.map((level) => level.id)).toEqual(Array.from({ length: 24 }, (_, index) => index + 1))
   })
 
   it.each(LEVELS.map((level) => [level.id, level] as const))('level %i passes static validation', (_id, level) => {
