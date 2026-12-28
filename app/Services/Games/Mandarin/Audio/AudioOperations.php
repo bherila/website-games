@@ -174,14 +174,11 @@ class AudioOperations
     {
         $ids = array_values(array_filter(array_column($entries, 'assetId')));
         $assets = MandarinAudioAsset::query()->whereKey($ids)->get()->keyBy('id');
-        $requeued = [];
         $queued = [];
         $skipped = [];
         foreach ($entries as $entry) {
             $asset = $entry['assetId'] === null ? null : $assets->get($entry['assetId']);
-            // Sources with the same text share one asset, which only needs queueing once.
-            if ($asset !== null && (isset($requeued[$asset->id]) || $this->assets->requeue($asset, $fromState))) {
-                $requeued[$asset->id] = true;
+            if ($asset !== null && $this->assets->requeue($asset, $fromState)) {
                 $queued[] = $entry;
             } else {
                 $skipped[] = ['key' => $entry['key'], 'reason' => $asset === null ? 'missing' : ($asset->state === $fromState ? 'generation_disabled' : $asset->state)];
