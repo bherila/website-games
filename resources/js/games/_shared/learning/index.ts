@@ -10,8 +10,9 @@
  * The code for the cards is only loaded for players who use them. When it is not there, play goes on.
  */
 import { safeLocalStorage } from '../progressParsers'
+import { BOOST_PRICE } from './rewards'
 import type { showBreak as ShowBreak } from './showBreak'
-import { learningState } from './state'
+import { learningState, updateLearning } from './state'
 
 /** Giving up on a level this soon is a second try at the same moment, not an attempt that ended. */
 const RESTART_COUNTS_AFTER_MS = 20_000
@@ -76,13 +77,15 @@ export const learning = {
    * either way, so it may unlock sound. `boost` names what the player can buy for the attempt with
    * their points, such as "1 extra ball". `start` is told whether they did.
    */
-  breakThen(start: (boosted: boolean) => void, boost?: string): void {
+  breakThen(start: (boosted: boolean) => boolean | void, boost?: string): void {
     if (open) return
     const begin = (boosted: boolean): void => {
       open = false
       ended = false
       startedAt = Date.now()
-      start(boosted)
+      // A replacement run can fail to save. Charge only after the game accepts it.
+      const spend = boosted && learningState().points >= BOOST_PRICE
+      if (start(spend) !== false && spend) updateLearning({ points: learningState().points - BOOST_PRICE })
     }
     if (!showBreak || !isBreakDue()) {
       begin(false)

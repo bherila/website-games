@@ -161,3 +161,13 @@ it('starts the game when the browser closes the cards', async () => {
 
   await waitFor(() => expect(start).toHaveBeenCalledTimes(1))
 })
+
+it('keeps the earned points if the game refuses a replacement run', async () => {
+  const first = await openGame()
+  first.state.updateLearning({ subject: 'mandarin', cardsPerBreak: 1, points: 5 })
+  const { learning } = await openGame()
+  learning.attemptEnded()
+  breakThen(learning, () => false, '40 extra gold')
+  tap('Use 6 points: 40 extra gold')
+  expect((await openGame()).state.learningState().points).toBe(6)
+})

@@ -211,6 +211,7 @@ async function downloadStatus() {
   }
 
   return {
+    version: __PWA_CACHE_VERSION__,
     ready,
     complete: GAME_SHELL_ROUTES.every((route) => ready.includes(route)),
     bytes: Number(index?.headers.get('X-Offline-Bytes') ?? 0),

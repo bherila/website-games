@@ -205,11 +205,11 @@ export function TowerDefenseGame(): ReactElement {
 
   const startLevel = useCallback((id: number, mode: PlayMode = endless ? 'endless' : 'campaign', day?: number): void => learning.breakThen((boosted) => {
     const difficult = mode === 'campaign' && hard
-    if (mode === 'endless' && !progress.stars[id] && !(game?.endless && game.level.id === id)) return
-    if (difficult && !progress.stars[id] && !(game?.level.hard && game.level.id === id)) return
+    if (mode === 'endless' && !progress.stars[id] && !(game?.endless && game.level.id === id)) return false
+    if (difficult && !progress.stars[id] && !(game?.level.hard && game.level.id === id)) return false
     const level = levelById(id, difficult)
     if (!level) {
-      return
+      return false
     }
     sfx.unlock()
     const next = createGameState(level)
@@ -225,7 +225,7 @@ export function TowerDefenseGame(): ReactElement {
     const result = saveRun(next)
     if (!result.ok && (retainedRun || recovery.snapshot || recovery.problem === 'invalid')) {
       setSaveError(t('The new run could not be saved. Your previous saved run is unchanged.'))
-      return
+      return false
     }
     if (result.ok) {
       discardInvalidBrowserRun()
@@ -252,6 +252,7 @@ export function TowerDefenseGame(): ReactElement {
     setAttempt((value) => value + 1)
     setShowTutorial(!tutorialSeen())
     setPendingLevel(null)
+    return true
   // Everyone plays the daily challenge with the same gold.
   }, mode === 'daily' ? undefined : t(':count extra gold', { count: EXTRA_GOLD })), [clearSelections, endless, game, hard, progress, recovery.problem, recovery.snapshot, retainedRun, sfx])
 
