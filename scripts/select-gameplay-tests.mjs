@@ -12,7 +12,7 @@ export const GAMEPLAY_GAMES = [
   { game: 'cars', ui: ['CarsGame.tsx', 'CarsScene.tsx'], specs: ['parking-pickup.spec.ts'] },
   { game: 'chicks-challenge', ui: ['ChicksGame.tsx', 'ChicksScene.tsx'], specs: ['chicks-challenge.spec.ts'] },
   { game: 'hover', ui: ['HoverGame.tsx', 'HoverScene.tsx'], specs: ['hover.spec.ts'] },
-  { game: 'klondike', ui: ['KlondikeGame.tsx', 'NewGameDialog.tsx'], specs: ['klondike.spec.ts'] },
+  { game: 'klondike', ui: ['KlondikeGame.tsx', 'NewGameDialog.tsx', 'RotateHint.tsx'], specs: ['klondike.spec.ts'] },
   { game: 'marble-sort', ui: ['MarbleSortGame.tsx', 'MarbleSortScene.tsx'], specs: ['marble-sort.spec.ts'] },
   { game: 'marble-works', ui: ['MarbleWorksGame.tsx', 'MarbleWorksScene.tsx'], specs: ['marble-works.spec.ts'] },
   { game: 'plate-escape', ui: ['PlateEscapeGame.tsx', 'PlateEscapeScene.tsx'], specs: ['plate-escape.spec.ts', 'plate-escape-harbor.spec.ts', 'plate-escape-railway.spec.ts', 'plate-escape-clockworks.spec.ts', 'plate-escape-fair.spec.ts'] },

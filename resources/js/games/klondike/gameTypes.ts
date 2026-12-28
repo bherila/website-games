@@ -4,6 +4,7 @@ export const KLONDIKE_PROGRESS_STORAGE_KEY = 'bwh.klondike.progress.v1'
 export const KLONDIKE_SAVE_STORAGE_KEY = 'bwh.klondike.save.v1'
 export const KLONDIKE_OPTIONS_STORAGE_KEY = 'bwh.klondike.options.v1'
 export const KLONDIKE_MUTED_STORAGE_KEY = 'bwh.klondike.muted.v1'
+export const KLONDIKE_ROTATE_HINT_STORAGE_KEY = 'bwh.klondike.rotate-hint.v1'
 
 /** What the player picks before a deal. Changing either one needs a new deal. */
 export interface DealOptions {

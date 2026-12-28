@@ -30,6 +30,7 @@ import {
 } from './gameProgress'
 import type { DealOptions, GameRun } from './gameTypes'
 import { NewGameDialog } from './NewGameDialog'
+import { RotateHint } from './RotateHint'
 
 const FINISH_STEP_MS = 90
 /** Shown until the first deal is ready: the whole pack in the stock. */
@@ -204,22 +205,23 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
   return (
     <PortraitGameShell allowLandscape className="klondike-felt">
       <div
-        className="relative mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col gap-2 landscape:gap-1"
+        className="relative mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col gap-2 phone-landscape:flex-row-reverse"
         style={{
           paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
           paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
           paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
-          paddingBottom: 'env(safe-area-inset-bottom)',
+          paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom))',
         }}
         // Sound can only start from a tap or a key.
         onKeyDown={sfx.unlock}
         onPointerDown={sfx.unlock}
       >
-        <header className="flex shrink-0 items-center justify-between gap-2 text-white">
+        {/* On a phone held sideways this is a column over the toolbar, and as wide. */}
+        <header className="flex shrink-0 items-center justify-between gap-2 text-white phone-landscape:w-26 phone-landscape:flex-col phone-landscape:items-start phone-landscape:justify-start">
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-black leading-tight sm:text-2xl">{t('Klondike Solitaire')}</h1>
+            <h1 className="truncate text-xl font-black leading-tight sm:text-2xl phone-landscape:whitespace-normal phone-landscape:text-base phone-landscape:leading-tight">{t('Klondike Solitaire')}</h1>
             <button
-              className="-ml-2 flex min-h-8 items-center gap-1 rounded-full px-2 text-left text-xs font-semibold text-white/90 outline-none hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-amber-300 sm:text-sm"
+              className="-ml-2 flex min-h-8 items-center gap-1 rounded-full px-2 text-left text-xs font-semibold text-white/90 outline-none hover:bg-white/10 focus-visible:ring-4 focus-visible:ring-amber-300 sm:text-sm phone-landscape:mx-0 phone-landscape:min-h-11 phone-landscape:gap-0 phone-landscape:rounded-lg phone-landscape:px-0 phone-landscape:text-xs"
               data-testid="deal-options"
               type="button"
               onClick={() => setChoosing(true)}
@@ -228,13 +230,13 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
               <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
             </button>
           </div>
-          <dl className="flex shrink-0 gap-4 text-right">
+          <dl className="flex shrink-0 gap-4 text-right phone-landscape:flex-col phone-landscape:gap-0.5 phone-landscape:text-left">
             <Readout label={t('Time')} testId="time" value={formatDuration(elapsed)} />
             <Readout label={t('Moves')} testId="moves" value={formatNumber(moveCount)} />
           </dl>
         </header>
 
-        <div className={`min-h-0 flex-1 ${GAME_TOOLBAR_PADDING_CLASS}`}>
+        <div className={`min-h-0 min-w-0 flex-1 phone-landscape:pb-0 ${GAME_TOOLBAR_PADDING_CLASS}`}>
           <BoardView
             dealing={run !== null && dealNumber > 0 && moveCount === 0}
             drawCount={run?.options.drawCount ?? options.drawCount}
@@ -250,9 +252,9 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
         <span aria-live="polite" className="sr-only" data-testid="announcement">{announcement}</span>
 
         {finish && !finishing && (
-          <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center sm:bottom-28">
+          <div className="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex justify-center sm:bottom-28 phone-landscape:bottom-4 phone-landscape:right-28">
             <button
-              className="flex min-h-12 items-center gap-2 rounded-full bg-amber-300 px-6 font-black text-amber-950 shadow-xl outline-none transition hover:bg-amber-200 focus-visible:ring-4 focus-visible:ring-white active:scale-95"
+              className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-full bg-amber-300 px-6 font-black text-amber-950 shadow-xl outline-none transition hover:bg-amber-200 focus-visible:ring-4 focus-visible:ring-white active:scale-95"
               type="button"
               onClick={() => setFinishing(true)}
             >
@@ -262,7 +264,9 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
           </div>
         )}
 
-        <GameBottomToolbar>
+        {run !== null && moveCount === 0 && !choosing && <RotateHint />}
+
+        <GameBottomToolbar cornerInPhoneLandscape>
           <BottomControlButton disabled={false} icon={<Plus />} label={t('New game')} onClick={() => setChoosing(true)} />
           <BottomControlButton disabled={!undoAvailable} icon={<Undo2 />} label={t('Undo')} onClick={undo} />
           <SoundBottomControlButton muted={muted} onMutedChange={changeMuted} />
@@ -286,8 +290,8 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
             className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-5 backdrop-blur-sm"
             data-testid="win-overlay"
           >
-            <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl dark:bg-slate-900">
-              <div aria-hidden="true" className="text-5xl">🎉</div>
+            <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl dark:bg-slate-900 phone-landscape:max-w-md phone-landscape:p-4">
+              <div aria-hidden="true" className="text-5xl phone-landscape:hidden">🎉</div>
               <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-slate-50">{t('You won!')}</h2>
               <p className="mt-2 text-slate-700 dark:text-slate-200">
                 {tn('Finished in :time with :count move.|Finished in :time with :count moves.', moveCount, { time: formatDuration(elapsed) })}
@@ -297,7 +301,7 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
                 <Readout label={t('Best time')} testId="best-time" value={formatDuration(stats.bestSeconds ?? elapsed)} />
                 <Readout label={t('Fewest moves')} testId="fewest-moves" value={formatNumber(stats.bestMoves ?? moveCount)} />
               </dl>
-              <div className="mt-6 flex flex-col gap-2">
+              <div className="mt-6 flex flex-col gap-2 phone-landscape:mt-4 phone-landscape:flex-row phone-landscape:*:flex-1">
                 <button className="min-h-12 rounded-full bg-amber-400 px-4 font-black text-amber-950 hover:bg-amber-300" type="button" onClick={() => deal(options)}>
                   {t('Deal again')}
                 </button>

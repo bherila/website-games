@@ -9,6 +9,7 @@ import {
   type GameRun,
   KLONDIKE_OPTIONS_STORAGE_KEY,
   KLONDIKE_PROGRESS_STORAGE_KEY,
+  KLONDIKE_ROTATE_HINT_STORAGE_KEY,
   KLONDIKE_SAVE_STORAGE_KEY,
   type SavedProgress,
 } from './gameTypes'
@@ -185,6 +186,15 @@ export function loadOptions(storage: ReadStorage | null = safeLocalStorage()): D
 
 export function saveOptions(options: DealOptions, storage: WriteStorage | null = safeLocalStorage()): void {
   writeJson(storage, KLONDIKE_OPTIONS_STORAGE_KEY, options)
+}
+
+/** Whether this device still gets the suggestion to turn the phone sideways. */
+export function wantsRotateHint(storage: ReadStorage | null = safeLocalStorage()): boolean {
+  return readJson(storage, KLONDIKE_ROTATE_HINT_STORAGE_KEY, (value) => value === 'done') !== true
+}
+
+export function dismissRotateHint(storage: WriteStorage | null = safeLocalStorage()): void {
+  writeJson(storage, KLONDIKE_ROTATE_HINT_STORAGE_KEY, 'done')
 }
 
 function readJson<T>(storage: ReadStorage | null, key: string, parse: (value: unknown) => T | null): T | null {

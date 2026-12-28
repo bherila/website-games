@@ -11,6 +11,8 @@
    variant override, Tailwind v4 keys `dark:` utilities to the OS media query
    and they desync from the class-driven CSS variables above. */
 @custom-variant dark (&:where(.dark, .dark *));
+/* A phone held sideways, where height is what runs out. */
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 500px));
 
 .animate__animated {
   animation-duration: var(--animate-duration, 1s);

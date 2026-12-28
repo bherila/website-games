@@ -37,6 +37,12 @@ U takes a move back. Finish appears once every card is face up and the rest play
 
 Each card keeps one element for the whole deal and moves by CSS transform (`board/layout.ts`).
 
+On a phone held sideways (the `phone-landscape` variant in `app.css`) height is what runs out, so the
+stock and drawn cards go down the left, the foundations down the right and the columns get the full
+height. The title, readouts and toolbar share a column at the right edge. Cards come out about 30%
+wider than upright, and `RotateHint.tsx` suggests turning the phone until the player closes it or
+has done so once.
+
 ## Cards
 
 The jack, queen and king pictures come from `@letele/playing-cards` (CC0, from Adrian Kennard's

@@ -26,12 +26,12 @@ export function NewGameDialog({ options, inProgress, onDeal, onRestart, onClose 
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="sm:max-w-md">
-        <DialogTitle>{t('New game')}</DialogTitle>
-        <DialogDescription>
+      <DialogContent className="sm:max-w-md phone-landscape:max-w-[min(42rem,calc(100%-2rem))] phone-landscape:grid-cols-2 phone-landscape:gap-x-4 phone-landscape:gap-y-3 phone-landscape:p-4">
+        <DialogTitle className="phone-landscape:col-span-2">{t('New game')}</DialogTitle>
+        <DialogDescription className="phone-landscape:col-span-2">
           {inProgress ? t('A new deal ends the game on the table.') : t('Choose how to play, then deal the cards.')}
         </DialogDescription>
-        <fieldset className="grid grid-cols-2 gap-2">
+        <fieldset className="grid grid-cols-2 gap-2 phone-landscape:content-start">
           <legend className="mb-2 text-sm font-semibold">{t('Cards to draw')}</legend>
           {DRAW_COUNTS.map((count) => (
             <label
@@ -50,7 +50,7 @@ export function NewGameDialog({ options, inProgress, onDeal, onRestart, onClose 
             </label>
           ))}
         </fieldset>
-        <div className="flex items-start justify-between gap-4 rounded-xl border-2 border-border p-3">
+        <div className="flex items-start justify-between gap-4 rounded-xl border-2 border-border p-3 phone-landscape:row-span-2">
           <div>
             <label className="cursor-pointer font-bold" htmlFor={`${id}-winnable`}>{t('Guarantee winnable')}</label>
             <p className="mt-1 text-sm" id={`${id}-winnable-help`}>
@@ -67,12 +67,12 @@ export function NewGameDialog({ options, inProgress, onDeal, onRestart, onClose 
             onCheckedChange={setWinnable}
           />
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row-reverse">
-          <button className={`${BUTTON_CLASS} bg-primary text-primary-foreground sm:flex-1`} type="button" onClick={() => onDeal({ drawCount, winnable })}>
+        <div className="flex flex-col gap-2 sm:flex-row-reverse phone-landscape:flex-col phone-landscape:self-end">
+          <button className={`${BUTTON_CLASS} bg-primary text-primary-foreground sm:flex-1 phone-landscape:flex-none`} type="button" onClick={() => onDeal({ drawCount, winnable })}>
             {t('Deal')}
           </button>
           {inProgress && (
-            <button className={`${BUTTON_CLASS} border-2 border-border sm:flex-1`} type="button" onClick={onRestart}>
+            <button className={`${BUTTON_CLASS} border-2 border-border sm:flex-1 phone-landscape:flex-none`} type="button" onClick={onRestart}>
               {t('Restart this deal')}
             </button>
           )}

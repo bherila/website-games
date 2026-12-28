@@ -111,3 +111,31 @@ test('plays a solved deal to the win and records it', async ({ page }) => {
   await expect(won).toHaveCount(0)
   await expect(page.getByTestId('moves')).toHaveText('0')
 })
+
+test('suggests turning an upright phone, and plays sideways with bigger cards', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only a phone gets turned')
+  await openWith(page, DEAL)
+  const card = page.getByRole('button', { name: 'King of hearts, column 4' })
+  const hint = page.getByTestId('rotate-hint')
+  await expect(hint).toBeVisible()
+  const upright = (await card.boundingBox())!
+
+  await page.setViewportSize({ width: 812, height: 375 })
+  await expect(hint).toBeHidden()
+  await expect.poll(async () => (await card.boundingBox())!.width).toBeGreaterThan(upright.width * 1.2)
+  const toolbar = (await page.getByRole('toolbar', { name: 'Game controls' }).boundingBox())!
+  const foundation = (await page.getByTestId('pile-f3').boundingBox())!
+  expect(foundation.x + foundation.width).toBeLessThanOrEqual(toolbar.x)
+  expect(foundation.y + foundation.height).toBeLessThanOrEqual(375)
+
+  await dragOnto(page, page.getByRole('button', { name: 'Ace of spades, column 1' }), page.getByTestId('pile-f0'))
+  await expect(page.getByRole('button', { name: 'Ace of spades, on its foundation' })).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByTestId('moves')).toHaveText('0')
+
+  // Having turned the phone once, the player knows.
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.reload()
+  await expect(card).toBeVisible()
+  await expect(hint).toHaveCount(0)
+})
