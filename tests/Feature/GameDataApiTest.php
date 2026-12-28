@@ -414,6 +414,36 @@ class GameDataApiTest extends TestCase
             ->assertJsonPath('data.slot', '24');
     }
 
+    public function test_parking_pickup_accepts_its_final_campaign_level(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->putJson('/api/games/parking-pickup/data/level/40', [
+                'data' => ['version' => 1, 'stars' => 3, 'campaign_revision' => 2],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.game', GameSlug::ParkingPickup->value)
+            ->assertJsonPath('data.slot', '40');
+
+        $this->putJson('/api/games/parking-pickup/data/level/41', [
+            'data' => ['version' => 1, 'stars' => 3],
+        ])->assertUnprocessable();
+    }
+
+    public function test_a_rebuilt_campaign_replaces_the_inventory_and_lets_coins_go_down(): void
+    {
+        $url = '/api/games/parking-pickup/data/profile/inventory';
+        $this->actingAs(User::factory()->create())
+            ->putJson($url, ['data' => ['version' => 3, 'power_ups' => ['vip' => 2]]])
+            ->assertOk();
+
+        foreach ([120, 20] as $coins) {
+            $this->putJson($url, ['data' => ['version' => 1, 'coins' => $coins, 'campaign_revision' => 2]])
+                ->assertOk()
+                ->assertJsonPath('data.data.coins', $coins)
+                ->assertJsonMissingPath('data.data.power_ups');
+        }
+    }
+
     public function test_payload_must_be_an_array_within_the_size_limit(): void
     {
         $user = User::factory()->create();

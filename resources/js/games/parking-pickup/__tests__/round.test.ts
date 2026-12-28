@@ -106,3 +106,58 @@ it('announces only real changes', () => {
   expect(calls).toHaveBeenCalled()
   stop()
 })
+
+it('comes back from a save exactly as it was, undo included', () => {
+  const round = start(13, 100)
+  round.unlock()
+  round.toggleTow()
+  round.tap(blocked(round))
+  for (const id of LEVELS[12]!.solution.slice(0, 3)) round.tap(id)
+  round.undo()
+
+  const saved = JSON.parse(JSON.stringify(round.save())) as ReturnType<Round['save']>
+  const back = Round.resume(LEVELS[12]!, saved, true)!
+  expect(back.state).toEqual(round.state)
+  expect(back.status).toMatchObject({ moves: 0, undos: 2, canUndo: true, tows: 0, coins: round.state.coins })
+  expect(back.save()).toEqual(saved)
+  round.undo()
+  back.undo()
+  expect(back.state).toEqual(round.state)
+})
+
+it('comes back from a save anywhere in any level', () => {
+  for (const level of LEVELS) {
+    const round = new Round(level, 0, true)
+    for (const id of level.solution.slice(0, -1)) {
+      round.tap(id)
+      expect(Round.resume(level, round.save(), true)?.state).toEqual(round.state)
+    }
+  }
+})
+
+it.each([['99'], ['tow 99'], ['open'], ['sideways'], [''], ['1.5']])('refuses a save with the impossible move "%s"', (move) => {
+  expect(Round.resume(LEVELS[0]!, { coins: 0, undos: 3, moves: [move] }, true)).toBeNull()
+})
+
+it('cannot be changed once the winning tap is made', () => {
+  const round = start(1)
+  for (const id of round.level.solution) round.tap(id)
+  expect(round.isWon).toBe(true)
+  expect(round.status).toMatchObject({ ending: null, canUndo: false })
+  const saved = round.save()
+  round.undo()
+  round.unlock()
+  round.toggleTow()
+  for (const id of inLot(round)) round.tap(id)
+  expect(round.save()).toEqual(saved)
+})
+
+it('tells listeners what the controls did', () => {
+  const round = start(13, 100)
+  const heard: string[] = []
+  round.listen(({ type }) => heard.push(type))
+  round.unlock()
+  round.unlock()
+  round.undo()
+  expect(heard).toEqual(['opened', 'refused', 'undone'])
+})

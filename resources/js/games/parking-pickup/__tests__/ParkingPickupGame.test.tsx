@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
+import { LEVELS } from '../levels'
 import { ParkingPickupGame } from '../ParkingPickupGame'
+import { loadCampaign, loadLevel, saveWin } from '../progress'
 import { createParkingView, type ParkingView } from '../scene/view'
 
 jest.mock('../scene/view', () => ({ createParkingView: jest.fn() }))
@@ -9,15 +11,27 @@ const createView = jest.mocked(createParkingView)
 const view = { resize: jest.fn(), draw: jest.fn(), pick: jest.fn(), project: jest.fn(() => ({ x: 0, y: 0 })), dispose: jest.fn() }
 
 beforeEach(() => {
+  window.localStorage.clear()
   jest.clearAllMocks()
   createView.mockImplementation(() => ({ ...view, canvas: document.createElement('canvas') }) as unknown as ParkingView)
   globalThis.ResizeObserver ??= class { observe(): void {} unobserve(): void {} disconnect(): void {} }
 })
 
+/** Opens a level from the level select, with every level up to it unlocked. */
+function open(level: number, coins = 0): ReturnType<typeof render> {
+  saveWin({ ...loadCampaign(), unlockedLevel: level, coins })
+  const page = render(<ParkingPickupGame />)
+  fireEvent.click(screen.getByTestId(`level-tile-${level}`))
+  return page
+}
+
+const send = (id: number): void => { fireEvent.click(document.querySelector(`[data-vehicle="${id}"]`)!) }
+const press = (name: string): void => { fireEvent.click(screen.getByRole('button', { name })) }
+
 const vehicles = (): HTMLElement[] => within(screen.getByRole('group', { name: 'Vehicles in the lot' })).getAllByRole('button')
 
 it('offers every vehicle by name behind a single tab stop', () => {
-  render(<ParkingPickupGame firstLevel={13} />)
+  open(13)
   expect(vehicles().filter(({ tabIndex }) => tabIndex === 0)).toHaveLength(1)
   for (const vehicle of vehicles()) expect(vehicle).toHaveAccessibleName(/seats?, (?:.*, )?(?:Can leave|Blocked)$/)
   expect(screen.getByText(/^In the loop: /)).toBeInTheDocument()
@@ -25,7 +39,7 @@ it('offers every vehicle by name behind a single tab stop', () => {
 })
 
 it('moves between vehicles with the arrow keys and sends one', () => {
-  render(<ParkingPickupGame firstLevel={13} />)
+  open(13)
   const first = vehicles().find(({ tabIndex }) => tabIndex === 0)!
   act(() => first.focus())
   fireEvent.keyDown(first, { key: 'ArrowDown' })
@@ -41,26 +55,79 @@ it('moves between vehicles with the arrow keys and sends one', () => {
 })
 
 it('says why a blocked vehicle stays', () => {
-  render(<ParkingPickupGame firstLevel={13} />)
+  open(13)
   fireEvent.click(vehicles().find((vehicle) => vehicle.textContent.endsWith('Blocked'))!)
   expect(screen.getByRole('status')).toHaveTextContent('Blocked. Move the vehicle in front first.')
 })
 
-it('turns shapes on and off', () => {
-  render(<ParkingPickupGame />)
+it('turns shapes on and off, and remembers', () => {
+  open(1)
   const toggle = screen.getByRole('button', { name: 'Show shapes with the colors' })
   expect(toggle).toHaveAttribute('aria-pressed', 'false')
   fireEvent.click(toggle)
   expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  press('Level select')
+  fireEvent.click(screen.getByTestId('level-tile-1'))
+  expect(screen.getByRole('button', { name: 'Show shapes with the colors' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 it('offers to try again when the browser cannot draw the lot', async () => {
   const error = jest.spyOn(console, 'error').mockImplementation(() => {})
   createView.mockImplementationOnce(() => { throw new Error('No WebGL') })
-  render(<ParkingPickupGame />)
+  open(1)
   expect(await screen.findByRole('alert')).toHaveTextContent('Graphics unavailable')
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   expect(vehicles().length).toBeGreaterThan(0)
   error.mockRestore()
+})
+
+it('starts with one open level and no coins', () => {
+  render(<ParkingPickupGame />)
+  expect(screen.getAllByTestId(/^level-tile-/)).toHaveLength(LEVELS.length)
+  expect(screen.getAllByTestId(/^level-tile-/).filter(({ dataset }) => dataset.unlocked === 'true')).toHaveLength(1)
+  expect(screen.getByText('0 coins')).toBeInTheDocument()
+})
+
+it('picks an unfinished level up after a reload and from the level select', () => {
+  const page = open(13)
+  const total = vehicles().length
+  for (const id of LEVELS[12]!.solution.slice(0, 2)) send(id)
+  const left = vehicles().length
+  expect(left).toBeLessThan(total)
+  page.unmount()
+
+  render(<ParkingPickupGame />)
+  expect(screen.getByRole('heading', { name: 'Level 13' })).toBeInTheDocument()
+  expect(vehicles()).toHaveLength(left)
+
+  press('Level select')
+  fireEvent.click(screen.getByTestId('level-tile-13'))
+  expect(vehicles()).toHaveLength(left)
+
+  press('Restart')
+  expect(vehicles()).toHaveLength(total)
+  expect(loadLevel()).toMatchObject({ level: 13, moves: [] })
+})
+
+it('keeps the win, its stars and its coins from the winning tap on', () => {
+  open(1, 30)
+  for (const id of LEVELS[0]!.solution) send(id)
+  const campaign = loadCampaign()
+  expect(campaign).toMatchObject({ unlockedLevel: 2, stars: { 1: 3 } })
+  expect(campaign.coins).toBeGreaterThan(30)
+  expect(loadLevel()).toBeNull()
+
+  press('Level select')
+  expect(screen.getByRole('button', { name: 'Level 1, 3 stars' })).toBeInTheDocument()
+  expect(screen.getByText(`${campaign.coins} coins`)).toBeInTheDocument()
+})
+
+it('mutes, and remembers', () => {
+  const page = open(1)
+  press('Mute sound')
+  page.unmount()
+  render(<ParkingPickupGame />)
+  fireEvent.click(screen.getByTestId('level-tile-1'))
+  expect(screen.getByRole('button', { name: 'Unmute sound' })).toBeInTheDocument()
 })
