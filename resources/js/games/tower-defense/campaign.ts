@@ -31,19 +31,35 @@ export function challenge(day: number) {
   return CHALLENGES[day % CHALLENGES.length]!
 }
 
-// A fixed purchase order means two offline devices can reconcile purchases by
-// taking the higher tier. A repeated sync never spends a second time.
+// Each slot costs the same on every path. Merging two devices takes the
+// highest paid tier without charging twice for competing choices in one slot.
+// The first six defaults preserve the original purchases.
 export const UPGRADES: { item: HeroUpgrade; cost: number }[] = [
   { item: 'magnet', cost: 75 }, { item: 'boots', cost: 150 }, { item: 'weapon', cost: 300 },
   { item: 'magnet', cost: 500 }, { item: 'boots', cost: 750 }, { item: 'weapon', cost: 1200 },
+  { item: 'magnet', cost: 1500 }, { item: 'boots', cost: 1800 }, { item: 'weapon', cost: 2100 },
 ]
 
-export function equip(state: GameState, tier: number): void {
-  for (const { item } of UPGRADES.slice(0, tier)) {
-    if (item === 'boots') state.hero.speedLevel++
-    if (item === 'magnet') state.hero.magnetLevel++
-    if (item === 'weapon') state.hero.weaponLevel++
+export const BRANCHES: HeroUpgrade[] = ['magnet', 'boots', 'weapon']
+export type Choices = Readonly<Record<string, HeroUpgrade>>
+
+export function starterLevels(tier: number, choices: Choices = {}): Record<HeroUpgrade, number> {
+  const levels = { boots: 0, weapon: 0, magnet: 0 }
+  for (const [index, { item }] of UPGRADES.slice(0, tier).entries()) {
+    const choice = choices['slot' + String(index)] ?? item
+    // Concurrent devices can select different paths. Every paid slot still
+    // grants one rank even if their merged choices exceed a branch's cap.
+    const branch = levels[choice] < 3 ? choice : BRANCHES.find((id) => levels[id] < 3)!
+    levels[branch]++
   }
+  return levels
+}
+
+export function equip(state: GameState, tier: number, choices?: Choices): void {
+  const levels = starterLevels(tier, choices)
+  state.hero.speedLevel += levels.boots
+  state.hero.magnetLevel += levels.magnet
+  state.hero.weaponLevel += levels.weapon
 }
 
 export type PlayMode = 'campaign' | 'endless' | 'daily'

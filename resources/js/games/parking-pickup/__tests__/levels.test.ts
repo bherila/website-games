@@ -85,3 +85,8 @@ it('never strands a player who can still open spaces', () => {
     expect(outcome(state)).toBe('won')
   }
 })
+
+it.each([37, 39])('rewards matching the queue on level %i even with the late convoys', (number) => {
+  const state = startLevel(LEVELS[number - 1]!)
+  expect(winRate(state, carefulPlayer, 30, 81)).toBeGreaterThan(0.1)
+})

@@ -2,11 +2,12 @@ import { createRoot } from 'react-dom/client'
 
 import { CardBreak } from './CardBreak'
 import type { DeckItem } from './deck'
+import { EXTRA_DECKS } from './extraDecks'
 import { MANDARIN_DECK } from './mandarinDeck'
 import { nextCards } from './schedule'
 import { learningState, type SubjectId } from './state'
 
-const DECKS: Record<SubjectId, readonly DeckItem[]> = { mandarin: MANDARIN_DECK }
+const DECKS: Record<SubjectId, readonly DeckItem[]> = { mandarin: MANDARIN_DECK, ...EXTRA_DECKS }
 
 /**
  * Opens the cards over whatever is on the page. A modal dialog of its own keeps taps and focus out

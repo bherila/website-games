@@ -255,6 +255,15 @@ test.describe('Tower Defense', () => {
     }).toBeLessThanOrEqual(852 - 59)
     expect((await page.getByTestId('tray-hero').boundingBox())!.x).toBeGreaterThanOrEqual(59)
 
+    await page.setViewportSize({ width: 667, height: 320 })
+    await expect.poll(async () => (await field.boundingBox())?.height ?? 0).toBeGreaterThan(200)
+    await expect(page.getByTestId('tray-arrow')).toBeInViewport({ ratio: 1 })
+    const controls = page.getByRole('toolbar', { name: 'Game controls' })
+    const landscapeTools = (await controls.boundingBox())!
+    const landscapeTray = (await page.getByTestId('build-tray').boundingBox())!
+    expect(landscapeTools.x).toBeGreaterThanOrEqual(landscapeTray.x + landscapeTray.width)
+    expect(landscapeTools.x + landscapeTools.width).toBeLessThanOrEqual(667 - 59)
+
     await page.setViewportSize({ width: 393, height: 720 })
     await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } })
     await expect.poll(async () => (await wave.boundingBox())!.y).toBeGreaterThanOrEqual(59)

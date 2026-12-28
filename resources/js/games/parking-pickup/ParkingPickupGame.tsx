@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import type { SynthSfx } from '../_shared/audio/synthSfx'
-import { DailyChallenge, recordDaily } from '../_shared/DailyChallenge'
+import { DailyChallenge, recordDaily, retryChallenges } from '../_shared/DailyChallenge'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
@@ -21,7 +21,7 @@ import { LEVELS } from './levels'
 import { NOTICES, noticeValues, RIDER_NAMES } from './names'
 import { ParkingScene } from './ParkingScene'
 import { Round } from './play/round'
-import { type Campaign, loadCampaign, loadLevel, recordWin, saveLevel, saveWin } from './progress'
+import { type Campaign, loadCampaign, loadLevel, recordWin, saveCampaign, type SavedLevel, saveLevel, saveWin } from './progress'
 import { MARKS, PAINT } from './scene/models'
 import { createParkingSfx, parkingMute, type ParkingSound, soundFor } from './sound'
 import type { ParkingPickupVisualTestOptions } from './visualTestMode'
@@ -40,17 +40,23 @@ interface Play { level: number, round: Round }
 const begin = (level: number, coins: number): Play => ({ level, round: new Round(LEVELS[level - 1]!, coins, prefersCalm()) })
 
 /** The level that was left unfinished, if it is `level` or no level is asked for. */
-function pickUp({ unlockedLevel, coins }: Campaign, level?: number): Play | null {
-  const saved = loadLevel()
+function pickUp({ unlockedLevel, coins }: Campaign, saved: SavedLevel | null, level?: number): Play | null {
   if (!saved || saved.coins !== coins || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
-  const round = Round.resume(LEVELS[saved.level - 1]!, saved, prefersCalm())
+  const board = LEVELS[saved.level - 1]!
+  let round = Round.resume(board, saved, prefersCalm())
+  // Older level 2 saves could send the rear red car first. Finish those
+  // attempts with its old heading, including undo, until the next restart.
+  if (!round && saved.level === 2) {
+    const vehicles = board.vehicles.map((car, id) => id === 1 ? { ...car, angle: 180 } : car)
+    round = Round.resume({ ...board, vehicles }, saved, prefersCalm())
+  }
   return round && !round.isWon ? { level: saved.level, round } : null
 }
 
 export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVisualTestOptions | null }): ReactElement {
   const [campaign, setCampaign] = useState(loadCampaign)
   const [play, setPlay] = useState(() => {
-    if (!visual) return pickUp(campaign)
+    if (!visual) return pickUp(campaign, loadLevel())
     const level = Math.min(visual.level ?? 1, LEVELS.length)
     return { level, round: new Round(LEVELS[level - 1]!, 0, visual.reducedMotion || prefersCalm()) }
   })
@@ -58,22 +64,44 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
   const [sfx] = useState(() => createParkingSfx(muted))
   useEffect(() => () => sfx.dispose(), [sfx])
 
-  const save = ({ level, round }: Play): void => saveLevel({ level, ...round.save() })
-  const start = (level: number): void => learning.breakThen((boosted) => {
-    let { coins } = campaign
-    if (boosted) {
-      const richer = { ...campaign, coins: coins += EXTRA_COINS }
-      saveWin(richer)
-      setCampaign(richer)
+  // The newest move may supersede a failed move, but never a pending win.
+  // Keep absolute totals so a retry cannot award the same fare twice.
+  const [pending, setPending] = useState<{ level: SavedLevel | null, campaign: Campaign | null } | null>(null)
+  const [boostFailed, setBoostFailed] = useState(false)
+  const persist = (level: SavedLevel | null, progress = pending?.campaign ?? null): void => {
+    const saved = level === null ? saveWin(progress ?? campaign) : progress ? saveCampaign(progress, level) : saveLevel(level)
+    if (saved && pending) retryChallenges('parking-pickup')
+    setPending(saved ? null : { level, campaign: progress })
+  }
+  const start = (level: number): void => {
+    if (visual) {
+      setPlay(begin(level, 0))
+      return
     }
-    const next = begin(level, coins)
-    // Saved at once, so reloading does not bring back the attempt that was just given up.
-    if (play && !visual) save(next)
-    setPlay(next)
-  }, t(':count extra coins', { count: EXTRA_COINS }))
+    learning.breakThen((boosted) => {
+      const next = begin(level, campaign.coins + (boosted ? EXTRA_COINS : 0))
+      const initial = { level, ...next.round.save() }
+      if (boosted) {
+        const richer = { ...campaign, coins: initial.coins }
+        if (!saveCampaign(richer, initial)) {
+          setBoostFailed(true)
+          return false
+        }
+        retryChallenges('parking-pickup')
+        setPending(null)
+        setCampaign(richer)
+      } else if (play || pending) {
+        // A restart must replace the attempt that was just given up.
+        persist(initial)
+      }
+      setBoostFailed(false)
+      setPlay(next)
+      return true
+    }, t(':count extra coins', { count: EXTRA_COINS }))
+  }
   const select = (level: number): void => {
     sfx.unlock()
-    const unfinished = pickUp(campaign, level)
+    const unfinished = pickUp(campaign, pending ? pending.level : loadLevel(), level)
     if (unfinished) setPlay(unfinished)
     else start(level)
   }
@@ -81,12 +109,12 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
     if (visual) return
     const { level, round } = played
     if (!round.isWon) {
-      save(played)
+      persist({ level, ...round.save() })
       return
     }
     const next = recordWin(campaign, level, round.status.stars, round.state.coins - round.startCoins)
+    persist(null, next)
     recordDaily('parking-pickup', level, round.status.stars, campaign.unlockedLevel)
-    saveWin(next)
     setCampaign(next)
   }
 
@@ -96,56 +124,70 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
         'parking-pickup fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
         play ? 'bg-[#747b8c] text-white' : 'bg-slate-100 dark:bg-slate-950',
       )}
-      contentClassName="relative [@media(max-height:500px)]:max-w-lg!"
+      contentClassName="relative [@media(max-height:500px)]:max-w-none!"
     >
-      {play
-        ? (
-            <LevelPlay
-              play={play}
-              visual={visual}
-              sfx={sfx}
-              sound={(
-                <SoundToggle
-                  iconClassName="size-5"
-                  muted={muted}
-                  onMutedChange={(next) => {
-                    setMuted(next)
-                    if (!visual) parkingMute.save(next)
-                    sfx.setMuted(next)
-                  }}
-                />
-              )}
-              onChange={keep}
-              onLeave={() => visual ? window.location.assign('/parking-pickup') : setPlay(null)}
-              onStart={start}
-            />
-          )
-        : (
-            <LevelSelectGrid
-              challenge={(
-                <div className="flex max-w-72 flex-col items-center gap-3">
-                  {Object.keys(campaign.stars).length === 0 && (
-                    <p className="text-center text-sm text-slate-700 dark:text-slate-200">{t('40 new levels! Everyone starts at level 1 in this campaign.')}</p>
-                  )}
-                  <DailyChallenge
-                    game="parking-pickup"
-                    unlocked={campaign.unlockedLevel}
-                    objective={() => t('Win with no extra spaces and no tow for three stars.')}
-                    best={(level) => `${campaign.stars[level] ?? 0}/3`}
-                    onPlay={select}
+      {boostFailed && <SaveAlert text={t('Could not save the boost. No coins added.')} action={t('Dismiss')} onClick={() => setBoostFailed(false)} />}
+      {pending && <SaveAlert text={t('Progress not saved. Free up storage and retry before leaving.')} action={t('Retry save')} onClick={() => persist(pending.level)} />}
+      <div className="relative min-h-0 flex-1">
+        {play
+          ? (
+              <LevelPlay
+                play={play}
+                visual={visual}
+                sfx={sfx}
+                sound={(
+                  <SoundToggle
+                    iconClassName="size-5"
+                    muted={muted}
+                    onMutedChange={(next) => {
+                      setMuted(next)
+                      if (!visual) parkingMute.save(next)
+                      sfx.setMuted(next)
+                    }}
                   />
-                </div>
-              )}
-              emoji="🚕"
-              exitHref="/"
-              footer={tn(':count coin|:count coins', campaign.coins)}
-              levelIds={LEVEL_IDS}
-              progress={campaign}
-              title={t('Parking Pickup')}
-              onSelectLevel={select}
-            />
-          )}
+                )}
+                onChange={keep}
+                onLeave={() => visual ? window.location.assign('/parking-pickup') : setPlay(null)}
+                onStart={start}
+              />
+            )
+          : (
+              <LevelSelectGrid
+                weekly={{ game: 'parking-pickup', stars: campaign.stars }}
+                challenge={(
+                  <div className="flex max-w-72 flex-col items-center gap-3">
+                    {Object.keys(campaign.stars).length === 0 && (
+                      <p className="text-center text-sm text-slate-700 dark:text-slate-200">{t('40 new levels! Everyone starts at level 1 in this campaign.')}</p>
+                    )}
+                    <DailyChallenge
+                      game="parking-pickup"
+                      unlocked={campaign.unlockedLevel}
+                      objective={() => t('Win with no extra spaces and no tow for three stars.')}
+                      best={(level) => `${campaign.stars[level] ?? 0}/3`}
+                      onPlay={select}
+                    />
+                  </div>
+                )}
+                emoji="🚕"
+                exitHref="/"
+                footer={tn(':count coin|:count coins', campaign.coins)}
+                levelIds={LEVEL_IDS}
+                progress={campaign}
+                title={t('Parking Pickup')}
+                onSelectLevel={select}
+              />
+            )}
+      </div>
     </PortraitGameShell>
+  )
+}
+
+function SaveAlert({ text, action, onClick }: { text: string, action: string, onClick: () => void }): ReactElement {
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-2 bg-amber-100 px-2 py-1 text-sm font-semibold text-amber-950" role="alert">
+      {text}
+      <button type="button" className="min-h-11 shrink-0 rounded-lg bg-amber-950 px-3 text-white" onClick={onClick}>{action}</button>
+    </div>
   )
 }
 
@@ -169,7 +211,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
   const changed = useEffectEvent(() => onChange(play))
   // A round starts at 0 moves, also when it was picked up from a save.
   useEffect(() => { if (status.moves > 0) changed() }, [round, status.moves])
-  useEffect(() => { if (status.ending) learning.attemptEnded() }, [round, status.ending])
+  useEffect(() => { if (!visual && status.ending) learning.attemptEnded() }, [round, status.ending, visual])
 
   useEffect(() => round.listen((event) => sfx.play(...soundFor(round, event))), [round, sfx])
   // Phones only allow sound once a finger lifts, and a level can open without a tap.
@@ -191,7 +233,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
   return (
     <>
       <div
-        className="flex h-full min-h-0 flex-col"
+        className="parking-play flex h-full min-h-0 flex-col"
         inert={status.ending !== null && ready}
       >
         <h1 className="sr-only">{t('Parking Pickup')}</h1>
@@ -226,7 +268,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
         <div className="min-h-0 flex-1">
           <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} onReady={setReady} showHint={!visual && level === 1} visual={visual} />
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-1 bg-slate-900 px-2 pt-1 pb-2">
+        <div className="parking-actions flex shrink-0 flex-col items-center gap-1 bg-slate-900 px-2 pt-1 pb-2">
           <p className="flex min-h-9 items-center text-center text-xs leading-4 font-bold text-balance text-white sm:text-sm" role="status">
             {status.notice ? t(NOTICES[status.notice], noticeValues(status.unlockPrice)) : tip(level, round)}
           </p>
@@ -271,6 +313,12 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
 }
 
 function tip(level: number, round: Round): string {
+  if (round.state.arrivals === 0) {
+    if (level === 22) return t('Keep a space for orange when the line turns green.')
+    if (level === 24) return t('Clear a path for the red bus before you fill the curb.')
+    if (level === 31) return t('Look past the first two red riders. Orange is next.')
+    if (level === 32) return t('Move the taxi to free the violet bus.')
+  }
   switch (level) {
     case 1: return t('Tap a car with a clear road to pick up riders of its color.')
     case 2: return t('Follow the arrows. Move the car in front first.')

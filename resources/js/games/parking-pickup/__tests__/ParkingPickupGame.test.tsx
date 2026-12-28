@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
+import { learning } from '../../_shared/learning'
 import { LEVELS } from '../levels'
 import { ParkingPickupGame } from '../ParkingPickupGame'
 import { loadCampaign, loadLevel, saveLevel, saveWin } from '../progress'
@@ -184,4 +185,83 @@ it('leaves the previous campaign and its unfinished lot untouched after a new wi
   for (const id of LEVELS[0]!.solution) send(id)
   expect(loadCampaign()).toMatchObject({ unlockedLevel: 2, stars: { 1: 3 }, coins: 15 })
   for (const [key, value] of Object.entries(previous)) expect(localStorage.getItem(key)).toBe(value)
+})
+
+it('retries the latest move after a partial save without losing a pending win', () => {
+  open(1)
+  const [first, second, third] = LEVELS[0]!.solution
+  send(first!)
+  send(second!)
+  const before = loadLevel()
+  const full = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Full') })
+  try {
+    send(third!)
+    expect(screen.getByRole('alert')).toHaveTextContent('Progress not saved')
+    expect(loadLevel()).toEqual(before)
+    press('Retry save')
+    press('Level select')
+    fireEvent.click(screen.getByTestId('level-tile-2'))
+    send(LEVELS[1]!.solution[0]!)
+    expect(loadLevel()).toEqual(before)
+  } finally {
+    full.mockRestore()
+  }
+  press('Retry save')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(loadLevel()).toMatchObject({ level: 2, coins: 15, moves: [String(LEVELS[1]!.solution[0])] })
+  expect(loadCampaign()).toMatchObject({ coins: 15, unlockedLevel: 2, stars: { 1: 3 } })
+})
+
+it('rejects a boost when its new checkpoint fails, keeping the wallet and previous round', () => {
+  open(1, 20)
+  send(LEVELS[0]!.solution[0]!)
+  const before = loadLevel()
+  let applied: unknown
+  const offer = jest.spyOn(learning, 'breakThen').mockImplementation((start) => { applied = start(true) })
+  const original = Storage.prototype.setItem
+  const blocked = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (key === 'bwh.parking-pickup.round.v1') throw new Error('Full')
+    original.call(this, key, value)
+  })
+  try {
+    press('Restart')
+    expect(applied).toBe(false)
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not save the boost')
+    expect(loadLevel()).toEqual(before)
+    expect(loadCampaign().coins).toBe(20)
+    expect(vehicles()).toHaveLength(2)
+    blocked.mockRestore()
+    press('Restart')
+    expect(applied).toBe(true)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(loadCampaign().coins).toBe(70)
+    expect(loadLevel()).toMatchObject({ level: 1, coins: 70, moves: [] })
+  } finally {
+    blocked.mockRestore()
+    offer.mockRestore()
+  }
+})
+
+it('resumes a pre-tutorial red car move and teaches blocking after restart', () => {
+  saveWin({ ...loadCampaign(), unlockedLevel: 2 })
+  saveLevel({ level: 2, coins: 0, moves: ['1'], undos: 3 })
+  render(<ParkingPickupGame />)
+  expect(vehicles()).toHaveLength(4)
+  press('Undo, 3')
+  send(1)
+  expect(vehicles()).toHaveLength(4)
+  press('Restart')
+  send(1)
+  expect(screen.getByRole('status')).toHaveTextContent('Blocked')
+  expect(vehicles()).toHaveLength(5)
+  send(3)
+  send(1)
+  expect(vehicles()).toHaveLength(3)
+})
+
+it('explains the orange bottleneck before returning to the strict boarding rule', () => {
+  open(31)
+  expect(screen.getByRole('status')).toHaveTextContent('Orange is next.')
+  send(LEVELS[30]!.solution[0]!)
+  expect(screen.getByRole('status')).toHaveTextContent('Only the person at the front can board.')
 })

@@ -16,7 +16,22 @@
     {"id": "can", "zh": "能", "pinyin": "néng", "en": "can", "tip": "Able to do something."},
     {"id": "cannot", "zh": "不能", "pinyin": "bù néng", "en": "cannot", "tip": "Not + can.", "parts": ["not", "can"]},
     {"id": "know", "zh": "知道", "pinyin": "zhīdào", "en": "know", "tip": "Two characters that nearly always travel together, so learn them as one piece."},
-    {"id": "dont-know", "zh": "不知道", "pinyin": "bù zhīdào", "en": "do not know", "tip": "Not + know. You will hear this in almost any show.", "parts": ["not", "know"]}
+    {"id": "dont-know", "zh": "不知道", "pinyin": "bù zhīdào", "en": "do not know", "tip": "Not + know. You will hear this in almost any show.", "parts": ["not", "know"]},
+    {"id": "want", "zh": "想", "pinyin": "xiǎng", "en": "would like to", "tip": "Before an action, 想 tells you what someone would like to do."},
+    {"id": "drink", "zh": "喝", "pinyin": "hē", "en": "drink", "tip": "The little square on the left is a mouth."},
+    {"id": "water", "zh": "水", "pinyin": "shuǐ", "en": "water", "tip": "Look for a stream down the middle with drops on both sides."},
+    {"id": "tea", "zh": "茶", "pinyin": "chá", "en": "tea", "tip": "The top looks like grass. Tea comes from leaves."},
+    {"id": "question", "zh": "吗", "pinyin": "ma", "en": "yes or no?", "tip": "Put this little word at the end to turn a statement into a question."},
+    {"id": "eat", "zh": "吃", "pinyin": "chī", "en": "eat", "tip": "The same mouth you saw in 喝 is on the left."},
+    {"id": "egg", "zh": "蛋", "pinyin": "dàn", "en": "egg", "tip": "You will also see this character in the name of a dessert."},
+    {"id": "pastry", "zh": "糕", "pinyin": "gāo", "en": "pastry", "tip": "The left half is 米, rice. Some Chinese cakes are made with rice."},
+    {"id": "cake", "zh": "蛋糕", "pinyin": "dàngāo", "en": "cake", "tip": "Egg + pastry. This is the word for a birthday cake.", "parts": ["egg", "pastry"]},
+    {"id": "tasty", "zh": "好吃", "pinyin": "hǎochī", "en": "tasty", "tip": "Good + eat. Say this when you like the food.", "parts": ["good", "eat"]},
+    {"id": "also", "zh": "也", "pinyin": "yě", "en": "also", "tip": "Put 也 before the action to say you feel the same way."},
+    {"id": "all", "zh": "都", "pinyin": "dōu", "en": "all, both", "tip": "It follows the group and comes before the action."},
+    {"id": "together", "zh": "一起", "pinyin": "yìqǐ", "en": "together", "tip": "Read these two characters as a pair before an action."},
+    {"id": "suggest", "zh": "吧", "pinyin": "ba", "en": "let’s", "tip": "Put 吧 at the end to make a friendly suggestion."},
+    {"id": "delicious-drink", "zh": "好喝", "pinyin": "hǎohē", "en": "good to drink", "tip": "Good + drink. Use it for a drink you like.", "parts": ["good", "drink"]}
   ],
   "lines": [
     {"id": "line-hello", "zh": "你好！", "pinyin": "Nǐ hǎo!", "en": "Hello!", "wrong": ["You all.", "We."]},
@@ -32,7 +47,20 @@
     {"id": "line-know-who", "zh": "我知道是谁。", "pinyin": "Wǒ zhīdào shì shéi.", "en": "I know who it is.", "wrong": ["I don’t know who it is.", "Who knows?"], "note": "Left to right: I, know, is, who."},
     {"id": "line-dont-know", "zh": "我不知道。", "pinyin": "Wǒ bù zhīdào.", "en": "I don’t know.", "wrong": ["I know.", "I can’t say."]},
     {"id": "line-you-say", "zh": "你说！", "pinyin": "Nǐ shuō!", "en": "You say it!"},
-    {"id": "line-late", "zh": "这回你可不能说我迟到了。", "pinyin": "Zhè huí nǐ kě bù néng shuō wǒ chídào le.", "en": "You can’t say I’m late this time."}
+    {"id": "line-late", "zh": "这回你可不能说我迟到了。", "pinyin": "Zhè huí nǐ kě bù néng shuō wǒ chídào le.", "en": "You can’t say I’m late this time."},
+    {"id": "line-tea", "zh": "你想喝茶吗？", "pinyin": "Nǐ xiǎng hē chá ma?", "en": "Would you like to drink tea?", "wrong": ["Would you like water?", "Do you know who it is?"], "tiles": ["你", "想", "喝", "茶", "吗"]},
+    {"id": "line-water", "zh": "我想喝水。", "pinyin": "Wǒ xiǎng hē shuǐ.", "en": "I’d like some water.", "wrong": ["I want tea.", "You want water."], "tiles": ["我", "想", "喝", "水"]},
+    {"id": "line-no-tea", "zh": "我不想喝茶。", "pinyin": "Wǒ bù xiǎng hē chá.", "en": "I don’t want tea.", "wrong": ["I can’t drink tea.", "I don’t want water."]},
+    {"id": "line-want-tea", "zh": "我想喝茶。", "pinyin": "Wǒ xiǎng hē chá.", "en": "I’d like tea.", "wrong": ["I don’t want tea.", "We want water."]},
+    {"id": "line-cake", "zh": "你想吃蛋糕吗？", "pinyin": "Nǐ xiǎng chī dàngāo ma?", "en": "Would you like some cake?", "wrong": ["Would you like an egg?", "Do you want tea?"], "tiles": ["你", "想", "吃", "蛋糕", "吗"]},
+    {"id": "line-eat-cake", "zh": "我想吃蛋糕！", "pinyin": "Wǒ xiǎng chī dàngāo!", "en": "I want cake!", "wrong": ["I want an egg!", "I don’t want cake!"]},
+    {"id": "line-is-tasty", "zh": "蛋糕好吃吗？", "pinyin": "Dàngāo hǎochī ma?", "en": "Is the cake tasty?", "wrong": ["Is the tea good?", "Who wants cake?"], "tiles": ["蛋糕", "好吃", "吗"]},
+    {"id": "line-tasty", "zh": "好吃！", "pinyin": "Hǎochī!", "en": "Delicious!", "wrong": ["No, thanks!", "Is it tasty?"]},
+    {"id": "line-me-too", "zh": "我也想吃。", "pinyin": "Wǒ yě xiǎng chī.", "en": "I want to eat too.", "wrong": ["I want to drink too.", "We both want to eat."], "tiles": ["我", "也", "想", "吃"]},
+    {"id": "line-both", "zh": "我们都想喝茶。", "pinyin": "Wǒmen dōu xiǎng hē chá.", "en": "We all want tea.", "wrong": ["We all want water.", "Who wants tea?"], "tiles": ["我们", "都", "想", "喝", "茶"]},
+    {"id": "line-share", "zh": "我们一起吃吧！", "pinyin": "Wǒmen yìqǐ chī ba!", "en": "Let’s eat together!", "wrong": ["Let’s drink together!", "Do you want to eat?"], "tiles": ["我们", "一起", "吃", "吧"]},
+    {"id": "line-good-tea", "zh": "茶好喝吗？", "pinyin": "Chá hǎohē ma?", "en": "Does the tea taste good?", "wrong": ["Is the cake tasty?", "Would you like tea?"]},
+    {"id": "line-tea-yes", "zh": "好喝！", "pinyin": "Hǎohē!", "en": "It tastes great!", "wrong": ["I don’t want a drink.", "Is it good?"]}
   ],
   "units": [
     {
@@ -148,6 +176,135 @@
             {"speaker": "Mei", "line": "line-cannot-say"}
           ],
           "ending": "Bo has cream on their nose."
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "order": 2,
+      "title": "Tea for two",
+      "lessons": [
+        {
+          "id": "u2-l1",
+          "title": "Ask for a drink",
+          "scene": "door",
+          "words": [
+            "want",
+            "drink",
+            "water",
+            "tea",
+            "question"
+          ],
+          "steps": [
+            {"kind": "find", "word": "hello"},
+            {"kind": "meet", "word": "want"},
+            {"kind": "meaning", "word": "want"},
+            {"kind": "meet", "word": "drink"},
+            {"kind": "find", "word": "drink"},
+            {"kind": "meet", "word": "water"},
+            {"kind": "meaning", "word": "water"},
+            {"kind": "read", "line": "line-water"},
+            {"kind": "order", "line": "line-water"},
+            {"kind": "meet", "word": "tea"},
+            {"kind": "meaning", "word": "tea"},
+            {"kind": "read", "line": "line-no-tea"},
+            {"kind": "meet", "word": "question"},
+            {"kind": "find", "word": "question"},
+            {"kind": "read", "line": "line-tea"},
+            {"kind": "order", "line": "line-tea"},
+            {"kind": "subtitle", "line": "line-tea", "ms": 4000},
+            {"kind": "subtitle", "line": "line-want-tea", "ms": 3100},
+            {"kind": "subtitle", "line": "line-no-tea", "ms": 2600}
+          ],
+          "story": [
+            {"speaker": "Mei", "line": "line-tea"},
+            {"speaker": "Bo", "line": "line-no-tea"},
+            {"speaker": "Mei", "line": "line-water"},
+            {"speaker": "Bo", "line": "line-want-tea"}
+          ],
+          "ending": "Mei comes back with one glass and one teacup."
+        },
+        {
+          "id": "u2-l2",
+          "title": "Save room for cake",
+          "scene": "cake",
+          "words": [
+            "eat",
+            "egg",
+            "pastry",
+            "cake",
+            "tasty"
+          ],
+          "steps": [
+            {"kind": "find", "word": "drink"},
+            {"kind": "meet", "word": "eat"},
+            {"kind": "meaning", "word": "eat"},
+            {"kind": "meet", "word": "egg"},
+            {"kind": "find", "word": "egg"},
+            {"kind": "meet", "word": "pastry"},
+            {"kind": "meaning", "word": "pastry"},
+            {"kind": "make", "word": "cake"},
+            {"kind": "find", "word": "cake"},
+            {"kind": "read", "line": "line-cake"},
+            {"kind": "order", "line": "line-cake"},
+            {"kind": "find", "word": "good"},
+            {"kind": "make", "word": "tasty"},
+            {"kind": "meaning", "word": "tasty"},
+            {"kind": "read", "line": "line-is-tasty"},
+            {"kind": "order", "line": "line-is-tasty"},
+            {"kind": "subtitle", "line": "line-cake", "ms": 4000},
+            {"kind": "subtitle", "line": "line-is-tasty", "ms": 2800},
+            {"kind": "subtitle", "line": "line-tasty", "ms": 1800}
+          ],
+          "story": [
+            {"speaker": "Mei", "line": "line-cake"},
+            {"speaker": "Bo", "line": "line-eat-cake"},
+            {"speaker": "Mei", "line": "line-is-tasty"},
+            {"speaker": "Bo", "line": "line-tasty"}
+          ],
+          "ending": "Bo takes a second bite before Mei can cut her own slice."
+        },
+        {
+          "id": "u2-l3",
+          "title": "Share the last slice",
+          "scene": "plate",
+          "words": [
+            "also",
+            "all",
+            "together",
+            "suggest",
+            "delicious-drink"
+          ],
+          "steps": [
+            {"kind": "find", "word": "cake"},
+            {"kind": "meet", "word": "also"},
+            {"kind": "meaning", "word": "also"},
+            {"kind": "read", "line": "line-me-too"},
+            {"kind": "meet", "word": "all"},
+            {"kind": "find", "word": "all"},
+            {"kind": "read", "line": "line-both"},
+            {"kind": "order", "line": "line-both"},
+            {"kind": "meet", "word": "together"},
+            {"kind": "meaning", "word": "together"},
+            {"kind": "meet", "word": "suggest"},
+            {"kind": "find", "word": "suggest"},
+            {"kind": "read", "line": "line-share"},
+            {"kind": "order", "line": "line-share"},
+            {"kind": "make", "word": "delicious-drink"},
+            {"kind": "meaning", "word": "delicious-drink"},
+            {"kind": "read", "line": "line-good-tea"},
+            {"kind": "subtitle", "line": "line-both", "ms": 3800},
+            {"kind": "subtitle", "line": "line-good-tea", "ms": 2900},
+            {"kind": "subtitle", "line": "line-share", "ms": 2300}
+          ],
+          "story": [
+            {"speaker": "Mei", "line": "line-good-tea"},
+            {"speaker": "Bo", "line": "line-tea-yes"},
+            {"speaker": "Mei", "line": "line-eat-cake"},
+            {"speaker": "Bo", "line": "line-me-too"},
+            {"speaker": "Mei", "line": "line-share"}
+          ],
+          "ending": "Two forks meet in the middle of the last slice."
         }
       ]
     }

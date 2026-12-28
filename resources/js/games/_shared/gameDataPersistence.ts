@@ -278,6 +278,61 @@ export function gameDataStorage(): GameDataStorage | null {
   return serverStorage
 }
 
+/**
+ * Opt-in for games that must know whether a collection of related writes reached
+ * durable storage. A null value clears that key. Account changes are queued for
+ * sync only after a single successful write of the entire offline shadow.
+ */
+export function commitGameData(game: DatabaseGameSlug, changes: Readonly<Record<string, string | null>>): boolean {
+  const entries = Object.entries(changes)
+  if (mode !== 'server') {
+    const store = safeLocalStorage()
+    if (!store) return false
+    const written: [string, string | null][] = []
+    try {
+      for (const [key, value] of entries) {
+        const before = store.getItem(key)
+        if (before === value) continue
+        if (value === null) store.removeItem(key)
+        else store.setItem(key, value)
+        written.push([key, before])
+        if (store.getItem(key) !== value) throw new Error('Storage rejected the write.')
+      }
+      return true
+    } catch {
+      // Web Storage only guarantees atomicity per key. Undo earlier successful
+      // writes in reverse order, freeing any extra space before restoring them.
+      for (const [key, before] of written.reverse()) {
+        if (before === null) removeStorageValue(store, key)
+        else writeStorageValue(store, key, before)
+      }
+      return false
+    }
+  }
+
+  if (hasBlockedSaveForGame(game) || entries.some(([key]) => definitions.get(key)?.game !== game)) return false
+  const previous = entries.map(([key]) => [key, memoryValues.get(key)] as const)
+  const pending = writeQueues.get(game)?.pending.slice()
+  try {
+    for (const [key, value] of entries) {
+      if (value === null) serverStorage.removeItem(key, true)
+      else serverStorage.setItem(key, value, true)
+    }
+    if (!persistDurableState()) throw new Error('The offline shadow could not be saved.')
+  } catch {
+    for (const [key, value] of previous) {
+      if (value === undefined) memoryValues.delete(key)
+      else memoryValues.set(key, value)
+    }
+    if (pending) writeQueues.get(game)!.pending = pending
+    else writeQueues.delete(game)
+    return false
+  }
+  const queue = writeQueues.get(game)
+  if (queue) scheduleQueue(queue)
+  return true
+}
+
 /** Forces queued writes to complete; primarily useful for deterministic tests. */
 export async function flushGameDataWrites(): Promise<void> {
   if (degradedServerMode && [...writeQueues.values()].some(queueHasWork)) {
@@ -537,12 +592,12 @@ function loadServerRows(requestedDefinitions: readonly GameDataDefinition[]): Pr
   return serverRowsPromise
 }
 
-const serverStorage: GameDataStorage = {
+const serverStorage = {
   getItem(key: string): string | null {
     return memoryValues.get(key) ?? null
   },
 
-  setItem(key: string, rawValue: string): void {
+  setItem(key: string, rawValue: string, staged = false): void {
     const definition = definitions.get(key)
     if (!definition) {
       throw new Error(`Unregistered authenticated game data key: ${key}`)
@@ -557,13 +612,13 @@ const serverStorage: GameDataStorage = {
     for (const slot of definition.encode(value)) {
       const existing = serverRows.get(rowKey(definition.game, slot.scope, slot.slot))
       if (!existing || !sameData(existing.data, slot.data)) {
-        queueOperation(definition.game, { type: 'put', slot })
+        queueOperation(definition.game, { type: 'put', slot }, staged)
       }
     }
-    persistDurableState()
+    if (!staged) persistDurableState()
   },
 
-  removeItem(key: string): void {
+  removeItem(key: string, staged = false): void {
     const definition = definitions.get(key)
     if (!definition) {
       throw new Error(`Unregistered authenticated game data key: ${key}`)
@@ -571,13 +626,13 @@ const serverStorage: GameDataStorage = {
 
     memoryValues.delete(key)
     for (const slot of definition.clearSlots) {
-      queueOperation(definition.game, { type: 'delete', slot })
+      queueOperation(definition.game, { type: 'delete', slot }, staged)
     }
-    persistDurableState()
+    if (!staged) persistDurableState()
   },
-}
+} satisfies GameDataStorage
 
-function queueOperation(game: DatabaseGameSlug, operationInput: SlotOperationInput): void {
+function queueOperation(game: DatabaseGameSlug, operationInput: SlotOperationInput, staged: boolean): void {
   const address = rowKey(game, operationInput.slot.scope, operationInput.slot.slot)
   if (
     (operationInput.slot.scope === 'save' && blockedSaveSlots.has(address))
@@ -609,6 +664,7 @@ function queueOperation(game: DatabaseGameSlug, operationInput: SlotOperationInp
   // progress rows stay ahead of the autosave deletion that follows them.
   queue.pending.push(operation)
   writeQueues.set(game, queue)
+  if (staged) return
 
   persistDurableState()
   scheduleQueue(queue)
@@ -1214,9 +1270,9 @@ function restoreDurableState(): void {
   }
 }
 
-function persistDurableState(): void {
+function persistDurableState(): boolean {
   if (mode !== 'server' || !activeShadowKey) {
-    return
+    return false
   }
 
   const queues = [...writeQueues.values()].map((queue) => {
@@ -1238,7 +1294,7 @@ function persistDurableState(): void {
     queues,
     nextBatchOrder,
   }
-  writeStorageValue(safeLocalStorage(), activeShadowKey, JSON.stringify(state))
+  return writeStorageValue(safeLocalStorage(), activeShadowKey, JSON.stringify(state))
 }
 
 function scheduleRestoredQueues(): void {
@@ -1285,11 +1341,14 @@ function removeStorageValue(storage: GameDataStorage | null, key: string): void 
   }
 }
 
-function writeStorageValue(storage: GameDataStorage | null, key: string, value: string): void {
+function writeStorageValue(storage: GameDataStorage | null, key: string, value: string): boolean {
+  if (!storage) return false
   try {
-    storage?.setItem(key, value)
+    storage.setItem(key, value)
+    return true
   } catch {
     // Storage can be unavailable in privacy modes; in-memory play still works.
+    return false
   }
 }
 

@@ -1,4 +1,4 @@
-import { type DatabaseGameSlug, defineGameData, definitionRowKey, type GameDataDefinition, gameDataStorage } from '../_shared/gameDataPersistence'
+import { commitGameData, type DatabaseGameSlug, defineGameData, definitionRowKey, type GameDataDefinition, gameDataStorage } from '../_shared/gameDataPersistence'
 import { defineLevelStarsProgress, type LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { isRecord, parseArray, parseInteger, parseString } from '../_shared/progressParsers'
 import type { SavedRound } from './play/round'
@@ -84,14 +84,6 @@ function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown): void {
-  try {
-    gameDataStorage()?.setItem(key, JSON.stringify(value))
-  } catch {
-    // A full or blocked store must not interrupt play.
-  }
-}
-
 export function loadCampaign(): Campaign {
   return { ...stars.loadProgress(), coins: parsePurse(read(COINS_KEY))?.coins ?? 0 }
 }
@@ -101,21 +93,27 @@ export function recordWin(campaign: Campaign, level: number, earnedStars: number
   return { ...stars.recordWin(campaign, level, earnedStars), coins: Math.max(0, campaign.coins + earned) }
 }
 
-/** Saves a win and drops the finished level, in that order, so a win cannot get lost in between. */
-export function saveWin({ coins, ...progress }: Campaign): void {
-  stars.saveProgress(progress)
-  write(COINS_KEY, { version: VERSION, coins } satisfies Purse)
-  try {
-    gameDataStorage()?.removeItem(ROUND_KEY)
-  } catch {
-    // As in `write`.
-  }
+/**
+ * Commit an absolute balance, never an increment. Retrying a failed win cannot
+ * pay twice. The old checkpoint is the last key touched, after stars and coins.
+ * A boost replaces the checkpoint with the new round without deleting it first.
+ */
+export function saveCampaign({ coins, ...progress }: Campaign, next: SavedLevel | null): boolean {
+  return commitGameData(GAME, {
+    [stars.gameData.localStorageKey]: JSON.stringify(progress),
+    [COINS_KEY]: JSON.stringify({ version: VERSION, coins } satisfies Purse),
+    [ROUND_KEY]: next && JSON.stringify(writeLevel(next)),
+  })
+}
+
+export function saveWin(campaign: Campaign): boolean {
+  return saveCampaign(campaign, null)
 }
 
 export function loadLevel(): SavedLevel | null {
   return parseLevel(read(ROUND_KEY))
 }
 
-export function saveLevel(saved: SavedLevel): void {
-  write(ROUND_KEY, writeLevel(saved))
+export function saveLevel(saved: SavedLevel): boolean {
+  return commitGameData(GAME, { [ROUND_KEY]: JSON.stringify(writeLevel(saved)) })
 }

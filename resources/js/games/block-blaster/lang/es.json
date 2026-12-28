@@ -13,9 +13,11 @@
   "Level menu": "Menú de niveles",
   "Level select": "Elegir nivel",
   "Next level": "Siguiente nivel",
+  "Progress not saved. Keep this tab open.": "No se guardó el progreso. Mantén esta pestaña abierta.",
   "Replay level": "Repetir nivel",
   "Retry": "Reintentar",
   "Retry graphics": "Reintentar los gráficos",
+  "Retry save": "Volver a guardar",
   "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "No se pudieron iniciar los gráficos. El nivel no ha empezado. Vuelve a intentarlo o regresa al menú de niveles.",
   "Three stars in :shots shots or fewer.": "Tres estrellas en :shots tiros o menos.",
   "Three stars in one shot.": "Tres estrellas en un solo tiro."

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { t, tn } from '@/i18n/translate'
 
 import { LearningOptions } from './LearningOptions'
+import { BOOST_PRICE } from './rewards'
 import { cardsLearned, useLearningState } from './state'
 
 /** Turns Learning Mode on for every game, on the page that lists them. */
@@ -20,16 +21,24 @@ export function LearningModeCard(): ReactElement {
         <h2 className="text-lg font-bold text-card-foreground" id="learning-mode">{t('Learning Mode')}</h2>
         <p className="text-sm text-muted-foreground">
           {state.subject === null
-            ? t('Learn a few words while you play: one to three flash cards between levels, no sound needed.')
-            : `${tn(':count word learned|:count words learned', learned)} · ${tn(':count learning point|:count learning points', state.points)}`}
+            ? t('Practice with one to three silent flash cards between levels.')
+            : `${tn(':count card learned|:count cards learned', learned)} · ${tn(':count learning point|:count learning points', state.points)}`}
         </p>
+        {state.subject !== null && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-primary">
+            <progress aria-label={t('Next boost')} className="h-2 w-28 accent-emerald-600" max={BOOST_PRICE} value={Math.min(state.points, BOOST_PRICE)} />
+            {state.points >= BOOST_PRICE
+              ? tn(':count boost ready|:count boosts ready', Math.floor(state.points / BOOST_PRICE))
+              : t(':points / :cost points for a boost', { points: state.points, cost: BOOST_PRICE })}
+          </div>
+        )}
       </div>
       <Button type="button" variant={state.subject === null ? 'default' : 'outline'} onClick={() => setOpen(true)}>
         {state.subject === null ? t('Set up') : t('Settings')}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-[#faf6ec] text-[#2f3a44]">
+        <DialogContent className="max-h-[80dvh] overflow-y-auto bg-[#faf6ec] text-[#2f3a44]">
           <DialogTitle className="text-[#2f3a44]">{t('Learning Mode')}</DialogTitle>
           <DialogDescription className="text-[#5b6470]">
             {t('Cards come after you win, lose or restart. Every card earns points, right or wrong, and some games sell a boost for them.')}

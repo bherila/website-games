@@ -118,7 +118,7 @@ test.describe('Learning Mode', () => {
     await dialog.getByText('Mandarin', { exact: true }).click()
     await dialog.getByText('3', { exact: true }).click()
     await dialog.getByRole('button', { name: 'Done' }).click()
-    await expect(page.getByText('0 words learned · 0 learning points')).toBeVisible()
+    await expect(page.getByText('0 cards learned · 0 learning points')).toBeVisible()
     await page.reload()
     await tap(page, 'Settings')
     await expect(dialog.getByRole('radio', { name: '3', exact: true })).toBeChecked()

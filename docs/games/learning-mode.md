@@ -82,3 +82,11 @@ The adapter in `persistence.md` treats it as a game called `learning`. Guests ke
 
 None of these is `profile/default`, so progress made as a guest moves to an account that has none, and
 never replaces what an account already holds.
+
+## Extra subjects
+
+World capitals, English vocabulary and mental math each have 24 cards. The deck IDs
+keep their review schedules separate. Points are shared across subjects, and Game
+Select shows how many boosts the balance covers. Math always asks for the result.
+A game can return false from the start callback to decline a boost when it cannot
+start a new run. The points are charged only when the game accepts.

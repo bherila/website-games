@@ -3,7 +3,9 @@ import { type ReactElement, useEffect, useState } from 'react'
 
 import { t } from '@/i18n/translate'
 
+import { readBadge, retryBadge, saveBadge } from './challengeStorage'
 import { readAuthenticationContext } from './gameDataPersistence'
+import { recordWeekly, retryWeekly } from './WeeklyChallenge'
 
 type Game = 'block-blaster' | 'parking-pickup'
 interface Daily { day: number, level: number, stars: number }
@@ -26,7 +28,7 @@ function key(game: Game): string {
 
 export function readDaily(game: Game, unlocked: number, day = today()): Daily {
   try {
-    const saved = JSON.parse(localStorage.getItem(key(game)) ?? 'null') as Daily | null
+    const saved = JSON.parse(readBadge(key(game)) ?? 'null') as Daily | null
     if (saved?.day === day && Number.isInteger(saved.level) && saved.level >= 1 && saved.level <= unlocked
       && Number.isInteger(saved.stars) && saved.stars >= 0 && saved.stars <= 3) return saved
   } catch { /* The rotation works even without storage. */ }
@@ -37,12 +39,16 @@ export function readDaily(game: Game, unlocked: number, day = today()): Daily {
 }
 
 function saveDaily(game: Game, daily: Daily): void {
-  try {
-    localStorage.setItem(key(game), JSON.stringify(daily))
-  } catch { /* This optional badge never blocks a campaign save. */ }
+  saveBadge(key(game), JSON.stringify(daily))
+}
+
+export function retryChallenges(game: Game): void {
+  retryBadge(key(game))
+  retryWeekly(game)
 }
 
 export function recordDaily(game: Game, level: number, stars: number, unlocked: number): void {
+  recordWeekly(game, level, stars)
   const daily = readDaily(game, unlocked)
   saveDaily(game, level === daily.level && stars > daily.stars ? { ...daily, stars } : daily)
 }

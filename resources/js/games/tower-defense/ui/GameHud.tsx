@@ -18,7 +18,7 @@ interface GameHudProps {
 
 function Stat({ icon, label, value, testId, className }: { icon: ReactElement; label: string; value: string; testId: string; className?: string }): ReactElement {
   return (
-    <div className={cn('flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-800 px-2.5 py-1', className)} title={label}>
+    <div className={cn('flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-800 px-2.5 py-1 phone-landscape:py-0', className)} title={label}>
       {icon}
       <span className="sr-only">{label}: </span>
       <span className="text-base font-black tabular-nums leading-5 md:text-lg" data-testid={testId}>{value}</span>
@@ -38,8 +38,8 @@ export function GameHud({ title, hud, roster }: GameHudProps): ReactElement {
   const counter = wave ? elementWeakTo(wave.element ?? 'fire') : null
 
   return (
-    <header className="z-10 flex shrink-0 flex-col gap-1 bg-slate-900 px-3 py-1.5 text-white" data-testid="tower-defense-hud">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <header className="z-10 flex shrink-0 flex-col gap-1 bg-slate-900 px-3 py-1.5 text-white phone-landscape:gap-0 phone-landscape:py-0.5" data-testid="tower-defense-hud">
+      <div className="flex flex-wrap items-center gap-1.5 phone-landscape:flex-nowrap">
         <h1 className="mr-auto min-w-0 truncate text-sm font-black md:text-base">{title}</h1>
         <Stat icon={<Flag aria-hidden="true" className="size-4 text-sky-300" />} label={t('Wave')} testId="wave" value={`${hud.waveNumber}/${hud.totalWaves === Infinity ? '∞' : hud.totalWaves}`} />
         <Stat icon={<Heart aria-hidden="true" className="size-4 fill-rose-500 text-rose-500" />} label={t('Lives')} testId="lives" value={String(hud.lives)} />

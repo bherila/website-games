@@ -1,4 +1,4 @@
-import { ArrowRight, RotateCcw, Star, Trophy } from 'lucide-react'
+import { ArrowRight, Grid3x3, RotateCcw, Star, Trophy } from 'lucide-react'
 import type { ReactElement } from 'react'
 
 import { t, tn } from '@/i18n/translate'
@@ -8,12 +8,14 @@ import { OverlayDialog } from '../_shared/OverlayDialog'
 
 interface LevelCompleteOverlayProps {
   isFinalLevel: boolean
+  saveWarning: ReactElement | null
   stars: 1 | 2 | 3
+  onLevelSelect: () => void
   onNext: () => void
   onReplay: () => void
 }
 
-export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: LevelCompleteOverlayProps): ReactElement {
+export function LevelCompleteOverlay({ isFinalLevel, saveWarning, stars, onLevelSelect, onNext, onReplay }: LevelCompleteOverlayProps): ReactElement {
   return (
     <OverlayDialog
       aria-label={t('Level complete')}
@@ -59,6 +61,8 @@ export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: 
           ))}
         </div>
 
+        {saveWarning}
+
         <div className="flex items-center gap-4">
           <button
             aria-label={t('Replay level')}
@@ -87,6 +91,14 @@ export function LevelCompleteOverlay({ isFinalLevel, stars, onNext, onReplay }: 
               <ArrowRight aria-hidden="true" className="size-6" />
             </button>
           )}
+          <button
+            aria-label={t('Level select')}
+            className="flex size-14 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-800 shadow-xl transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-100"
+            type="button"
+            onClick={onLevelSelect}
+          >
+            <Grid3x3 aria-hidden="true" className="size-6" />
+          </button>
         </div>
       </div>
     </OverlayDialog>
