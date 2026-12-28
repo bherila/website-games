@@ -63,7 +63,7 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, hardMo
       return null
     }
 
-    const completed = hardMode ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
+    const completed = hardMode || game === 'block-blaster' ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
     return {
       version: 1,
       ...(hardMode ? { hardStars: parseStars(value.hardStars) ?? {} } : {}),

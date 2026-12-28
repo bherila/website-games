@@ -1,5 +1,6 @@
 import { type ReactElement, useCallback, useMemo, useRef, useState } from 'react'
 
+import { recordDaily } from '../_shared/DailyChallenge'
 import { TapHint } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { BlockBlasterScene } from './BlockBlasterScene'
@@ -118,7 +119,9 @@ export function BlockBlasterGame(): ReactElement {
     const stars = computeStars(ballsRemainingRef.current, level.starThresholds)
     setLastWinStars(stars)
     setStatus('won')
-    const next = recordWin(loadProgress(), level.id, stars)
+    const previous = loadProgress()
+    recordDaily('block-blaster', level.id, stars, previous.unlockedLevel)
+    const next = recordWin(previous, level.id, stars)
     saveProgress(next)
     setProgress(next)
   }, [level])

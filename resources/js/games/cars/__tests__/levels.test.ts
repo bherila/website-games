@@ -11,8 +11,8 @@ import { PARKING_LEVELS } from '../levels/levels'
 import { validateLevelDef } from '../levels/levelValidation'
 
 describe('parking pickup authored levels', () => {
-  it('defines 25 levels with sequential ids', () => {
-    expect(TOTAL_LEVELS).toBe(25)
+  it('defines 30 levels with sequential ids', () => {
+    expect(TOTAL_LEVELS).toBe(30)
     expect(PARKING_LEVELS.map((level) => level.id)).toEqual(
       Array.from({ length: TOTAL_LEVELS }, (_, index) => index + 1),
     )
