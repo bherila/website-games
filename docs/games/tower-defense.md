@@ -56,6 +56,26 @@ gold coins defeated enemies drop. Thirty levels, each with its own map and 8 to 
   five cells of the keep. The bow does 4, 8, 16 or 32 damage and gains range with each upgrade.
 - Damaged enemies show remaining HP. Ice glows blue, fire burns orange and poison shows stacks.
 
+## Campaign, Bank and records
+
+The choice of elemental towers grows with the highest unlocked Normal map, including on earlier
+Normal and Hard replays. Start with Ember and Frost. Reach maps 2, 3, 5 and 8 for Thorn,
+Boulder, Sun and Hex respectively. Eight maps forbid one element each. The level picker warns
+before a restricted start and the win screen warns before advancing into one. Arrows always
+cover air. The saved roster stays fixed for that run. Older saves retain all six choices.
+
+Keep 1,000 points per surviving life and up to 999 more for unspent coins on a win. Each map
+tracks Normal and Hard records independently. The Bank credits the highest unspent amount
+on each map and difficulty, capped at gold picked up, without the score cap. A better replay
+credits the difference. Spending grants permanent starting tiers of the magnet, boots and bow
+in a fixed order. The balance is the sum of records less the cost of purchased tiers.
+The profile saves these metrics as maxima so repeated and stale offline writes are safe.
+
+Endless opens on each cleared map and adds five waves at a time. The keep falling records
+the highest wave reached. The UTC daily rotates seven fixed map and tower combinations,
+loans its elements and disables Bank perks. It saves today's best score separately. Both
+modes resume from a checkpoint, give no campaign credit and stay out of the balance report.
+
 ## Controls
 
 Tap a tray card to see targeting, attack effects, damage and effective range. Tap a tile
@@ -262,10 +282,9 @@ Roughly in the order they seem worth doing. None of these are decided.
 2. **Dual-element towers,** combining two elements into a stronger tower. This is the main piece of
    the Element TD formula left out on purpose. It would fit as new `TOWERS` entries gated on two
    unlocked elements, and needs a way to show them in the tray.
-3. **An endless mode,** which `buildWaves` could already generate, with a best-wave score.
-4. **Placing towers by keyboard.** Hero movement and menus work from the keyboard; choosing a cell
+3. **Placing towers by keyboard.** Hero movement and menus work from the keyboard; choosing a cell
    needs a pointer.
-5. **Device polish.** Measure the frame rate with a full board on a real iPad. If it struggles, the
+4. **Device polish.** Measure the frame rate with a full board on a real iPad. If it struggles, the
    shadow map in `TowerDefenseScene.tsx` is the first thing to try turning down, then one mesh per
    wall, which `scene/buildingView.ts` could instance.
 
@@ -276,3 +295,9 @@ Run `php artisan tower-defense:balance` to see the win rate, remaining lives on 
 The unit is a finished round from signed-in play. Several retries by one player count as several rounds. Guests, open saves and abandoned runs are absent. Treat small samples cautiously. Results are client-reported and never influence progress or rewards.
 
 The browser sends a random receipt per result so a network retry counts once. It retries up to 20 results for one week on the same account and device. Laravel keeps the receipt and gameplay figures without an account ID, and groups them by the month received. The scheduled `tower-defense:balance --prune` removes rows before the current and preceding two months.
+
+The administrator panel groups results across the retention window by map, difficulty and
+wave count. It shows a win rate and the most common loss wave after 20 completed rounds per
+group. Ties show the earlier wave. This is a screening threshold for follow-up playtesting.
+Retries, different equipment and changes to game balance can all affect the observed rate.
+No receipts or individual rounds appear in the panel.

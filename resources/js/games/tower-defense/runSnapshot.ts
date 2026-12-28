@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { createGameState, createRandom } from './gameEngine'
 import { COLS, type GameState, type LevelDef, ROWS } from './gameTypes'
-import { levelById } from './levels'
+import { buildWaves, levelById } from './levels'
 
 /** Bump when simulation/catalog changes make continuing an older run unsafe. */
 export const RUN_VERSION = 1
@@ -48,6 +48,7 @@ const projectile = z.object({
 const coin = z.object({ id, x, y, value: positive, age: positive, settle: positive })
 
 const schema = z.object({
+  roster: z.array(element).min(1).max(6).optional(), daily: integer.max(1000000).optional(), endless: z.boolean().optional(),
   version: z.literal(RUN_VERSION), hard: z.boolean().default(false), levelId: id, levelSignature: z.string().max(4000),
   status: z.enum(['playing', 'won', 'lost']), clock: positive, gold: positive,
   lives: integer.max(20), maxLives: z.literal(20), randomState: integer.max(0xffffffff), nextId: id,
@@ -87,6 +88,7 @@ export function snapshotRun(state: GameState): RunSnapshot {
     projectiles: state.projectiles.map((entry) => ({ ...entry })),
     coins: state.coins.map((entry) => ({ ...entry })),
     spawnQueue: state.spawnQueue.map((entry) => ({ ...entry })),
+    ...(state.roster ? { roster: [...state.roster] } : {}),
     unlocked: [...state.unlocked],
     openField: Array.from(state.openField, finiteDistance),
     breachField: Array.from(state.breachField, finiteDistance),
@@ -116,7 +118,13 @@ export function parseRunSnapshot(value: unknown): RunSnapshot | null {
   if (!result.success) return null
   const saved = result.data
   const level = savedLevel(saved)
-  if (!level || saved.waveNumber > level.waves) return null
+  if (!level || saved.waveNumber > (saved.endless ? 1000 : level.waves)) return null
+  if (saved.daily !== undefined && (saved.hard || saved.endless)) return null
+  if (saved.roster) {
+    const allowed = new Set(saved.roster)
+    if (allowed.size !== saved.roster.length || saved.unlocked.some((element) => !allowed.has(element))) return null
+    if (saved.pendingPicks + saved.unlocked.length > allowed.size) return null
+  }
   if (new Set(saved.unlocked).size !== saved.unlocked.length || saved.pendingPicks + saved.unlocked.length > 6) return null
   if (saved.spawnQueue.some((entry) => entry.spawnIndex >= level.map.join('').split('S').length - 1)) return null
   const ids = new Set<number>()
@@ -150,6 +158,10 @@ export function restoreRun(saved: RunSnapshot): GameState {
   const level = savedLevel(snapshot)
   if (!level) throw new Error('Unknown Tower Defense level')
   const state = createGameState(level, snapshot.randomState)
+  if (snapshot.endless && snapshot.waveNumber >= level.waves) {
+    const extra = 5 * (1 + Math.floor((snapshot.waveNumber - level.waves) / 5))
+    state.waves = buildWaves({ ...level, waves: level.waves + extra })
+  }
   const { version: _version, hard: _hard, levelId: _id, levelSignature: _signature, randomState, ...runtime } = snapshot
   Object.assign(state, runtime, {
     random: createRandom(randomState),

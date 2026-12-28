@@ -1,0 +1,51 @@
+name: Restore Games after the December 28 verification failure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    name: Restore the verified release and its scheduler
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: prod
+    concurrency:
+      group: website-games-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Recover only the selected release
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?Missing deploy host}" "${SSH_USERNAME:?Missing deploy user}" "${SSH_PRIVATE_KEY:?Missing deploy key}" "${SSH_KNOWN_HOSTS:?Missing pinned host key}"
+          key_dir=$(mktemp -d "$RUNNER_TEMP/provider-status.XXXXXX")
+          trap 'rm -rf "$key_dir"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$key_dir/known_hosts"
+          chmod 600 "$key_dir/key" "$key_dir/known_hosts"
+          ssh -F /dev/null -i "$key_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" \
+            "$SSH_USERNAME@$SSH_HOST" \
+            'bash -s' < scripts/deploy/restore-games.sh
+      - name: Verify the recovered public site
+        env:
+          DEPLOYMENT_MODE: atomic
+          DEPLOY_SITE_URL: https://games.bherila.net
+          DEPLOY_SOURCE_COMMIT: f8ebee99244d94beebfb064a11504467f347e9ee
+          DEPLOY_LIVE_COMMIT: f8ebee99244d94beebfb064a11504467f347e9ee
+          DEPLOY_RELEASE_ID: f8ebee99244d-52240262508-1
+          DEPLOY_LIVE_RELEASE: f8ebee99244d-52240262508-1
+          DEPLOY_LIVE_STATE: serving
+        run: bash scripts/deploy/verify-production.sh

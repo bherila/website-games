@@ -132,7 +132,10 @@ describe('playability probe (greedy-bot skill floor)', () => {
   })
 
   it.each(LEVELS)('level $id clears with direct center taps within budget', (level) => {
-    const result = probeLevel(level.id, level.balls, 'direct')
+    // The extended chapter also needs a reproducible solution to each daily
+    // three-star target. Stop firing at that target so late falls still count.
+    const budget = level.id >= 26 ? level.balls - level.starThresholds.threeStar : level.balls
+    const result = probeLevel(level.id, budget, 'direct')
     expect(result.cleared).toBe(result.total)
   })
 

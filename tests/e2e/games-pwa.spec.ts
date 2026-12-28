@@ -12,6 +12,7 @@ const ALL_GAMES = [
   ['/chicks-challenge', '#chicks-game-root'],
   ['/tower-throwback', '#tower-game-root'],
   ['/2048', '#game-2048-root'],
+  ['/klondike', '#klondike-root'],
 ] as const
 
 const SHARED_STORE_GAMES = ALL_GAMES.filter(([route]) => route !== '/tower-throwback')

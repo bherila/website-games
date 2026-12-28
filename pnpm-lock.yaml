@@ -195,6 +195,8 @@ overrides:
   shell-quote@<1.11.0: 1.12.0
   source-map-js@<1.2.2: 1.2.2
 
+packageExtensionsChecksum: sha256-b8ecoxkIZfczvEQ0OIZ0LxcPa+BJc0XwFOm9G1NMd2c=
+
 patchedDependencies:
   deepmerge@4.3.1: 88b0436747f9b7041c39bdf27baadee2fc9632348fa0615b0f69b78ecc7210a8
 
@@ -211,6 +213,9 @@ importers:
       '@fontsource-variable/space-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
+      '@letele/playing-cards':
+        specifier: 0.1.0
+        version: 0.1.0(react@19.3.1)
       bwh-ui:
         specifier: https://github.com/bherila/ui/releases/download/v0.2.1/bwh-ui-0.2.1.tgz
         version: https://github.com/bherila/ui/releases/download/v0.2.1/bwh-ui-0.2.1.tgz(react@19.3.1)
@@ -1310,6 +1315,11 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@letele/playing-cards@0.1.0':
+    resolution: {integrity: sha512-56Ga/sznspARugv/PS4X4HdFuq1at8dSkmI3veU2pV2PJ4mKviqImqOGkBgoSQE5rA+IgbKyBBhhJ6IjZLOXWg==}
+    peerDependencies:
+      react: '*'
 
   '@open-spaced-repetition/srs-kit@1.0.1':
     resolution: {integrity: sha512-3lByXcLQjnsfoovEQabKLrGQVmjEDjbJMF7f8/d8Zeak/kqCSLtPBKrmYdT8ZxDTqBIZ37lYBbKRcStse57a5Q==}
@@ -5902,6 +5912,11 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@letele/playing-cards@0.1.0(react@19.3.1)':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      react: 19.3.1
 
   '@open-spaced-repetition/srs-kit@1.0.1': {}
 

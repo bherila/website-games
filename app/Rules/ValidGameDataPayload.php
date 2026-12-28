@@ -32,6 +32,7 @@ class ValidGameDataPayload implements DataAwareRule, ValidationRule
         'survivors',
         'highest_tile',
         'games_played',
+        'games_won',
     ];
 
     /** @var array<string, mixed> */
@@ -110,7 +111,7 @@ class ValidGameDataPayload implements DataAwareRule, ValidationRule
                 return $normalizedKey;
             }
             if (
-                in_array($normalizedKey, ['unlocked_level', 'best_moves', 'layout_revision'], true)
+                in_array($normalizedKey, ['unlocked_level', 'best_moves', 'best_seconds', 'layout_revision'], true)
                 && ! $this->isIntegerBetween($entry, 1, self::MAX_SAFE_INTEGER)
             ) {
                 return $normalizedKey;

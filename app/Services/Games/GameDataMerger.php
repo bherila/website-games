@@ -13,6 +13,10 @@ class GameDataMerger
         'clears',
         'maps_cleared',
         'unlocked_level',
+        'banked_gold',
+        'best_wave',
+        'upgrade_tier',
+        'daily_record',
         'best_score',
         'best_round_index',
         'total_score',
@@ -23,11 +27,13 @@ class GameDataMerger
         // report 5 games settle on 5. Summing would double-count a replayed
         // batch, and this row must never move backwards.
         'games_played',
+        'games_won',
     ];
 
     /** @var list<string> */
     private const MINIMUM_POSITIVE_METRICS = [
         'best_moves',
+        'best_seconds',
     ];
 
     /**

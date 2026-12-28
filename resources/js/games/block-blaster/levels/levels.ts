@@ -592,9 +592,10 @@ export const LEVELS: readonly LevelDef[] = [
       },
     ],
   },
+  // ---- Phase 5 — extended campaign (26-30) ----
   // A row of arches. The top beam spans the two lintels.
   {
-    id: 26, balls: 9, starThresholds: { twoStar: 2, threeStar: 4 },
+    id: 26, balls: 10, starThresholds: { twoStar: 2, threeStar: 4 },
     platforms: [{
       shape: 'square', radius: 2.9, topY: 2, center: [0, 0],
       blocks: [
@@ -653,11 +654,12 @@ export const LEVELS: readonly LevelDef[] = [
       ],
     }],
   },
-  // A courtyard with two layers of perpendicular bridges.
+  // A courtyard with two layers of perpendicular bridges. The round rim stays
+  // at a constant distance as it turns. A square corner swings into low shots.
   {
     id: 30, balls: 11, starThresholds: { twoStar: 2, threeStar: 5 },
     platforms: [{
-      shape: 'square', radius: 2.35, topY: 2, center: [0, 0],
+      shape: 'round', radius: 2.15, topY: 2, center: [0, 0],
       rotation: { mode: 'oscillate', speedDegPerSec: 18, maxAngleDeg: 80 },
       blocks: [
         ...[-1.15, 1.15].flatMap((z): BlockPlacement[] => [
