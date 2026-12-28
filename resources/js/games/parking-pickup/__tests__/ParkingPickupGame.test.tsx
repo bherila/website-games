@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 
 import { LEVELS } from '../levels'
 import { ParkingPickupGame } from '../ParkingPickupGame'
-import { loadCampaign, loadLevel, saveWin } from '../progress'
+import { loadCampaign, loadLevel, saveLevel, saveWin } from '../progress'
 import { createParkingView, type ParkingView } from '../scene/view'
 
 jest.mock('../scene/view', () => ({ createParkingView: jest.fn() }))
@@ -161,4 +161,27 @@ it('pauses the controls on context loss and restores the same round', () => {
   expect(screen.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
   expect(loadLevel()).toEqual(before)
   expect(screen.queryByTestId('tap-hint')).not.toBeInTheDocument()
+})
+
+it('ignores a stale round after its coins have been paid out', () => {
+  saveWin({ version: 1, unlockedLevel: 2, stars: { 1: 3 }, coins: 15 })
+  saveLevel({ level: 1, coins: 0, moves: ['1', '0'], undos: 3 })
+  render(<ParkingPickupGame />)
+  expect(screen.getByTestId('level-tile-2')).toBeEnabled()
+  expect(screen.getByText('15 coins')).toBeVisible()
+})
+
+it('leaves the previous campaign and its unfinished lot untouched after a new win', () => {
+  const previous = {
+    'bwh.cars-game.progress.v3': JSON.stringify({ version: 3, unlockedLevel: 20, stars: { 1: 3 } }),
+    'bwh.cars-game.snapshot.v3': JSON.stringify({ version: 3, state: { level: 20 } }),
+  }
+  for (const [key, value] of Object.entries(previous)) localStorage.setItem(key, value)
+  render(<ParkingPickupGame />)
+  expect(screen.getByText(/40 new levels!/)).toBeVisible()
+  expect(screen.getByTestId('level-tile-20')).toHaveAttribute('data-unlocked', 'false')
+  fireEvent.click(screen.getByTestId('level-tile-1'))
+  for (const id of LEVELS[0]!.solution) send(id)
+  expect(loadCampaign()).toMatchObject({ unlockedLevel: 2, stars: { 1: 3 }, coins: 15 })
+  for (const [key, value] of Object.entries(previous)) expect(localStorage.getItem(key)).toBe(value)
 })

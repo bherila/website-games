@@ -14,6 +14,16 @@ describe('offline daily replays', () => {
     }
   })
 
+  it('leaves the daily result for the old Parking Pickup campaign separate', () => {
+    const previousKey = 'bwh.daily.v1.parking-pickup.guest'
+    const previous = JSON.stringify({ day: today(), level: 1, stars: 3 })
+    localStorage.setItem(previousKey, previous)
+    expect(readDaily('parking-pickup', 1).stars).toBe(0)
+    recordDaily('parking-pickup', 1, 2, 1)
+    expect(readDaily('parking-pickup', 1).stars).toBe(2)
+    expect(localStorage.getItem(previousKey)).toBe(previous)
+  })
+
   it('pins the same choice as levels unlock, keeps the best daily result and rotates at midnight', () => {
     const play = jest.fn()
     const { rerender } = render(<DailyChallenge game="block-blaster" unlocked={3} objective={String} best={String} onPlay={play} />)

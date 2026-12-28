@@ -21,7 +21,7 @@ export function today(now = new Date()): number {
 }
 
 function key(game: Game): string {
-  return `bwh.daily.v1.${game}.${readAuthenticationContext().accountId ?? 'guest'}`
+  return `bwh.daily.v${game === 'parking-pickup' ? 2 : 1}.${game}.${readAuthenticationContext().accountId ?? 'guest'}`
 }
 
 export function readDaily(game: Game, unlocked: number, day = today()): Daily {

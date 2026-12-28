@@ -1,4 +1,4 @@
-import { type DatabaseGameSlug, defineGameData, definitionRowKey, gameDataStorage } from '../_shared/gameDataPersistence'
+import { type DatabaseGameSlug, defineGameData, definitionRowKey, type GameDataDefinition, gameDataStorage } from '../_shared/gameDataPersistence'
 import { defineLevelStarsProgress, type LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { isRecord, parseArray, parseInteger, parseString } from '../_shared/progressParsers'
 import type { SavedRound } from './play/round'
@@ -70,6 +70,8 @@ const ROUND_DATA = defineGameData<Record<string, unknown>>({
   clearSlots: [{ scope: 'save', slot: 'autosave' }],
 })
 
+// The catalog only loads stars. Promote guest progress when the game can also migrate the wallet and round.
+export const PARKING_PICKUP_CATALOG_DATA: GameDataDefinition = { ...stars.gameData, promoteLocal: false }
 export const PARKING_PICKUP_GAME_DATA = [stars.gameData, COINS_DATA, ROUND_DATA] as const
 
 export interface Campaign extends LevelStarsProgress { coins: number }

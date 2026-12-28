@@ -2,8 +2,8 @@ import { inflateSync } from 'node:zlib'
 
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
-const GAME_PROGRESS_STORAGE_KEY = 'bwh.cars-game.progress.v3'
-const LEVEL_SNAPSHOT_STORAGE_KEY = 'bwh.cars-game.snapshot.v3'
+const GAME_PROGRESS_STORAGE_KEY = 'bwh.parking-pickup.progress.v1'
+const LEVEL_SNAPSHOT_STORAGE_KEY = 'bwh.parking-pickup.round.v1'
 const LEVEL_ONE_INTRO = /Tap a car with a clear road/
 
 interface PngImage {
@@ -21,10 +21,6 @@ interface Region {
 
 test.describe('Parking Pickup visual smoke', () => {
   test.setTimeout(300_000)
-
-  test.beforeEach(async ({ page }) => {
-    await resetGameStorage(page)
-  })
 
   test('renders the parking, feeder, and board regions without the tutorial overlay', async ({ page }, testInfo) => {
     await page.goto('/parking-pickup')
@@ -46,7 +42,7 @@ test.describe('Parking Pickup visual smoke', () => {
     })
 
     const image = parsePng(screenshot)
-    const topRegion = regionFor(image, 0, 0, 1, 0.42)
+    const topRegion = regionFor(image, 0, 0, 1, 0.1)
     const parkingRegion = regionFor(image, 0, 0.34, 1, 0.24)
     const boardRegion = regionFor(image, 0.08, 0.58, 0.84, 0.32)
 
@@ -61,7 +57,9 @@ test.describe('Parking Pickup visual smoke', () => {
     await expect(page.getByText('Parking Pickup')).toBeVisible()
     await expect(page.getByTestId('level-tile-1')).toHaveAttribute('data-unlocked', 'true')
     await expect(page.getByTestId('level-tile-2')).toHaveAttribute('data-unlocked', 'false')
-    await expect(page.getByTestId('level-tile-25')).toBeVisible()
+    await expect(page.getByTestId('level-tile-40')).toBeVisible()
+    await expect(page.getByTestId('level-tile-40')).toHaveAttribute('data-unlocked', 'false')
+    await expect(page.getByText(/40 new levels!/)).toBeVisible()
   })
 
   test('exposes the styled power-up and action controls', async ({ page, isMobile }) => {
@@ -83,7 +81,7 @@ test.describe('Parking Pickup visual smoke', () => {
       expect(board!.y + board!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 34)
       expect(toolbar!.y + toolbar!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 34)
     }
-    for (const name of [/^VIP, \d+$/, /^Shuffle, \d+$/, /^Fill, \d+$/, 'Open Spot', 'Reset', 'Level select', 'Tutorial']) {
+    for (const name of ['Undo, 3', 'Tow, 1', 'Open space, 100', 'Restart', 'Level select', 'Show shapes with the colors', 'Mute sound', 'Enter fullscreen']) {
       await expect(page.getByRole('button', { exact: true, name })).toBeVisible()
     }
   })
@@ -91,16 +89,16 @@ test.describe('Parking Pickup visual smoke', () => {
   test('retries unavailable graphics while preserving the level and safe controls', async ({ page, isMobile }) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    await loadRound(page, 1, [])
     await blockGraphics(page)
     await page.goto('/parking-pickup')
-    await page.getByTestId('level-tile-1').click()
     await expect(page.getByRole('alert')).toContainText('Your level is paused')
     const snapshot = await page.evaluate((key) => localStorage.getItem(key), LEVEL_SNAPSHOT_STORAGE_KEY)
     expect(snapshot).not.toBeNull()
-    await page.getByRole('button', { name: 'Retry graphics' }).press('Enter')
+    await page.getByRole('button', { name: 'Try again' }).press('Enter')
     await expect(page.getByRole('alert')).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(0)
-    for (const name of [/^VIP, \d+$/, /^Shuffle, \d+$/, /^Fill, \d+$/, 'Open Spot', 'Reset']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
+    for (const name of ['Undo, 3', 'Tow, 1', 'Open space, 100', 'Restart']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Mute sound' })).toBeEnabled()
     await page.getByRole('button', { name: 'Level select', exact: true }).click()
     await expect(page.getByTestId('level-tile-1')).toBeVisible()
@@ -108,7 +106,7 @@ test.describe('Parking Pickup visual smoke', () => {
     await page.getByTestId('level-tile-1').click()
     await expect(page.getByRole('alert')).toBeVisible()
     await page.evaluate(() => sessionStorage.setItem('parking-block-webgl', '0'))
-    await page.getByRole('button', { name: 'Retry graphics' }).press('Enter')
+    await page.getByRole('button', { name: 'Try again' }).press('Enter')
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(page.locator('canvas')).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), LEVEL_SNAPSHOT_STORAGE_KEY)).toBe(snapshot)
@@ -118,36 +116,49 @@ test.describe('Parking Pickup visual smoke', () => {
     if (!box) throw new Error('Expected a car hint position')
     if (isMobile) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
     else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
-    await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').state?.moves as number | undefined, LEVEL_SNAPSHOT_STORAGE_KEY)).toBe(1)
+    await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').moves?.length as number | undefined, LEVEL_SNAPSHOT_STORAGE_KEY)).toBe(1)
     expect(errors).toEqual([])
   })
 
-  test('keeps graphics retry clickable above a saved failed level', async ({ page }) => {
-    await loadNearCompleteLevel(page)
+  test('keeps graphics retry clickable above a saved jam', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await loadRound(page, 13, ['5', '0', '4', '3', '1'])
     await blockGraphics(page)
-    await page.addInitScript((key) => {
-      const snapshot = JSON.parse(localStorage.getItem(key)!)
-      snapshot.state.failedLevel = { level: 1, reason: 'No matching car can board.' }
-      localStorage.setItem(key, JSON.stringify(snapshot))
-    }, LEVEL_SNAPSHOT_STORAGE_KEY)
     await page.goto('/parking-pickup')
     await expect(page.getByRole('alert')).toContainText('Your level is paused')
-    await expect(page.getByRole('dialog', { name: 'Level 1 Failed' })).toHaveCount(0)
+    await expect(page.getByRole('dialog', { name: 'Jammed' })).toHaveCount(0)
     const saved = await page.evaluate((key) => localStorage.getItem(key), LEVEL_SNAPSHOT_STORAGE_KEY)
-    await page.getByRole('button', { name: 'Retry graphics' }).click()
+    await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByRole('alert')).toBeVisible()
     await page.evaluate(() => sessionStorage.setItem('parking-block-webgl', '0'))
-    await page.getByRole('button', { name: 'Retry graphics' }).click()
+    await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByRole('alert')).toHaveCount(0)
-    await expect(page.getByRole('dialog', { name: 'Level 1 Failed' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Jammed' })).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), LEVEL_SNAPSHOT_STORAGE_KEY)).toBe(saved)
-    await page.getByRole('button', { name: 'Restart Level' }).click()
-    await expect(page.getByRole('dialog', { name: 'Level 1 Failed' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Undo last move' }).click()
+    await expect(page.getByRole('dialog', { name: 'Jammed' })).toHaveCount(0)
   })
 
-  test('keeps playfield framing stable through confirmed Fill completion', async ({ page }, testInfo) => {
-    await loadNearCompleteLevel(page)
+  test('reopens a daily round and keeps the playfield stable through a win', async ({ page, isMobile }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/parking-pickup')
+    await page.getByTestId('daily-challenge').click()
+    const send = async (id: number): Promise<void> => {
+      const button = page.locator(`[data-vehicle="${id}"]`)
+      if (isMobile) {
+        const box = await button.boundingBox()
+        if (!box) throw new Error('Missing car')
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+      } else {
+        await button.press('Enter')
+      }
+      await expect(button).toHaveCount(0)
+    }
+    await expect(page.getByTestId('tap-hint')).toBeVisible()
+    await send(1)
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+    await expect(page.getByTestId('tap-hint')).toHaveCount(0)
 
     const canvas = page.locator('canvas').first()
     await expect(canvas).toBeVisible()
@@ -161,11 +172,11 @@ test.describe('Parking Pickup visual smoke', () => {
       contentType: 'image/png',
     })
 
-    await page.getByRole('button', { name: /^Fill, \d+$/ }).click()
-    await expect(page.getByRole('heading', { name: 'Use Fill power-up?' })).toBeVisible()
-    await page.getByRole('button', { name: 'Use Fill' }).click()
-    await expect(page.getByRole('heading', { name: 'Level 1 Complete' })).toBeVisible({ timeout: 45_000 })
-    await page.addStyleTag({ content: '[role="dialog"] { display: none !important; }' })
+    await send(0)
+    await send(2)
+    await expect(page.getByRole('dialog', { name: 'Everyone’s on the road' })).toBeVisible({ timeout: 45_000 })
+    await expect(page.getByText('You earned 15 coins.')).toBeVisible()
+    await page.addStyleTag({ content: 'div:has(> [role="dialog"]) { display: none !important; }' })
     await page.waitForTimeout(700)
 
     const afterBox = await canvas.boundingBox()
@@ -182,6 +193,12 @@ test.describe('Parking Pickup visual smoke', () => {
     expect(afterMetrics.boardRatio).toBeGreaterThan(0.2)
     expect(Math.abs(afterMetrics.asphaltRatio - beforeMetrics.asphaltRatio)).toBeLessThan(0.08)
     expect(Math.abs(afterMetrics.boardRatio - beforeMetrics.boardRatio)).toBeLessThan(0.1)
+    await page.reload()
+    await expect(page.getByTestId('daily-challenge')).toContainText('Three stars earned today!')
+    await expect(page.getByTestId('level-tile-1')).toHaveAccessibleName('Level 1, 3 stars')
+    await expect(page.getByTestId('level-tile-2')).toBeEnabled()
+    await expect(page.getByText('15 coins')).toBeVisible()
+    expect(await page.evaluate((key) => localStorage.getItem(key), LEVEL_SNAPSHOT_STORAGE_KEY)).toBeNull()
   })
 })
 
@@ -196,86 +213,11 @@ async function blockGraphics(page: Page): Promise<void> {
   })
 }
 
-async function resetGameStorage(page: Page): Promise<void> {
-  await page.addInitScript(
-    ({ progressKey, snapshotKey }) => {
-      window.localStorage.removeItem(progressKey)
-      window.localStorage.removeItem(snapshotKey)
-    },
-    {
-      progressKey: GAME_PROGRESS_STORAGE_KEY,
-      snapshotKey: LEVEL_SNAPSHOT_STORAGE_KEY,
-    },
-  )
-}
-
-async function loadNearCompleteLevel(page: Page): Promise<void> {
-  await page.addInitScript(
-    ({ progressKey, snapshotKey }) => {
-      const parkingSlots = [
-        { id: 'vip', kind: 'vip', unlocked: true, occupiedCarId: null, index: -1 },
-        { id: 'slot-1', kind: 'regular', unlocked: true, occupiedCarId: 'red-car', index: 0 },
-        { id: 'slot-2', kind: 'regular', unlocked: true, occupiedCarId: null, index: 1 },
-        { id: 'slot-3', kind: 'regular', unlocked: true, occupiedCarId: null, index: 2 },
-        { id: 'slot-4', kind: 'regular', unlocked: true, occupiedCarId: null, index: 3 },
-        { id: 'slot-5', kind: 'regular', unlocked: false, occupiedCarId: null, index: 4 },
-        { id: 'slot-6', kind: 'regular', unlocked: false, occupiedCarId: null, index: 5 },
-        { id: 'slot-7', kind: 'regular', unlocked: false, occupiedCarId: null, index: 6 },
-      ]
-      const state = {
-        version: 2,
-        level: 1,
-        seed: 12345,
-        boardWidth: 24,
-        boardHeight: 16,
-        cars: [{
-          id: 'red-car',
-          color: 'red',
-          colorHidden: false,
-          direction: 'right',
-          capacity: 4,
-          length: 2,
-          position: { x: 0, y: 0 },
-          status: 'parked',
-          parkingSlotId: 'slot-1',
-          boarded: 0,
-          tunnelId: null,
-          sequence: 0,
-        }],
-        tunnels: [],
-        passengerQueue: ['blue', 'yellow', 'purple', 'green'].map((color, index) => ({
-          id: `red-passenger-${index}`,
-          color,
-        })),
-        parkingSlots,
-        powerUps: { vip: 0, shuffle: 0, fill: 1 },
-        levelScore: 0,
-        totalScore: 0,
-        highScore: 0,
-        moves: 1,
-        maxRegularSlotsUsed: 1,
-        maxRegularSlotsUnlocked: 4,
-        powerUpsUsed: 0,
-        lastMessage: 'Ready to complete.',
-        completedLevel: null,
-        failedLevel: null,
-      }
-
-      window.localStorage.setItem(progressKey, JSON.stringify({
-        version: 3,
-        unlockedLevel: 1,
-        stars: {},
-        totalScore: 0,
-        highScore: 0,
-        powerUps: { vip: 0, shuffle: 0, fill: 1 },
-      }))
-      window.localStorage.setItem(snapshotKey, JSON.stringify({ version: 3, state }))
-    },
-    {
-      progressKey: GAME_PROGRESS_STORAGE_KEY,
-      snapshotKey: LEVEL_SNAPSHOT_STORAGE_KEY,
-    },
-  )
+async function loadRound(page: Page, level: number, moves: string[]): Promise<void> {
+  await page.addInitScript(({ level, moves, progress, snapshot }) => {
+    localStorage.setItem(progress, JSON.stringify({ version: 1, unlockedLevel: level, stars: {} }))
+    localStorage.setItem(snapshot, JSON.stringify({ version: 1, campaign_revision: 2, level, coins: 0, undos: 3, moves }))
+  }, { level, moves, progress: GAME_PROGRESS_STORAGE_KEY, snapshot: LEVEL_SNAPSHOT_STORAGE_KEY })
 }
 
 async function waitForCanvasRender(canvas: Locator): Promise<void> {
@@ -445,5 +387,5 @@ function isAsphaltPixel(red: number, green: number, blue: number, alpha: number)
 }
 
 function isLotAsphaltPixel(red: number, green: number, blue: number, alpha: number): boolean {
-  return alpha > 240 && red >= 140 && red <= 215 && green >= 150 && green <= 220 && blue >= 165 && blue <= 235 && blue > red
+  return alpha > 240 && red >= 139 && red <= 155 && green >= 145 && green <= 166 && blue >= 157 && blue <= 175 && blue > red
 }

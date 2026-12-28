@@ -5,7 +5,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 const ALL_GAMES = [
   ['/math-horde', '#math-horde-root'],
   ['/plate-escape', '#plate-escape-root'],
-  ['/parking-pickup', '#cars-game-root'],
+  ['/parking-pickup', '#parking-pickup-root'],
   ['/marble-sort', '#marble-sort-root'],
   ['/marble-works', '#marble-works-root'],
   ['/tower-defense', '#tower-defense-root'],
@@ -51,6 +51,24 @@ test.describe('BWH Games PWA offline reload', () => {
     await expect(page.getByLabel('1 of 16 moves')).toBeVisible()
     await page.getByRole('button', { name: 'Undo move' }).click()
     await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
+  })
+
+  test('resumes an account Parking Pickup move and its undo history offline', async ({ context, page }) => {
+    await signInLocally(page)
+    await seedPwa(page)
+    await waitForCachedShell(page, '/parking-pickup')
+    await context.setOffline(true)
+    await page.goto('/parking-pickup', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('level-tile-1').click()
+    await page.locator('[data-vehicle="1"]').press('Enter')
+    await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+    await expect(page.locator('[data-vehicle="1"]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Undo, 3' }).click()
+    await expect(page.locator('[data-vehicle="1"]')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Undo, 2' })).toBeDisabled()
+    expect(await page.evaluate(() => localStorage.getItem('bwh.parking-pickup.round.v1'))).toBeNull()
   })
 
   test('serves the mascot, icons and unvisited game artwork offline', async ({ context, page }) => {

@@ -21,7 +21,7 @@ export default defineConfig({
       input: [
         'resources/css/app.css',
         'resources/js/games/bingo/index.ts',
-        'resources/js/games/cars/index.tsx',
+        'resources/js/games/parking-pickup/index.tsx',
         'resources/js/games/marble-sort/index.tsx',
         'resources/js/games/marble-works/index.tsx',
         'resources/js/games/block-blaster/index.tsx',

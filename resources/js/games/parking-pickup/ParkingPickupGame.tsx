@@ -14,6 +14,7 @@ import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
+import type { ParkingPickupVisualTestOptions } from '../cars/visualTestMode'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { COLORS, type Rider } from './engine/types'
 import { LEVELS } from './levels'
@@ -35,16 +36,20 @@ interface Play { level: number, round: Round }
 const begin = (level: number, coins: number): Play => ({ level, round: new Round(LEVELS[level - 1]!, coins, prefersCalm()) })
 
 /** The level that was left unfinished, if it is `level` or no level is asked for. */
-function pickUp({ unlockedLevel }: Campaign, level?: number): Play | null {
+function pickUp({ unlockedLevel, coins }: Campaign, level?: number): Play | null {
   const saved = loadLevel()
-  if (!saved || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
+  if (!saved || saved.coins !== coins || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
   const round = Round.resume(LEVELS[saved.level - 1]!, saved, prefersCalm())
-  return round && { level: saved.level, round }
+  return round && !round.isWon ? { level: saved.level, round } : null
 }
 
-export function ParkingPickupGame(): ReactElement {
+export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVisualTestOptions | null }): ReactElement {
   const [campaign, setCampaign] = useState(loadCampaign)
-  const [play, setPlay] = useState(() => pickUp(campaign))
+  const [play, setPlay] = useState(() => {
+    if (!visual) return pickUp(campaign)
+    const level = Math.min(visual.level ?? 1, LEVELS.length)
+    return { level, round: new Round(LEVELS[level - 1]!, 0, visual.reducedMotion || prefersCalm()) }
+  })
   const [muted, setMuted] = useState(parkingMute.load)
   const [sfx] = useState(() => createParkingSfx(muted))
   useEffect(() => () => sfx.dispose(), [sfx])
@@ -53,7 +58,7 @@ export function ParkingPickupGame(): ReactElement {
   const start = (level: number): void => {
     const next = begin(level, campaign.coins)
     // Saved at once, so reloading does not bring back the attempt that was just given up.
-    save(next)
+    if (!visual) save(next)
     setPlay(next)
   }
   const select = (level: number): void => {
@@ -61,6 +66,7 @@ export function ParkingPickupGame(): ReactElement {
     setPlay(pickUp(campaign, level) ?? begin(level, campaign.coins))
   }
   const keep = (played: Play): void => {
+    if (visual) return
     const { level, round } = played
     if (!round.isWon) {
       save(played)
@@ -84,6 +90,7 @@ export function ParkingPickupGame(): ReactElement {
         ? (
             <LevelPlay
               play={play}
+              visual={visual}
               sfx={sfx}
               sound={(
                 <SoundToggle
@@ -91,26 +98,31 @@ export function ParkingPickupGame(): ReactElement {
                   muted={muted}
                   onMutedChange={(next) => {
                     setMuted(next)
-                    parkingMute.save(next)
+                    if (!visual) parkingMute.save(next)
                     sfx.setMuted(next)
                   }}
                 />
               )}
               onChange={keep}
-              onLeave={() => setPlay(null)}
+              onLeave={() => visual ? window.location.assign('/parking-pickup') : setPlay(null)}
               onStart={start}
             />
           )
         : (
             <LevelSelectGrid
               challenge={(
-                <DailyChallenge
-                  game="parking-pickup"
-                  unlocked={campaign.unlockedLevel}
-                  objective={() => t('Win with no extra spaces and no tow for three stars.')}
-                  best={(level) => `${campaign.stars[level] ?? 0}/3`}
-                  onPlay={select}
-                />
+                <div className="flex max-w-72 flex-col items-center gap-3">
+                  {Object.keys(campaign.stars).length === 0 && (
+                    <p className="text-center text-sm text-slate-700 dark:text-slate-200">{t('40 new levels! Everyone starts at level 1 in this campaign.')}</p>
+                  )}
+                  <DailyChallenge
+                    game="parking-pickup"
+                    unlocked={campaign.unlockedLevel}
+                    objective={() => t('Win with no extra spaces and no tow for three stars.')}
+                    best={(level) => `${campaign.stars[level] ?? 0}/3`}
+                    onPlay={select}
+                  />
+                </div>
               )}
               emoji="🚕"
               exitHref="/"
@@ -127,6 +139,7 @@ export function ParkingPickupGame(): ReactElement {
 
 interface LevelPlayProps {
   play: Play
+  visual: ParkingPickupVisualTestOptions | null
   sfx: SynthSfx<ParkingSound>
   sound: ReactElement
   /** Hears about every move, and once about a win. */
@@ -135,10 +148,10 @@ interface LevelPlayProps {
   onStart: (level: number) => void
 }
 
-function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayProps): ReactElement {
+function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: LevelPlayProps): ReactElement {
   const { level, round } = play
   const [ready, setReady] = useState(false)
-  const [marks, setMarks] = useState(shapesSetting.load)
+  const [marks, setMarks] = useState(() => visual?.colorblind ?? shapesSetting.load())
   const status = useSyncExternalStore(round.watch, () => round.status)
 
   const changed = useEffectEvent(() => onChange(play))
@@ -189,7 +202,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayPr
             type="button"
             onClick={() => {
               setMarks(!marks)
-              shapesSetting.save(!marks)
+              if (!visual) shapesSetting.save(!marks)
             }}
           >
             <Shapes aria-hidden="true" className="size-5" />
@@ -198,7 +211,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayPr
           <FullscreenIconButton />
         </header>
         <div className="min-h-0 flex-1">
-          <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} onReady={setReady} showHint={level === 1} />
+          <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} onReady={setReady} showHint={!visual && level === 1} visual={visual} />
         </div>
         <div className="flex shrink-0 flex-col items-center gap-1 bg-slate-900 px-2 pt-1 pb-2">
           <p className="flex min-h-9 items-center text-center text-xs leading-4 font-bold text-balance text-white sm:text-sm" role="status">

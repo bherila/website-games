@@ -4,6 +4,7 @@ import { formatNumber, t, tn } from '@/i18n/translate'
 
 import { TapHint } from '../_shared/TapHint'
 import { attachContextLossHandlers } from '../_shared/three/contextLoss'
+import { markParkingPickupVisualReady, type ParkingPickupVisualTestOptions, resetParkingPickupVisualReadiness } from '../cars/visualTestMode'
 import { pathIsClear } from './engine/rules'
 import { type Vehicle, VEHICLES } from './engine/types'
 import { COLOR_NAMES, KIND_NAMES, RIDER_NAMES } from './names'
@@ -16,6 +17,7 @@ interface Props {
   sign: string
   onReady: (ready: boolean) => void
   showHint: boolean
+  visual: ParkingPickupVisualTestOptions | null
 }
 
 /** The header and toolbar have their own space outside the canvas. */
@@ -63,7 +65,7 @@ function summarize(round: Round): { key: string, text: string }[] {
   ]
 }
 
-export function ParkingScene({ marks, round, sign, onReady, showHint }: Props): ReactElement {
+export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: Props): ReactElement {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<ParkingView | null>(null)
   const focusedRef = useRef<number | null>(null)
@@ -89,6 +91,7 @@ export function ParkingScene({ marks, round, sign, onReady, showHint }: Props): 
     const host = hostRef.current
     if (!host || failed) return
     onReady(false)
+    if (visual) resetParkingPickupVisualReadiness()
     let view: ParkingView
     try {
       view = createParkingView()
@@ -119,12 +122,16 @@ export function ParkingScene({ marks, round, sign, onReady, showHint }: Props): 
     }
     canvas.addEventListener('pointerdown', tap)
 
+    let draws = 0
     let frame = 0
     let last: number | null = null
     const animate = (now: number): void => {
       const seconds = last === null ? 0 : Math.min(0.05, (now - last) / 1000)
       last = now
       drawFrame(view, seconds)
+      if (visual && ++draws === 2) {
+        markParkingPickupVisualReady({ frameCount: draws, level: visual.level ?? 1, renderedAt: now, seed: visual.seed })
+      }
       frame = requestAnimationFrame(animate)
     }
     frame = requestAnimationFrame(animate)
@@ -151,7 +158,7 @@ export function ParkingScene({ marks, round, sign, onReady, showHint }: Props): 
       viewRef.current = null
       view.dispose()
     }
-  }, [attempt, failed, onReady])
+  }, [attempt, failed, onReady, visual])
 
   // Coins float up from a vehicle as it leaves. The count in the corner says the same in text.
   useEffect(() => round.listen((event) => {

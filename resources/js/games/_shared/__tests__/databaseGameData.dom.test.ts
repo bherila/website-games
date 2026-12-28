@@ -1,10 +1,6 @@
 import { fetchWrapper } from '@/fetchWrapper'
 
 import { loadProgress as loadBlockProgress } from '../../block-blaster/gameProgress'
-import {
-  createInitialProgress as createInitialCarsProgress,
-  loadProgress as loadCarsProgress,
-} from '../../cars/gameProgress'
 import { loadSavedProgress as loadChicksProgress } from '../../chicks-challenge/gameProgress'
 import { PROGRESS_STORAGE_KEY } from '../../chicks-challenge/gameTypes'
 import { loadSavedProgress as loadHoverProgress, MAP_ORDER } from '../../hover/gameProgress'
@@ -18,6 +14,7 @@ import {
 } from '../../marble-sort/gameProgress'
 import { MARBLE_SORT_PROGRESS_STORAGE_KEY } from '../../marble-sort/gameTypes'
 import { loadProgress as loadMarbleWorksProgress } from '../../marble-works/gameProgress'
+import { loadCampaign, loadLevel, PARKING_PICKUP_GAME_DATA, saveLevel, saveWin } from '../../parking-pickup/progress'
 import { DATABASE_GAME_DATA, DATABASE_GAME_PROGRESS_DATA } from '../databaseGameData'
 import {
   definitionRowKey,
@@ -60,7 +57,7 @@ describe('database-backed game definitions', () => {
     resetGameDataPersistenceForTests()
   })
 
-  it('hydrates the five requested games from profile and per-level rows', async () => {
+  it('hydrates the requested games from profile and per-level rows', async () => {
     mockIndexResponse({ data: [
       row('chicks-challenge', 'profile', 'default', { version: 1, unlocked_level: 3 }),
       row('chicks-challenge', 'level', '1', { version: 1, stars: 3, best_moves: 14 }),
@@ -74,14 +71,11 @@ describe('database-backed game definitions', () => {
       }),
       row('marble-sort', 'profile', 'inventory', { version: 2, power_ups: { extraBelt: 1, magnet: 2, shuffle: 3 } }),
       row('marble-sort', 'level', '3', { version: 2, stars: 3, score: 275 }),
-      row('parking-pickup', 'profile', 'default', {
-        version: 3,
-        unlocked_level: 5,
-        total_score: 700,
-        high_score: 400,
-      }),
-      row('parking-pickup', 'profile', 'inventory', { version: 3, power_ups: { fill: 1, shuffle: 2, vip: 3 } }),
+      row('parking-pickup', 'profile', 'default', { version: 1, campaign_revision: 2, unlocked_level: 40 }),
+      row('parking-pickup', 'profile', 'inventory', { version: 1, campaign_revision: 2, coins: 120 }),
       row('parking-pickup', 'level', '4', { version: 3, stars: 2, score: 350 }),
+      row('parking-pickup', 'level', '40', { version: 1, campaign_revision: 2, stars: 3 }),
+      row('parking-pickup', 'save', 'autosave', { version: 1, campaign_revision: 2, level: 1, coins: 120, undos: 2, moves: ['1'] }),
       row('hover', 'profile', 'default', { version: 1, best_score: 900, best_round_index: 2 }),
       row('hover', 'level', FIRST_MAP, { version: 1, map: FIRST_MAP, clears: 2 }),
       row('marble-works', 'profile', 'default', { version: 1, unlocked_level: 3, campaign_revision: 2 }),
@@ -98,12 +92,8 @@ describe('database-backed game definitions', () => {
       levelScores: { 3: 275 },
       totalScore: 500,
     })
-    expect(loadCarsProgress()).toMatchObject({
-      unlockedLevel: 5,
-      stars: { 4: 2 },
-      levelScores: { 4: 350 },
-      totalScore: 700,
-    })
+    expect(loadCampaign()).toEqual({ version: 1, unlockedLevel: 40, stars: { 40: 3 }, coins: 120 })
+    expect(loadLevel()).toEqual({ level: 1, coins: 120, undos: 2, moves: ['1'] })
     expect(loadHoverProgress()).toMatchObject({
       bestScore: 900,
       bestRoundIndex: 2,
@@ -211,19 +201,55 @@ describe('database-backed game definitions', () => {
     expect(window.localStorage.getItem(MARBLE_SORT_SNAPSHOT_STORAGE_KEY)).toBeNull()
   })
 
+  it('migrates Parking Pickup stars, coins and moves together on game launch, never from the catalog', async () => {
+    const saved = { level: 1, coins: 15, moves: ['1'], undos: 3 }
+    saveWin({ version: 1, unlockedLevel: 2, stars: { 1: 3 }, coins: 15 })
+    saveLevel(saved)
+    mockIndexResponse({ data: [] })
+    await initializeGameDataPersistence(DATABASE_GAME_PROGRESS_DATA)
+    expect(mockPut).not.toHaveBeenCalled()
+    for (const { localStorageKey } of PARKING_PICKUP_GAME_DATA) expect(localStorage.getItem(localStorageKey)).not.toBeNull()
+
+    resetGameDataPersistenceForTests()
+    mockPut.mockImplementation(async (url: string, body: BatchBody) => batchResponse(url, body))
+    await initializeGameDataPersistence(PARKING_PICKUP_GAME_DATA)
+    expect(mockPut).toHaveBeenCalledTimes(1)
+    expect(mockPut.mock.calls[0]?.[0]).toBe('/api/games/parking-pickup/data')
+    expect(mockPut.mock.calls[0]?.[1].operations.map((op: BatchOperation) => `${op.scope}/${op.slot}`)).toEqual([
+      'profile/default', 'level/1', 'profile/inventory', 'save/autosave',
+    ])
+    for (const { localStorageKey } of PARKING_PICKUP_GAME_DATA) expect(localStorage.getItem(localStorageKey)).toBeNull()
+    expect(loadCampaign()).toMatchObject({ stars: { 1: 3 }, coins: 15 })
+    expect(loadLevel()).toEqual(saved)
+  })
+
+  it('recovers the current Parking Pickup round from the account shadow while offline', async () => {
+    const saved = { level: 1, coins: 30, moves: ['1'], undos: 2 }
+    mockGet.mockRejectedValue(new TypeError('offline'))
+    await initializeGameDataPersistence(PARKING_PICKUP_GAME_DATA)
+    saveWin({ version: 1, unlockedLevel: 3, stars: { 1: 3, 2: 2 }, coins: 30 })
+    saveLevel(saved)
+    resetGameDataPersistenceForTests()
+    await initializeGameDataPersistence(PARKING_PICKUP_GAME_DATA)
+    expect(loadCampaign()).toMatchObject({ stars: { 1: 3, 2: 2 }, coins: 30 })
+    expect(loadLevel()).toEqual(saved)
+    for (const { localStorageKey } of PARKING_PICKUP_GAME_DATA) expect(localStorage.getItem(localStorageKey)).toBeNull()
+    expect(mockPut).not.toHaveBeenCalled()
+  })
+
   it('uses catalog definitions that exclude mutable inventory rows', () => {
     const marbleCatalog = DATABASE_GAME_PROGRESS_DATA.find((definition) => definition.game === 'marble-sort')
-    const carsCatalog = DATABASE_GAME_PROGRESS_DATA.find((definition) => definition.game === 'parking-pickup')
+    const parkingCatalog = DATABASE_GAME_PROGRESS_DATA.find((definition) => definition.game === 'parking-pickup')
 
     expect(marbleCatalog?.promoteLocal).toBe(false)
     expect(marbleCatalog?.encode({
       ...createInitialMarbleProgress(),
       powerUps: { extraBelt: 1, magnet: 2, shuffle: 3 },
     }).map(({ scope, slot }) => `${scope}/${slot}`)).toEqual(['profile/default'])
-    expect(carsCatalog?.promoteLocal).toBe(false)
-    expect(carsCatalog?.encode({
-      ...createInitialCarsProgress(),
-      powerUps: { fill: 1, shuffle: 2, vip: 3 },
+    expect(parkingCatalog?.promoteLocal).toBe(false)
+    expect(parkingCatalog?.encode({
+      ...loadCampaign(),
+      coins: 100,
     }).map(({ scope, slot }) => `${scope}/${slot}`)).toEqual(['profile/default'])
 
     expect(marbleCatalog?.decode(new Map([
