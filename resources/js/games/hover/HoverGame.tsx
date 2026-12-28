@@ -4,6 +4,7 @@ import { t } from '@/i18n/translate'
 
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
+import { learning } from '../_shared/learning'
 import { createSfxEngine, type SfxEngine } from './audio/sfx'
 import { restoreRound, saveRound } from './deviceRun'
 import { createEngineState } from './engine/engine'
@@ -84,7 +85,7 @@ export function HoverGame(): ReactElement {
   }, [touchHandle])
 
   const beginRound = useCallback(
-    (roundIndex: number, score: number, lossesOnMap: number): void => {
+    (roundIndex: number, score: number, lossesOnMap: number): void => learning.breakThen(() => {
       if (graphicsStatusRef.current !== 'failed') handleGraphicsStatus('starting')
       const visual = readHoverVisualTestOptions()
       const seed =
@@ -93,7 +94,7 @@ export function HoverGame(): ReactElement {
       engineRef.current = createEngineState({ roundIndex, rng: createRng(seed), score, lossesOnMap })
       setHud(buildHudSnapshot(engineRef.current))
       setPhase('mapIntro')
-    },
+    }),
     [handleGraphicsStatus],
   )
 
@@ -190,6 +191,7 @@ export function HoverGame(): ReactElement {
         return
       }
 
+      if (events.some((event) => event.kind === 'win' || event.kind === 'lose')) learning.attemptEnded()
       if (events.some((event) => event.kind === 'win')) {
         persistProgress(state, true)
         setHud(buildHudSnapshot(state))

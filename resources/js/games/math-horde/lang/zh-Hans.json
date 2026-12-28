@@ -1,4 +1,5 @@
 {
+  ":count extra soldiers": "多 :count 名士兵",
   ":count star|:count stars": ":count 颗星",
   ":count survivor|:count survivors": ":count 名幸存者",
   "BOSS": "首领",

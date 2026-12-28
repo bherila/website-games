@@ -11,6 +11,7 @@ import {
 import { t } from '@/i18n/translate'
 
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
+import { learning } from '../_shared/learning'
 import type { LevelSelectProgress } from '../_shared/LevelSelectGrid'
 import { isTouchDevice } from '../_shared/swipeInput'
 import { type SwipePoint, useSwipeGesture } from '../_shared/useSwipeGesture'
@@ -315,7 +316,7 @@ export function ChicksGame(): ReactElement {
   }, [])
 
   /** `keepHistory` lets a restart stay undoable; every other entry into a level starts a clean history. */
-  const startLevel = useCallback((def: ChicksLevelDef, keepHistory = false): void => {
+  const startLevel = useCallback((def: ChicksLevelDef, keepHistory = false): void => learning.breakThen(() => {
     clearDeathTimeout()
     clearInput()
     if (!keepHistory) {
@@ -332,7 +333,7 @@ export function ChicksGame(): ReactElement {
     setWinSummary(null)
     setStuck(false)
     setPhase('playing')
-  }, [clearDeathTimeout, clearInput])
+  }), [clearDeathTimeout, clearInput])
 
   const handleSelectLevel = useCallback((levelId: number): void => {
     const def = getLevelById(levelId)
@@ -442,6 +443,7 @@ export function ChicksGame(): ReactElement {
       console.log(`[chips record] ${recordedRef.current} (${recordedRef.current.length} moves)`)
     }
 
+    if (result.state.won || !result.state.alive) learning.attemptEnded()
     if (result.state.won) {
       const currentProgress = loadSavedProgress()
       const previousBest = currentProgress.bestMoves[levelDef.id]
