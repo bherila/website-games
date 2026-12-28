@@ -16,10 +16,13 @@ use App\Services\Account\AccountMergeRefused;
 use App\Services\Admin\AccessAudit;
 use App\Services\Games\GameDataStore;
 use BWH\Auth\Models\AuthAuditLog;
+use BWH\Auth\OAuth\Lifecycle\IdentityMerge;
+use BWH\Auth\OAuth\Lifecycle\MergedIdentities;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AccountMergeTest extends TestCase
@@ -242,6 +245,38 @@ class AccountMergeTest extends TestCase
         $a->identities()->create(['provider' => UserIdentity::GOOGLE, 'subject' => 'g-a']);
         $b->identities()->create(['provider' => UserIdentity::GOOGLE, 'subject' => 'g-b']);
         $refused($a, $b);
+    }
+
+    public function test_accounts_merged_at_the_identity_provider_are_combined_here(): void
+    {
+        $former = User::factory()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'former']);
+        $kept = User::factory()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'current']);
+        $this->row($former, GameDataScope::Level, '3', ['version' => 1, 'stars' => 2]);
+
+        app(MergedIdentities::class)->apply($this->providerMerge());
+
+        $this->assertModelMissing($former);
+        $this->assertSame('current', $kept->fresh()?->oauth_subject);
+        $this->assertSame(['version' => 1, 'stars' => 2], $this->data($kept, GameDataScope::Level, '3'));
+        $this->assertSame(AccessAudit::METHOD_IDENTITY_PROVIDER, AuthAuditLog::query()->where('event', AccessAudit::ACCOUNTS_MERGED)->sole()->auth_method);
+    }
+
+    public function test_a_provider_merge_that_would_remove_an_administrator_changes_nothing(): void
+    {
+        $former = User::factory()->administrator()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'former']);
+        User::factory()->create(['oauth_provider' => 'bherila', 'oauth_subject' => 'current']);
+
+        try {
+            app(MergedIdentities::class)->apply($this->providerMerge());
+            $this->fail('Expected the merge to be refused.');
+        } catch (AccountMergeRefused) {
+            $this->assertSame('former', $former->fresh()?->oauth_subject);
+        }
+    }
+
+    private function providerMerge(): IdentityMerge
+    {
+        return new IdentityMerge(id: (string) Str::uuid(), provider: 'bherila', subject: 'former', intoSubject: 'current', mergedAt: now()->toDateTimeImmutable());
     }
 
     public function test_confirming_an_address_held_by_a_confirmed_account_offers_a_merge(): void

@@ -12,3 +12,7 @@ Artisan::command('inspire', function () {
 Schedule::command('bherila-auth:prune-delegated-nonces')->daily();
 
 Schedule::command('tower-defense:balance --prune')->daily();
+
+// Combines accounts here (App\Services\Account\CombineMergedIdentities) when two accounts of one
+// person are merged at the identity provider.
+Schedule::command('bherila-auth:consume-identity-merges')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();

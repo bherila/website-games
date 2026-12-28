@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Account\CombineMergedIdentities;
 use App\Services\Account\SignInMethod;
 use App\Services\Admin\DelegatedApplicationAccess;
 use BWH\Auth\OAuth\DelegatedAccess\ApplicationAccessAdapter;
+use BWH\Auth\OAuth\Lifecycle\IdentityMergeHandler;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Mail\MailManager;
@@ -26,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
         // 404 until GAMES_DELEGATED_ACCESS_ENABLED, and refuses updates until writes are enabled.
         // bind(), not singleton(): the adapter is built per call, inside the request context.
         $this->app->bind(ApplicationAccessAdapter::class, DelegatedApplicationAccess::class);
+        $this->app->bind(IdentityMergeHandler::class, CombineMergedIdentities::class);
     }
 
     /**

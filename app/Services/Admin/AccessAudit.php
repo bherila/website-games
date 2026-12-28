@@ -68,13 +68,16 @@ final class AccessAudit
 
     /**
      * Another account was merged into this one (auth_method `session` from the account page,
-     * `console` from users:merge). Metadata carries the absorbed row id.
+     * `console` from users:merge, `identity_provider` when the person's accounts were merged
+     * there). Metadata carries the absorbed row id.
      */
     public const ACCOUNTS_MERGED = 'accounts_merged';
 
     public const METHOD_CONSOLE = 'console';
 
     public const METHOD_DELEGATED = 'delegated';
+
+    public const METHOD_IDENTITY_PROVIDER = 'identity_provider';
 
     /** A signed-in administrator's browser session. */
     public const METHOD_SESSION = 'session';
