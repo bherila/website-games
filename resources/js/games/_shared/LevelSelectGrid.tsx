@@ -12,7 +12,7 @@ export interface LevelSelectProgress {
 }
 
 interface LevelSelectGridProps {
-  emoji: string
+  emoji: string | ReactElement
   title: string
   levelIds: readonly number[]
   progress: LevelSelectProgress
@@ -53,8 +53,11 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, ch
             iconClassName="size-4"
           />
         </div>
-        <span aria-hidden="true" className="text-4xl">{emoji}</span>
-        <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">{title}</h1>
+        {typeof emoji === 'string' && <span aria-hidden="true" className="text-4xl">{emoji}</span>}
+        <h1 className="flex items-center gap-2 text-lg font-black tracking-tight text-slate-900 dark:text-slate-50">
+          {typeof emoji !== 'string' && emoji}
+          {title}
+        </h1>
         {challenge}
         <div className="grid gap-1 min-[350px]:gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
           {levelIds.map((levelId) => (

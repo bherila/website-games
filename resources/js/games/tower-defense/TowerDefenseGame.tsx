@@ -41,6 +41,7 @@ import { type BoardPointer, TowerDefenseScene } from './TowerDefenseScene'
 import { BuildTray } from './ui/BuildTray'
 import { CampaignTools, DailyPreview, modeName, personalBest, restriction, TowerCollection, towerName } from './ui/Campaign'
 import { GameHud } from './ui/GameHud'
+import { GameIcon } from './ui/GameIcon'
 import { GraphicsUnavailable } from './ui/GraphicsUnavailable'
 import { ElementPickOverlay, LostOverlay, PauseOverlay, TutorialOverlay, WonOverlay } from './ui/Overlays'
 import { BuildingPanel, HeroPanel, TowerPreview } from './ui/Panels'
@@ -559,7 +560,7 @@ export function TowerDefenseGame(): ReactElement {
     const resumeMode = resume && modeName(resume, Boolean(retainedRun?.level.hard ?? recovery.snapshot?.hard))
     const daily = pendingLevel?.day !== undefined
     return (
-      <PortraitGameShell className={`${GAME_VIEWPORT} dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)] pb-[env(safe-area-inset-bottom)]`}>
+      <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)] pb-[env(safe-area-inset-bottom)]`}>
         <div className="flex min-h-0 flex-1 flex-col" ref={selectRef}>
           {pendingLevel === null && (saveError || recovery.problem) && (
             <p className="mx-auto mt-3 max-w-md px-4 text-center text-sm font-bold text-amber-200" role="alert">
@@ -583,35 +584,35 @@ export function TowerDefenseGame(): ReactElement {
               </button>
             ))}
           </div>
-          <div className="min-h-0 flex-1">
-        <LevelSelectGrid
-          challenge={<CampaignTools progress={progress} onDaily={(day) => requestLevel(challenge(day).id, day)} onBuy={() => {
-            const current = loadProgress()
-            if ((current.ledger?.upgrade_tier ?? 0) !== (progress.ledger?.upgrade_tier ?? 0)) {
-              setProgress(current)
-              return false
-            }
-            const bought = purchase(current)
-            if (!bought || !saveProgress(bought)) return false
-            setProgress(bought)
-            return true
-          }} />}
-          collection={<TowerCollection progress={progress} />}
-          detail={(id) => personalBest(progress, id, hard, endless)}
-          emoji="🏰"
-          exitHref="/"
-          footer={endless ? t('Win on Normal, then survive as many waves as you can. Your best wave is saved when the keep falls.') : hard ? t('Win on Normal to unlock Hard. Defend through the next boss, up to wave 30.') : t('Build a maze, collect the gold, and hold the keep.')}
-          isUnlocked={(id) => hard || endless ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
-          levelIds={LEVELS.map((level) => level.id)}
-          progress={hard || endless ? { unlockedLevel: progress.unlockedLevel, stars: endless ? {} : progress.hardStars ?? {} } : progress}
-          title={t('Tower Defense')}
-          onSelectLevel={requestLevel}
-        />
+          <div className="mx-auto min-h-0 w-full max-w-sm flex-1">
+            <LevelSelectGrid
+              challenge={<CampaignTools progress={progress} onDaily={(day) => requestLevel(challenge(day).id, day)} onBuy={() => {
+                const current = loadProgress()
+                if ((current.ledger?.upgrade_tier ?? 0) !== (progress.ledger?.upgrade_tier ?? 0)) {
+                  setProgress(current)
+                  return false
+                }
+                const bought = purchase(current)
+                if (!bought || !saveProgress(bought)) return false
+                setProgress(bought)
+                return true
+              }} />}
+              collection={<TowerCollection progress={progress} />}
+              detail={(id) => personalBest(progress, id, hard, endless)}
+              emoji={<GameIcon name="sun" className="size-9" />}
+              exitHref="/"
+              footer={endless ? t('Win on Normal, then survive as many waves as you can. Your best wave is saved when the keep falls.') : hard ? t('Win on Normal to unlock Hard. Defend through the next boss, up to wave 30.') : t('Build a maze, collect the gold, and hold the keep.')}
+              isUnlocked={(id) => hard || endless ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
+              levelIds={LEVELS.map((level) => level.id)}
+              progress={hard || endless ? { unlockedLevel: progress.unlockedLevel, stars: endless ? {} : progress.hardStars ?? {} } : progress}
+              title={t('Tower Defense')}
+              onSelectLevel={requestLevel}
+            />
           </div>
         </div>
         <Dialog open={pendingLevel !== null} onOpenChange={(open) => { if (!open) setPendingLevel(null) }}>
           <DialogContent
-            className="dark max-w-sm rounded-3xl border-white/15 bg-slate-900 p-5 text-white"
+            className="dark max-h-[75dvh] w-[calc(100%-1.5rem)] max-w-sm rounded-3xl border-white/15 bg-slate-900 p-5 text-white"
             showCloseButton={false}
             finalFocus={replacementOriginRef}
             onOpenAutoFocus={(event) => { event.preventDefault(); keepRunRef.current?.focus() }}

@@ -1,5 +1,5 @@
 import { Coins, Lock, Sparkles } from 'lucide-react'
-import { type ReactElement, useState } from 'react'
+import { type ReactElement, useRef, useState } from 'react'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { formatNumber, t } from '@/i18n/translate'
@@ -26,6 +26,7 @@ interface Props {
 }
 
 export function CampaignTools({ progress, onBuy, onDaily }: Props): ReactElement {
+  const heading = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
   const tier = progress.ledger?.upgrade_tier ?? 0
@@ -42,8 +43,11 @@ export function CampaignTools({ progress, onBuy, onDaily }: Props): ReactElement
       </button>
       <button type="button" className="min-h-11 flex-1 rounded-xl border border-cyan-300/40 bg-cyan-300/10 px-2 text-cyan-100" onClick={() => onDaily(today())}>{t('Daily challenge')}</button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="dark max-h-[75dvh] max-w-sm overflow-y-auto rounded-3xl border-white/15 bg-slate-900 p-5 text-white">
-          <DialogTitle className="text-xl font-black text-amber-200">{t('Bank · :gold', { gold: balance })}</DialogTitle>
+        <DialogContent
+          className="dark max-h-[75dvh] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-3xl border-white/15 bg-slate-900 p-5 text-white"
+          onOpenAutoFocus={(event) => { event.preventDefault(); heading.current?.focus() }}
+        >
+          <DialogTitle className="text-xl font-black text-amber-200"><span ref={heading} tabIndex={-1}>{t('Bank · :gold', { gold: balance })}</span></DialogTitle>
           <DialogDescription className="text-sm text-slate-200">{t('Each Normal and Hard map banks your best unspent coin haul. Beat it to deposit the difference. Upgrades apply to new runs except daily challenges.')}</DialogDescription>
           <ol className="grid gap-1">
             {UPGRADES.map(({ item, cost }, i) => (
@@ -71,7 +75,7 @@ export function CampaignTools({ progress, onBuy, onDaily }: Props): ReactElement
 
 export function TowerCollection({ progress }: { progress: Campaign }): ReactElement {
   return (
-    <div className="grid w-full grid-cols-3 gap-1 text-xs text-slate-100">
+    <div className="grid w-full grid-cols-3 gap-1 text-center text-xs text-slate-100">
       {ELEMENT_IDS.map((element) => {
         const locked = INTRODUCED[element] > progress.unlockedLevel
         return (
