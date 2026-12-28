@@ -11,8 +11,10 @@ import {
   isNetworkOnlyNavigation,
   isPwaStaticAsset,
   isVersionedGameAudio,
+  OFFLINE_MANDARIN_COURSE,
   PWA_STATIC_ASSETS,
   sanitizeGameShellHtml,
+  type ViteManifestChunk,
 } from './serviceWorkerPolicy'
 
 declare const __PWA_CACHE_VERSION__: string
@@ -26,10 +28,12 @@ const gameImages = import.meta.glob<string[]>('../*/assets/offlineImages.ts', { 
 const staticAssets = new Set([...PWA_STATIC_ASSETS, ...Object.values(gameImages).flat()])
 
 worker.addEventListener('install', (event: ExtendableEvent) => {
-  event.waitUntil(Promise.all([
-    worker.skipWaiting(),
-    cachePwaBootstrap(),
-  ]).then(() => undefined))
+  event.waitUntil((async () => {
+    await cachePwaBootstrap()
+    // An interrupted update must not retire the player's working offline installation.
+    if (worker.registration.active && !(await downloadStatus()).complete) throw new Error('Incomplete offline update')
+    await worker.skipWaiting()
+  })())
 })
 
 worker.addEventListener('activate', (event: ExtendableEvent) => {
@@ -44,6 +48,17 @@ worker.addEventListener('activate', (event: ExtendableEvent) => {
 })
 
 worker.addEventListener('message', (event: ExtendableMessageEvent) => {
+  if (event.data === 'GAME_DOWNLOAD_STATUS' || event.data === 'DOWNLOAD_GAMES') {
+    const reply = event.ports[0]
+    if (!reply) return
+    event.waitUntil((async () => {
+      if (event.data === 'DOWNLOAD_GAMES') await cachePwaBootstrap()
+      reply.postMessage(await downloadStatus())
+    })().catch(() => reply.postMessage(null)))
+
+    return
+  }
+
   if (event.data === 'CLEAR_GAME_CACHES') {
     event.waitUntil(clearGameCaches())
 
@@ -154,8 +169,25 @@ async function cachePwaBootstrap(): Promise<void> {
     '/audio/games/cars/level-complete.mp3',
     '/audio/games/cars/passenger-board.mp3',
   ]
-  await cacheGameAssets(assets)
+  await Promise.all([cacheGameAssets(assets), cachePublishedCourse()])
   await precacheEveryGame()
+}
+
+async function cachePublishedCourse(): Promise<void> {
+  try {
+    const response = await fetch('/api/games/mandarin/bootstrap', {
+      credentials: 'omit', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15_000),
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) return
+    const data = await response.json() as { runtime?: string, course?: Record<string, unknown> }
+    const course = data.course
+    if (data.runtime !== 'live' || !course || ![1, 2].includes(Number(course.schemaVersion))
+      || typeof course.courseId !== 'string' || typeof course.contentVersion !== 'string'
+      || !Array.isArray(course.scenes) || !Array.isArray(course.nodes)) return
+    // Keep only public learning material. Drop cookies, tokens, permissions and account details.
+    await (await caches.open(cacheNames.assets)).put(OFFLINE_MANDARIN_COURSE, Response.json(course))
+  } catch { /* Leave any existing course intact for the next retry. */ }
 }
 
 /**
@@ -163,11 +195,51 @@ async function cachePwaBootstrap(): Promise<void> {
  * starts fresh caches, so without this only games opened since the last update would load
  * offline; a player who installed the app expects all of them on a flight.
  */
+const MANIFEST = '/build/manifest.json'
+type Manifest = Record<string, ViteManifestChunk>
+
+async function downloadStatus() {
+  const assets = await caches.open(cacheNames.assets)
+  const shells = await caches.open(cacheNames.shells)
+  const index = await assets.match(MANIFEST)
+  const manifest = index ? await index.json() as Manifest : {}
+  const paths = new Set((await assets.keys()).map(({ url }) => new URL(url).pathname))
+  const ready: string[] = []
+  for (const route of GAME_SHELL_ROUTES) {
+    const files = gameBuildAssets(manifest, route)
+    if (!files.length || !files.every((file) => paths.has(file))) continue
+    const shell = await shells.match(route)
+    if (!shell) continue
+    // A tab can receive newer HTML before its new worker takes over.
+    const html = await shell.text()
+    if (route === '/mandarin' && !html.includes('data-runtime="preview"') && !paths.has(OFFLINE_MANDARIN_COURSE)) continue
+    const linked = [...html.matchAll(/(?:src|href)=["'](?:https?:\/\/[^/]+)?(\/build\/assets\/[^"']+)["']/g)]
+    if (linked.length && linked.every((match) => paths.has(match[1] ?? ''))) ready.push(route)
+  }
+
+  return {
+    ready,
+    complete: GAME_SHELL_ROUTES.every((route) => ready.includes(route)),
+    bytes: Number(index?.headers.get('X-Offline-Bytes') ?? 0),
+  }
+}
+
 async function precacheEveryGame(): Promise<void> {
   try {
-    const manifest = await fetch('/build/manifest.json', { cache: 'no-cache' })
-    if (manifest.ok) {
-      await cacheGameAssets(gameBuildAssets(await manifest.json() as Parameters<typeof gameBuildAssets>[0]))
+    const response = await fetch(MANIFEST, { cache: 'no-cache', redirect: 'error', signal: AbortSignal.timeout(20_000) })
+    if (isUsableAsset(response)) {
+      const manifest = await response.json() as Manifest
+      const files = gameBuildAssets(manifest)
+      if (files.length && files.every((file) => file.startsWith('/build/assets/'))) {
+        await cacheGameAssets(files)
+        const assets = await caches.open(cacheNames.assets)
+        let bytes = 0
+        for (const request of await assets.keys()) {
+          const item = await assets.match(request)
+          if (item && new URL(request.url).pathname !== MANIFEST) bytes += (await item.blob()).size
+        }
+        await assets.put(MANIFEST, new Response(JSON.stringify(manifest), { headers: { 'X-Offline-Bytes': String(bytes) } }))
+      }
     }
   } catch {
     // Each page still caches its own files when it is opened.
@@ -188,7 +260,7 @@ async function cacheGameShellUrl(candidate: string): Promise<void> {
 
   try {
     const request = new Request(url, { credentials: 'include' })
-    const response = await fetch(request)
+    const response = await fetch(request, { signal: AbortSignal.timeout(20_000) })
     const html = await sanitizedShell(response)
     if (html !== null) await cacheSanitizedGameShell(request, response, html)
   } catch {
@@ -274,9 +346,10 @@ async function cacheGameAssets(urls: readonly string[]): Promise<void> {
 
 async function fetchAndCache(url: URL, cacheName: string): Promise<void> {
   try {
-    const response = await fetch(url)
+    const cache = await caches.open(cacheName)
+    if (await cache.match(url)) return
+    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
     if (isUsableAsset(response)) {
-      const cache = await caches.open(cacheName)
       await cache.put(url, response)
     }
   } catch {

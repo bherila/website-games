@@ -1,4 +1,4 @@
-import { Play, Star } from 'lucide-react'
+import { CircleCheck, Play, Star } from 'lucide-react'
 import { type ReactElement, useState } from 'react'
 
 import Container from '@/components/container'
@@ -15,8 +15,10 @@ import {
   summarizeEntry,
 } from './gameCatalog'
 import { GameInstallCard } from './GameInstallCard'
+import { OfflineGames, useDownloads } from './OfflineGames'
 
 export function GameSelectPage(): ReactElement {
+  const downloads = useDownloads()
   // The entrypoint hydrates account-backed progress before mounting. Anonymous
   // games and Tower Throwback continue to resolve from localStorage.
   const [summaries] = useState<ReadonlyMap<string, GameCardSummary>>(() => new Map(
@@ -37,9 +39,10 @@ export function GameSelectPage(): ReactElement {
         </header>
         <GameInstallCard />
         <LearningModeCard />
+        <OfflineGames {...downloads} />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {GAME_CATALOG.map((game) => (
-            <GameCard key={game.slug} game={game} summary={summaries.get(game.slug)} />
+            <GameCard offline={downloads.status?.ready.includes(game.href)} key={game.slug} game={game} summary={summaries.get(game.slug)} />
           ))}
         </div>
       </div>
@@ -48,11 +51,12 @@ export function GameSelectPage(): ReactElement {
 }
 
 interface GameCardProps {
+  offline: boolean | undefined
   game: GameCatalogEntry
   summary: GameCardSummary | undefined
 }
 
-function GameCard({ game, summary }: GameCardProps): ReactElement {
+function GameCard({ game, summary, offline }: GameCardProps): ReactElement {
   const started = summary?.started ?? false
 
   return (
@@ -61,7 +65,15 @@ function GameCard({ game, summary }: GameCardProps): ReactElement {
       data-testid={`game-card-${game.slug}`}
       href={game.href}
     >
-      <span aria-hidden="true" className="text-5xl">{game.emoji}</span>
+      <span className="flex items-center justify-between gap-2">
+        <span aria-hidden="true" className="text-5xl">{game.emoji}</span>
+        {offline !== undefined && (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            {offline && <CircleCheck aria-hidden="true" className="size-4 text-emerald-600 dark:text-emerald-400" />}
+            {offline ? t('Available offline') : t('Download needed')}
+          </span>
+        )}
+      </span>
       <h2 className="text-xl font-bold text-card-foreground">{t(game.title)}</h2>
       <p className="flex-1 text-sm text-muted-foreground">{t(game.description)}</p>
       {summary && <ProgressSummaryRow summary={summary} />}
