@@ -30,9 +30,9 @@ export function readDaily(game: Game, unlocked: number, day = today()): Daily {
     if (saved?.day === day && Number.isInteger(saved.level) && saved.level >= 1 && saved.level <= unlocked
       && Number.isInteger(saved.stars) && saved.stars >= 0 && saved.stars <= 3) return saved
   } catch { /* The rotation works even without storage. */ }
-  // The rotation only visits unlocked levels. 31 is coprime with every campaign size up to 30.
+  // The rotation only visits unlocked levels. 41 is coprime with every campaign size up to 40.
   const count = Math.max(1, unlocked)
-  return { day, level: 1 + ((day * 31 + (game === 'parking-pickup' ? 7 : 0)) % count), stars: 0 }
+  return { day, level: 1 + ((day * 41 + (game === 'parking-pickup' ? 7 : 0)) % count), stars: 0 }
 }
 
 function saveDaily(game: Game, daily: Daily): void {

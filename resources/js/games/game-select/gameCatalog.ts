@@ -5,8 +5,6 @@ import { loadScoreSummary as loadTwenty48Summary } from '../2048/gameProgress'
 import { BOARD_SIZES as TWENTY48_BOARD_SIZES } from '../2048/gameTypes'
 import { loadProgress as loadBlockBlasterProgress } from '../block-blaster/gameProgress'
 import { TOTAL_LEVELS as BLOCK_BLASTER_TOTAL_LEVELS } from '../block-blaster/gameTypes'
-import { loadProgress as loadCarsProgress } from '../cars/gameProgress'
-import { TOTAL_LEVELS as CARS_TOTAL_LEVELS } from '../cars/levels/levels'
 import { loadProgress as loadChicksProgress } from '../chicks-challenge/gameProgress'
 import { TOTAL_LEVELS as CHICKS_TOTAL_LEVELS } from '../chicks-challenge/gameTypes'
 import { loadProgress as loadHoverProgress } from '../hover/gameProgress'
@@ -19,6 +17,7 @@ import { loadProgress as loadMarbleWorksProgress } from '../marble-works/gamePro
 import { TOTAL_LEVELS as MARBLE_WORKS_TOTAL_LEVELS } from '../marble-works/gameTypes'
 import { loadProgress as loadMathHordeProgress } from '../math-horde/gameProgress'
 import { TOTAL_LEVELS as MATH_HORDE_TOTAL_LEVELS } from '../math-horde/gameTypes'
+import { loadCampaign as loadParkingPickupProgress, TOTAL_LEVELS as PARKING_PICKUP_TOTAL_LEVELS } from '../parking-pickup/progress'
 import { loadProgress as loadPlateEscapeProgress } from '../plate-escape/gameProgress'
 import { LEVELS as PLATE_ESCAPE_LEVELS } from '../plate-escape/level'
 import { loadProgress as loadTowerDefenseProgress } from '../tower-defense/gameProgress'
@@ -106,11 +105,11 @@ const CATALOG: GameCatalogEntry[] = [
     kind: 'levels',
     slug: 'parking-pickup',
     title: msg('Parking Pickup'),
-    emoji: '🚗',
-    description: msg('Park color-matched cars and board the passenger queue before the lot overflows.'),
+    emoji: '🚕',
+    description: msg('Send vehicles out of a packed parking lot so everyone can board a ride of their color.'),
     href: '/parking-pickup',
-    totalLevels: CARS_TOTAL_LEVELS,
-    loadProgress: () => loadCarsProgress(),
+    totalLevels: PARKING_PICKUP_TOTAL_LEVELS,
+    loadProgress: () => loadParkingPickupProgress(),
   },
   {
     kind: 'levels',

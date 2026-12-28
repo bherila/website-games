@@ -66,7 +66,7 @@ describe('games service worker policy', () => {
   })
 
   it('version-caches non-hashed game audio separately', () => {
-    expect(isVersionedGameAudio(new URL('/audio/games/cars/car-blocked.mp3', origin), origin)).toBe(true)
+    expect(isVersionedGameAudio(new URL('/audio/games/example/sound.mp3', origin), origin)).toBe(true)
     expect(isVersionedGameAudio(new URL('/audio/site-notification.mp3', origin), origin)).toBe(false)
   })
 

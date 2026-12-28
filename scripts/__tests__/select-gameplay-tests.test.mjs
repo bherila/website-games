@@ -23,8 +23,7 @@ test('multiple affected games run everything; one game’s files stay focused', 
   assert.equal(select(hover, 'resources/js/games/hover/HoverScene.tsx').mode, 'selected')
 })
 
-test('registered specs and Blade shells select the right game, including Cars naming', () => {
-  assert.deepEqual(select('resources/views/games/cars.blade.php'), select('tests/e2e/parking-pickup.spec.ts'))
+test('registered specs and Blade shells select the right game', () => {
   for (const entry of GAMEPLAY_GAMES) {
     for (const file of [...entry.ui.map((name) => `resources/js/games/${entry.game}/${name}`),
       `resources/js/games/${entry.game}/index.tsx`, `resources/views/games/${entry.game}.blade.php`,

@@ -147,14 +147,7 @@ async function clearGameCaches(): Promise<void> {
 }
 
 async function cachePwaBootstrap(): Promise<void> {
-  const assets = [
-    ...staticAssets,
-    '/audio/games/cars/car-blocked.mp3',
-    '/audio/games/cars/car-park-success.mp3',
-    '/audio/games/cars/level-complete.mp3',
-    '/audio/games/cars/passenger-board.mp3',
-  ]
-  await cacheGameAssets(assets)
+  await cacheGameAssets([...staticAssets])
   await precacheEveryGame()
 }
 

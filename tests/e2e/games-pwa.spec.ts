@@ -3,7 +3,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 const ALL_GAMES = [
   ['/math-horde', '#math-horde-root'],
   ['/plate-escape', '#plate-escape-root'],
-  ['/parking-pickup', '#cars-game-root'],
+  ['/parking-pickup', '#parking-pickup-root'],
   ['/marble-sort', '#marble-sort-root'],
   ['/marble-works', '#marble-works-root'],
   ['/tower-defense', '#tower-defense-root'],

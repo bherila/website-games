@@ -5,9 +5,11 @@ import { DailyChallenge, readDaily, recordDaily, today } from '../DailyChallenge
 describe('offline daily replays', () => {
   beforeEach(() => localStorage.clear())
 
-  it('visits each unlocked level before repeating, even after the campaign ends', () => {
-    const days = Array.from({ length: 30 }, (_, i) => readDaily('block-blaster', 30, today() + i).level)
-    expect(new Set(days).size).toBe(30)
+  it('visits each unlocked level before repeating, however many are unlocked', () => {
+    for (let unlocked = 1; unlocked <= 40; unlocked += 1) {
+      const days = Array.from({ length: unlocked }, (_, i) => readDaily('parking-pickup', unlocked, today() + i).level)
+      expect(new Set(days).size).toBe(unlocked)
+    }
     expect(readDaily('parking-pickup', 1).level).toBe(1)
   })
 

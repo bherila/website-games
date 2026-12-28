@@ -1,4 +1,4 @@
-import { type DatabaseGameSlug, defineGameData, definitionRowKey, gameDataStorage } from '../_shared/gameDataPersistence'
+import { type DatabaseGameSlug, defineGameData, definitionRowKey, type GameDataDefinition, gameDataStorage } from '../_shared/gameDataPersistence'
 import { defineLevelStarsProgress, type LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { isRecord, parseArray, parseInteger, parseString } from '../_shared/progressParsers'
 import type { SavedRound } from './play/round'
@@ -71,6 +71,9 @@ const ROUND_DATA = defineGameData<Record<string, unknown>>({
 })
 
 export const PARKING_PICKUP_GAME_DATA = [stars.gameData, COINS_DATA, ROUND_DATA] as const
+
+/** For Game Select, which reads no coins. Saving only the stars to an account would leave the coins behind. */
+export const PARKING_PICKUP_CATALOG_GAME_DATA: GameDataDefinition = { ...stars.gameData, promoteLocal: false }
 
 export interface Campaign extends LevelStarsProgress { coins: number }
 

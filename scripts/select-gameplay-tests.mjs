@@ -9,12 +9,12 @@ import { fileURLToPath } from 'node:url'
 export const GAMEPLAY_GAMES = [
   { game: '2048', ui: ['Game2048.tsx'], specs: ['2048.journey.spec.ts'] },
   { game: 'block-blaster', ui: ['BlockBlasterGame.tsx', 'BlockBlasterScene.tsx'], specs: ['block-blaster.spec.ts'] },
-  { game: 'cars', ui: ['CarsGame.tsx', 'CarsScene.tsx'], specs: ['parking-pickup.spec.ts'] },
   { game: 'chicks-challenge', ui: ['ChicksGame.tsx', 'ChicksScene.tsx'], specs: ['chicks-challenge.spec.ts'] },
   { game: 'hover', ui: ['HoverGame.tsx', 'HoverScene.tsx'], specs: ['hover.spec.ts'] },
   { game: 'klondike', ui: ['KlondikeGame.tsx', 'NewGameDialog.tsx', 'RotateHint.tsx'], specs: ['klondike.spec.ts'] },
   { game: 'marble-sort', ui: ['MarbleSortGame.tsx', 'MarbleSortScene.tsx'], specs: ['marble-sort.spec.ts'] },
   { game: 'marble-works', ui: ['MarbleWorksGame.tsx', 'MarbleWorksScene.tsx'], specs: ['marble-works.spec.ts'] },
+  { game: 'parking-pickup', ui: ['ParkingPickupGame.tsx', 'ParkingScene.tsx'], specs: ['parking-pickup.spec.ts'] },
   { game: 'plate-escape', ui: ['PlateEscapeGame.tsx', 'PlateEscapeScene.tsx'], specs: ['plate-escape.spec.ts', 'plate-escape-harbor.spec.ts', 'plate-escape-railway.spec.ts', 'plate-escape-clockworks.spec.ts', 'plate-escape-fair.spec.ts'] },
   { game: 'math-horde', ui: ['MathHordeGame.tsx', 'MathHordeScene.tsx'], specs: ['math-horde.spec.ts'] },
   { game: 'tower-2', ui: ['Tower2Game.tsx', 'Tower2Scene.tsx'], specs: ['tower-2.spec.ts'] },

@@ -15,7 +15,7 @@ handed to coding agents; each section is normative unless marked "tuning" or "fo
 Block Blaster is the third game in this repo and must mirror the existing two:
 
 - **Reference implementations:** `resources/js/games/marble-sort/` (uses cannon-es physics — closest
-  reference) and `resources/js/games/cars/` (camera/scene/tutorial patterns).
+  reference). The second, the first Parking Pickup, has since been replaced.
 - **Stack:** `three` + `cannon-es` (already in `package.json` — no new dependencies), React 19, TypeScript
   strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax` — use
   `import type`), Tailwind for HUD/overlays.
@@ -375,8 +375,8 @@ allocations in the step loop, shadow map ≤ 1024², total added JS (gzipped) fo
 
 ## Out of scope / follow-ups (do not build now)
 
-- Sound effects (cars has an `audio/` pattern to copy later).
-- Screenshot visual harness (`docs/games/parking-pickup-visual-harness.md` pattern).
+- Sound effects (`_shared/audio` has the pattern).
+- Screenshot visual harness.
 - Power-ups (multi-ball, bomb ball), coins/economy, level editor.
 
 ## Implementation to-do list (handoff checklist)

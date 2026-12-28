@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import type { SynthSfx } from '../_shared/audio/synthSfx'
+import { DailyChallenge, recordDaily } from '../_shared/DailyChallenge'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
@@ -50,6 +51,10 @@ export function ParkingPickupGame(): ReactElement {
   useEffect(() => () => sfx.dispose(), [sfx])
 
   const save = ({ level, round }: Play): void => saveLevel({ level, ...round.save() })
+  const choose = (level: number): void => {
+    sfx.unlock()
+    setPlay(pickUp(campaign, level) ?? begin(level, campaign.coins))
+  }
   const start = (level: number): void => {
     const next = begin(level, campaign.coins)
     // Saved at once, so reloading does not bring back the attempt that was just given up.
@@ -64,6 +69,7 @@ export function ParkingPickupGame(): ReactElement {
     }
     const next = recordWin(campaign, level, round.status.stars, round.state.coins - round.startCoins)
     saveWin(next)
+    recordDaily('parking-pickup', level, round.status.stars, campaign.unlockedLevel)
     setCampaign(next)
   }
 
@@ -99,16 +105,22 @@ export function ParkingPickupGame(): ReactElement {
           )
         : (
             <LevelSelectGrid
+              challenge={(
+                <DailyChallenge
+                  best={(level) => tn(':count star|:count stars', campaign.stars[level] ?? 0)}
+                  game="parking-pickup"
+                  objective={() => t('Three stars with no extra spaces and no tow.')}
+                  unlocked={campaign.unlockedLevel}
+                  onPlay={choose}
+                />
+              )}
               emoji="🚕"
               exitHref="/"
               footer={tn(':count coin|:count coins', campaign.coins)}
               levelIds={LEVEL_IDS}
               progress={campaign}
               title={t('Parking Pickup')}
-              onSelectLevel={(level) => {
-                sfx.unlock()
-                setPlay(pickUp(campaign, level) ?? begin(level, campaign.coins))
-              }}
+              onSelectLevel={choose}
             />
           )}
     </PortraitGameShell>

@@ -1,10 +1,6 @@
 import { fetchWrapper } from '@/fetchWrapper'
 
 import { loadProgress as loadBlockProgress } from '../../block-blaster/gameProgress'
-import {
-  createInitialProgress as createInitialCarsProgress,
-  loadProgress as loadCarsProgress,
-} from '../../cars/gameProgress'
 import { loadSavedProgress as loadChicksProgress } from '../../chicks-challenge/gameProgress'
 import { PROGRESS_STORAGE_KEY } from '../../chicks-challenge/gameTypes'
 import { loadSavedProgress as loadHoverProgress, MAP_ORDER } from '../../hover/gameProgress'
@@ -18,6 +14,7 @@ import {
 } from '../../marble-sort/gameProgress'
 import { MARBLE_SORT_PROGRESS_STORAGE_KEY } from '../../marble-sort/gameTypes'
 import { loadProgress as loadMarbleWorksProgress } from '../../marble-works/gameProgress'
+import { loadCampaign } from '../../parking-pickup/progress'
 import { DATABASE_GAME_DATA, DATABASE_GAME_PROGRESS_DATA } from '../databaseGameData'
 import {
   definitionRowKey,
@@ -75,13 +72,12 @@ describe('database-backed game definitions', () => {
       row('marble-sort', 'profile', 'inventory', { version: 2, power_ups: { extraBelt: 1, magnet: 2, shuffle: 3 } }),
       row('marble-sort', 'level', '3', { version: 2, stars: 3, score: 275 }),
       row('parking-pickup', 'profile', 'default', {
-        version: 3,
+        version: 1,
         unlocked_level: 5,
-        total_score: 700,
-        high_score: 400,
+        campaign_revision: 2,
       }),
-      row('parking-pickup', 'profile', 'inventory', { version: 3, power_ups: { fill: 1, shuffle: 2, vip: 3 } }),
-      row('parking-pickup', 'level', '4', { version: 3, stars: 2, score: 350 }),
+      row('parking-pickup', 'profile', 'inventory', { version: 1, coins: 120, campaign_revision: 2 }),
+      row('parking-pickup', 'level', '4', { version: 1, stars: 2, campaign_revision: 2 }),
       row('hover', 'profile', 'default', { version: 1, best_score: 900, best_round_index: 2 }),
       row('hover', 'level', FIRST_MAP, { version: 1, map: FIRST_MAP, clears: 2 }),
       row('marble-works', 'profile', 'default', { version: 1, unlocked_level: 3, campaign_revision: 2 }),
@@ -98,12 +94,7 @@ describe('database-backed game definitions', () => {
       levelScores: { 3: 275 },
       totalScore: 500,
     })
-    expect(loadCarsProgress()).toMatchObject({
-      unlockedLevel: 5,
-      stars: { 4: 2 },
-      levelScores: { 4: 350 },
-      totalScore: 700,
-    })
+    expect(loadCampaign()).toMatchObject({ unlockedLevel: 5, stars: { 4: 2 }, coins: 120 })
     expect(loadHoverProgress()).toMatchObject({
       bestScore: 900,
       bestRoundIndex: 2,
@@ -213,18 +204,15 @@ describe('database-backed game definitions', () => {
 
   it('uses catalog definitions that exclude mutable inventory rows', () => {
     const marbleCatalog = DATABASE_GAME_PROGRESS_DATA.find((definition) => definition.game === 'marble-sort')
-    const carsCatalog = DATABASE_GAME_PROGRESS_DATA.find((definition) => definition.game === 'parking-pickup')
+    const parkingCatalog = DATABASE_GAME_PROGRESS_DATA.find((definition) => definition.game === 'parking-pickup')
 
     expect(marbleCatalog?.promoteLocal).toBe(false)
     expect(marbleCatalog?.encode({
       ...createInitialMarbleProgress(),
       powerUps: { extraBelt: 1, magnet: 2, shuffle: 3 },
     }).map(({ scope, slot }) => `${scope}/${slot}`)).toEqual(['profile/default'])
-    expect(carsCatalog?.promoteLocal).toBe(false)
-    expect(carsCatalog?.encode({
-      ...createInitialCarsProgress(),
-      powerUps: { fill: 1, shuffle: 2, vip: 3 },
-    }).map(({ scope, slot }) => `${scope}/${slot}`)).toEqual(['profile/default'])
+    expect(parkingCatalog?.promoteLocal).toBe(false)
+    expect(parkingCatalog?.encode({ version: 1, unlockedLevel: 1, stars: {} }).map(({ scope, slot }) => `${scope}/${slot}`)).toEqual(['profile/default'])
 
     expect(marbleCatalog?.decode(new Map([
       [definitionRowKey('profile', 'default'), normalizedRow('marble-sort', 'profile', 'default', {
