@@ -68,8 +68,17 @@ Keep 1,000 points per surviving life and up to 999 more for unspent coins on a w
 tracks Normal and Hard records independently. The Bank credits the highest unspent amount
 on each map and difficulty, capped at gold picked up, without the score cap. A better replay
 credits the difference. Spending grants permanent starting tiers of the magnet, boots and bow
-in a fixed order. The balance is the sum of records less the cost of purchased tiers.
-The profile saves these metrics as maxima so repeated and stale offline writes are safe.
+in any order, up to three ranks per branch. Each of the nine purchases costs the same
+on every path. Existing purchases default to their original branches. The highest
+purchased tier determines total spend even when devices choose different upgrades
+offline. Each slot gets one choice after sync. If conflicting choices would overfill
+a branch, the remaining rank goes to the first branch with room.
+
+Tower Defense, Block Blaster and Parking Pickup rotate weekly star goals starting
+each Monday in local time. Only the best clear of each map counts that week. Weekly
+records stay on the device per account. Four badges reflect saved campaign stars,
+including past clears. Tower Defense uses Normal stars for badges, and either Normal
+or Hard can improve a weekly result.
 
 Endless opens on each cleared map and adds five waves at a time. The keep falling records
 the highest wave reached. The UTC daily rotates seven fixed map and tower combinations,

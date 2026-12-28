@@ -1,4 +1,4 @@
-import { defineGameData, definitionRowKey, flushGameDataWrites, gameDataStorage, isSaveSlotBlocked } from '../_shared/gameDataPersistence'
+import { commitGameData, defineGameData, definitionRowKey, flushGameDataWrites, gameDataStorage, isSaveSlotBlocked } from '../_shared/gameDataPersistence'
 import { isRecord, safeLocalStorage } from '../_shared/progressParsers'
 import type { GameState } from './gameTypes'
 import { TOWER_DEFENSE_SAVE_STORAGE_KEY } from './gameTypes'
@@ -55,7 +55,9 @@ export function saveRun(state: GameState, storage: Pick<Storage, 'setItem'> | nu
   try {
     const serialized = JSON.stringify(snapshot)
     if (serialized.length > MAX_RUN_BYTES) return { ok: false, reason: 'full' }
-    storage.setItem(TOWER_DEFENSE_SAVE_STORAGE_KEY, serialized)
+    if (storage === gameDataStorage()) {
+      if (!commitGameData('tower-defense', { [TOWER_DEFENSE_SAVE_STORAGE_KEY]: serialized })) return { ok: false, reason: 'full' }
+    } else storage.setItem(TOWER_DEFENSE_SAVE_STORAGE_KEY, serialized)
     return { ok: true, snapshot }
   } catch {
     return { ok: false, reason: 'full' }
@@ -65,6 +67,7 @@ export function saveRun(state: GameState, storage: Pick<Storage, 'setItem'> | nu
 export function clearRun(storage: Pick<Storage, 'removeItem'> | null = gameDataStorage()): boolean {
   if (!storage || isSaveSlotBlocked('tower-defense', 'autosave')) return false
   try {
+    if (storage === gameDataStorage()) return commitGameData('tower-defense', { [TOWER_DEFENSE_SAVE_STORAGE_KEY]: null })
     storage.removeItem(TOWER_DEFENSE_SAVE_STORAGE_KEY)
     return true
   } catch {

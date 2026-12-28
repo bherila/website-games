@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { defineGameData, definitionRowKey, gameDataStorage } from '../_shared/gameDataPersistence'
+import { commitGameData, defineGameData, definitionRowKey, gameDataStorage } from '../_shared/gameDataPersistence'
 import { defineLevelStarsProgress, type LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { starterLevels, UPGRADES } from './campaign'
 import { type GameState, type HeroUpgrade, TOWER_DEFENSE_PROGRESS_STORAGE_KEY } from './gameTypes'
@@ -140,7 +140,9 @@ export function finish(value: Campaign, state: GameState, stars: number): Campai
 export function saveProgress(value: Campaign, storage: Pick<Storage, 'setItem'> | null = gameDataStorage()): boolean {
   if (!storage) return false
   try {
-    storage.setItem(TOWER_DEFENSE_PROGRESS_STORAGE_KEY, JSON.stringify(value))
+    const serialized = JSON.stringify(value)
+    if (storage === gameDataStorage()) return commitGameData('tower-defense', { [TOWER_DEFENSE_PROGRESS_STORAGE_KEY]: serialized })
+    storage.setItem(TOWER_DEFENSE_PROGRESS_STORAGE_KEY, serialized)
     return true
   } catch {
     return false
