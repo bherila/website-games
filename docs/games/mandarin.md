@@ -575,3 +575,9 @@ do it in a PR that says why.
 4. Re-point the service worker's media pattern if the media URL moves host, and move the Playwright workflow and the
    `mandarin:*` deploy commands with the code.
 5. Delete `scripts/check-mandarin-boundary.mjs` and its CI step; the boundary no longer exists.
+
+## Unit 2
+
+Tea for two adds three lessons on asking for drinks, offering cake and sharing a
+slice. Its 15 new words and phrases build on Unit 1. The lessons, including the
+timed reading practice, can be completed with sound off.

@@ -10,7 +10,7 @@ import { isRecord, parseInteger } from '../progressParsers'
 
 export const CARDS_PER_BREAK = [1, 2, 3] as const
 export const GAP_MINUTES = [0, 3, 10] as const
-const SUBJECTS = ['mandarin'] as const
+const SUBJECTS = ['mandarin', 'geography', 'vocabulary', 'math'] as const
 const PINYIN = ['after-answer', 'always'] as const
 
 export type SubjectId = (typeof SUBJECTS)[number]

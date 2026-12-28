@@ -51,7 +51,7 @@ describe('a unit lesson', () => {
   beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 11, 28, 9) }))
   afterEach(() => jest.useRealTimers())
 
-  it('plays the whole first unit without a sound, and opens something to watch', async () => {
+  it('plays both units without a sound, and opens something to watch', async () => {
     const store = createMemoryPreviewStore()
     const close = await open(store)
     expect(screen.queryByTestId('unit-words')).toBeNull()
@@ -66,12 +66,12 @@ describe('a unit lesson', () => {
       }
       const done = screen.getByTestId('unit-lesson-done')
       expect(done).toHaveTextContent(lesson.ending)
+      if (lesson.id === 'u1-l3') expect(within(done).getByRole('link', { name: /Watch on YouTube/ })).toHaveAttribute('rel', 'noopener noreferrer')
       if (index < UNIT_LESSONS.length - 1) tap('unit-next-lesson')
-      else expect(within(done).getByRole('link', { name: /Watch on YouTube/ })).toHaveAttribute('rel', 'noopener noreferrer')
     }
     tap('unit-back-home')
     expect(screen.getByTestId('unit-main')).toHaveTextContent('Warm up your words')
-    expect(screen.getAllByTestId('unit-word')).toHaveLength(16)
+    expect(screen.getAllByTestId('unit-word')).toHaveLength(31)
     expect(screen.getByTestId('unit-week').querySelectorAll('[data-lit="true"]')).toHaveLength(1)
     // One long day of right answers is learning, not yet strong.
     expect(screen.getAllByTestId('unit-word').every((word) => word.dataset.strength !== '3')).toBe(true)

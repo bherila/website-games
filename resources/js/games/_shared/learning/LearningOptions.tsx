@@ -16,11 +16,11 @@ function ChoiceRow<Value extends string | number | null>({ label, options, value
   return (
     <fieldset className="m-0 border-0 p-0">
       <legend className="mb-1.5 text-sm font-semibold text-[#2f3a44]">{label}</legend>
-      <div className="flex gap-1 rounded-xl bg-[#e9e3d5] p-1">
+      <div className="flex flex-wrap gap-1 rounded-xl bg-[#e9e3d5] p-1">
         {options.map((option) => (
           <label
             className={cn(
-              'flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[15px] font-semibold leading-tight text-[#4d5761] has-focus-visible:ring-4 has-focus-visible:ring-[#d9a441]/60',
+              'flex min-h-11 min-w-20 flex-1 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[15px] font-semibold leading-tight text-[#4d5761] has-focus-visible:ring-4 has-focus-visible:ring-[#d9a441]/60',
               option.value === value && 'bg-white text-[#2f3a44] shadow-sm',
             )}
             key={String(option.value)}
@@ -42,7 +42,13 @@ export function LearningOptions(): ReactElement {
     <div className="flex flex-col gap-4 text-left">
       <ChoiceRow
         label={t('What to learn')}
-        options={[{ value: null, label: t('Nothing') }, { value: 'mandarin' as const, label: t('Mandarin') }]}
+        options={[
+          { value: null, label: t('Nothing') },
+          { value: 'mandarin' as const, label: t('Mandarin') },
+          { value: 'geography' as const, label: t('World capitals') },
+          { value: 'vocabulary' as const, label: t('English vocabulary') },
+          { value: 'math' as const, label: t('Mental math') },
+        ]}
         value={settings.subject}
         onChange={(subject) => updateLearning({ subject })}
       />
@@ -60,12 +66,12 @@ export function LearningOptions(): ReactElement {
             value={settings.gapMinutes}
             onChange={(gapMinutes) => updateLearning({ gapMinutes })}
           />
-          <ChoiceRow
+          {settings.subject === 'mandarin' && <ChoiceRow
             label={t('Show pinyin')}
             options={[{ value: 'after-answer' as const, label: t('After I answer') }, { value: 'always' as const, label: t('Always') }]}
             value={settings.pinyin}
             onChange={(pinyin) => updateLearning({ pinyin })}
-          />
+          />}
         </>
       )}
     </div>
