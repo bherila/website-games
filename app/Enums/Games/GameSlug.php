@@ -70,7 +70,7 @@ enum GameSlug: string
             self::PlateEscape => 30,
             self::MathHorde => 12,
             self::MarbleWorks => 24,
-            self::TowerDefense => 30,
+            self::TowerDefense, self::ParkingPickup, self::BlockBlaster => 30,
             default => 25,
         };
 

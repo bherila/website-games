@@ -1,0 +1,19 @@
+.parking-pickup-coins {
+  position: absolute;
+  color: #ffcb2e;
+  font-size: 1.5rem;
+  font-weight: 700;
+  pointer-events: none;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 60%);
+  translate: -50% -50%;
+  animation: parking-pickup-rise 900ms ease-out both;
+}
+@keyframes parking-pickup-rise {
+  to { opacity: 0; transform: translateY(-3rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parking-pickup-coins { animation-name: parking-pickup-fade; }
+}
+@keyframes parking-pickup-fade {
+  to { opacity: 0; }
+}

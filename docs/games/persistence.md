@@ -35,6 +35,12 @@ Klondike keeps stats per draw count in `profile/default` and stores a live game 
 
 When adding another game, add its backend slug/slot allowlist, define versioned frontend row codecs, register only the definitions needed by each page, and cover anonymous promotion, malformed data, reconciliation, and concurrent-save behavior with tests.
 
+### Interrupted levels on this device
+
+Block Blaster, Chick's Challenge, Plate Escape, Marble Works, Math Horde and Hover keep a short-lived checkpoint under `bwh.run.v1` per game and account (or guest). Suspending or leaving the page captures the attempt, with a periodic backup while visible. Reopening the same game restores it. Selecting the game’s own exit or finishing the level ends the checkpoint. These attempts stay on this device. Campaign progress continues to use its existing cloud rows.
+
+Chick's Challenge and Plate Escape reconstruct the board and undo stack by playing the recorded moves under the current rules. Marble Works restores the placed track in edit mode. Block Blaster validates the layout and restores moving bodies. Math Horde and Hover start paused and reset held controls. Hover replans the drone's route. Invalid checkpoints, changed layouts that cannot be replayed and unavailable storage leave the normal start screen usable.
+
 ## Installed app, offline play, and sign-in
 
 The service worker caches game shells (network-first with a 3s timeout), `/build/assets/**`

@@ -260,6 +260,15 @@ class GameDataApiTest extends TestCase
             'data' => ['version' => 1],
         ])->assertUnprocessable()->assertJsonValidationErrors('slot');
 
+        foreach (['block-blaster', 'parking-pickup'] as $game) {
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/30", [
+                'data' => ['version' => 1, 'stars' => 3],
+            ])->assertOk();
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/31", [
+                'data' => ['version' => 1, 'stars' => 3],
+            ])->assertUnprocessable()->assertJsonValidationErrors('slot');
+        }
+
         $this->actingAs($user)->putJson('/api/games/math-horde/data/level/13', [
             'data' => ['version' => 1, 'stars' => 1],
         ])->assertUnprocessable()->assertJsonValidationErrors('slot');

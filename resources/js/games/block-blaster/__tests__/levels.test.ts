@@ -3,8 +3,8 @@ import { LEVELS } from '../levels/levels'
 import { validateLevelBlocks } from '../levels/levelValidation'
 
 describe('LEVELS acceptance criteria (B)', () => {
-  it('has exactly 25 levels with contiguous ids 1..25', () => {
-    expect(LEVELS).toHaveLength(25)
+  it('has exactly 30 levels with contiguous ids 1..30', () => {
+    expect(LEVELS).toHaveLength(30)
     LEVELS.forEach((level, index) => {
       expect(level.id).toBe(index + 1)
     })
