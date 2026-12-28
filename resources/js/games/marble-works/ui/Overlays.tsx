@@ -138,7 +138,7 @@ const HINT_ACTION = 'min-h-10 rounded-full bg-amber-200 px-3 text-sm font-bold t
 export function HintBubble({ text, shownPiece, onShowPiece, onSkip, onClose }: HintBubbleProps): ReactElement {
   return (
     <div className="pointer-events-auto relative flex w-full max-w-sm flex-col gap-2 rounded-2xl border border-amber-200 bg-amber-50 py-2 pl-4 pr-10 text-left text-sm font-semibold text-amber-950 shadow-lg dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100" data-testid="hint-bubble">
-      <p role="status">💡 {shownPiece ? t('Try this spot for the :piece.', { piece: shownPiece }) : text}</p>
+      <p className="text-amber-950 dark:text-amber-50" role="status">💡 {shownPiece ? t('Try this spot for the :piece.', { piece: shownPiece }) : text}</p>
       {(onShowPiece || onSkip) && (
         <div className="flex flex-wrap gap-2">
           {onShowPiece && <button className={HINT_ACTION} type="button" onClick={onShowPiece}>{t('Show me a piece')}</button>}

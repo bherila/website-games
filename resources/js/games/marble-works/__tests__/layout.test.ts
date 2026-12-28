@@ -1,4 +1,4 @@
-import { BOARD_MARGIN_CELLS, type BoardLayout, computeBoardLayout, HUD_GAP, type HudArea, measureHudArea, NO_HUD, orthoFrustum, placeMessage, screenToWorld, worldToScreen } from '../board/layout'
+import { BOARD_MARGIN_CELLS, type BoardLayout, computeBoardLayout, HINT_HEIGHT, HUD_GAP, type HudArea, measureHudArea, MESSAGE_HEIGHT, NO_HUD, orthoFrustum, placeMessage, screenToWorld, worldToScreen } from '../board/layout'
 import { LEVELS } from '../levels/levels'
 
 const BOARD = { cols: 6, rows: 8 }
@@ -120,18 +120,18 @@ describe('message placement', () => {
     [1150, 704, { ...HUD, rightPillStart: 1000 }],
   ]
 
-  it('never covers the bottom rows of any level, where the baskets are', () => {
+  it.each([MESSAGE_HEIGHT, HINT_HEIGHT])('never covers the bottom rows of any level with a message %i px tall', (messageHeight) => {
     for (const level of LEVELS) {
       for (const [width, height, hud] of AREAS) {
         const layout = computeBoardLayout(level, width, height, hud)
-        const place = placeMessage(level, layout)
+        const place = placeMessage(level, layout, messageHeight)
         const boardBottom = layout.top + (level.rows * layout.cellSize)
         if (place.side === 'below') {
-          expect(height - (place.bottom ?? 0) - 64).toBeGreaterThanOrEqual(boardBottom)
+          expect(height - (place.bottom ?? 0) - messageHeight).toBeGreaterThanOrEqual(boardBottom)
         } else if (place.side === 'beside') {
           expect(width - place.right).toBeLessThanOrEqual(layout.left)
         } else {
-          expect((place.top ?? 0) + 64).toBeLessThanOrEqual(boardBottom - (layout.cellSize * 3))
+          expect((place.top ?? 0) + messageHeight).toBeLessThanOrEqual(boardBottom - (layout.cellSize * 3))
         }
       }
     }

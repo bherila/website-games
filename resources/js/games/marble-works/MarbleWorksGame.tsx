@@ -25,7 +25,7 @@ import {
   remainingCount,
   rotatePlacement,
 } from './board/grid'
-import { type BoardLayout, HUD_GAP, type HudArea, measureHudArea, NO_HUD, placeMessage, worldToScreen } from './board/layout'
+import { type BoardLayout, HINT_HEIGHT, HUD_GAP, type HudArea, measureHudArea, MESSAGE_HEIGHT, NO_HUD, placeMessage, worldToScreen } from './board/layout'
 import { restoreTrack } from './deviceRun'
 import { loadProgress, recordWin, saveProgress, skipLevel } from './gameProgress'
 import { nextSolutionPiece } from './levels/introductions'
@@ -762,7 +762,7 @@ export function MarbleWorksGame(): ReactElement {
 
   if (!level) {
     return (
-      <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]`}>
+      <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={startLevel} />
       </PortraitGameShell>
     )
@@ -846,7 +846,7 @@ export function MarbleWorksGame(): ReactElement {
             setHintPiece((current) => current && { ...current, showing: false })
           }} />
 
-          {message && layout && <BoardMessage place={placeMessage(level, layout)}>{message}</BoardMessage>}
+          {message && layout && <BoardMessage place={placeMessage(level, layout, hintOpen ? HINT_HEIGHT : MESSAGE_HEIGHT)}>{message}</BoardMessage>}
 
           {actionBar && selected && (
             <PieceActionBar

@@ -105,8 +105,9 @@ export function orthoFrustum(board: BoardSize, layout: BoardLayout): { left: num
   return { left: left - (board.cols / 2), right: right - (board.cols / 2), top: top - (board.rows / 2), bottom: bottom - (board.rows / 2) }
 }
 
-/** Room a two-line message needs under the board, or beside it. */
-const MESSAGE_HEIGHT = 64
+/** Height of a two-line message, and of the hint with its buttons. */
+export const MESSAGE_HEIGHT = 64
+export const HINT_HEIGHT = 112
 const MESSAGE_MIN_WIDTH = 150
 /** Width the hint button and its gap take in the top right corner. */
 const HINT_BUTTON_ROOM = 52
@@ -125,9 +126,9 @@ export interface MessagePlace {
  * under the level pill (a phone on its side), else over the HUD pills. The baskets are on the
  * bottom rows, so a message never sits on those.
  */
-export function placeMessage(board: BoardSize, layout: BoardLayout): MessagePlace {
+export function placeMessage(board: BoardSize, layout: BoardLayout, messageHeight = MESSAGE_HEIGHT): MessagePlace {
   const { cellSize, height, hud, left, top, width } = layout
-  if (height - top - (board.rows * cellSize) >= MESSAGE_HEIGHT + (HUD_GAP * 2)) {
+  if (height - top - (board.rows * cellSize) >= messageHeight + (HUD_GAP * 2)) {
     return { side: 'below', left: 12, right: 12 + hud.insetRight, bottom: HUD_GAP }
   }
   const boardStart = left - (BOARD_MARGIN_CELLS * cellSize) - HUD_GAP

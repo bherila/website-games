@@ -90,7 +90,7 @@ export function BottomControlButton({
       className={cn(
         'relative size-12 min-w-0 rounded-2xl border-slate-200 bg-white/90 p-0 text-slate-800 shadow-md shadow-slate-950/10 transition-transform hover:-translate-y-0.5 hover:bg-white active:scale-95 disabled:opacity-40 sm:size-14 dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15 [&_svg]:size-5 sm:[&_svg]:size-6',
         accentClassName,
-        active && 'border-amber-300 bg-amber-300 text-amber-950 shadow-amber-950/15 ring-2 ring-amber-200 dark:border-amber-300 dark:bg-amber-300 dark:text-amber-950 dark:ring-amber-200/50',
+        active && 'border-amber-300 bg-amber-300 text-amber-950 shadow-amber-950/15 ring-2 ring-amber-200 hover:bg-amber-200 hover:text-amber-950 dark:border-amber-300 dark:bg-amber-300 dark:text-amber-950 dark:ring-amber-200/50 dark:hover:bg-amber-200 dark:hover:text-amber-950',
       )}
       disabled={disabled}
       type="button"
