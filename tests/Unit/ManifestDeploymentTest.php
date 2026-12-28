@@ -59,6 +59,18 @@ class ManifestDeploymentTest extends TestCase
         self::assertFileExists($root.'/docs/deploy-recovery.md');
     }
 
+    public function test_the_public_identity_preflight_runs_before_maintenance(): void
+    {
+        $workflow = file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');
+        self::assertIsString($workflow);
+        self::assertMatchesRegularExpression(
+            '/run: bash scripts\/deploy\/preflight-identity\.sh\s+- name: Deploy with the shared cPanel action/',
+            $workflow,
+        );
+        self::assertStringContainsString('site-url: ${{ env.DEPLOY_SITE_URL }}', $workflow);
+        self::assertStringContainsString("if: failure() && steps.production.outcome == 'failure'", $workflow);
+    }
+
     public function test_audio_import_preflights_strictly_before_writing_shared_data(): void
     {
         $workflow = file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');

@@ -57,21 +57,28 @@ curl_options=(--silent --show-error --location --proto-redir =https --retry "$re
     --header 'Cache-Control: no-cache' --header 'Pragma: no-cache')
 base=${site_url%/}
 
-# Runs a check until it passes or the attempts run out. On the last failure it prints the error
-# and what actually answered, so the next occurrence shows its content type and first bytes.
+# Only the identity probe gets extra time, and only while a successful HTTP
+# response contains HTML. A stale commit or a transport failure gets no extension.
 eventually() {
-    local message=$1 body=$2 headers=$3 check=$4 attempt
-    for ((attempt = 1; attempt <= attempts; attempt++)); do
+    local message=$1 headers=$2 check=$3 attempt mime start=$SECONDS
+    for ((attempt = 1; ; attempt++)); do
         "$check" && return 0
-        [ "$attempt" -lt "$attempts" ] && sleep "$delay"
+        mime=''
+        if [ -f "$headers" ]; then
+            mime=$(awk -F ': *' 'tolower($1) == "content-type" { value = $2 } END { gsub("\r", "", value); print tolower(value) }' "$headers")
+        fi
+        if [ "$attempt" -ge "$attempts" ]; then
+            [ "$check" = serves_source_commit ] && [ "${mime%%;*}" = text/html ] &&
+                [ "${identity_status:-}" = 200 ] && [ -z "${DEPLOY_VERIFY_ATTEMPTS:-}" ] &&
+                [ "$attempt" -lt 51 ] && [ $((SECONDS - start)) -lt 300 ] || break
+            if [ "$attempt" -eq "$attempts" ]; then
+                echo 'Still receiving HTML for release metadata. Waiting for the exact source commit.' >&2
+            fi
+        fi
+        sleep "$delay"
     done
-    echo "::error::$message" >&2
-    if [ -f "$headers" ]; then
-        echo "Last response Content-Type: $(awk -F ': *' 'tolower($1) == "content-type" { value = $2 } END { gsub("\r", "", value); print value }' "$headers")" >&2
-    fi
-    if [ -f "$body" ]; then
-        echo "Last response began: $(head -c 160 "$body" | LC_ALL=C tr -c '[:print:]' ' ')" >&2
-    fi
+    echo "::error::$message (after $attempt attempts)" >&2
+    echo "Last response Content-Type: ${mime%%;*}" >&2
     exit 1
 }
 
@@ -81,17 +88,19 @@ serves_page() {
         --output /dev/null "$base$path"
 }
 for path in /up / /mandarin; do
-    eventually "Public page $path failed verification." "$work/none" "$work/page.headers" serves_page
+    eventually "Public page $path failed verification." "$work/page.headers" serves_page
 done
 
 serves_source_commit() {
     rm -f "$work/identity.json" "$work/identity.headers"
-    curl --fail "${curl_options[@]}" --dump-header "$work/identity.headers" --output "$work/identity.json" \
-        "$base/deployment-identity.json?commit=$source_commit" || return 1
-    jq -e --arg commit "$source_commit" '.source_commit == $commit' "$work/identity.json" >/dev/null 2>&1
+    identity_status=$(curl --fail "${curl_options[@]}" --dump-header "$work/identity.headers" \
+        --write-out '%{http_code}' --output "$work/identity.json" \
+        "$base/deployment-identity.json?commit=$source_commit") || { identity_status=000; return 1; }
+    [ "$identity_status" = 200 ] || return 1
+    jq -se --arg commit "$source_commit" 'length == 1 and .[0].source_commit == $commit' "$work/identity.json" >/dev/null 2>&1
 }
 eventually "The public site is not serving this deployment's source commit." \
-    "$work/identity.json" "$work/identity.headers" serves_source_commit
+    "$work/identity.headers" serves_source_commit
 
 serves_manifest() {
     rm -f "$work/manifest.body" "$work/manifest.headers"
@@ -104,7 +113,7 @@ serves_manifest() {
         *) return 1 ;;
     esac
 }
-eventually "Unexpected manifest Content-Type." "$work/manifest.body" "$work/manifest.headers" serves_manifest
+eventually "Unexpected manifest Content-Type." "$work/manifest.headers" serves_manifest
 
 serves_published_course() {
     rm -f "$work/bootstrap.json" "$work/bootstrap.headers"
@@ -119,6 +128,6 @@ serves_published_course() {
     ' "$work/bootstrap.json" >/dev/null 2>&1
 }
 eventually "Live Mandarin bootstrap does not expose the checked-in published course." \
-    "$work/bootstrap.json" "$work/bootstrap.headers" serves_published_course
+    "$work/bootstrap.headers" serves_published_course
 
 echo "Verified games source commit, pages, manifest MIME type, and published Mandarin course $expected_version."

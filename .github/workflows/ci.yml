@@ -310,6 +310,8 @@ jobs:
       group: website-games-production
       cancel-in-progress: false
     environment: prod
+    env:
+      DEPLOY_SITE_URL: https://games.bherila.net
     permissions:
       contents: read
     steps:
@@ -339,7 +341,11 @@ jobs:
       - name: Stamp the candidate source commit
         run: printf '{"source_commit":"%s"}\n' "$GITHUB_SHA" > public/deployment-identity.json
 
+      - name: Check public release metadata before maintenance
+        run: bash scripts/deploy/preflight-identity.sh
+
       - name: Deploy with the shared cPanel action
+        id: production
         uses: bherila/shared-cpanel-deployment@2c24b93b3056dca98dd78953a487c70b5cbd8971 # v2.9.0
         with:
           ssh-host: ${{ secrets.SSH_HOST }}
@@ -347,7 +353,7 @@ jobs:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
           ssh-known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
           deploy-dir: games-laravel
-          site-url: https://games.bherila.net
+          site-url: ${{ env.DEPLOY_SITE_URL }}
           deployment-mode: atomic
           atomic-layout: stable-directory
           recovery-release-id: ${{ vars.ATOMIC_RECOVERY_RELEASE_ID }}
@@ -375,7 +381,7 @@ jobs:
             mandarin:audio:import resources/data/mandarin/audio-manifest.json --execute --verify-objects --strict --require-configured-course
 
       - name: Explain a deploy that left production in maintenance
-        if: failure()
+        if: failure() && steps.production.outcome == 'failure'
         run: |
           {
             echo '## Production may be in maintenance'

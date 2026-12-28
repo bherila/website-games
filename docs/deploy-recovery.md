@@ -80,6 +80,24 @@ use the PHP binary and memory limit from the deploy log:
 If the failure was a migration, do not bring the old code up against the
 new schema. Fix forward, or restore the schema deliberately first.
 
+## Release identity checks
+
+On 2026-12-28 the public identity URL returned HTML through the last retry,
+about 55 seconds after the page checks passed. The same release verified during
+recovery four minutes later. The logs did not identify the source of the HTML.
+
+The deployment runner now requests the existing identity before calling the
+deployment action. It expects one JSON object with a full commit ID. A failure
+here leaves the existing site alone. Check the public endpoint and retry the
+deployment after it recovers. Do not run the maintenance recovery for this case.
+
+After activation, the public identity must match the exact candidate. If the
+identity URL keeps returning HTTP 200 with an HTML content type, the default
+retry window extends to about five minutes (51 attempts at six-second intervals).
+An explicit `DEPLOY_VERIFY_ATTEMPTS` remains a hard limit. Other failures keep
+the original budget. Diagnostics report the attempt count and response type
+without printing response bodies.
+
 ## 2026-09-29 incident
 
 - **What happened:** the audio import's object check ran for more than four
@@ -101,8 +119,8 @@ new schema. Fix forward, or restore the schema deliberately first.
   restored too (`# JOB:games-laravel-scheduler`).
 - **The fix (#156):** `scripts/deploy/verify-production.sh` retries each
   content check (identity, manifest type, Mandarin bootstrap) for about a minute
-  before failing, sends `Cache-Control: no-cache`, and on failure prints the last
-  response's content type and first bytes.
+  before failing, sends `Cache-Control: no-cache`, and originally printed the first bytes of
+  failed responses. See the updated release identity checks above.
 
 ## 2026-10-27 incident
 
