@@ -63,7 +63,8 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>, rou
     }
   }
   const folder = route === '/' ? 'game-select' : route === '/parking-pickup' ? 'cars' : route?.slice(1)
-  const entry = `resources/js/games/${folder}/index.tsx`
+  const base = `resources/js/games/${folder}/index.ts`
+  const entry = manifest[base]?.isEntry ? base : `${base}x`
   if (folder && !manifest[entry]?.isEntry) return []
   const seen = new Set<string>()
   for (const [key, chunk] of Object.entries(manifest)) {

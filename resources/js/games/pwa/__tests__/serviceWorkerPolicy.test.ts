@@ -15,6 +15,12 @@ import {
 describe('games service worker policy', () => {
   const origin = 'https://games.example.test'
 
+  it('recognizes the TypeScript-only Bingo entry when checking for a complete offline update', () => {
+    const manifest = { 'resources/js/games/bingo/index.ts': { file: 'assets/bingo.js', isEntry: true } }
+    expect(gameBuildAssets(manifest, '/bingo')).toEqual(['/build/assets/bingo.js'])
+    expect(gameBuildAssets(manifest, '/unknown')).toEqual([])
+  })
+
   it('checks only the selected game, shared worker registration, dependencies and styles', () => {
     const manifest = {
       'resources/css/app.css': { file: 'assets/app.css', isEntry: true },

@@ -105,6 +105,7 @@ test.describe('BWH Games PWA offline reload', () => {
     }))
     await seedPwa(page)
     await expect(page.getByTestId('game-card-mandarin')).toContainText('Available offline')
+    await expect(page.getByRole('button', { name: 'Refresh downloads' })).toBeVisible()
     const saved = await page.evaluate(async () => {
       const response = await caches.match('/offline/mandarin-course.json')
       return [response?.headers.get('X-CSRF-TOKEN'), await response?.json()]
