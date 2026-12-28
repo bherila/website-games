@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 
-import { DailyChallenge, readDaily, recordDaily, today } from '../DailyChallenge'
+import { DailyChallenge, readDaily, recordDaily, retryChallenges, today } from '../DailyChallenge'
 
 describe('offline daily replays', () => {
   beforeEach(() => localStorage.clear())
@@ -39,4 +39,19 @@ describe('offline daily replays', () => {
     expect(readDaily('block-blaster', 4, today() + 1).stars).toBe(0)
     expect(readDaily('parking-pickup', 4).stars).toBe(0)
   })
+})
+
+it('retries the winning move’s weekly and daily credit after storage recovers', () => {
+  localStorage.clear()
+  const failure = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Full', 'QuotaExceededError') })
+  try {
+    recordDaily('parking-pickup', 1, 3, 1)
+    expect(localStorage.length).toBe(0)
+    expect(readDaily('parking-pickup', 1).stars).toBe(3)
+  } finally {
+    failure.mockRestore()
+  }
+  retryChallenges('parking-pickup')
+  expect(localStorage.getItem('bwh.daily.v2.parking-pickup.guest')).toContain('"stars":3')
+  expect(localStorage.getItem('bwh.weekly.v1.parking-pickup.guest')).toContain('"best":3')
 })

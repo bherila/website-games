@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { t } from '@/i18n/translate'
 
+import { readBadge, retryBadge, saveBadge } from './challengeStorage'
 import { readAuthenticationContext } from './gameDataPersistence'
 
 export type WeeklyGame = 'parking-pickup' | 'block-blaster' | 'tower-defense'
@@ -23,7 +24,7 @@ export function mondayWeek(now = new Date()): number {
 
 export function readWeek(game: WeeklyGame, week = mondayWeek()): z.infer<typeof record> {
   try {
-    const previous = record.parse(JSON.parse(localStorage.getItem(key(game)) ?? 'null'))
+    const previous = record.parse(JSON.parse(readBadge(key(game)) ?? 'null'))
     if (previous.week === week) return previous
     return { week, stars: {}, best: previous.best }
   } catch {
@@ -39,9 +40,11 @@ export function recordWeekly(game: WeeklyGame, level: number, stars: number): vo
   if ((current.stars[level] ?? 0) >= stars) return
   current.stars[level] = stars
   current.best = Math.max(current.best, total(current.stars))
-  try {
-    localStorage.setItem(key(game), JSON.stringify(current))
-  } catch { /* A badge must never block saving campaign progress. */ }
+  saveBadge(key(game), JSON.stringify(current))
+}
+
+export function retryWeekly(game: WeeklyGame): void {
+  retryBadge(key(game))
 }
 
 export function WeeklyChallenge({ game, stars, levels }: { game: WeeklyGame, stars: Record<number, number>, levels: number }): ReactElement {

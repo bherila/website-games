@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import type { SynthSfx } from '../_shared/audio/synthSfx'
-import { DailyChallenge, recordDaily } from '../_shared/DailyChallenge'
+import { DailyChallenge, recordDaily, retryChallenges } from '../_shared/DailyChallenge'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
@@ -70,6 +70,7 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
   const [boostFailed, setBoostFailed] = useState(false)
   const persist = (level: SavedLevel | null, progress = pending?.campaign ?? null): void => {
     const saved = level === null ? saveWin(progress ?? campaign) : progress ? saveCampaign(progress, level) : saveLevel(level)
+    if (saved && pending) retryChallenges('parking-pickup')
     setPending(saved ? null : { level, campaign: progress })
   }
   const start = (level: number): void => {
@@ -86,6 +87,7 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
           setBoostFailed(true)
           return false
         }
+        retryChallenges('parking-pickup')
         setPending(null)
         setCampaign(richer)
       } else if (play || pending) {

@@ -2,7 +2,7 @@ import { type ReactElement, useCallback, useMemo, useRef, useState } from 'react
 
 import { t } from '@/i18n/translate'
 
-import { recordDaily } from '../_shared/DailyChallenge'
+import { recordDaily, retryChallenges } from '../_shared/DailyChallenge'
 import { learning } from '../_shared/learning'
 import { TapHint } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -126,7 +126,9 @@ export function BlockBlasterGame(): ReactElement {
   }, [])
 
   const persist = useCallback((value: SavedProgress): void => {
-    setSaveFailed(!saveProgress(value))
+    const saved = saveProgress(value)
+    if (saved) retryChallenges('block-blaster')
+    setSaveFailed(!saved)
     setProgress(value)
   }, [])
 
