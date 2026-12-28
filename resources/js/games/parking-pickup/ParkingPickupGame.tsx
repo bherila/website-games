@@ -122,6 +122,7 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
           )
         : (
             <LevelSelectGrid
+              weekly={{ game: 'parking-pickup', stars: campaign.stars }}
               challenge={(
                 <div className="flex max-w-72 flex-col items-center gap-3">
                   {Object.keys(campaign.stars).length === 0 && (

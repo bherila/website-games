@@ -4,6 +4,7 @@ import { type ReactElement, useEffect, useState } from 'react'
 import { t } from '@/i18n/translate'
 
 import { readAuthenticationContext } from './gameDataPersistence'
+import { recordWeekly } from './WeeklyChallenge'
 
 type Game = 'block-blaster' | 'parking-pickup'
 interface Daily { day: number, level: number, stars: number }
@@ -43,6 +44,7 @@ function saveDaily(game: Game, daily: Daily): void {
 }
 
 export function recordDaily(game: Game, level: number, stars: number, unlocked: number): void {
+  recordWeekly(game, level, stars)
   const daily = readDaily(game, unlocked)
   saveDaily(game, level === daily.level && stars > daily.stars ? { ...daily, stars } : daily)
 }

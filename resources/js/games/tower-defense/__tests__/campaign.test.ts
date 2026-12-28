@@ -1,7 +1,7 @@
 import { definitionRowKey } from '../../_shared/gameDataPersistence'
 import { campaignRoster, equip } from '../campaign'
 import { callNextWave, createGameState, pickElement, tickGame } from '../gameEngine'
-import { bank, createInitialProgress, dailyBest, finish, purchase, score, TOWER_DEFENSE_GAME_DATA } from '../gameProgress'
+import { bank, createInitialProgress, dailyBest, finish, paidTiers, purchase, score, TOWER_DEFENSE_GAME_DATA } from '../gameProgress'
 import { levelById } from '../levels'
 import { parseRunSnapshot, restoreRun, snapshotRun } from '../runSnapshot'
 
@@ -82,4 +82,25 @@ it('extends Endless beyond the campaign finale and restores the next batch of wa
   expect(record.ledger?.survival.m1?.best_wave).toBe(state.waveNumber)
   expect(record.stars).toEqual({})
   expect(bank(record)).toBe(0)
+})
+
+it('keeps the original six ranks, caps branches and charges once per paid slot', () => {
+  let campaign = finish(createInitialProgress(), win(10000), 3)
+  for (let i = 0; i < 3; i++) campaign = purchase(campaign, 'weapon')!
+  expect(purchase(campaign, 'weapon')).toBeNull()
+  for (let i = 0; i < 3; i++) campaign = purchase(campaign, 'boots')!
+  for (let i = 0; i < 3; i++) campaign = purchase(campaign, 'magnet')!
+  const rows = TOWER_DEFENSE_GAME_DATA.encode(campaign)
+  const saved = TOWER_DEFENSE_GAME_DATA.decode(new Map(rows.map((row) => [
+    definitionRowKey(row.scope, row.slot), { ...row, game: 'tower-defense' as const, revision: 1, updatedAt: null },
+  ])))!
+  expect(paidTiers(saved)).toBe(9)
+  expect(bank(saved)).toBe(1625)
+  expect(purchase(saved)).toBeNull()
+  const state = createGameState(levelById(1)!)
+  equip(state, 6)
+  expect(state.hero).toMatchObject({ speedLevel: 2, magnetLevel: 2, weaponLevel: 2 })
+  const mixed = createGameState(levelById(1)!)
+  equip(mixed, 4, { slot0: 'weapon', slot1: 'weapon', slot2: 'weapon', slot3: 'weapon' })
+  expect(mixed.hero).toMatchObject({ speedLevel: 0, magnetLevel: 1, weaponLevel: 3 })
 })

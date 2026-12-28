@@ -10,6 +10,7 @@ import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } from '../_shared/GameControlPrimitives'
 import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
+import { recordWeekly } from '../_shared/WeeklyChallenge'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
 import { recordResult, retryResultsOnReconnect } from './balance'
@@ -32,7 +33,7 @@ import {
   setHeroInput,
   toggleAirPriority,
 } from './gameEngine'
-import { bank, finish, loadProgress, purchase, saveProgress, score } from './gameProgress'
+import { bank, finish, loadProgress, paidTiers, purchase, saveProgress, score } from './gameProgress'
 import type { ElementId, GameState, HeroUpgrade, HudSnapshot, TowerId } from './gameTypes'
 import { levelById, LEVELS, TOTAL_LEVELS } from './levels'
 import { clearRun, discardInvalidBrowserRun, loadRun, saveRun } from './runProgress'
@@ -219,7 +220,7 @@ export function TowerDefenseGame(): ReactElement {
     } else {
       next.roster = campaignRoster(id, progress.unlockedLevel)
       if (mode === 'endless') next.endless = true
-      equip(next, progress.ledger?.upgrade_tier ?? 0)
+      equip(next, paidTiers(progress), progress.ledger?.choices)
       if (boosted) next.gold += EXTRA_GOLD
     }
     const result = saveRun(next)
@@ -332,6 +333,7 @@ export function TowerDefenseGame(): ReactElement {
     const stars = computeStars(finished)
     const next = finish(previous, finished, stars)
     const saved = previous === next || saveProgress(next)
+    if (saved && modeOf(finished) === 'campaign' && finished.status === 'won') recordWeekly('tower-defense', finished.level.id, stars)
     if (saved) removeFinishedRun()
     else setSaveError(t('Your stars could not be saved. The previous saved run was kept so you can try again.'))
     setProgress(next)
@@ -592,13 +594,14 @@ export function TowerDefenseGame(): ReactElement {
           </div>
           <div className="mx-auto min-h-0 w-full max-w-sm flex-1">
             <LevelSelectGrid
-              challenge={<CampaignTools progress={progress} onDaily={(day) => requestLevel(challenge(day).id, day)} onBuy={() => {
+              weekly={{ game: 'tower-defense', stars: progress.stars }}
+              challenge={<CampaignTools progress={progress} onDaily={(day) => requestLevel(challenge(day).id, day)} onBuy={(branch) => {
                 const current = loadProgress()
-                if ((current.ledger?.upgrade_tier ?? 0) !== (progress.ledger?.upgrade_tier ?? 0)) {
+                if (paidTiers(current) !== paidTiers(progress)) {
                   setProgress(current)
                   return false
                 }
-                const bought = purchase(current)
+                const bought = purchase(current, branch)
                 if (!bought || !saveProgress(bought)) return false
                 setProgress(bought)
                 return true
@@ -648,7 +651,7 @@ export function TowerDefenseGame(): ReactElement {
   return (
     <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} bg-slate-950`}>
       <div
-        className={`relative flex min-h-0 flex-1 flex-col ${GAME_TOOLBAR_PADDING_CLASS}`}
+        className={`relative flex min-h-0 flex-1 flex-col ${GAME_TOOLBAR_PADDING_CLASS} phone-landscape:pb-0!`}
         data-buildings={hud.buildingCount}
         data-enemies={hud.enemiesAlive}
         data-phase={phase}
@@ -659,9 +662,9 @@ export function TowerDefenseGame(): ReactElement {
         <div className="contents" inert={!graphicsReady}>
           {saveError && <p className="absolute inset-x-3 top-16 z-40 rounded-xl bg-amber-950/95 p-2 text-center text-xs font-bold text-amber-100" role="alert">{saveError}</p>}
           <GameHud roster={game.roster} hud={hud} title={`${mode ? mode + ' · ' : ''}${level.id}. ${t(level.title)}`} />
-          {level.id > 1 && <p className="bg-slate-800 px-2 py-1 text-center text-[11px] font-bold text-cyan-100">{describeConditions(level.id)}</p>}
+          {level.id > 1 && <p className="bg-slate-800 px-2 py-1 text-center text-[11px] font-bold text-cyan-100 phone-landscape:py-0">{describeConditions(level.id)}</p>}
           {/* The toolbar moves up above the home indicator. Reserve that space for the tray too. */}
-          <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] md:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] md:flex-row phone-landscape:flex-row phone-landscape:pr-28">
             <section aria-label={t('Battlefield')} className="relative min-h-0 flex-1 overflow-hidden md:order-2">
               <TowerDefenseScene
                 active={active}
@@ -732,41 +735,43 @@ export function TowerDefenseGame(): ReactElement {
             />
           </div>
 
-          <GameBottomToolbar>
-            <BottomControlButton disabled={!graphicsReady} icon={<Grid3x3 />} label={t('Level select')} variant="ghost" onClick={toSelect} />
-            <BottomControlButton
-              disabled={!graphicsReady || (phase !== 'playing' && phase !== 'paused')}
-              icon={phase === 'paused' ? <Play /> : <Pause />}
-              label={phase === 'paused' ? t('Resume') : t('Pause')}
-              variant="ghost"
-              onClick={togglePause}
-            />
-            <BottomControlButton
-              accentClassName="border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-600 dark:border-emerald-600 dark:bg-emerald-600 dark:text-white"
-              {...(hud.nextWaveIn !== null ? { count: Math.ceil(hud.nextWaveIn) } : {})}
-              disabled={!graphicsReady || hud.nextWaveIn === null || phase !== 'playing' || needsPick}
-              icon={<SkipForward className="fill-current" />}
-              label={t('Send next wave')}
-              onClick={handleCallWave}
-            />
-            <BottomControlButton
-              active={speed > 1}
-              disabled={!graphicsReady}
-              icon={<FastForward />}
-              label={speed > 1 ? t('Normal speed') : t('Double speed')}
-              variant="ghost"
-              onClick={() => { if (graphicsReadyRef.current) setSpeed((current) => (current > 1 ? 1 : 2)) }}
-            />
-            <SoundBottomControlButton
-              muted={muted}
-              onMutedChange={(next) => {
-                setMuted(next)
-                sfx.setMuted(next)
-                mute.save(next)
-              }}
-            />
-            <FullscreenBottomControlButton />
-          </GameBottomToolbar>
+          <div className="contents phone-landscape:absolute phone-landscape:inset-x-0 phone-landscape:bottom-0 phone-landscape:block phone-landscape:[&>div]:right-1!">
+            <GameBottomToolbar cornerInPhoneLandscape>
+              <BottomControlButton disabled={!graphicsReady} icon={<Grid3x3 />} label={t('Level select')} variant="ghost" onClick={toSelect} />
+              <BottomControlButton
+                disabled={!graphicsReady || (phase !== 'playing' && phase !== 'paused')}
+                icon={phase === 'paused' ? <Play /> : <Pause />}
+                label={phase === 'paused' ? t('Resume') : t('Pause')}
+                variant="ghost"
+                onClick={togglePause}
+              />
+              <BottomControlButton
+                accentClassName="border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-600 dark:border-emerald-600 dark:bg-emerald-600 dark:text-white"
+                {...(hud.nextWaveIn !== null ? { count: Math.ceil(hud.nextWaveIn) } : {})}
+                disabled={!graphicsReady || hud.nextWaveIn === null || phase !== 'playing' || needsPick}
+                icon={<SkipForward className="fill-current" />}
+                label={t('Send next wave')}
+                onClick={handleCallWave}
+              />
+              <BottomControlButton
+                active={speed > 1}
+                disabled={!graphicsReady}
+                icon={<FastForward />}
+                label={speed > 1 ? t('Normal speed') : t('Double speed')}
+                variant="ghost"
+                onClick={() => { if (graphicsReadyRef.current) setSpeed((current) => (current > 1 ? 1 : 2)) }}
+              />
+              <SoundBottomControlButton
+                muted={muted}
+                onMutedChange={(next) => {
+                  setMuted(next)
+                  sfx.setMuted(next)
+                  mute.save(next)
+                }}
+              />
+              <FullscreenBottomControlButton />
+            </GameBottomToolbar>
+          </div>
 
           {showTutorial && phase === 'playing' && <TutorialOverlay onStart={finishTutorial} />}
           {!showTutorial && needsPick && phase === 'playing' && <ElementPickOverlay roster={game.roster} nextWave={hud.nextWave} unlocked={hud.unlocked} onPick={handlePick} />}

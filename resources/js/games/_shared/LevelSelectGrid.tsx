@@ -5,6 +5,7 @@ import { t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { FullscreenIconButton } from './FullscreenButton'
+import { WeeklyChallenge, type WeeklyGame } from './WeeklyChallenge'
 
 export interface LevelSelectProgress {
   unlockedLevel: number
@@ -17,6 +18,7 @@ interface LevelSelectGridProps {
   levelIds: readonly number[]
   progress: LevelSelectProgress
   exitHref?: string
+  weekly?: { game: WeeklyGame, stars: Record<number, number> }
   challenge?: ReactElement
   collection?: ReactElement
   detail?: (id: number) => string
@@ -31,7 +33,7 @@ interface LevelSelectGridProps {
  * Shared campaign level-select grid: locked tiles past the unlock watermark,
  * best-star rows on unlocked tiles, and a pulse on the next unplayed level.
  */
-export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, collection, detail, footer, isUnlocked, levelTitle, onSelectLevel }: LevelSelectGridProps): ReactElement {
+export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, weekly, collection, detail, footer, isUnlocked, levelTitle, onSelectLevel }: LevelSelectGridProps): ReactElement {
   const nextUnplayedLevelId = findNextUnplayedLevelId(isUnlocked ? levelIds.filter(isUnlocked) : levelIds, progress)
 
   return (
@@ -61,6 +63,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, ch
           {title}
         </h1>
         {challenge}
+        {weekly && <WeeklyChallenge {...weekly} levels={levelIds.length} />}
         <div className="grid justify-items-center gap-1 min-[350px]:gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
           {levelIds.map((levelId) => (
             <LevelTile

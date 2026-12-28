@@ -16,6 +16,7 @@ interface LevelSelectProps {
 export function LevelSelect({ levels, progress, onSelectLevel }: LevelSelectProps): ReactElement {
   return (
     <LevelSelectGrid
+      weekly={{ game: 'block-blaster', stars: progress.stars }}
       challenge={(
         <DailyChallenge
           game="block-blaster"

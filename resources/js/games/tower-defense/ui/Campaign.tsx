@@ -4,10 +4,10 @@ import { type ReactElement, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { formatNumber, t } from '@/i18n/translate'
 
-import { challenge, EXCLUDED, INTRODUCED, today, UPGRADES } from '../campaign'
+import { BRANCHES, challenge, EXCLUDED, INTRODUCED, starterLevels, today, UPGRADES } from '../campaign'
 import { ELEMENT_IDS, ELEMENTS, HERO_UPGRADES, TOWERS } from '../catalog'
-import { bank, type Campaign, dailyBest, recordKey } from '../gameProgress'
-import type { ElementId } from '../gameTypes'
+import { bank, type Campaign, dailyBest, paidTiers, recordKey } from '../gameProgress'
+import type { ElementId, HeroUpgrade } from '../gameTypes'
 import { GameIcon } from './GameIcon'
 
 export function towerName(element: ElementId): string {
@@ -21,15 +21,16 @@ export function restriction(id: number): string | null {
 
 interface Props {
   progress: Campaign
-  onBuy: () => boolean
+  onBuy: (branch: HeroUpgrade) => boolean
   onDaily: (day: number) => void
 }
 
 export function CampaignTools({ progress, onBuy, onDaily }: Props): ReactElement {
-  const heading = useRef<HTMLSpanElement>(null)
+  const headingRef = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
-  const tier = progress.ledger?.upgrade_tier ?? 0
+  const tier = paidTiers(progress)
+  const ranks = starterLevels(tier, progress.ledger?.choices)
   const balance = bank(progress)
   const next = UPGRADES[tier]
   const available = next && balance >= next.cost
@@ -45,28 +46,29 @@ export function CampaignTools({ progress, onBuy, onDaily }: Props): ReactElement
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           className="dark max-h-[75dvh] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-3xl border-white/15 bg-slate-900 p-5 text-white"
-          onOpenAutoFocus={(event) => { event.preventDefault(); heading.current?.focus() }}
+          onOpenAutoFocus={(event) => { event.preventDefault(); headingRef.current?.focus() }}
         >
-          <DialogTitle className="text-xl font-black text-amber-200"><span ref={heading} tabIndex={-1}>{t('Bank · :gold', { gold: balance })}</span></DialogTitle>
+          <DialogTitle className="text-xl font-black text-amber-200"><span ref={headingRef} tabIndex={-1}>{t('Bank · :gold', { gold: balance })}</span></DialogTitle>
           <DialogDescription className="text-sm text-slate-200">{t('Each Normal and Hard map banks your best unspent coin haul. Beat it to deposit the difference. Upgrades apply to new runs except daily challenges.')}</DialogDescription>
-          <ol className="grid gap-1">
-            {UPGRADES.map(({ item, cost }, i) => (
-              <li key={cost} className={`flex items-center gap-2 rounded-xl p-2 text-sm ${i === tier ? 'bg-amber-300/15 text-amber-100' : 'bg-white/5'}`}>
-                <GameIcon name={item} className="size-7" />
-                <span className="flex-1">{t(HERO_UPGRADES[item].name)} · {formatNumber(1 + Math.floor(i / 3))}</span>
-                <strong>{i < tier ? t('Owned') : formatNumber(cost)}</strong>
+          <p className="text-xs font-bold text-amber-200">{next ? t('Choose a permanent rank. Next rank costs :cost gold on any path.', { cost: next.cost }) : t('All ranks owned')}</p>
+          <ul className="grid gap-2" aria-live="polite">
+            {BRANCHES.map((item) => (
+              <li key={item} className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                <div className="flex items-center gap-2">
+                  <GameIcon name={item} className="size-8" />
+                  <strong className="flex-1">{t(HERO_UPGRADES[item].name)}</strong>
+                  <span className="font-black text-amber-200">{formatNumber(ranks[item])}/3</span>
+                </div>
+                <p className="my-2 text-sm text-slate-200">{t(HERO_UPGRADES[item].blurb)}</p>
+                {next && ranks[item] < 3 ? (
+                  <button type="button" disabled={!available} className="min-h-11 w-full rounded-xl bg-amber-300 px-2 text-sm font-black text-amber-950 disabled:bg-slate-400" onClick={() => setFailed(!onBuy(item))}>
+                    {t('Buy :name for :gold gold', { name: t(HERO_UPGRADES[item].name), gold: next.cost })}
+                  </button>
+                ) : <span className="text-emerald-200">{t('Owned')}</span>}
               </li>
             ))}
-          </ol>
-          {next && (
-            <div className="grid gap-2" aria-live="polite">
-              <p className="text-sm text-slate-200">{t(HERO_UPGRADES[next.item].blurb)}</p>
-              <button type="button" disabled={!available} className="min-h-12 rounded-xl bg-amber-300 px-3 font-black text-slate-950 disabled:bg-slate-400" onClick={() => setFailed(!onBuy())}>
-                {t('Buy :name for :gold gold', { name: t(HERO_UPGRADES[next.item].name), gold: next.cost })}
-              </button>
-              {failed && <p role="alert">{t('Purchase could not be saved.')}</p>}
-            </div>
-          )}
+          </ul>
+          {failed && <p role="alert" className="sticky bottom-0 rounded-xl bg-rose-950 p-2">{t('Purchase could not be saved.')}</p>}
         </DialogContent>
       </Dialog>
     </div>

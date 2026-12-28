@@ -41,9 +41,9 @@ export function TutorialOverlay({ onStart }: { onStart: () => void }): ReactElem
 
   return (
     <Overlay label={t('How to play')}>
-      <div className="max-w-sm rounded-3xl border border-white/15 bg-slate-900 p-5 text-white shadow-2xl">
+      <div className="max-w-sm rounded-3xl border border-white/15 bg-slate-900 p-5 text-white shadow-2xl phone-landscape:max-w-3xl phone-landscape:p-2">
         <h2 className="text-center text-2xl font-black">{t('Defend the keep')}</h2>
-        <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-5 text-slate-200">
+        <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-5 text-slate-200 phone-landscape:mt-1 phone-landscape:grid phone-landscape:grid-cols-2 phone-landscape:gap-1 phone-landscape:text-xs phone-landscape:leading-4">
           {steps.map(([icon, text]) => (
             <li className="flex items-start gap-2.5 text-slate-200" key={text}>
               {icon}
@@ -51,7 +51,7 @@ export function TutorialOverlay({ onStart }: { onStart: () => void }): ReactElem
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex justify-center phone-landscape:sticky phone-landscape:bottom-0 phone-landscape:mt-1 phone-landscape:bg-slate-900">
           <ActionButton label={t('Start building')} primary onClick={onStart}><Play aria-hidden="true" className="size-4 fill-current" /></ActionButton>
         </div>
       </div>

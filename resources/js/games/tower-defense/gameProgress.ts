@@ -2,8 +2,8 @@ import { z } from 'zod'
 
 import { defineGameData, definitionRowKey, gameDataStorage } from '../_shared/gameDataPersistence'
 import { defineLevelStarsProgress, type LevelStarsProgress } from '../_shared/levelStarsProgress'
-import { UPGRADES } from './campaign'
-import { type GameState, TOWER_DEFENSE_PROGRESS_STORAGE_KEY } from './gameTypes'
+import { starterLevels, UPGRADES } from './campaign'
+import { type GameState, type HeroUpgrade, TOWER_DEFENSE_PROGRESS_STORAGE_KEY } from './gameTypes'
 import { TOTAL_LEVELS } from './levels'
 
 const progress = defineLevelStarsProgress({
@@ -16,7 +16,10 @@ const progress = defineLevelStarsProgress({
 const metric = z.int().min(0).max(1_000_000)
 const best = z.object({ score: metric, banked_gold: metric })
 const ledger = z.object({
-  upgrade_tier: z.int().min(0).max(UPGRADES.length).default(0),
+  upgrade_tier: z.int().min(0).max(6).default(0),
+  // Old clients accept a maximum of six. Keep their progress readable.
+  mastery: z.object({ upgrade_tier: z.int().min(0).max(3) }).optional(),
+  choices: z.record(z.string().regex(/^slot[0-8]$/), z.enum(['magnet', 'boots', 'weapon'])).optional(),
   records: z.record(z.string().regex(/^[nh]([1-9]|[12]\d|30)$/), best).default({}),
   survival: z.record(z.string().regex(/^m([1-9]|[12]\d|30)$/), z.object({ best_wave: metric })).default({}),
   daily_record: z.int().min(0).default(0),
@@ -41,9 +44,9 @@ export const TOWER_DEFENSE_GAME_DATA = defineGameData<Campaign>({
   parse,
   encode: (value) => progress.gameData.encode(value).map((row) => {
     if (row.scope !== 'profile' || !value.ledger) return row
-    const { records, survival, upgrade_tier, daily_record } = value.ledger
+    const { records, survival, ...metrics } = value.ledger
     const data = {
-      upgrade_tier, daily_record,
+      ...metrics,
       ...(Object.keys(records).length && { records }),
       ...(Object.keys(survival).length && { survival }),
     }
@@ -70,17 +73,30 @@ export function recordWin(value: Campaign, id: number, stars: number, hard = fal
   return { ...value, hardStars: { ...value.hardStars, [id]: Math.max(stars, value.hardStars?.[id] ?? 0) } }
 }
 
+export function paidTiers(value: Campaign): number {
+  const base = value.ledger?.upgrade_tier ?? 0
+  return base < 6 ? base : base + (value.ledger?.mastery?.upgrade_tier ?? 0)
+}
+
 export function bank(value: Campaign): number {
   const earned = Object.values(value.ledger?.records ?? {}).reduce((sum, record) => sum + record.banked_gold, 0)
-  const spent = UPGRADES.slice(0, value.ledger?.upgrade_tier ?? 0).reduce((sum, upgrade) => sum + upgrade.cost, 0)
+  const spent = UPGRADES.slice(0, paidTiers(value)).reduce((sum, upgrade) => sum + upgrade.cost, 0)
   return Math.max(0, earned - spent)
 }
 
-export function purchase(value: Campaign): Campaign | null {
+export function purchase(value: Campaign, branch?: HeroUpgrade): Campaign | null {
   const current = value.ledger ?? ledger.parse({})
-  const upgrade = UPGRADES[current.upgrade_tier]
+  const tier = paidTiers(value)
+  const upgrade = UPGRADES[tier]
   if (!upgrade || bank(value) < upgrade.cost) return null
-  return { ...value, ledger: { ...current, upgrade_tier: current.upgrade_tier + 1 } }
+  const choice = branch ?? upgrade.item
+  if (starterLevels(tier, current.choices)[choice] >= 3) return null
+  return { ...value, ledger: {
+    ...current,
+    upgrade_tier: Math.min(tier + 1, 6),
+    ...(tier >= 6 ? { mastery: { upgrade_tier: tier - 5 } } : {}),
+    choices: { ...current.choices, ['slot' + String(tier)]: choice },
+  } }
 }
 
 export function recordKey(id: number, hard = false): string {
