@@ -5,11 +5,13 @@ import { t, tn } from '@/i18n/translate'
 
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
+import { restoreHorde } from './deviceRun'
 import { buildHudSnapshot, computeStars, createGameState, setTargetX } from './gameEngine'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import type { GamePhase, GameState, HudSnapshot, SavedProgress } from './gameTypes'
@@ -24,8 +26,9 @@ const mute = createMuteStorage(MUTED_STORAGE_KEY, 'flag')
 
 export function MathHordeGame(): ReactElement {
   const [progress, setProgress] = useState<SavedProgress>(() => loadProgress())
-  const [phase, setPhase] = useState<GamePhase>('select')
-  const [levelId, setLevelId] = useState<number | null>(null)
+  const [resume] = useState(() => readRun('math-horde', (data) => restoreHorde(data, progress.unlockedLevel)))
+  const [phase, setPhase] = useState<GamePhase>(resume ? 'paused' : 'select')
+  const [levelId, setLevelId] = useState<number | null>(resume?.level.id ?? null)
   const [attempt, setAttempt] = useState(0)
   const [graphicsAttempt, setGraphicsAttempt] = useState(0)
   const [graphicsStatus, setGraphicsStatus] = useState<GraphicsStatus>('loading')
@@ -33,8 +36,9 @@ export function MathHordeGame(): ReactElement {
   const focusBlockedRef = useRef(false)
   const steeringKeysRef = useRef(new Set<string>())
   const [recovering, setRecovering] = useState(false)
-  const [gameState, setGameState] = useState<GameState | null>(null)
-  const [hud, setHud] = useState<HudSnapshot | null>(null)
+  const [gameState, setGameState] = useState<GameState | null>(resume)
+  const [hud, setHud] = useState<HudSnapshot | null>(() => resume && buildHudSnapshot(resume))
+  useDeviceRun('math-horde', phase === 'playing' || phase === 'paused', () => gameState?.status === 'playing' && gameState.elapsed > 0 ? gameState : null)
   const [earnedStars, setEarnedStars] = useState<1 | 2 | 3>(1)
   const [survivors, setSurvivors] = useState(0)
   const [showTutorial, setShowTutorial] = useState(false)

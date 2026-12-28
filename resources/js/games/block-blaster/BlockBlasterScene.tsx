@@ -8,6 +8,7 @@ import { createHintPositionReporter } from '../_shared/hintPositionReporter'
 import { type ConfettiBurst, createConfettiBurst, disposeConfettiBurst, updateConfettiBurst } from '../_shared/three/effects/confetti'
 import { disposeObject } from '../_shared/three/threeUtils'
 import { canvasSizeForContainer, pointerNdcForRect } from '../_shared/three/viewport'
+import { applyBlocks, restoreBody, saveBlocks } from './deviceRun'
 import type { SceneProps } from './gameTypes'
 import { blockId, type PlatformDef } from './levels/levelTypes'
 import { type BarrelTipLaunch, type CannonAimAngles, cannonAimAngles, intersectAimPlane, type RimObstacle, solveBlockLaunch, solveRimClearingLaunch, trajectoryPositionAt, type Vec3Like } from './scene/aiming'
@@ -96,7 +97,7 @@ interface BallEntry {
  * owns physics + rendering and reports events back up. Remounting (React `key`) restarts the level.
  */
 export function BlockBlasterScene({
-  level,
+  resume, checkpoint, level,
   status,
   hintVisible,
   onShotFired,
@@ -113,6 +114,7 @@ export function BlockBlasterScene({
   const [graphicsAttempt, setGraphicsAttempt] = useState(0)
   const onGraphicsUnavailableRef = useRef(onGraphicsUnavailable)
 
+  const initialRef = useRef({ resume, checkpoint })
   const levelRef = useRef(level)
   const statusRef = useRef(status)
   const hintVisibleRef = useRef(hintVisible)
@@ -221,6 +223,8 @@ export function BlockBlasterScene({
       scene.add(effectGroup)
 
       const levelWorld: LevelWorld = buildLevelWorld(level)
+      const { resume: saved, checkpoint: writer } = initialRef.current
+      if (saved) applyBlocks(levelWorld, saved)
 
       const platformSlabs: { slab: THREE.Object3D, body: CANNON.Body }[] = []
       levelWorld.platforms.forEach((platform) => {
@@ -232,6 +236,7 @@ export function BlockBlasterScene({
       const blockEntries = new Map<string, BlockEntry>()
       const blockBodyIndex = new Map<CANNON.Body, string>()
       for (const levelBlock of levelWorld.blocks) {
+        if (levelWorld.clearedBlockIds.has(levelBlock.id)) continue
         const mesh = createBlockMesh(levelBlock.type)
         copyBodyTransform(mesh, levelBlock.body)
         dynamicGroup.add(mesh)
@@ -278,9 +283,9 @@ export function BlockBlasterScene({
       const endState = { value: '' as '' | 'won' | 'lost' }
       // Synchronous shot budget — the ballsRemaining prop round-trips through React state and can
       // lag a frame behind, so the fire guard and settle detection use this counter instead.
-      const shotsFired = { value: 0 }
+      const shotsFired = { value: saved?.shots ?? 0 }
       const settleState = createSettleState()
-      const knownClearedIds = new Set<string>()
+      const knownClearedIds = new Set(levelWorld.clearedBlockIds)
       const hintPositionReporter = createHintPositionReporter()
       const confettiBursts: ConfettiBurst[] = []
       const hitPuffs: HitPuff[] = []
@@ -380,6 +385,18 @@ export function BlockBlasterScene({
         activeBalls.push(entry)
 
         return entry
+      }
+
+      for (const ball of saved?.balls ?? []) {
+        const position = new CANNON.Vec3(...ball.body.position)
+        const velocity = new CANNON.Vec3(...ball.body.velocity)
+        const entry = acquireBall(performance.now() / 1000 - ball.age, position, velocity)
+        restoreBody(entry.body, ball.body)
+      }
+      if (writer) {
+        writer.current = () => shotsFired.value && !endState.value
+          ? saveBlocks(level.id, levelWorld, shotsFired.value, activeBalls, performance.now() / 1000) : null
+        cleanups.push(() => { writer.current = null })
       }
 
       function releaseBall(entry: BallEntry): void {

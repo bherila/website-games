@@ -21,6 +21,7 @@ interface ScreenOverlaysProps {
   levels: ReadonlyArray<HoverLevelOption>
   onStart: (levelIndex: number) => void
   onResume: () => void
+  onLevelSelect: () => void
   onPlayAgain: (levelIndex: number) => void
 }
 
@@ -111,6 +112,7 @@ export function ScreenOverlays({
   levels,
   onStart,
   onResume,
+  onLevelSelect,
   onPlayAgain,
 }: ScreenOverlaysProps): ReactElement | null {
   if (phase === 'attract') {
@@ -164,6 +166,9 @@ export function ScreenOverlays({
           {t('Resume')}
         </button>
         <p className="mt-2 text-xs text-white/50">{t('or press Esc')}</p>
+        <button type="button" className="mt-4 min-h-11 rounded-xl px-4 text-sm font-bold text-sky-200 hover:bg-white/10" onClick={onLevelSelect}>
+          {t('LEVEL SELECT')}
+        </button>
       </Panel>
     )
   }

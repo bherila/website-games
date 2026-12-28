@@ -10,6 +10,7 @@ import {
 
 import { t } from '@/i18n/translate'
 
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import type { LevelSelectProgress } from '../_shared/LevelSelectGrid'
 import { isTouchDevice } from '../_shared/swipeInput'
 import { type SwipePoint, useSwipeGesture } from '../_shared/useSwipeGesture'
@@ -80,6 +81,25 @@ interface WinSummary {
   isNewBest: boolean
 }
 
+function restoreSteps(data: unknown, unlocked: number) {
+  const { id, steps } = data as { id: number, steps: string }
+  if (!Number.isInteger(id) || id > unlocked || typeof steps !== 'string' || !/^[UDLRW]{1,4096}$/.test(steps)) return null
+  const level = getLevelById(id)
+  if (!level) return null
+  const history: UndoEntry[] = []
+  let state = parseLevel(level)
+  const intents = Object.keys(INTENT_TO_SOLUTION_CHAR) as MoveIntent[]
+  for (let i = 0; i < steps.length; i++) {
+    const intent = intents.find((move) => INTENT_TO_SOLUTION_CHAR[move] === steps[i])
+    if (!intent) return null
+    const next = applyMove(state, intent)
+    if (!next.accepted || !next.state.alive || next.state.won) return null
+    if (i >= steps.length - UNDO_HISTORY_MAX) history.push({ state, recorded: steps.slice(0, i) })
+    state = next.state
+  }
+  return { level, state, steps, history }
+}
+
 /** `?level=N` jumps straight into a level; `&record=1` logs the played input string. Read once at mount. */
 function resolveDevModes(): { levelId: number | null, record: boolean } {
   if (typeof window === 'undefined') {
@@ -121,10 +141,11 @@ export function ChicksGame(): ReactElement {
   const devModes = useMemo(() => resolveDevModes(), [])
   const devLevelDef = useMemo(() => (devModes.levelId ? getLevelById(devModes.levelId) : null), [devModes.levelId])
 
-  const [phase, setPhase] = useState<GamePhase>(devLevelDef ? 'playing' : 'select')
   const [savedProgress, setSavedProgress] = useState(loadSavedProgress)
-  const [levelDef, setLevelDef] = useState<ChicksLevelDef | null>(devLevelDef)
-  const [gameState, setGameState] = useState<GameState | null>(() => (devLevelDef ? parseLevel(devLevelDef) : null))
+  const [resume] = useState(() => devLevelDef ? null : readRun('chicks-challenge', (data) => restoreSteps(data, savedProgress.unlockedLevel)))
+  const [phase, setPhase] = useState<GamePhase>(devLevelDef || resume ? 'playing' : 'select')
+  const [levelDef, setLevelDef] = useState<ChicksLevelDef | null>(devLevelDef ?? resume?.level ?? null)
+  const [gameState, setGameState] = useState<GameState | null>(() => (devLevelDef ? parseLevel(devLevelDef) : resume?.state ?? null))
   // Read once per level from its starting board, so the inventory row never appears mid-level.
   const startState = useMemo(() => (levelDef ? parseLevel(levelDef) : null), [levelDef])
   const inventorySlots = useMemo(() => (startState ? levelInventorySlots(startState) : []), [startState])
@@ -138,7 +159,7 @@ export function ChicksGame(): ReactElement {
   const [events, setEvents] = useState<readonly EngineEvent[]>([])
   const [bump, setBump] = useState<BumpSignal | null>(null)
   const [sceneResetKey, setSceneResetKey] = useState(0)
-  const [undoDepth, setUndoDepth] = useState(0)
+  const [undoDepth, setUndoDepth] = useState(resume?.history.length ?? 0)
   const [winSummary, setWinSummary] = useState<WinSummary | null>(null)
   const [touchEnabled] = useState(isTouchDevice)
   const [muted, setMuted] = useState(() => loadMuted())
@@ -160,8 +181,10 @@ export function ChicksGame(): ReactElement {
   const deathTimeoutRef = useRef<number | null>(null)
   const heldKeyRef = useRef<string | null>(null)
   const keyRepeatRef = useRef(createHoldRepeat())
-  const recordedRef = useRef<string>('')
-  const historyRef = useRef<UndoEntry[]>([])
+  const recordedRef = useRef<string>(resume?.steps ?? '')
+  const historyRef = useRef<UndoEntry[]>(resume?.history.slice() ?? [])
+  useDeviceRun('chicks-challenge', phase === 'playing', () => recordedRef.current && gameState?.alive
+    ? { id: levelDef?.id, steps: recordedRef.current } : null, !devLevelDef)
   const touchRepeatRef = useRef(createHoldRepeat())
   const cancelSwipeRef = useRef<(() => void) | null>(null)
   const sfxRef = useRef<SfxEngine | null>(null)
@@ -414,8 +437,8 @@ export function ChicksGame(): ReactElement {
     setMoveSeq((seq) => seq + 1)
     playEventSfx(result.events)
 
+    recordedRef.current += INTENT_TO_SOLUTION_CHAR[intent]
     if (devModes.record) {
-      recordedRef.current += INTENT_TO_SOLUTION_CHAR[intent]
       console.log(`[chips record] ${recordedRef.current} (${recordedRef.current.length} moves)`)
     }
 
