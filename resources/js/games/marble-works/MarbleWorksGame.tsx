@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 
 import { t } from '@/i18n/translate'
 
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GameBottomToolbar } from '../_shared/GameControlPrimitives'
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
@@ -24,6 +25,7 @@ import {
   rotatePlacement,
 } from './board/grid'
 import { type BoardLayout, HUD_GAP, type HudArea, measureHudArea, NO_HUD, worldToScreen } from './board/layout'
+import { restoreTrack } from './deviceRun'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import { LEVELS } from './levels/levels'
 import type { Cell, LevelDef, PiecePlacement, PlacedPiece } from './levels/levelTypes'
@@ -107,14 +109,16 @@ function sameCell(a: Cell | null, b: Cell | null): boolean {
 export function MarbleWorksGame(): ReactElement {
   const devJumpLevel = useMemo(() => resolveDevJumpLevel(), [])
   const [progress, setProgress] = useState<LevelStarsProgress>(() => loadProgress())
-  const [levelId, setLevelId] = useState<number | null>(devJumpLevel)
-  const [placements, setPlacements] = useState<PlacedPiece[]>([])
+  const [resume] = useState(() => devJumpLevel ? null : readRun('marble-works', (data) => restoreTrack(data, progress.unlockedLevel)))
+  const [levelId, setLevelId] = useState<number | null>(devJumpLevel ?? resume?.id ?? null)
+  const [placements, setPlacements] = useState<PlacedPiece[]>(resume?.placements ?? [])
   const [armed, setArmed] = useState<Armed | null>(null)
   const [selectedUid, setSelectedUid] = useState<string | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [hover, setHover] = useState<PiecePlacement | null>(null)
   const [graphicsReady, setGraphicsReady] = useState(false)
   const [phase, setPhase] = useState<Phase>('edit')
+  useDeviceRun('marble-works', levelId !== null && phase !== 'won', () => placements.length ? { id: levelId, placements } : null, !devJumpLevel)
   const [runToken, setRunToken] = useState<number | null>(null)
   const [failed, setFailed] = useState<{ status: FailStatus; kind: MarbleKind | null } | null>(null)
   const [ghostPaths, setGhostPaths] = useState<Vec2[][] | null>(null)
@@ -129,9 +133,9 @@ export function MarbleWorksGame(): ReactElement {
   const trayDragEndedAtRef = useRef(Number.NEGATIVE_INFINITY)
 
   const graphicsReadyRef = useRef(false)
-  const placementsByLevelRef = useRef(new Map<number, PlacedPiece[]>())
+  const placementsByLevelRef = useRef(new Map<number, PlacedPiece[]>(resume ? [[resume.id, resume.placements]] : []))
   const orientationsRef = useRef(new Map<PieceId, { variant: number; flipped: boolean }>())
-  const nextUidRef = useRef(1)
+  const nextUidRef = useRef((resume?.placements.length ?? 0) + 1)
   const failTimerRef = useRef<number | null>(null)
   const sectionRef = useRef<HTMLElement | null>(null)
   const playRef = useRef<HTMLDivElement | null>(null)

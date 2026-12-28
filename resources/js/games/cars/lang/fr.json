@@ -1,6 +1,7 @@
 {
   "'?' cars keep their color secret until their lane is clear.": "Les voitures « ? » cachent leur couleur tant que leur voie n’est pas libre.",
   ", back to level select": ", retour au choix du niveau",
+  ":score points": ":score points",
   "A chevron of buses — the point of the V leads the way.": "Des bus en forme de V : la pointe ouvre la voie.",
   "A diamond lattice — every diagonal has exactly one way out.": "Un quadrillage en losanges : chaque diagonale n’a qu’une sortie.",
   "A herringbone lot — diagonals weave between the straights.": "Un parking en épi : les diagonales se glissent entre les droites.",
@@ -79,6 +80,7 @@
   "The trophy run. Earn it.": "La course au trophée. Mérite-la.",
   "There is nothing useful to shuffle.": "Il n’y a rien d’utile à mélanger.",
   "Three lanes of traffic — peel each lane from the front.": "Trois voies de circulation : vide chaque voie par l’avant.",
+  "Three stars with no extra spaces or power-ups.": "Trois étoiles sans place en plus ni bonus.",
   "Tutorial": "Tutoriel",
   "Tutorial progress": "Progression du tutoriel",
   "Twin spirals — unwind them from the outside in.": "Deux spirales : déroule-les de l’extérieur vers l’intérieur.",

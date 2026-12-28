@@ -161,7 +161,7 @@ not WebGL context loss during an active level.
   ```
   Load defensively via `_shared/progressParsers` (corrupt/missing → fresh default). Winning level N sets
   `unlockedLevel = max(unlockedLevel, N+1)` (capped at 25) and `stars[N] = max(old, earned)`.
-- No mid-level snapshot persistence (levels are < 2 minutes); leaving mid-level abandons the attempt.
+- Closing the page keeps a device checkpoint with the remaining budget, moving balls, platforms and blocks. Returning to the level menu abandons the attempt.
 
 ## Level definition schema
 
@@ -410,3 +410,7 @@ Integration (sole-writer, last):
 - [ ] Wire A+B+C, run all gates (criteria A), fix-forward.
 - [ ] Manual playthrough pass (criteria G/H) + browser screenshot sanity.
 - [ ] PR ready-for-review; address codex findings as follow-up commits.
+
+### Daily challenge and extended campaign
+
+Levels 26–30 add twin arches, counter-rotating windmills, stepped bridges, a rotating drum and a courtyard. An existing clear of level 25 opens the new chapter. The daily replay card translates the chosen level's three-star threshold into a shot budget. The day's best result stays on this device per account. Campaign stars keep their usual cloud save.

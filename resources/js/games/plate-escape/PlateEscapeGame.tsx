@@ -9,11 +9,13 @@ import { msg, t } from '@/i18n/translate'
 
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
+import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { StarRow } from '../_shared/StarRow'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { CollectionTrays, ScrewHead } from './CollectionTrays'
+import { type Action, restorePlates } from './deviceRun'
 import { createPuzzle, dialLock, freedPlates, hasWon, panelState, type PuzzleState, rackOpen, removeScrew, screwLock, showing, spareCapacity, turnDial } from './engine'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import { labLevelFromSearch } from './labLevels'
@@ -28,8 +30,11 @@ const motionStill = createMuteStorage('bwh.plate-escape.still.v1')
 
 export function PlateEscapeGame(): ReactElement {
   // A lab board opens straight from its link and is never listed or saved.
-  const [levelId, setLevelId] = useState<number | null>(() => labLevelFromSearch(window.location.search))
   const [progress, setProgress] = useState(loadProgress)
+  const [lab] = useState(() => labLevelFromSearch(window.location.search))
+  const [resume, setResume] = useState(() => lab ? null : readRun('plate-escape', (data) => restorePlates(data, progress.unlockedLevel)))
+  const [levelId, setLevelId] = useState<number | null>(lab ?? resume?.id ?? null)
+  useDeviceRun('plate-escape', levelId !== null, () => undefined, lab === null)
   const [muted, setMuted] = useState(plateMute.load)
   // The engine only opens an AudioContext on the first gesture, so creating it here is free.
   const [sfx] = useState(() => createPlateSfx(muted))
@@ -51,7 +56,7 @@ export function PlateEscapeGame(): ReactElement {
       </PortraitGameShell>
     )
   }
-  return <LevelSession key={levelId} level={getLevel(levelId)} cleared={(progress.stars[levelId] ?? 0) > 0} onSelect={setLevelId} onLevels={() => setLevelId(null)} onWin={recordClear} play={sfx.play} unlockSound={sfx.unlock} muted={muted} onMutedChange={setMuted} />
+  return <LevelSession resume={resume?.id === levelId ? resume : null} key={levelId} level={getLevel(levelId)} cleared={(progress.stars[levelId] ?? 0) > 0} onSelect={setLevelId} onLevels={() => { setResume(null); setLevelId(null) }} onWin={recordClear} play={sfx.play} unlockSound={sfx.unlock} muted={muted} onMutedChange={setMuted} />
 }
 
 /** A plate's or screw's name in the middle of a sentence. */
@@ -60,6 +65,7 @@ function inSentence(name: string): string {
 }
 
 interface LevelSessionProps {
+  resume: ReturnType<typeof restorePlates>
   level: PuzzleLevel
   cleared: boolean
   onSelect: (id: number) => void
@@ -71,15 +77,17 @@ interface LevelSessionProps {
   onMutedChange: (muted: boolean) => void
 }
 
-function LevelSession({ level, cleared, onSelect, onLevels, onWin, play, unlockSound, muted, onMutedChange }: LevelSessionProps): ReactElement {
+function LevelSession({ resume, level, cleared, onSelect, onLevels, onWin, play, unlockSound, muted, onMutedChange }: LevelSessionProps): ReactElement {
   const { plates: PLATES, screws: SCREWS } = level
   const DIALS = PLATES.filter((plate) => plate.dial)
   const [still, setStill] = useState(motionStill.load)
   // Under reduced motion nothing turns, so there is nothing to pause.
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   useEffect(() => motionStill.save(still), [still])
-  const [puzzle, setPuzzle] = useState(() => createPuzzle(level.id))
-  const [history, setHistory] = useState<PuzzleState[]>([])
+  const [puzzle, setPuzzle] = useState(() => resume?.puzzle ?? createPuzzle(level.id))
+  const [history, setHistory] = useState<PuzzleState[]>(resume?.history ?? [])
+  const movesRef = useRef<Action[]>(resume?.moves.slice() ?? [])
+  useDeviceRun('plate-escape', !hasWon(puzzle), () => movesRef.current.length ? { id: level.id, moves: movesRef.current } : null, LEVELS.includes(level))
   const [targets, setTargets] = useState<ScrewTarget[]>([])
   const [view, setView] = useState<ViewCommand>({ action: 'reset', sequence: 0 })
   const [sceneKey, setSceneKey] = useState(0)
@@ -88,7 +96,7 @@ function LevelSession({ level, cleared, onSelect, onLevels, onWin, play, unlockS
   const graphicsReadyRef = useRef(false)
   const [graphicsReady, setGraphicsReady] = useState(false)
   const [error, setError] = useState('')
-  const [help, setHelp] = useState(Boolean(level.introduction) && !cleared)
+  const [help, setHelp] = useState(!resume && Boolean(level.introduction) && !cleared)
   const [message, setMessage] = useState(() => t('Drag to turn the assembly. Tap an exposed screw to collect it.'))
   const [fly, setFly] = useState<FlyingScrew | null>(null)
   const [hint, setHint] = useState<{ text: string, screw: string, sequence: number } | null>(null)
@@ -160,6 +168,7 @@ function LevelSession({ level, cleared, onSelect, onLevels, onWin, play, unlockS
   }
   const restart = (): void => {
     if (moveTimerRef.current) clearTimeout(moveTimerRef.current)
+    movesRef.current = []
     setPuzzle(createPuzzle(level.id))
     setHistory([])
     setTargets([])
@@ -181,6 +190,7 @@ function LevelSession({ level, cleared, onSelect, onLevels, onWin, play, unlockS
       return
     }
     const screw = SCREWS.find((candidate) => candidate.id === id)!
+    movesRef.current.push([id, 0])
     if (next.overflow !== null) {
       setHistory((previous) => [...previous, puzzle])
       setPuzzle(next)
@@ -247,12 +257,14 @@ function LevelSession({ level, cleared, onSelect, onLevels, onWin, play, unlockS
     }
     setHistory((previous) => [...previous, puzzle])
     setPuzzle(next)
+    movesRef.current.push([id, step])
     play('dial')
     setMessage(t(':dial turned. :reading.', { dial: t(PLATES.find((plate) => plate.id === id)!.name), reading: dialReading(next, id) }))
   }
   const undo = (): void => {
     const previous = history.at(-1)
     if (!graphicsReadyRef.current || !previous || busy) return
+    movesRef.current.pop()
     setPuzzle(previous)
     setHistory((current) => current.slice(0, -1))
     setFinished(false)
