@@ -46,7 +46,7 @@ class LocalizedPagesTest extends TestCase
         $this->withUnencryptedCookie('locale', 'zh-Hant')->get('/mandarin')
             ->assertOk()
             ->assertSee('<html lang="zh-Hant"', false)
-            ->assertSee('中文大冒險：七派夜宴');
+            ->assertSee('<title>中文大冒險</title>', false);
     }
 
     public function test_a_flashed_sign_in_error_is_translated(): void

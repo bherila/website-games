@@ -132,7 +132,8 @@ class AudioOperations
 
     /**
      * Claim missing sources. Only a source this call queued counts as queued (and is audited):
-     * one another request queued first is skipped with its current state.
+     * one another request queued first is skipped with its current state. Sources with the same
+     * text share one recording, and all of them count once this call queued it.
      *
      * @param  list<CatalogEntry>  $entries
      * @return array{0: list<CatalogEntry>, 1: list<array{key: string, reason: string}>}
@@ -140,15 +141,26 @@ class AudioOperations
     private function claim(CourseIndex $course, array $entries): array
     {
         $queued = [];
-        $skipped = [];
+        $left = [];
         foreach ($entries as $entry) {
             if ($this->assets->claimMissing($course, $entry['source'])) {
                 $queued[] = $entry;
-
-                continue;
+            } else {
+                $left[] = $entry;
             }
-            $now = $this->catalog->entries($course, [$entry['source']])[0];
-            $skipped[] = ['key' => $entry['key'], 'reason' => $now['state'] === 'missing' ? ($now['code'] ?? 'generation_disabled') : $now['state']];
+        }
+        if ($left === []) {
+            return [$queued, []];
+        }
+
+        $assetIds = $queued === [] ? [] : array_column($this->catalog->entries($course, array_column($queued, 'source')), 'assetId');
+        $skipped = [];
+        foreach ($this->catalog->entries($course, array_column($left, 'source')) as $i => $now) {
+            if ($now['assetId'] !== null && in_array($now['assetId'], $assetIds, true)) {
+                $queued[] = $left[$i];
+            } else {
+                $skipped[] = ['key' => $now['key'], 'reason' => $now['state'] === 'missing' ? ($now['code'] ?? 'generation_disabled') : $now['state']];
+            }
         }
 
         return [$queued, $skipped];
@@ -162,11 +174,14 @@ class AudioOperations
     {
         $ids = array_values(array_filter(array_column($entries, 'assetId')));
         $assets = MandarinAudioAsset::query()->whereKey($ids)->get()->keyBy('id');
+        $requeued = [];
         $queued = [];
         $skipped = [];
         foreach ($entries as $entry) {
             $asset = $entry['assetId'] === null ? null : $assets->get($entry['assetId']);
-            if ($asset !== null && $this->assets->requeue($asset, $fromState)) {
+            // Sources with the same text share one asset, which only needs queueing once.
+            if ($asset !== null && (isset($requeued[$asset->id]) || $this->assets->requeue($asset, $fromState))) {
+                $requeued[$asset->id] = true;
                 $queued[] = $entry;
             } else {
                 $skipped[] = ['key' => $entry['key'], 'reason' => $asset === null ? 'missing' : ($asset->state === $fromState ? 'generation_disabled' : $asset->state)];
