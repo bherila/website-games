@@ -49,3 +49,10 @@ export function computeStars(ballsRemaining: number, thresholds: StarThresholds)
   }
   return 1
 }
+
+/** Learning Mode grants an extra shot, but the original shot targets still apply. */
+export function starsForAttempt(level: LevelDef, ballsRemaining: number): 1 | 2 | 3 {
+  const shots = level.balls - ballsRemaining
+  const budget = LEVELS[level.id - 1]?.balls ?? level.balls
+  return computeStars(budget - shots, level.starThresholds)
+}

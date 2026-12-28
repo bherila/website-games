@@ -11,13 +11,14 @@ import { loadBlockRun, useBlockCheckpoint, withExtraBall } from './deviceRun'
 import { GameHud } from './GameHud'
 import { GameOverOverlay } from './GameOverOverlay'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
-import { computeStars, type GameStatus, type HintScreenPosition, type SavedProgress } from './gameTypes'
+import { type GameStatus, type HintScreenPosition, type SavedProgress, starsForAttempt } from './gameTypes'
 import { LevelCompleteOverlay } from './LevelCompleteOverlay'
 import { LEVELS } from './levels/levels'
 import type { LevelDef } from './levels/levelTypes'
 import { LevelSelect } from './LevelSelect'
 
-// The camera, tutorial marker and taps all use the same inset playfield.
+// Keep the five-column menu and playfield wide enough on short landscape phones.
+const PHONE_WIDTH = '[@media(max-height:500px)]:max-w-lg!'
 const GAME_VIEWPORT = 'fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'
 
 /**
@@ -74,25 +75,27 @@ export function BlockBlasterGame(): ReactElement {
     return played && extraBall ? withExtraBall(played) : played
   }, [attempt, extraBall, levelId, resume])
 
-  const startLevel = useCallback((id: number): void => learning.breakThen((boosted) => {
+  const startLevel = useCallback((id: number): void => {
     const target = LEVELS.find((candidate) => candidate.id === id)
     if (!target) {
       return
     }
 
-    const { balls } = boosted ? withExtraBall(target) : target
-    setGraphicsUnavailable(false)
-    endedRef.current = false
-    ballsRemainingRef.current = balls
-    setExtraBall(boosted)
-    setBlocksCleared(0)
-    setLevelId(id)
-    setBallsRemaining(balls)
-    setStatus('playing')
-    setHintVisible(Boolean(target.hint))
-    setHintPosition(null)
-    setAttempt((current) => current + 1)
-  }, t('1 extra ball')), [])
+    learning.breakThen((boosted) => {
+      const { balls } = boosted ? withExtraBall(target) : target
+      setGraphicsUnavailable(false)
+      endedRef.current = false
+      ballsRemainingRef.current = balls
+      setExtraBall(boosted)
+      setBlocksCleared(0)
+      setLevelId(id)
+      setBallsRemaining(balls)
+      setStatus('playing')
+      setHintVisible(Boolean(target.hint))
+      setHintPosition(null)
+      setAttempt((current) => current + 1)
+    }, t('1 extra ball'))
+  }, [])
 
   const handleSelectLevel = useCallback((id: number): void => {
     startLevel(id)
@@ -128,9 +131,7 @@ export function BlockBlasterGame(): ReactElement {
 
     endedRef.current = true
     learning.attemptEnded()
-    // An extra ball helps to win. The stars still count the shots it took.
-    const extraBalls = level.balls - LEVELS.find(({ id }) => id === level.id)!.balls
-    const stars = computeStars(ballsRemainingRef.current - extraBalls, level.starThresholds)
+    const stars = starsForAttempt(level, ballsRemainingRef.current)
     setLastWinStars(stars)
     setStatus('won')
     const previous = loadProgress()
@@ -152,14 +153,14 @@ export function BlockBlasterGame(): ReactElement {
 
   if (status === 'select' || level === null) {
     return (
-      <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`}>
+      <PortraitGameShell contentClassName={PHONE_WIDTH} className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
       </PortraitGameShell>
     )
   }
 
   return (
-    <PortraitGameShell className={`${GAME_VIEWPORT} bg-slate-950`}>
+    <PortraitGameShell contentClassName={PHONE_WIDTH} className={`${GAME_VIEWPORT} bg-slate-950`}>
       <section className="relative min-h-0 flex-1 @container">
         <BlockBlasterScene
           key={`${level.id}-${attempt}`}
@@ -178,7 +179,7 @@ export function BlockBlasterGame(): ReactElement {
           onWin={handleWin}
         />
 
-        {!graphicsUnavailable && <GameHud ballsRemaining={ballsRemaining} blocksCleared={blocksCleared} level={level} onLevelSelect={handleGoToSelect} onRetry={handleRetry} />}
+        {status === 'playing' && !graphicsUnavailable && <GameHud ballsRemaining={ballsRemaining} blocksCleared={blocksCleared} level={level} onLevelSelect={handleGoToSelect} onRetry={handleRetry} />}
 
         <TapHint position={!graphicsUnavailable && hintVisible ? hintPosition : null} />
 
@@ -186,6 +187,7 @@ export function BlockBlasterGame(): ReactElement {
           <LevelCompleteOverlay
             isFinalLevel={level.id >= LEVELS.length}
             stars={lastWinStars}
+            onLevelSelect={handleGoToSelect}
             onNext={handleNext}
             onReplay={handleRetry}
           />

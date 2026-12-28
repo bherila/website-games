@@ -5,7 +5,7 @@ import { t, tn } from '@/i18n/translate'
 
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GameBottomToolbar } from '../_shared/GameControlPrimitives'
-import { computeStars } from './gameTypes'
+import { starsForAttempt } from './gameTypes'
 import type { LevelDef } from './levels/levelTypes'
 
 interface GameHudProps {
@@ -18,7 +18,7 @@ interface GameHudProps {
 
 export function GameHud({ ballsRemaining, blocksCleared, level, onLevelSelect, onRetry }: GameHudProps): ReactElement {
   const total = level.platforms.reduce((sum, platform) => sum + platform.blocks.length, 0)
-  const stars = computeStars(ballsRemaining, level.starThresholds)
+  const stars = starsForAttempt(level, ballsRemaining)
 
   return (
     <>

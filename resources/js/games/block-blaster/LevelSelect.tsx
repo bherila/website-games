@@ -30,7 +30,7 @@ export function LevelSelect({ levels, progress, onSelectLevel }: LevelSelectProp
           onPlay={onSelectLevel}
         />
       )}
-      emoji="🎪"
+      emoji={<span aria-hidden="true">🎪</span>}
       exitHref="/"
       levelIds={levels.map((level) => level.id)}
       progress={progress}

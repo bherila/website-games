@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
+import { learning } from '../../_shared/learning'
 import { BlockBlasterGame } from '../BlockBlasterGame'
 import { BLOCK_BLASTER_PROGRESS_STORAGE_KEY, type SavedProgress } from '../gameTypes'
 
@@ -107,6 +108,18 @@ describe('BlockBlasterGame', () => {
     expect(screen.getByRole('img', { name: '3 stars' })).toBeInTheDocument()
   })
 
+  it('counts the extra ball on the HUD without extending star targets', () => {
+    jest.spyOn(learning, 'breakThen').mockImplementationOnce((start) => start(true))
+    render(<BlockBlasterGame />)
+    fireEvent.click(screen.getByTestId('level-tile-1'))
+    expect(screen.getByLabelText('Balls remaining 4')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('fire'))
+    fireEvent.click(screen.getByText('fire'))
+    expect(screen.getByRole('img', { name: '2 stars' })).toBeInTheDocument()
+    fireEvent.click(screen.getByText('win'))
+    expect(screen.getByTestId('level-complete-stars')).toHaveAttribute('data-stars', '2')
+  })
+
   it('shows the win overlay with the correct star count and unlocks the next tile', () => {
     seedProgress({ version: 1, unlockedLevel: 2, stars: {} })
 
@@ -181,6 +194,8 @@ describe('BlockBlasterGame', () => {
 
     expect(screen.getByLabelText('All levels complete')).toBeInTheDocument()
     expect(screen.queryByLabelText('Next level')).not.toBeInTheDocument()
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Level select' }))
+    expect(screen.getByTestId('level-tile-3')).toHaveAccessibleName('Level 3, 3 stars')
   })
 
   it('starts directly in the requested level via the ?level= dev jump without changing persisted unlock', () => {
