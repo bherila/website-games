@@ -5,10 +5,11 @@ import Container from '@/components/container'
 import MainTitle from '@/components/MainTitle'
 
 import { type AudioApi, MandarinAudioDashboard, type MandarinPanelData } from './mandarin'
+import { type Review, TowerDefenseReview } from './TowerDefenseReview'
 import type { PanelData } from './types'
 
 export interface AdminPageProps {
-  panel: PanelData & MandarinPanelData
+  panel: PanelData & MandarinPanelData & { towerDefense?: Review }
   api?: AudioApi | undefined
 }
 
@@ -21,6 +22,7 @@ export function AdminPage({ panel, api }: AdminPageProps): ReactElement {
           <p className="text-muted-foreground">Operator tools for this application. Everything here is limited to application administrators.</p>
         </header>
         <UsersCard usersUrl={panel.usersUrl} />
+        {panel.towerDefense && <TowerDefenseReview review={panel.towerDefense} />}
         <MandarinAudioDashboard api={api} panel={panel} />
       </div>
     </Container>

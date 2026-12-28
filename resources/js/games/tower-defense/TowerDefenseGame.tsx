@@ -12,7 +12,8 @@ import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
 import { recordResult, retryResultsOnReconnect } from './balance'
-import { ELEMENTS } from './catalog'
+import { campaignRoster, challenge, equip, EXCLUDED, INTRODUCED, modeOf, type PlayMode } from './campaign'
+import { ELEMENT_IDS, ELEMENTS } from './catalog'
 import { describeConditions } from './conditions'
 import {
   buildHudSnapshot,
@@ -30,7 +31,7 @@ import {
   setHeroInput,
   toggleAirPriority,
 } from './gameEngine'
-import { loadProgress, recordWin, saveProgress } from './gameProgress'
+import { bank, finish, loadProgress, purchase, saveProgress, score } from './gameProgress'
 import type { ElementId, GameState, HeroUpgrade, HudSnapshot, TowerId } from './gameTypes'
 import { levelById, LEVELS, TOTAL_LEVELS } from './levels'
 import { clearRun, discardInvalidBrowserRun, loadRun, saveRun } from './runProgress'
@@ -38,7 +39,9 @@ import { restoreRun, savedLevel } from './runSnapshot'
 import type { BoardOverlay } from './scene/buildingView'
 import { type BoardPointer, TowerDefenseScene } from './TowerDefenseScene'
 import { BuildTray } from './ui/BuildTray'
+import { CampaignTools, DailyPreview, modeName, personalBest, restriction, TowerCollection, towerName } from './ui/Campaign'
 import { GameHud } from './ui/GameHud'
+import { GameIcon } from './ui/GameIcon'
 import { GraphicsUnavailable } from './ui/GraphicsUnavailable'
 import { ElementPickOverlay, LostOverlay, PauseOverlay, TutorialOverlay, WonOverlay } from './ui/Overlays'
 import { BuildingPanel, HeroPanel, TowerPreview } from './ui/Panels'
@@ -76,7 +79,10 @@ export function TowerDefenseGame(): ReactElement {
   const [recovery, setRecovery] = useState(loadRun)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [hard, setHard] = useState(false)
-  const [pendingLevel, setPendingLevel] = useState<number | null>(null)
+  const [endless, setEndless] = useState(false)
+  const [pendingLevel, setPendingLevel] = useState<{ id: number; day?: number } | null>(null)
+  const [deposit, setDeposit] = useState(0)
+  const [newTower, setNewTower] = useState<ElementId | null>(null)
   const [phase, setPhase] = useState<Phase>('select')
   const [game, setGame] = useState<GameState | null>(null)
   const [retainedRun, setRetainedRun] = useState<GameState | null>(null)
@@ -194,7 +200,9 @@ export function TowerDefenseGame(): ReactElement {
     checkpointTimerRef.current = window.setTimeout(checkpoint, 750)
   }, [checkpoint])
 
-  const startLevel = useCallback((id: number, difficult = hard): boolean => {
+  const startLevel = useCallback((id: number, mode: PlayMode = endless ? 'endless' : 'campaign', day?: number): boolean => {
+    const difficult = mode === 'campaign' && hard
+    if (mode === 'endless' && !progress.stars[id] && !(game?.endless && game.level.id === id)) return false
     if (difficult && !progress.stars[id] && !(game?.level.hard && game.level.id === id)) return false
     const level = levelById(id, difficult)
     if (!level) {
@@ -202,6 +210,14 @@ export function TowerDefenseGame(): ReactElement {
     }
     sfx.unlock()
     const next = createGameState(level)
+    if (mode === 'daily' && day !== undefined) {
+      next.daily = day
+      next.roster = [...challenge(day).roster]
+    } else {
+      next.roster = campaignRoster(id, progress.unlockedLevel)
+      if (mode === 'endless') next.endless = true
+      equip(next, progress.ledger?.upgrade_tier ?? 0)
+    }
     const result = saveRun(next)
     if (!result.ok && (retainedRun || recovery.snapshot || recovery.problem === 'invalid')) {
       setSaveError(t('The new run could not be saved. Your previous saved run is unchanged.'))
@@ -223,6 +239,7 @@ export function TowerDefenseGame(): ReactElement {
     window.clearTimeout(checkpointTimerRef.current)
     clearSelections()
     setHard(Boolean(next.level.hard))
+    setEndless(Boolean(next.endless))
     setGame(next)
     setHud(buildHudSnapshot(next))
     setPhase('playing')
@@ -232,14 +249,15 @@ export function TowerDefenseGame(): ReactElement {
     setShowTutorial(!tutorialSeen())
     setPendingLevel(null)
     return true
-  }, [clearSelections, game, hard, progress.stars, recovery.problem, recovery.snapshot, retainedRun, sfx])
+  }, [clearSelections, endless, game, hard, progress, recovery.problem, recovery.snapshot, retainedRun, sfx])
 
-  const requestLevel = useCallback((id: number): void => {
-    if (retainedRun || recovery.snapshot || recovery.problem === 'invalid') {
+  const replacing = Boolean(retainedRun || recovery.snapshot || recovery.problem === 'invalid')
+  const requestLevel = useCallback((id: number, day?: number): void => {
+    if (replacing || day !== undefined || EXCLUDED[id]) {
       replacementOriginRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-      setPendingLevel(id)
+      setPendingLevel(day === undefined ? { id } : { id, day })
     } else startLevel(id)
-  }, [recovery.problem, recovery.snapshot, retainedRun, startLevel])
+  }, [replacing, startLevel])
 
   const resumeRun = useCallback((): void => {
     const current = loadRun()
@@ -256,6 +274,7 @@ export function TowerDefenseGame(): ReactElement {
     savedWaveRef.current = next.waveNumber
     clearSelections()
     setHard(Boolean(next.level.hard))
+    setEndless(Boolean(next.endless))
     setGame(next)
     setHud(buildHudSnapshot(next))
     setPhase('paused')
@@ -290,7 +309,8 @@ export function TowerDefenseGame(): ReactElement {
   }, [checkpoint, clearSelections, resetPhysicalInput])
 
   const handleFinish = useCallback((finished: GameState): void => {
-    if (activeRunRef.current === finished) recordResult(finished)
+    if (activeRunRef.current !== finished) return
+    if (modeOf(finished) === 'campaign') recordResult(finished)
     activeRunRef.current = null
     window.clearTimeout(checkpointTimerRef.current)
     const removeFinishedRun = (): void => {
@@ -302,23 +322,24 @@ export function TowerDefenseGame(): ReactElement {
       }
     }
     clearSelections()
+    const previous = loadProgress()
+    const stars = computeStars(finished)
+    const next = finish(previous, finished, stars)
+    const saved = previous === next || saveProgress(next)
+    if (saved) removeFinishedRun()
+    else setSaveError(t('Your stars could not be saved. The previous saved run was kept so you can try again.'))
+    setProgress(next)
+    setDeposit(saved ? bank(next) - bank(previous) : 0)
+    setNewTower(ELEMENT_IDS.find((id) => INTRODUCED[id] > previous.unlockedLevel && INTRODUCED[id] <= next.unlockedLevel) ?? null)
     if (finished.status === 'lost') {
-      removeFinishedRun()
       playSfx('lose')
       setPhase('lost')
 
       return
     }
     playSfx('win')
-    const stars = computeStars(finished)
     setEarned(stars)
     setPhase('won')
-    const next = recordWin(loadProgress(), finished.level.id, stars, finished.level.hard)
-    setProgress(next)
-    // Queue/commit the victory first. Deleting its recovery point before the
-    // progress write would lose both if the write fails or the page exits.
-    if (saveProgress(next)) removeFinishedRun()
-    else setSaveError('Your stars could not be saved. The previous saved run was kept so you can try again.')
   }, [clearSelections, playSfx])
 
   const refreshHud = useCallback((state: GameState): void => {
@@ -535,8 +556,11 @@ export function TowerDefenseGame(): ReactElement {
   const selected = game && selectedId !== null ? game.buildings.find((building) => building.id === selectedId) ?? null : null
 
   if (phase === 'select' || !game || !hud) {
+    const resume = retainedRun ?? recovery.snapshot
+    const resumeMode = resume && modeName(resume, Boolean(retainedRun?.level.hard ?? recovery.snapshot?.hard))
+    const daily = pendingLevel?.day !== undefined
     return (
-      <PortraitGameShell className={`${GAME_VIEWPORT} dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)] pb-[env(safe-area-inset-bottom)]`}>
+      <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} dark bg-[radial-gradient(circle_at_top,#14532d,#020617_70%)] pb-[env(safe-area-inset-bottom)]`}>
         <div className="flex min-h-0 flex-1 flex-col" ref={selectRef}>
           {pendingLevel === null && (saveError || recovery.problem) && (
             <p className="mx-auto mt-3 max-w-md px-4 text-center text-sm font-bold text-amber-200" role="alert">
@@ -545,47 +569,62 @@ export function TowerDefenseGame(): ReactElement {
           )}
           {(retainedRun || recovery.snapshot) && (
             <div className="mx-auto mt-3 flex max-w-md flex-wrap items-center justify-center gap-3 px-4 text-sm text-white">
-              <span>{(retainedRun?.level.hard ?? recovery.snapshot?.hard) && t('Hard') + ' · '}{t('Level :level · wave :wave/:total', {
+              <span>{resumeMode && resumeMode + ' · '}{t('Level :level · wave :wave/:total', {
                 level: retainedRun?.level.id ?? recovery.snapshot?.levelId ?? 0,
                 wave: retainedRun?.waveNumber ?? recovery.snapshot?.waveNumber ?? 0,
-                total: retainedRun?.level.waves ?? (recovery.snapshot ? savedLevel(recovery.snapshot)?.waves : 0) ?? 0,
+                total: resume?.endless ? '∞' : retainedRun?.level.waves ?? (recovery.snapshot ? savedLevel(recovery.snapshot)?.waves : 0) ?? 0,
               })}</span>
               <button type="button" data-testid="resume-run" className="min-h-12 rounded-full bg-amber-400 px-5 font-black text-amber-950" onClick={resumeRun}>{retainedRun ? t('Resume current run') : t('Resume saved run')}</button>
             </div>
           )}
           <div className="mx-auto mt-3 flex shrink-0 gap-1 rounded-full bg-slate-950/60 p-1 text-sm font-bold text-white">
-            {[false, true].map((mode) => (
-              <button key={String(mode)} type="button" aria-pressed={hard === mode} className="min-h-11 rounded-full px-5 aria-pressed:bg-amber-300 aria-pressed:text-slate-950" onClick={() => setHard(mode)}>
-                {mode ? t('Hard') : t('Normal')}
+            {(['normal', 'hard', 'endless'] as const).map((mode) => (
+              <button key={String(mode)} type="button" aria-pressed={mode === (hard ? 'hard' : endless ? 'endless' : 'normal')} className="min-h-11 rounded-full px-3 aria-pressed:bg-amber-300 aria-pressed:text-slate-950" onClick={() => { setHard(mode === 'hard'); setEndless(mode === 'endless') }}>
+                {mode === 'hard' ? t('Hard') : mode === 'endless' ? t('Endless') : t('Normal')}
               </button>
             ))}
           </div>
-          <div className="min-h-0 flex-1">
-        <LevelSelectGrid
-          emoji="🏰"
-          exitHref="/"
-          footer={hard ? t('Win on Normal to unlock Hard. Defend through the next boss, up to wave 30.') : t('Build a maze, collect the gold, and hold the keep.')}
-          isUnlocked={(id) => hard ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
-          levelIds={LEVELS.map((level) => level.id)}
-          progress={hard ? { unlockedLevel: progress.unlockedLevel, stars: progress.hardStars ?? {} } : progress}
-          title={t('Tower Defense')}
-          onSelectLevel={requestLevel}
-        />
+          <div className="mx-auto min-h-0 w-full max-w-sm flex-1">
+            <LevelSelectGrid
+              challenge={<CampaignTools progress={progress} onDaily={(day) => requestLevel(challenge(day).id, day)} onBuy={() => {
+                const current = loadProgress()
+                if ((current.ledger?.upgrade_tier ?? 0) !== (progress.ledger?.upgrade_tier ?? 0)) {
+                  setProgress(current)
+                  return false
+                }
+                const bought = purchase(current)
+                if (!bought || !saveProgress(bought)) return false
+                setProgress(bought)
+                return true
+              }} />}
+              collection={<TowerCollection progress={progress} />}
+              detail={(id) => personalBest(progress, id, hard, endless)}
+              emoji={<GameIcon name="sun" className="size-9" />}
+              exitHref="/"
+              footer={endless ? t('Win on Normal, then survive as many waves as you can. Your best wave is saved when the keep falls.') : hard ? t('Win on Normal to unlock Hard. Defend through the next boss, up to wave 30.') : t('Build a maze, collect the gold, and hold the keep.')}
+              isUnlocked={(id) => hard || endless ? Boolean(progress.stars[id]) : id <= progress.unlockedLevel}
+              levelIds={LEVELS.map((level) => level.id)}
+              progress={hard || endless ? { unlockedLevel: progress.unlockedLevel, stars: endless ? {} : progress.hardStars ?? {} } : progress}
+              title={t('Tower Defense')}
+              onSelectLevel={requestLevel}
+            />
           </div>
         </div>
         <Dialog open={pendingLevel !== null} onOpenChange={(open) => { if (!open) setPendingLevel(null) }}>
           <DialogContent
-            className="dark max-w-sm rounded-3xl border-white/15 bg-slate-900 p-5 text-white"
+            className="dark max-h-[75dvh] w-[calc(100%-1.5rem)] max-w-sm rounded-3xl border-white/15 bg-slate-900 p-5 text-white"
             showCloseButton={false}
             finalFocus={replacementOriginRef}
             onOpenAutoFocus={(event) => { event.preventDefault(); keepRunRef.current?.focus() }}
           >
-            <DialogTitle className="text-xl font-black">{t('Replace saved run')}</DialogTitle>
-            <DialogDescription className="text-sm text-slate-200">{recovery.problem === 'invalid' ? t('This saved run cannot be loaded by this version. Starting a new run permanently replaces it.') : t('Starting a new run replaces your saved run. Your earned stars stay safe.')}</DialogDescription>
+            <DialogTitle className="text-xl font-black">{replacing ? t('Replace saved run') : daily ? t('Daily challenge') : t('Tower Defense')}</DialogTitle>
+            {pendingLevel?.day !== undefined && <DailyPreview day={pendingLevel.day} progress={progress} />}
+            {!daily && pendingLevel && <p className="font-bold text-amber-200">{restriction(pendingLevel.id)}</p>}
+            <DialogDescription className="text-sm text-slate-200">{!replacing ? t('Build a maze, collect the gold, and hold the keep.') : recovery.problem === 'invalid' ? t('This saved run cannot be loaded by this version. Starting a new run permanently replaces it.') : t('Starting a new run replaces your saved run. Your earned stars stay safe.')}</DialogDescription>
             {saveError && <p role="alert" className="text-sm text-amber-200">{saveError}</p>}
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="min-h-12 rounded-full bg-amber-400 px-4 font-black text-amber-950" onClick={() => { if (pendingLevel !== null) startLevel(pendingLevel) }}>{t('Start new run')}</button>
-              <button ref={keepRunRef} type="button" className="min-h-12 rounded-full bg-white/10 px-4 font-bold" onClick={() => setPendingLevel(null)}>{t('Keep saved run')}</button>
+              <button type="button" className="min-h-12 rounded-full bg-amber-400 px-4 font-black text-amber-950" onClick={() => { if (pendingLevel !== null) startLevel(pendingLevel.id, daily ? 'daily' : undefined, pendingLevel.day) }}>{t('Start new run')}</button>
+              <button ref={keepRunRef} type="button" className="min-h-12 rounded-full bg-white/10 px-4 font-bold" onClick={() => setPendingLevel(null)}>{replacing ? t('Keep saved run') : t('Cancel')}</button>
             </div>
           </DialogContent>
         </Dialog>
@@ -594,6 +633,8 @@ export function TowerDefenseGame(): ReactElement {
   }
 
   const level = game.level
+  const mode = modeName(game, Boolean(level.hard))
+  const retry = (): void => { startLevel(level.id, modeOf(game), game.daily) }
   const needsPick = hud.pendingPicks > 0
   const active = graphicsReady && phase === 'playing' && !showTutorial && !needsPick
   const hint = level.id === 1 && phase === 'playing' && !notice && !tool ? firstLevelHint(hud, tool) : null
@@ -611,7 +652,7 @@ export function TowerDefenseGame(): ReactElement {
         {!graphicsReady && !graphicsFailed && <div className="absolute inset-0 z-30 grid place-items-center bg-slate-950 text-lg font-bold text-white" role="status">{t('Loading battlefield…')}</div>}
         <div className="contents" inert={!graphicsReady}>
           {saveError && <p className="absolute inset-x-3 top-16 z-40 rounded-xl bg-amber-950/95 p-2 text-center text-xs font-bold text-amber-100" role="alert">{saveError}</p>}
-          <GameHud hud={hud} title={`${level.hard ? t('Hard') + ' · ' : ''}${level.id}. ${t(level.title)}`} />
+          <GameHud roster={game.roster} hud={hud} title={`${mode ? mode + ' · ' : ''}${level.id}. ${t(level.title)}`} />
           {level.id > 1 && <p className="bg-slate-800 px-2 py-1 text-center text-[11px] font-bold text-cyan-100">{describeConditions(level.id)}</p>}
           {/* The toolbar moves up above the home indicator. Reserve that space for the tray too. */}
           <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] md:flex-row">
@@ -722,19 +763,25 @@ export function TowerDefenseGame(): ReactElement {
           </GameBottomToolbar>
 
           {showTutorial && phase === 'playing' && <TutorialOverlay onStart={finishTutorial} />}
-          {!showTutorial && needsPick && phase === 'playing' && <ElementPickOverlay nextWave={hud.nextWave} unlocked={hud.unlocked} onPick={handlePick} />}
+          {!showTutorial && needsPick && phase === 'playing' && <ElementPickOverlay roster={game.roster} nextWave={hud.nextWave} unlocked={hud.unlocked} onPick={handlePick} />}
           {phase === 'paused' && <PauseOverlay onExit={toSelect} onResume={togglePause} />}
-          {phase === 'lost' && <LostOverlay wave={hud.waveNumber} onExit={toSelect} onRetry={() => startLevel(level.id)} />}
+          {phase === 'lost' && <LostOverlay wave={hud.waveNumber} onExit={toSelect} onRetry={retry}>
+            {game.endless && <p>{t('Best wave · :wave', { wave: progress.ledger?.survival['m' + String(level.id)]?.best_wave ?? hud.waveNumber })}</p>}
+          </LostOverlay>}
           {phase === 'won' && (
             <WonOverlay
-              finalLevel={Boolean(level.hard) || level.id >= TOTAL_LEVELS}
+              finalLevel={game.daily !== undefined || Boolean(level.hard) || level.id >= TOTAL_LEVELS}
               lives={hud.lives}
               maxLives={hud.maxLives}
               stars={earned}
               onExit={toSelect}
               onNext={() => startLevel(level.id + 1)}
-              onRetry={() => startLevel(level.id)}
-            />
+              onRetry={retry}
+            >
+              <p className="font-bold text-amber-200">{game.daily !== undefined ? t('Score · :score', { score: score(game) }) : t('Score :score · Bank +:gold', { score: score(game), gold: deposit })}</p>
+              {newTower && <p className="text-emerald-200">{t('Unlocked :tower for Normal and Hard!', { tower: towerName(newTower) })}</p>}
+              {game.daily === undefined && !level.hard && restriction(level.id + 1) && <p className="text-sm text-amber-200">{restriction(level.id + 1)}</p>}
+            </WonOverlay>
           )}
         </div>
         {graphicsFailed && (

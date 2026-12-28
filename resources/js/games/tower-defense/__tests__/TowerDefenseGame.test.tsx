@@ -616,3 +616,36 @@ it('unlocks map nine for returning players and keeps hard stars separate', () =>
   })
   expect(loadProgress()).toMatchObject({ stars: { 8: 3 }, hardStars: { 8: 2 }, unlockedLevel: 9 })
 })
+
+it('shows a restriction before starting and keeps that choice out of the picker', () => {
+  localStorage.clear()
+  localStorage.setItem('bwh.tower-defense.tutorial.v1', 'seen')
+  saveProgress(recordWin(loadProgress(), 6, 2))
+  render(<TowerDefenseGame />)
+  fireEvent.click(screen.getByTestId('level-tile-7'))
+  expect(screen.getByText('Level 7 excludes Frost Tower.')).toBeInTheDocument()
+  expect(loadRun().snapshot).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Start new run' }))
+  expect(screen.getByTestId('pick-fire')).toBeInTheDocument()
+  expect(screen.queryByTestId('pick-water')).toBeNull()
+})
+
+it('buys a persistent starter upgrade and applies it to Endless on a cleared map', () => {
+  localStorage.clear()
+  localStorage.setItem('bwh.tower-defense.tutorial.v1', 'seen')
+  const state = startFirstLevel()
+  act(() => {
+    state.gold = 100
+    state.goldCollected = 200
+    state.status = 'won'
+    scene?.onFinish(state)
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Level select' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Bank · 100' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Buy Coin Magnet for 75 gold' }))
+  expect(loadProgress().ledger?.upgrade_tier).toBe(1)
+  fireEvent.keyDown(document, { key: 'Escape' })
+  fireEvent.click(screen.getByText('Endless'))
+  fireEvent.click(screen.getByTestId('level-tile-1'))
+  expect(loadRun().snapshot).toMatchObject({ endless: true, hero: { magnetLevel: 1 } })
+})

@@ -193,6 +193,10 @@ export interface RandomSource {
 }
 
 export interface GameState {
+  /** Absent on pre-campaign saves, which retain all six choices. */
+  roster?: ElementId[]
+  daily?: number
+  endless?: boolean
   level: LevelDef
   waves: readonly WaveDef[]
   status: GameStatus

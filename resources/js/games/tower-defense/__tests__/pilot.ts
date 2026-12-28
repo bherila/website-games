@@ -1,3 +1,4 @@
+import { campaignRoster } from '../campaign'
 import { ELEMENT_IDS, ELEMENTS, TOWERS, towerStats, upgradeCost } from '../catalog'
 import { buyHeroUpgrade, callNextWave, cellCenter, createGameState, drainEvents, moveHero, orderBuild, orderUpgrade, pickElement, placementProblem, previewPaths, tickGame } from '../gameEngine'
 import { type Building, COLS, type ElementId, type Enemy, type GameState, type LevelDef, ROWS, type TowerId } from '../gameTypes'
@@ -17,6 +18,7 @@ export interface PilotOptions {
   thinkSeconds?: number
   /** The order the pilot unlocks elements in. */
   elements?: readonly ElementId[]
+  roster?: ElementId[]
   /** Share of coins it bothers to chase, 0..1. */
   coinEffort?: number
   /** Most towers it will stand up, so it has to upgrade like a person would. */
@@ -55,6 +57,7 @@ export interface PilotResult {
 export function runPilot(level: LevelDef, options: PilotOptions = {}): PilotResult {
   const { thinkSeconds = 1, elements = ELEMENT_IDS, coinEffort = 1, maxTowers = 20, callWavesEarly = false, maxSeconds = 2400, seed, style = 'plain' } = options
   const state = seed === undefined ? createGameState(level) : createGameState(level, seed)
+  state.roster = options.roster ?? campaignRoster(level.id, level.id)
   let think = 0
   let seconds = 0
   let towers = 0
@@ -63,7 +66,7 @@ export function runPilot(level: LevelDef, options: PilotOptions = {}): PilotResu
   const maze = style === 'plain' ? null : planMaze(state)
   while (state.status === 'playing' && seconds < maxSeconds) {
     if (state.pendingPicks > 0) {
-      const choice = [...elements, ...ELEMENT_IDS].find((element) => !state.unlocked.includes(element))
+      const choice = [...elements, ...ELEMENT_IDS].find((element) => state.roster?.includes(element) && !state.unlocked.includes(element))
       if (!choice || !pickElement(state, choice)) {
         throw new Error('the pilot could not choose an element')
       }

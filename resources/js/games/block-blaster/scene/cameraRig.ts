@@ -49,6 +49,13 @@ export function levelFrame(level: LevelDef): THREE.Vector2 {
       const outerX = Math.max(Math.abs(minX), Math.abs(maxX))
       include(outerX, maxY, maxZ)
       include(outerX, maxY, minZ)
+      if (platform.rotation) {
+        // A corner can swing closer to the camera than it is at spawn. Check
+        // both extremes of its orbit for the highest point on screen.
+        const reach = Math.hypot(Math.max(maxX - x, x - minX), Math.max(maxZ - z, z - minZ))
+        include(x, maxY, z + reach)
+        include(x, maxY, z - reach)
+      }
     }
   }
 
@@ -57,8 +64,10 @@ export function levelFrame(level: LevelDef): THREE.Vector2 {
 
 export function updateCameraAspect(camera: THREE.PerspectiveCamera, width: number, height: number, frame: THREE.Vector2): void {
   camera.aspect = width / Math.max(1, height)
-  // Leave a little room at the sides and above the tallest stack for the HUD.
-  camera.zoom = Math.min(1, 0.94 * camera.aspect / frame.x, 0.84 / frame.y)
+  // The 36px HUD sits 12px below the canvas top. Keep 4px of breathing room
+  // even in landscape, capping the reservation on very short viewports.
+  const topMargin = THREE.MathUtils.clamp(52 / Math.max(1, height), 0.08, 0.25)
+  camera.zoom = Math.min(1, 0.94 * camera.aspect / frame.x, (1 - 2 * topMargin) / frame.y)
   camera.updateProjectionMatrix()
 }
 

@@ -3,6 +3,7 @@ import { BLOCK_BLASTER_GAME_DATA } from '../block-blaster/gameProgress'
 import { CARS_CATALOG_GAME_DATA, CARS_GAME_DATA } from '../cars/gameProgress'
 import { CHICKS_GAME_DATA } from '../chicks-challenge/gameProgress'
 import { HOVER_GAME_DATA } from '../hover/gameProgress'
+import { KLONDIKE_GAME_DATA, KLONDIKE_SAVE_DATA } from '../klondike/gameProgress'
 import { MARBLE_SORT_CATALOG_GAME_DATA, MARBLE_SORT_GAME_DATA } from '../marble-sort/gameProgress'
 import { MARBLE_WORKS_GAME_DATA } from '../marble-works/gameProgress'
 import { MATH_HORDE_GAME_DATA } from '../math-horde/gameProgress'
@@ -21,6 +22,7 @@ export const DATABASE_GAME_PROGRESS_DATA = [
   TWENTY48_GAME_DATA,
   MARBLE_WORKS_GAME_DATA,
   TOWER_DEFENSE_GAME_DATA,
+  KLONDIKE_GAME_DATA,
 ] as const
 
 export const DATABASE_GAME_DATA = [
@@ -36,4 +38,6 @@ export const DATABASE_GAME_DATA = [
   MARBLE_WORKS_GAME_DATA,
   TOWER_DEFENSE_GAME_DATA,
   TOWER_DEFENSE_SAVE_DATA,
+  KLONDIKE_GAME_DATA,
+  KLONDIKE_SAVE_DATA,
 ] as const

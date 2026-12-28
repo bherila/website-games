@@ -142,14 +142,24 @@ export function BottomControlButton({
 
 interface GameBottomToolbarProps {
   children: ReactNode
+  /** On a phone held sideways, two columns in the bottom right corner instead of a bar along the bottom. */
+  cornerInPhoneLandscape?: boolean
 }
 
-export function GameBottomToolbar({ children }: GameBottomToolbarProps): ReactElement {
+export function GameBottomToolbar({ children, cornerInPhoneLandscape = false }: GameBottomToolbarProps): ReactElement {
   return (
-    <div className="pointer-events-none absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div
+      className={cn(
+        'pointer-events-none absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 flex justify-center sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
+        cornerInPhoneLandscape && 'phone-landscape:bottom-[max(0.5rem,env(safe-area-inset-bottom))] phone-landscape:left-auto phone-landscape:right-[max(0.5rem,env(safe-area-inset-right))]',
+      )}
+    >
       <div
         aria-label={t('Game controls')}
-        className="pointer-events-auto flex items-center gap-1.5 rounded-3xl border border-white/70 bg-white/85 p-1.5 shadow-xl shadow-slate-950/20 backdrop-blur-md sm:gap-2 sm:p-2 dark:border-white/10 dark:bg-slate-950/80"
+        className={cn(
+          'pointer-events-auto flex items-center gap-1.5 rounded-3xl border border-white/70 bg-white/85 p-1.5 shadow-xl shadow-slate-950/20 backdrop-blur-md sm:gap-2 sm:p-2 dark:border-white/10 dark:bg-slate-950/80',
+          cornerInPhoneLandscape && 'phone-landscape:grid phone-landscape:grid-cols-2 phone-landscape:gap-1 phone-landscape:p-1 phone-landscape:[&_button]:size-11',
+        )}
         data-game-bottom-toolbar="true"
         role="toolbar"
       >

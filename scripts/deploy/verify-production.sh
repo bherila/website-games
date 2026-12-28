@@ -75,8 +75,12 @@ eventually() {
     exit 1
 }
 
+serves_page() {
+    curl --fail "${curl_options[@]}" --dump-header "$work/page.headers" \
+        --output /dev/null "$base$path"
+}
 for path in /up / /mandarin; do
-    curl --fail "${curl_options[@]}" --output /dev/null "$base$path"
+    eventually "Public page $path failed verification." "$work/none" "$work/page.headers" serves_page
 done
 
 serves_source_commit() {
