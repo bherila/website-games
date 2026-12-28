@@ -13,7 +13,7 @@ import type { LevelDef, PiecePlacement } from '../levels/levelTypes'
 
 const LEVEL: LevelDef = {
   id: 99,
-  title: 'Test',
+  title: 'Test', intro: '',
   cols: 6,
   rows: 5,
   droppers: [{ cell: { col: 0, row: 0 }, marbles: ['glass'] }],

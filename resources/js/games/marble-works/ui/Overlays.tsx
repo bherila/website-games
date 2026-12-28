@@ -1,11 +1,12 @@
 import { ArrowRight, Check, Gem, Grid3x3, Puzzle, RotateCcw, Star, Trophy, X } from 'lucide-react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 import { msg, t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { OverlayDialog } from '../../_shared/OverlayDialog'
 import type { StarBreakdown } from '../board/grid'
+import type { MessagePlace } from '../board/layout'
 import type { MarbleKind } from '../physics/marbles'
 import type { FailStatus } from '../physics/runOutcome'
 
@@ -111,31 +112,53 @@ const MARBLE_NOUNS: Record<MarbleKind, string> = {
   steel: msg('steel ball'),
 }
 
+/** What a failed run says. It has no box of its own: `BoardMessage` places it. */
 export function RunFailedToast({ status, kind }: { status: FailStatus; kind: MarbleKind | null }): ReactElement {
   const marble = t(kind ? MARBLE_NOUNS[kind] : 'marble')
 
   return (
-    <div
-      className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3"
-      data-testid="run-failed"
-      role="status"
-    >
-      <div className="rounded-2xl bg-slate-900/85 px-4 py-2 text-center text-sm font-bold text-white shadow-lg">
-        {t(FAIL_MESSAGES[status], { marble })} <span className="font-medium text-white/75">{t('The dots show where it went.')}</span>
-      </div>
+    <div className="rounded-2xl bg-slate-900/95 px-4 py-2 text-center text-sm font-bold text-white shadow-lg" data-testid="run-failed" role="status">
+      {t(FAIL_MESSAGES[status], { marble })} <span className="font-medium text-white/75">{t('The dots show where it went.')}</span>
     </div>
   )
 }
 
-export function HintBubble({ text, onClose }: { text: string; onClose: () => void }): ReactElement {
+interface HintBubbleProps {
+  text: string
+  /** Offered until the player has been shown a piece. */
+  onShowPiece?: (() => void) | undefined
+  /** The name of the piece now glowing on the board. */
+  shownPiece?: string | undefined
+  onSkip?: (() => void) | undefined
+  onClose: () => void
+}
+
+const HINT_ACTION = 'min-h-10 rounded-full bg-amber-200 px-3 text-sm font-bold text-amber-950 transition-transform active:scale-95 dark:bg-amber-800 dark:text-amber-50'
+
+export function HintBubble({ text, shownPiece, onShowPiece, onSkip, onClose }: HintBubbleProps): ReactElement {
   return (
-    <button
-      className="absolute inset-x-3 bottom-3 z-20 mx-auto block max-w-sm rounded-2xl border border-amber-200 bg-amber-50/95 px-4 py-2.5 text-left text-sm font-semibold text-amber-950 shadow-lg dark:border-amber-700 dark:bg-amber-950/95 dark:text-amber-100"
-      data-testid="hint-bubble"
-      type="button"
-      onClick={onClose}
-    >
-      💡 {text}
-    </button>
+    <div className="pointer-events-auto relative flex w-full max-w-sm flex-col gap-2 rounded-2xl border border-amber-200 bg-amber-50 py-2 pl-4 pr-10 text-left text-sm font-semibold text-amber-950 shadow-lg dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100" data-testid="hint-bubble">
+      <p role="status">💡 {shownPiece ? t('Try this spot for the :piece.', { piece: shownPiece }) : text}</p>
+      {(onShowPiece || onSkip) && (
+        <div className="flex flex-wrap gap-2">
+          {onShowPiece && <button className={HINT_ACTION} type="button" onClick={onShowPiece}>{t('Show me a piece')}</button>}
+          {onSkip && <button className={HINT_ACTION} type="button" onClick={onSkip}>{t('Skip this level')}</button>}
+        </div>
+      )}
+      <button aria-label={t('Close hint')} className="absolute right-0 top-0 flex size-10 items-center justify-center" type="button" onClick={onClose}>
+        <X aria-hidden="true" className="size-4" />
+      </button>
+    </div>
+  )
+}
+
+/** Holds one message where it does not cover the board (see `placeMessage`). */
+export function BoardMessage({ place, children }: { place: MessagePlace; children: ReactNode }): ReactElement {
+  const { side, ...insets } = place
+
+  return (
+    <div className={cn('pointer-events-none absolute z-20 flex', side === 'beside' ? 'justify-start' : 'justify-center')} data-side={side} data-testid="board-message" style={insets}>
+      {children}
+    </div>
   )
 }

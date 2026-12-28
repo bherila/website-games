@@ -16,6 +16,12 @@ async function cellPoint(page: Page, cols: number, rows: number, col: number, ro
   return { x: box.x + left + ((col + 0.5) * cell), y: box.y + top + ((row + 0.5) * cell) }
 }
 
+/** Picks a level and passes its start screen. */
+async function pickLevel(page: Page, level: number): Promise<void> {
+  await page.getByTestId(`level-tile-${level}`).click()
+  await page.getByTestId('level-intro').getByRole('button', { name: 'Start', exact: true }).click()
+}
+
 test.describe('Marble Works', () => {
   test('blocked graphics restore editing after retry', async ({ page }) => {
     const errors: string[] = []
@@ -32,7 +38,7 @@ test.describe('Marble Works', () => {
       } as typeof original
     })
     await page.goto('/marble-works')
-    await page.getByTestId('level-tile-1').click()
+    await pickLevel(page, 1)
     await expect(page.getByRole('alert')).toContainText('Your pieces are kept')
     await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeDisabled()
     await expect(page.getByTestId('tray-ramp-steep')).toBeDisabled()
@@ -58,7 +64,7 @@ test.describe('Marble Works', () => {
       await page.getByTestId('marble-works-canvas').dispatchEvent('webglcontextlost', { cancelable: true })
       await expect(page.getByRole('alert')).toBeVisible()
       await page.getByRole('alert').getByRole('button', { name: recovery, exact: true }).click()
-      if (recovery === 'Level select') await page.getByTestId('level-tile-1').click()
+      if (recovery === 'Level select') await pickLevel(page, 1)
       await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
       await expect(page.getByTestId('tutorial-message')).toContainText('Press Go')
       await expect(page.getByTestId('tray-ramp-steep')).toHaveAccessibleName('Steep Ramp, 0 left')
@@ -104,7 +110,7 @@ test.describe('Marble Works', () => {
     page.on('pageerror', (error) => errors.push(String(error)))
 
     await page.goto('/marble-works')
-    await page.getByTestId('level-tile-1').click()
+    await pickLevel(page, 1)
     await expect(page.getByTestId('marble-works-canvas')).toBeVisible()
     await expect(page.getByTestId('tutorial-message')).toContainText('Tap the ramp')
 
@@ -124,9 +130,30 @@ test.describe('Marble Works', () => {
     await page.reload()
     await expect(page.getByTestId('level-tile-1')).toHaveAttribute('aria-label', 'Level 1, 3 stars')
     await expect(page.getByTestId('level-tile-2')).toBeEnabled()
-    await page.getByTestId('level-tile-2').click()
+    await pickLevel(page, 2)
     await expect(page.getByTestId('marble-works-canvas')).toBeVisible()
     expect(errors).toEqual([])
+  })
+
+  test('a failed run can be edited, undone and run again at double speed', async ({ page }) => {
+    await page.goto('/marble-works?level=1')
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
+    await page.getByRole('button', { name: 'Go', exact: true }).click()
+    await page.getByRole('button', { name: 'Double speed' }).click()
+    await expect(page.getByTestId('run-failed')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
+
+    await page.getByTestId('tray-ramp-steep').click()
+    const target = await cellPoint(page, 5, 6, 1, 3)
+    await page.mouse.click(target.x, target.y)
+    await expect(page.getByTestId('run-failed')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByTestId('tray-ramp-steep')).toHaveAccessibleName('Steep Ramp, 1 left')
+
+    await page.getByTestId('tray-ramp-steep').click()
+    await page.mouse.click(target.x, target.y)
+    await page.getByRole('button', { name: 'Go', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Level complete' })).toBeVisible({ timeout: 15_000 })
   })
 
   test('the board stays inside the viewport without page overflow', async ({ page }) => {

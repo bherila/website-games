@@ -1,4 +1,4 @@
-import { BOARD_MARGIN_CELLS, type BoardLayout, computeBoardLayout, HUD_GAP, type HudArea, measureHudArea, NO_HUD, orthoFrustum, screenToWorld, worldToScreen } from '../board/layout'
+import { BOARD_MARGIN_CELLS, type BoardLayout, computeBoardLayout, HUD_GAP, type HudArea, measureHudArea, NO_HUD, orthoFrustum, placeMessage, screenToWorld, worldToScreen } from '../board/layout'
 import { LEVELS } from '../levels/levels'
 
 const BOARD = { cols: 6, rows: 8 }
@@ -107,5 +107,41 @@ describe('board layout around the HUD', () => {
     expect(measureHudArea(edges(168, 0, 852, 288), edges(176, 8, 322, 61), edges(627, 8, 785, 44)))
       .toEqual({ insetTop: 0, insetRight: 59, bottom: 61, leftPillEnd: 154, rightPillStart: 459 })
     expect(measureHudArea(edges(0, 0, 393, 640), edges(0, 0, 0, 0), edges(0, 0, 0, 0))).toEqual(NO_HUD)
+  })
+})
+
+describe('message placement', () => {
+  const HUD: HudArea = { insetTop: 0, insetRight: 0, bottom: 61, leftPillEnd: 154, rightPillStart: 227 }
+  // Phones upright (installed app, Safari with its bars) and on their side, and a laptop.
+  const AREAS: [number, number, HudArea][] = [
+    [393, 645, { ...HUD, insetTop: 59, bottom: 120 }],
+    [393, 478, HUD],
+    [644, 288, { ...HUD, rightPillStart: 400, insetRight: 59 }],
+    [1150, 704, { ...HUD, rightPillStart: 1000 }],
+  ]
+
+  it('never covers the bottom rows of any level, where the baskets are', () => {
+    for (const level of LEVELS) {
+      for (const [width, height, hud] of AREAS) {
+        const layout = computeBoardLayout(level, width, height, hud)
+        const place = placeMessage(level, layout)
+        const boardBottom = layout.top + (level.rows * layout.cellSize)
+        if (place.side === 'below') {
+          expect(height - (place.bottom ?? 0) - 64).toBeGreaterThanOrEqual(boardBottom)
+        } else if (place.side === 'beside') {
+          expect(width - place.right).toBeLessThanOrEqual(layout.left)
+        } else {
+          expect((place.top ?? 0) + 64).toBeLessThanOrEqual(boardBottom - (layout.cellSize * 3))
+        }
+      }
+    }
+  })
+
+  it('uses the space under a short board, beside a sideways one, and over the pills otherwise', () => {
+    const side = (board: { cols: number; rows: number }, [width, height, hud]: [number, number, HudArea]) => placeMessage(board, computeBoardLayout(board, width, height, hud)).side
+
+    expect(side({ cols: 9, rows: 10 }, AREAS[0]!)).toBe('below')
+    expect(side({ cols: 9, rows: 10 }, AREAS[1]!)).toBe('above')
+    expect(side({ cols: 9, rows: 10 }, AREAS[2]!)).toBe('beside')
   })
 })

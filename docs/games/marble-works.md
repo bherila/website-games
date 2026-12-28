@@ -11,6 +11,11 @@ Route `/marble-works` (`games.marble-works`), entrypoint
 
 ## Core loop
 
+0. **Start screen.** Picking a level, or going on to the next one, opens `ui/LevelIntro.tsx`: number,
+   title, the level's one-sentence `intro`, its marbles, and the pieces in its tray, with anything no
+   earlier level had shown larger and marked "New" (`levels/introductions.ts`). One tap, Enter or
+   Space starts. The board loads behind it. Replay, a failed run, a resumed run and the
+   `?level=N` dev jump skip it.
 1. **Edit.** Tap a tray card to arm a piece. Then tap or drag on the board: a ghost snaps to
    the cell under the pointer (green = fits, red = doesn't) and is placed on release. On touch
    the piece stays armed for the next tap (tap its card again or press Esc to put it down).
@@ -22,19 +27,27 @@ Route `/marble-works` (`games.marble-works`), entrypoint
    floating bar above it (below it on the top rows) offers **Rotate / Flip / Remove**. Rotate
    and Flip draw the piece as it will look afterwards, are disabled with a "No room" tooltip
    when that would not fit, and show their shortcuts (R, F, Delete) as tooltips.
-   Dragging a placed piece moves it; dropping it on the tray removes it.
+   Dragging a placed piece moves it; dropping it on the tray removes it. A touch that travels
+   more than 10 px is a drag: the piece then floats at least 52 px above the finger, which would
+   otherwise hide the cell (`MarbleWorksScene.tsx`). A tap still lands exactly where it is.
+   **Undo** steps back through up to 50 edits of this visit.
 3. **Go** builds the physics world from the level plus the placements and opens the
-   droppers. **Stop** returns to Edit with every piece kept.
+   droppers. **Stop** returns to Edit with every piece kept. While marbles run, Undo's place in
+   the toolbar holds **Double speed**; it runs twice the physics steps per frame, so the outcome
+   is identical.
 4. **Win:** confetti, then the level-complete overlay (stars, the gem and par goals, and
    Levels / Replay / Next).
 5. **Fail** (a marble fell off, got stuck, landed in a basket that refuses it, or the run
    timed out): a toast names the marble and why, every marble's path stays on the board as a
-   dotted *ghost path*, and the game returns to Edit after 0.65 s. The ghost paths clear on
-   the next edit.
+   dotted *ghost path*, and the game returns to Edit after 0.65 s. The ghost paths
+   stay until the next Go, fainter once the build has been edited.
+6. **Stuck?** The hint button shows the level's `hint`. From there "Show me a piece" outlines one
+   piece of the reference solution on the board (one per visit), and after that, or after three
+   failed runs, "Skip this level" opens the next one. A skipped level earns no stars.
 
 Keyboard shortcuts: `R` rotate, `F` flip (the selected piece, or the armed piece before you
-place it), `Delete` remove, `Esc` deselect, `Space` Go/Stop. Shortcuts ignore held-key
-repeats, modifiers, handled events, forms and open dialogs; focused game toolbar buttons
+place it), `Delete` remove, `Ctrl`/`Cmd`+`Z` undo, `Esc` deselect, `Space` Go/Stop. Shortcuts ignore held-key
+repeats, other modifiers, handled events, forms and open dialogs; focused game toolbar buttons
 retain letter shortcuts and own their native Space activation.
 
 ## Marbles, droppers and baskets
@@ -145,9 +158,9 @@ known). Nothing depends on restitution > 1, which is unstable in cannon-es.
 ## Levels
 
 Levels are defined in `levels/levels.ts`. Each level lists the board size, droppers,
-baskets, gems, blocks, pegs, fixed pieces and no-build cells; the tray and par; a hint
-(shown on a first visit only when `autoHint` is set, i.e. on levels that introduce
-something); and a reference `solution`.
+baskets, gems, blocks, pegs, fixed pieces and no-build cells; the tray and par; an `intro` for the
+start screen, which says what is coming without giving the answer away; a `hint`, which does help;
+and a reference `solution`. Add new levels at the end: saved stars are keyed by level number.
 
 | # | Title | Idea | Par |
 |---|---|---|---|
@@ -170,10 +183,15 @@ something); and a reference `solution`.
 | 17 | Heavy Middle | Glass, steel, glass: a switch sorts them | 6 |
 | 18 | Glass Maze | Steel smashes a path for the glass marbles | 6 |
 | 19 | Grand Machine | Sieve, switch and routing for five marbles | 8 |
+| 20 | Upstairs | Three trampolines climb a staircase | 3 |
+| 21 | Relay | One row of launchers: steel hops off all four, glass off every other | 4 |
+| 22 | Fountain | A switch splits the marbles; two launchers throw them back under a roof | 3 |
+| 23 | Crossed Paths | Two droppers, two switches, eight marbles whose streams cross | 4 |
+| 24 | Rush Hour | Sieve big from small, then a switch for each pair | 4 |
 
 Par is the fewest pieces that collect every gem, and three stars should need the level's
 lesson piece. Both were audited for every level with the shortcut finder: par is proven minimal
-by exhaustive search where par is 3 or less, and for the larger levels no cheaper build turned
+by exhaustive search where par is 3 or less (and for level 21), and for the larger levels no cheaper build turned
 up within a search budget; removing the lesson piece (Bumper, U-Turn, Launcher, Switch, Glass
 Track, Sieve, Funnel, Trampoline) leaves no three-star build within par.
 
@@ -232,8 +250,16 @@ camera looking head-on at the board.
 - **Tray:** a strip along the bottom in portrait, and a left column at `md` and wider. The
   column's cards are larger and sit at least 20 px in from the screen edge (or the safe area,
   if that is more), because a tablet's edge swipes and case lip swallow touches right at it.
-- **Chrome:** the shared `GameBottomToolbar` (Levels, Clear, Go/Stop, Fullscreen),
-  `LevelSelectGrid` and `TapHint`.
+  With five or more piece types the phone strip shares its width between smaller cards, so
+  every piece shows without scrolling; a phone on its side gets two columns of smaller cards.
+- **Messages:** the hint, the failure and the tutorial text share one box. `placeMessage` in
+  `board/layout.ts` puts it under the board if there is room, else beside it, else over the HUD
+  pills, so it never covers the baskets.
+- **Sound:** `sfx.ts` holds synthesized recipes for the shared `_shared/audio` core: one per run
+  event, plus placing, turning and removing a piece, winning and failing. The landing chime rises
+  with each marble home. Mute is saved on the device (`bwh.marble-works.muted.v1`).
+- **Chrome:** the shared `GameBottomToolbar` (Levels, Clear, Undo or Double speed, Go/Stop, Sound,
+  Fullscreen), `LevelSelectGrid` with level names, and `TapHint`.
 - **Graphics recovery:** board edits and Go wait for the first sized, populated render.
   If graphics initialization, rendering or the WebGL context fails, an accessible panel
   offers Retry graphics and Level select. Retrying creates a fresh canvas and renderer,
@@ -254,6 +280,9 @@ The rebuilt campaign started progress afresh. Its rows carry `campaign_revision:
 client ignores rows from any other campaign, and `GameDataMerger` replaces a row from an
 older campaign outright instead of keeping its higher stars (and drops a write from an older
 client). The original campaign's `v1` local key is not read.
+
+The campaign grew from 19 to 24 levels without a new revision: a player who had won level 19
+finds level 20 open (`parseSavedProgress` in `_shared/levelStarsProgress.ts`).
 
 ## Testing
 

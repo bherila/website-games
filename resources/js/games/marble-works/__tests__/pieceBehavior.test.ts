@@ -8,7 +8,7 @@ const P = (pieceId: PiecePlacement['pieceId'], col: number, row: number, variant
 function level(partial: Partial<LevelDef>): LevelDef {
   return {
     id: 99,
-    title: 'Probe',
+    title: 'Probe', intro: '',
     cols: 8,
     rows: 8,
     droppers: [{ cell: { col: 0, row: 0 }, marbles: ['glass'] }],
