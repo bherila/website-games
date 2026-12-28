@@ -1,6 +1,7 @@
 import { fetchWrapper } from '@/fetchWrapper'
 
 import {
+  commitGameData,
   DATABASE_GAME_SLUGS,
   defineGameData,
   definitionRowKey,
@@ -121,6 +122,60 @@ describe('game data persistence', () => {
 
     expect(window.localStorage.getItem(progressDefinition.localStorageKey)).toBe('{"version":1,"score":8}')
     expect(mockGet).not.toHaveBeenCalled()
+    expect(mockPut).not.toHaveBeenCalled()
+  })
+
+  it('restores earlier local values when one write in a group fails', () => {
+    const old = '{"version":1,"score":7}'
+    localStorage.setItem('a', old)
+    localStorage.setItem('c', old)
+    const failure = jest.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => { throw new Error('Blocked') })
+    try {
+      expect(commitGameData('marble-sort', { a: 'new', b: 'new', c: null })).toBe(false)
+      expect(localStorage.getItem('a')).toBe(old)
+      expect(localStorage.getItem('b')).toBeNull()
+      expect(localStorage.getItem('c')).toBe(old)
+    } finally {
+      failure.mockRestore()
+    }
+    expect(commitGameData('marble-sort', { a: 'new', b: 'new', c: null })).toBe(true)
+    expect(localStorage.getItem('c')).toBeNull()
+  })
+
+  it('keeps queued saves intact if the account shadow cannot store a whole update', async () => {
+    installAuthentication(true)
+    await initializeGameDataPersistence([progressDefinition, saveDefinition])
+    const score = '{"version":1,"score":20}'
+    const autosave = '{"version":1,"score":10}'
+    const changes = { [progressDefinition.localStorageKey]: score, [saveDefinition.localStorageKey]: null }
+    gameDataStorage()?.setItem(saveDefinition.localStorageKey, autosave)
+    const key = findServerShadowKey()!
+    const before = localStorage.getItem(key)
+    const full = jest.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw new Error('Full') })
+    try {
+      expect(commitGameData('marble-sort', changes)).toBe(false)
+      expect(full).toHaveBeenCalledTimes(1)
+      expect(localStorage.getItem(key)).toBe(before)
+      expect(gameDataStorage()?.getItem(saveDefinition.localStorageKey)).toBe(autosave)
+      expect(gameDataStorage()?.getItem(progressDefinition.localStorageKey)).toBeNull()
+    } finally {
+      full.mockRestore()
+    }
+    await flushGameDataWrites()
+    expect(mockPut.mock.calls[0]?.[1].operations).toMatchObject([{ action: 'put', scope: 'save' }])
+    expect(commitGameData('marble-sort', changes)).toBe(true)
+    await flushGameDataWrites()
+    expect(mockPut.mock.calls[1]?.[1].operations).toMatchObject([{ action: 'put', scope: 'profile' }, { action: 'delete', scope: 'save' }])
+  })
+
+  it('rejects invalid or unrelated account keys before publishing a grouped update', async () => {
+    installAuthentication(true)
+    await initializeGameDataPersistence([progressDefinition, saveDefinition])
+    const valid = { [progressDefinition.localStorageKey]: '{"version":1,"score":7}' }
+    expect(commitGameData('parking-pickup', valid)).toBe(false)
+    expect(commitGameData('marble-sort', { ...valid, [saveDefinition.localStorageKey]: '{}' })).toBe(false)
+    expect(gameDataStorage()?.getItem(progressDefinition.localStorageKey)).toBeNull()
+    await flushGameDataWrites()
     expect(mockPut).not.toHaveBeenCalled()
   })
 
