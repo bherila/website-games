@@ -1,0 +1,259 @@
+import { footprint, garageBox, overlaps, wayOut } from './geometry'
+import {
+  type GameState,
+  type Level,
+  type Rider,
+  STARTING_SPACES,
+  TOWS_PER_LEVEL,
+  UNLOCK_PRICES,
+  type Vehicle,
+  VEHICLE_FARE,
+  VEHICLES,
+  VIP_SPACE,
+  VIP_TIP,
+} from './types'
+
+/** Lines take turns, starting with the first. When one runs out, the other keeps going. */
+export function joinOrder(lines: Level['lines']): Rider[] {
+  const people: Rider[] = []
+  for (let index = 0; lines.some((line) => index < line.length); index++) {
+    for (const line of lines) {
+      const person = line[index]
+      if (person !== undefined) people.push(person)
+    }
+  }
+  return people
+}
+
+export function startLevel(level: Level, coins = 0): GameState {
+  const doorways = new Set<number>()
+  const vehicles = level.vehicles.map((vehicle): Vehicle => {
+    const inside = vehicle.garage !== undefined && doorways.has(vehicle.garage)
+    if (vehicle.garage !== undefined) doorways.add(vehicle.garage)
+    return { ...vehicle, status: inside ? 'garage' : 'lot', riders: [], space: null, arrival: 0 }
+  })
+  const state: GameState = {
+    vehicles,
+    spaces: Array.from({ length: 1 + STARTING_SPACES + UNLOCK_PRICES.length }, (_, index) => ({ open: index <= STARTING_SPACES, vehicle: null })),
+    people: joinOrder(level.lines),
+    next: 0,
+    loop: Array.from({ length: level.places }, () => null),
+    arrivals: 0,
+    coins,
+    unlocked: 0,
+    tows: TOWS_PER_LEVEL,
+  }
+  fillLoop(state)
+  return state
+}
+
+export function copyState(state: GameState): GameState {
+  return {
+    ...state,
+    vehicles: state.vehicles.map((vehicle) => ({ ...vehicle, riders: [...vehicle.riders] })),
+    spaces: state.spaces.map((space) => ({ ...space })),
+    people: [...state.people],
+    loop: [...state.loop],
+  }
+}
+
+// Leaving the lot
+
+/** The vehicle and whatever is chained to it, leader first. */
+export function convoyOf(state: GameState, id: number): number[] {
+  const leader = state.vehicles.findIndex((vehicle) => vehicle.trailer === id)
+  const front = leader < 0 ? id : leader
+  const trailer = state.vehicles[front]!.trailer
+  return trailer === undefined ? [front] : [front, trailer]
+}
+
+/** A garage stands until its last vehicle has left. */
+function garagesStanding(state: GameState): Vehicle[] {
+  const seen = new Set<number>()
+  return state.vehicles.filter((vehicle) => {
+    if (vehicle.garage === undefined || vehicle.status !== 'lot' || seen.has(vehicle.garage)) return false
+    seen.add(vehicle.garage)
+    return true
+  })
+}
+
+export function pathIsClear(state: GameState, id: number): boolean {
+  const convoy = convoyOf(state, id)
+  return convoy.every((member) => {
+    const vehicle = state.vehicles[member]!
+    const path = wayOut(vehicle)
+    return !state.vehicles.some((other, index) => other.status === 'lot' && !convoy.includes(index) && overlaps(path, footprint(other)))
+      && !garagesStanding(state).some((front) => front.garage !== vehicle.garage && overlaps(path, garageBox(front)))
+  })
+}
+
+/** The spaces a vehicle and its convoy would take, or null when there is not enough room. */
+function spacesFor(state: GameState, convoy: readonly number[]): number[] | null {
+  const taken = new Set<number>()
+  for (const id of convoy) {
+    const limo = state.vehicles[id]!.kind === 'limo'
+    const space = state.spaces.findIndex(({ open, vehicle }, index) => open && vehicle === null && !taken.has(index) && (index === VIP_SPACE) === limo)
+    if (space < 0) return null
+    taken.add(space)
+  }
+  return [...taken]
+}
+
+export function hasRoom(state: GameState, id: number): boolean {
+  return spacesFor(state, convoyOf(state, id)) !== null
+}
+
+export function canSend(state: GameState, id: number): boolean {
+  return state.vehicles[id]?.status === 'lot' && pathIsClear(state, id) && hasRoom(state, id)
+}
+
+function park(state: GameState, convoy: readonly number[]): boolean {
+  const spaces = spacesFor(state, convoy)
+  if (!spaces) return false
+  convoy.forEach((id, index) => {
+    const vehicle = state.vehicles[id]!
+    vehicle.status = 'parked'
+    vehicle.space = spaces[index]!
+    vehicle.arrival = ++state.arrivals
+    delete vehicle.trailer
+    state.spaces[spaces[index]!]!.vehicle = id
+    const behind = state.vehicles.find((other) => vehicle.garage !== undefined && other.garage === vehicle.garage && other.status === 'garage')
+    if (behind) behind.status = 'lot'
+  })
+  state.vehicles.forEach((vehicle, id) => {
+    if (vehicle.tarp && (vehicle.status === 'parked' || (vehicle.status === 'lot' && pathIsClear(state, id)))) vehicle.tarp = false
+  })
+  return true
+}
+
+/** Drives a vehicle, with its convoy, to the curb. Returns false and changes nothing when it cannot go. */
+export function send(state: GameState, id: number): boolean {
+  return canSend(state, id) && park(state, convoyOf(state, id))
+}
+
+/** Lifts one vehicle out, blocked or not, and unhooks it from any convoy. */
+export function tow(state: GameState, id: number): boolean {
+  if (state.tows < 1 || state.vehicles[id]?.status !== 'lot' || !spacesFor(state, [id])) return false
+  const leader = state.vehicles.find((vehicle) => vehicle.trailer === id)
+  if (leader) delete leader.trailer
+  state.tows--
+  return park(state, [id])
+}
+
+export function unlockPrice(state: GameState): number | null {
+  return UNLOCK_PRICES[state.unlocked] ?? null
+}
+
+/** Opens the next locked space for the rest of this level. */
+export function unlockSpace(state: GameState): boolean {
+  const price = unlockPrice(state)
+  if (price === null || state.coins < price) return false
+  state.coins -= price
+  state.spaces[1 + STARTING_SPACES + state.unlocked]!.open = true
+  state.unlocked++
+  return true
+}
+
+// Boarding
+
+function matchFor(state: GameState, person: Rider): number | null {
+  let match: number | null = null
+  let taxi: number | null = null
+  const earlier = (id: number, than: number | null): boolean => than === null || state.vehicles[id]!.arrival < state.vehicles[than]!.arrival
+  for (const { vehicle: id } of state.spaces) {
+    if (id === null) continue
+    const vehicle = state.vehicles[id]!
+    if (vehicle.riders.length >= VEHICLES[vehicle.kind].seats) continue
+    if ((person === 'vip' ? vehicle.kind === 'limo' : vehicle.color === person) && earlier(id, match)) match = id
+    if (person !== 'vip' && vehicle.kind === 'taxi' && earlier(id, taxi)) taxi = id
+  }
+  return match ?? taxi
+}
+
+/**
+ * The vehicle that the person in this place may board now. A taxi only takes whoever has waited
+ * longest without a ride, so the moment people pass the gate never changes how a level plays out.
+ */
+export function rideFor(state: GameState, place: number): number | null {
+  const person = state.loop[place]
+  if (person === null || person === undefined) return null
+  const ride = matchFor(state, state.people[person]!)
+  if (ride === null || state.vehicles[ride]!.kind !== 'taxi') return ride
+  const waitedLonger = state.loop.some((other) => {
+    if (other === null || other >= person) return false
+    const otherRide = matchFor(state, state.people[other]!)
+    return otherRide !== null && state.vehicles[otherRide]!.kind === 'taxi'
+  })
+  return waitedLonger ? null : ride
+}
+
+/** Moves one person from the loop into their ride. */
+export function board(state: GameState, place: number): number | null {
+  const ride = rideFor(state, place)
+  if (ride === null) return null
+  state.vehicles[ride]!.riders.push(state.people[state.loop[place]!]!)
+  state.loop[place] = null
+  return ride
+}
+
+/** The next person in line takes an empty place. */
+export function join(state: GameState, place: number): boolean {
+  if (state.loop[place] !== null || state.next >= state.people.length) return false
+  state.loop[place] = state.next++
+  return true
+}
+
+export function fillLoop(state: GameState): void {
+  state.loop.forEach((_, place) => join(state, place))
+}
+
+export function isFull(vehicle: Vehicle): boolean {
+  return vehicle.status === 'parked' && vehicle.riders.length === VEHICLES[vehicle.kind].seats
+}
+
+/** Sends a full vehicle on its way and frees its space. Returns the coins it paid. */
+export function depart(state: GameState, id: number): number {
+  const vehicle = state.vehicles[id]!
+  if (!isFull(vehicle)) return 0
+  const paid = vehicle.kind === 'limo' ? VIP_TIP : VEHICLE_FARE
+  state.spaces[vehicle.space!]!.vehicle = null
+  vehicle.space = null
+  vehicle.status = 'gone'
+  state.coins += paid
+  return paid
+}
+
+/** Plays out all boarding and departures at once. `pick` chooses who goes first; the outcome is the same. */
+export function settle(state: GameState, pick: (choices: number) => number = () => 0): void {
+  for (;;) {
+    fillLoop(state)
+    const ready = state.loop.flatMap((_, place) => (rideFor(state, place) === null ? [] : [place]))
+    if (!ready.length) return
+    const ride = board(state, ready[pick(ready.length)]!)
+    if (ride !== null) depart(state, ride)
+  }
+}
+
+// Endings
+
+export function peopleLeft(state: GameState): number {
+  return state.people.length - state.next + state.loop.filter((person) => person !== null).length
+}
+
+/** Nobody can join or board until another vehicle arrives. */
+export function isWaiting(state: GameState): boolean {
+  const gap = state.next < state.people.length && state.loop.includes(null)
+  return !gap && !state.vehicles.some(isFull) && state.loop.every((_, place) => rideFor(state, place) === null)
+}
+
+/** `jammed` means that nothing can move without an undo, a tow or another space. */
+export function outcome(state: GameState): 'playing' | 'won' | 'jammed' {
+  if (peopleLeft(state) === 0) return 'won'
+  return isWaiting(state) && !state.vehicles.some((_, id) => canSend(state, id)) ? 'jammed' : 'playing'
+}
+
+/** Three stars without help; each opened space or tow costs one, down to one star. */
+export function starsFor(state: GameState): 1 | 2 | 3 {
+  const help = state.unlocked + TOWS_PER_LEVEL - state.tows
+  return help === 0 ? 3 : help === 1 ? 2 : 1
+}
