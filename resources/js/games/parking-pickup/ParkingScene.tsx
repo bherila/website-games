@@ -17,6 +17,9 @@ interface Props {
 
 /** Room for the controls that lie over the lot, in pixels. */
 const INSETS = { top: 8, bottom: 112 }
+/** On narrower phones the counts at the top meet in the middle, so the station sign goes below them. */
+const NARROW = 360
+const NARROW_TOP = 48
 /** People in line that a screen reader hears about. */
 const PEOPLE_AHEAD = 6
 const TARGET = 44
@@ -99,7 +102,7 @@ export function ParkingScene({ marks, round, sign }: Props): ReactElement {
     host.prepend(canvas)
 
     const resize = (): void => {
-      view.resize(host.clientWidth, host.clientHeight, INSETS)
+      view.resize(host.clientWidth, host.clientHeight, host.clientWidth < NARROW ? { ...INSETS, top: NARROW_TOP } : INSETS)
       // A new function each time, so the buttons follow the picture.
       setLocate(() => (vehicle: Vehicle) => view.project(vehicle, 0.5))
     }
