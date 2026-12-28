@@ -38,6 +38,8 @@ export interface LevelStarsProgressApi {
   saveProgress: (progress: LevelStarsProgress, storage?: Pick<Storage, 'setItem'> | null) => void
   parseSavedProgress: (value: unknown) => LevelStarsProgress | null
   recordWin: (progress: LevelStarsProgress, levelId: number, earnedStars: number) => LevelStarsProgress
+  /** Opens the level after `levelId` without a win: no stars are recorded. */
+  skipLevel: (progress: LevelStarsProgress, levelId: number) => LevelStarsProgress
 }
 
 /**
@@ -63,7 +65,8 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, hardMo
       return null
     }
 
-    const completed = hardMode || game === 'block-blaster' ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
+    // These campaigns grew after release: winning the old last level opens the next one.
+    const completed = hardMode || game === 'block-blaster' || game === 'marble-works' ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
     return {
       version: 1,
       ...(hardMode ? { hardStars: parseStars(value.hardStars) ?? {} } : {}),
@@ -168,5 +171,9 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, hardMo
     }
   }
 
-  return { gameData, createInitialProgress, loadProgress, saveProgress, parseSavedProgress, recordWin }
+  function skipLevel(progress: LevelStarsProgress, levelId: number): LevelStarsProgress {
+    return { ...progress, unlockedLevel: Math.min(totalLevels, Math.max(progress.unlockedLevel, levelId + 1)) }
+  }
+
+  return { gameData, createInitialProgress, loadProgress, saveProgress, parseSavedProgress, recordWin, skipLevel }
 }

@@ -66,12 +66,10 @@ export interface LevelDef {
   inventory: Readonly<Partial<Record<PieceId, number>>>
   /** Most pieces allowed for the par star. Never below the reference solution's length. */
   par: number
+  /** One sentence on the level start screen: what is coming, without the answer. */
+  intro: string
+  /** The actual help, behind the hint button. */
   hint?: string
-  /**
-   * Show the hint on a first visit. Only levels that introduce a piece or marble do:
-   * on the later puzzles the hint gives the trick away, so it waits behind the button.
-   */
-  autoHint?: boolean
   /** Level 1 only: the guided first-run overlay. */
   tutorial?: { pieceId: PieceId; cell: Cell; variant: number; flipped: boolean }
   /** Reference solution proven by the headless physics test: wins and collects every gem. */

@@ -10,4 +10,4 @@ const progress = defineLevelStarsProgress({
 })
 
 export const MARBLE_WORKS_GAME_DATA = progress.gameData
-export const { createInitialProgress, loadProgress, saveProgress, recordWin } = progress
+export const { createInitialProgress, loadProgress, saveProgress, recordWin, skipLevel } = progress
