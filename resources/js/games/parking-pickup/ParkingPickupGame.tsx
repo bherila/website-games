@@ -14,7 +14,6 @@ import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
-import type { ParkingPickupVisualTestOptions } from '../cars/visualTestMode'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { COLORS, type Rider } from './engine/types'
 import { LEVELS } from './levels'
@@ -24,6 +23,7 @@ import { Round } from './play/round'
 import { type Campaign, loadCampaign, loadLevel, recordWin, saveLevel, saveWin } from './progress'
 import { MARKS, PAINT } from './scene/models'
 import { createParkingSfx, parkingMute, type ParkingSound, soundFor } from './sound'
+import type { ParkingPickupVisualTestOptions } from './visualTestMode'
 
 const prefersCalm = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
