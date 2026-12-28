@@ -63,7 +63,7 @@ export function BlockBlasterGame(): ReactElement {
   const endedRef = useRef(false)
   const ballsRemainingRef = useRef(budget)
 
-  const level = useMemo(() => LEVELS.find((candidate) => candidate.id === levelId) ?? null, [levelId])
+  const level = attempt === 0 && resume ? resume.level : LEVELS.find((candidate) => candidate.id === levelId) ?? null
 
   const startLevel = useCallback((id: number): void => {
     const target = LEVELS.find((candidate) => candidate.id === id)

@@ -6,11 +6,12 @@ import { formatNumber, t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 import { ELEMENTS, elementWeakTo, ENEMIES } from '../catalog'
-import type { HudSnapshot, WaveDef } from '../gameTypes'
+import type { ElementId, HudSnapshot, WaveDef } from '../gameTypes'
 import { ElementName } from './ElementName'
 import { GameIcon, INLINE_ICON } from './GameIcon'
 
 interface GameHudProps {
+  roster?: readonly ElementId[] | undefined
   title: string
   hud: HudSnapshot
 }
@@ -30,7 +31,7 @@ export function waveSummary(wave: WaveDef): string {
   return wave.groups.map((group) => `${formatNumber(group.count)} ${t(ENEMIES[group.kind].name)}`).join(' + ')
 }
 
-export function GameHud({ title, hud }: GameHudProps): ReactElement {
+export function GameHud({ title, hud, roster }: GameHudProps): ReactElement {
   const wave = hud.nextWave
   const air = wave?.groups.some((group) => group.kind === 'flyer')
   const element = wave?.element ? ELEMENTS[wave.element] : null
@@ -40,7 +41,7 @@ export function GameHud({ title, hud }: GameHudProps): ReactElement {
     <header className="z-10 flex shrink-0 flex-col gap-1 bg-slate-900 px-3 py-1.5 text-white" data-testid="tower-defense-hud">
       <div className="flex flex-wrap items-center gap-1.5">
         <h1 className="mr-auto min-w-0 truncate text-sm font-black md:text-base">{title}</h1>
-        <Stat icon={<Flag aria-hidden="true" className="size-4 text-sky-300" />} label={t('Wave')} testId="wave" value={`${hud.waveNumber}/${hud.totalWaves}`} />
+        <Stat icon={<Flag aria-hidden="true" className="size-4 text-sky-300" />} label={t('Wave')} testId="wave" value={`${hud.waveNumber}/${hud.totalWaves === Infinity ? '∞' : hud.totalWaves}`} />
         <Stat icon={<Heart aria-hidden="true" className="size-4 fill-rose-500 text-rose-500" />} label={t('Lives')} testId="lives" value={String(hud.lives)} />
         <Stat className="border-amber-300/40" icon={<Coins aria-hidden="true" className="size-4 text-amber-300" />} label={t('Gold')} testId="gold" value={String(hud.gold)} />
       </div>
@@ -51,7 +52,7 @@ export function GameHud({ title, hud }: GameHudProps): ReactElement {
             {hud.nextWaveIn !== null && <span className="shrink-0 font-black tabular-nums text-amber-200">{t(':seconds s', { seconds: Math.ceil(hud.nextWaveIn) })}</span>}
             {air && <span className="shrink-0 rounded bg-cyan-200 px-1 font-black text-slate-950">{t('AIR')}</span>}
             <span className="truncate">{element && <span><ElementName element={element.id} /> </span>}{waveSummary(wave)}</span>
-            {element && counter && <span className="shrink-0 text-emerald-300">· {tRich(':element beats it', { element: <GameIcon className={INLINE_ICON} name={counter} /> })}</span>}
+            {element && counter && (!roster || roster.includes(counter)) && <span className="shrink-0 text-emerald-300">· {tRich(':element beats it', { element: <GameIcon className={INLINE_ICON} name={counter} /> })}</span>}
           </>
         ) : (
           <span>{t('Final wave. Hold the keep!')}</span>

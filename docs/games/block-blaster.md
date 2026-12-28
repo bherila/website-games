@@ -35,7 +35,7 @@ Block Blaster is the third game in this repo and must mirror the existing two:
 
 ## Core loop
 
-1. Player opens the game and lands on the **level-select grid** (25 tiles, sequential unlock, star badges).
+1. Player opens the game and lands on the **level-select grid** (30 tiles, sequential unlock, star badges).
 2. Tapping an unlocked tile starts the level: camera behind a cannon at the bottom of a portrait 3D field,
    platform(s) with stacked blocks mid-field, ball-count chip in the HUD.
 3. Player moves the pointer to aim (the cannon barrel tracks the aim point) and taps/releases to fire one
@@ -126,7 +126,7 @@ signal taught in level 6.
 
 ## HUD & screens (wordless)
 
-- **Level select (entry screen):** 5×5 grid of tiles. Unlocked tiles show the level number and 0–3 star
+- **Level select (entry screen):** 5×6 grid of tiles. Unlocked tiles show the level number and 0–3 star
   icons; the next unplayed tile pulses; locked tiles show a padlock icon. A small cannon logo up top. No
   instruction text.
 - **In-level HUD:** top-right chip with a cannonball icon and the remaining count (mirrors the "Balls 16"
@@ -160,12 +160,12 @@ not WebGL context loss during an active level.
   }
   ```
   Load defensively via `_shared/progressParsers` (corrupt/missing → fresh default). Winning level N sets
-  `unlockedLevel = max(unlockedLevel, N+1)` (capped at 25) and `stars[N] = max(old, earned)`.
+  `unlockedLevel = max(unlockedLevel, N+1)` (capped at 30) and `stars[N] = max(old, earned)`.
 - Closing the page keeps a device checkpoint with the remaining budget, moving balls, platforms and blocks. Returning to the level menu abandons the attempt.
 
 ## Level definition schema
 
-Levels are data, not code. All 25 live in `levels/levels.ts` as `LEVELS: readonly LevelDef[]`.
+All 30 levels live in `levels/levels.ts` as `LEVELS: readonly LevelDef[]`.
 
 ```ts
 type BlockType = 'crate' | 'smallCube' | 'beam' | 'plank' | 'barrel' | 'stone'
@@ -194,7 +194,7 @@ interface PlatformDef {
 }
 
 interface LevelDef {
-  id: number                     // 1..25, contiguous
+  id: number                     // 1..30, contiguous
   balls: number
   starThresholds: { twoStar: number, threeStar: number }   // 0 <= two < three < balls
   platforms: PlatformDef[]       // 1 or 2
@@ -207,7 +207,7 @@ deliberate cantilevers are allowed up to a single global tolerance `MAX_OVERHANG
 constant, not a schema field, to keep the schema minimal); blocks must not interpenetrate each other or the platform at spawn beyond a
 0.02 tolerance; stacked blocks must rest on a surface (platform top or a block below) within a 0.05 gap.
 
-## The 25 levels
+## The 30 levels
 
 Budgets/thresholds are the design contract; exact coordinates are the level author's job and must satisfy
 the placement rules and the stability/physics tests. `2★/3★` = min balls remaining.
@@ -257,6 +257,16 @@ the placement rules and the stability/physics tests. `2★/3★` = min balls rem
 | 24 | Avalanche | square r2.45 | 24 pieces in a central mountain, two stone towers and a front gate | 10 | 2/4 | shoot the gate supports into the mountain |
 | 25 | Grand Finale | round r2.6, oscillate 30°/s ±120° | 4 stone foundations, two crowned gates and a central barrel tower | 10 | 2/5 | find an angle to hit both gates in one shot |
 
+**Phase 5 — extended campaign (26–30).**
+
+| # | name | platform | blocks | balls | 2★/3★ | notes |
+|---|---|---|---|---|---|---|
+| 26 | Twin Arches | square r2.9 | 4 crate and barrel columns support 2 arches and a shared roof | 10 | 2/4 | hit the inner columns to topple the roof |
+| 27 | Windmills | 2 round r1.65 at different heights, continuous ±14°/s | two barrel bridges with crosswise planks | 10 | 2/4 | wait for the rear pillars to rotate into view |
+| 28 | Staircase | square r2.4 | 3 arches rising from front to back | 10 | 2/4 | drive the front pair into the second row |
+| 29 | Drum | round r2.55, continuous −18°/s | 8 barrel columns around a tower with a stone base | 11 | 2/4 | time the opening to reach the tower |
+| 30 | Courtyard | round r2.15, oscillate 18°/s ±80° | 4 stone corners, crossing bridges and a central tower | 11 | 2/5 | the round rim keeps the angle of approach open throughout the swing |
+
 Authoring guidance: keep total block count ≤ 26 and live balls ≤ budget, so worst-case body count stays
 under ~40 dynamic bodies. Compose "artful" stacks — symmetry, color alternation, silhouettes — not random
 piles (level 24 is a *designed* mountain).
@@ -269,7 +279,7 @@ resources/js/games/block-blaster/
   BlockBlasterGame.tsx         # top-level state machine: select / playing / won / lost; owns progress
   BlockBlasterScene.tsx        # canvas component; owns three renderer + engine loop; props = SceneProps (gameTypes)
   GameHud.tsx                  # ball chip, level chip, icon buttons
-  LevelSelect.tsx              # 5×5 grid screen
+  LevelSelect.tsx              # 5×6 grid screen
   LevelCompleteOverlay.tsx     # win overlay (stars) — mirror marble-sort naming
   GameOverOverlay.tsx          # lose overlay
   TutorialHint.tsx             # pulsing ring/finger + ghost arc (screen-space, driven by scene projection cb)
@@ -277,7 +287,7 @@ resources/js/games/block-blaster/
   gameProgress.ts              # SavedProgress parser plus profile/per-level row codec
   levels/
     levelTypes.ts              # LevelDef schema above + BLOCK_CATALOG (sizes/masses/colors)
-    levels.ts                  # LEVELS: 25 defs
+    levels.ts                  # LEVELS: 30 defs
     levelValidation.ts         # pure functions used by tests (footprint, overlap, support checks)
   scene/
     sceneConstants.ts          # palette, physics constants, camera constants
@@ -311,23 +321,24 @@ Laravel side: route `Route::get('/block-blaster', fn () => view('games.block-bla
 `php artisan test --compact tests/Feature/BlockBlasterGamePageTest.php`.
 
 **B. Level data (node tests, `levels.test.ts`):**
-1. Exactly 25 levels, ids 1–25 contiguous; `0 ≤ twoStar < threeStar < balls`.
+1. Exactly 30 levels, ids 1–30 contiguous; `0 ≤ twoStar < threeStar < balls`.
 2. Every block footprint inside its platform (overhang ≤ `MAX_OVERHANG = 0.35`).
 3. No spawn interpenetration (block↔block, block↔platform) beyond 0.02.
 4. Every block supported: base within 0.05 of the platform top or of a block surface beneath it.
 5. Difficulty-curve sanity: levels 1–6 static; a rotating platform first appears at 7; two-platform levels
    have ≥ 6 balls.
 
-**C. Physics stability (node test, `levelStability.test.ts`):** for each of the 25 levels, build the real
+**C. Physics stability (node test, `levelStability.test.ts`):** for each of the 30 levels, build the real
 cannon-es world via `buildLevelWorld`, step 8 simulated seconds at 1/60 **with rotation active** where
 defined, fire nothing, and assert zero blocks cleared and every block's displacement from spawn < 0.5
 units (blocks may micro-settle but must not slide off or collapse). This is the "artfully stacked ≠
-falls over on its own" guarantee. Keep this file in the default suite (not `.slow.test.ts`) — 25 × 480
+falls over on its own" guarantee. Keep this file in the default suite (not `.slow.test.ts`) — 30 × 480
 steps of ≤ 40 bodies runs in well under a second per level with SWC/node.
 
 **C2. Playability probes (node test, `playability.probe.test.ts`).** Every level must clear
 within budget when the bot targets the center of the nearest remaining block with the direct-hit
-solver. The first shot comes after one second, with two seconds between shots. A separate probe
+solver. For levels 26–30, the bot must also meet the three-star target advertised on the daily card.
+The first shot comes after one second, with two seconds between shots. A separate probe
 leads rotating platforms and uses rim-aware shots on a representative set of levels. The level 14
 domino chain must clear in a single shot. These are physics tests. Browser checks cover picking
 the target on screen.
@@ -338,10 +349,10 @@ only after quiescence); star computation boundaries; oscillate rotation angle fu
 velocity-continuous.
 
 **E. Progress tests (`gameProgress.dom.test.ts`):** round-trip save/load; corrupt JSON → defaults; win
-monotonically raises stars and never lowers; `unlockedLevel` caps at 25.
+monotonically raises stars and never lowers; `unlockedLevel` caps at 30.
 
 **F. Component tests (jsdom):** `BlockBlasterGame.test.tsx` with the scene mocked — level select renders
-25 tiles with correct lock state; entering a level shows the HUD with the level's ball count; win overlay
+30 tiles with correct lock state; entering a level shows the HUD with the level's ball count; win overlay
 shows correct star count and advances unlock; retry restores ball count. `TutorialHint` disappears after
 first shot.
 
@@ -395,10 +406,10 @@ Workstream A — engine + scene (owns `scene/**`, `BlockBlasterScene.tsx`, engin
 - [ ] Tests: D (engine units) + any builder smoke tests.
 
 Workstream B — levels (owns `levels/levels.ts`, `levels/levelValidation.ts`, level tests):
-- [ ] 25 `LevelDef`s per the table, artful arrangements.
+- [ ] 30 `LevelDef`s per the table, artful arrangements.
 - [ ] `levelValidation.ts` pure checks + `levels.test.ts` (criteria B).
 - [ ] `levelStability.test.ts` (criteria C) against `physics/levelWorld.ts`.
-- [ ] Hand-tune placements until stability passes for all 25.
+- [ ] Hand-tune placements until stability passes for all 30.
 
 Workstream C — UI shell (owns `BlockBlasterGame.tsx`, HUD/overlays/select/hint, `gameProgress.ts`, PHP test):
 - [ ] `gameProgress.ts` + tests (criteria E).

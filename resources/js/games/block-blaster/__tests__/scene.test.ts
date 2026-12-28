@@ -71,6 +71,23 @@ describe('createCamera / updateCameraAspect', () => {
     expect(camera.zoom).toBe(1)
   })
 
+  it.each([[375, 608], [281, 375]] as const)('keeps the courtyard crown below the HUD at a 45° swing at %d×%d', (width, height) => {
+    const level = LEVELS[29]!
+    const camera = createCamera(1)
+    camera.updateMatrixWorld()
+    updateCameraAspect(camera, width, height, levelFrame(level))
+    const platform = level.platforms[0]!
+    const axis = new THREE.Vector3(0, 1, 0)
+    for (const block of platform.blocks) {
+      const box = blockWorldAabb(platform, block)
+      // The corner nearest the camera at 45° sits behind the center HUD if
+      // we only reserve a percentage of the screen or only frame the spawn.
+      const corner = new THREE.Vector3(box.maxX, box.maxY, box.maxZ)
+      corner.applyAxisAngle(axis, -Math.PI / 4).project(camera)
+      expect((1 - corner.y) * height / 2).toBeGreaterThan(48)
+    }
+  })
+
   it.each(LEVELS)('keeps level $id in view on narrow phones and after resizing', (level) => {
     const camera = createCamera(1)
     const frame = levelFrame(level)
