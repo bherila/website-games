@@ -1,11 +1,15 @@
 import './parking-pickup.css'
 
-import { Coins, LockOpen, RotateCcw, Shapes, Truck, Undo2 } from 'lucide-react'
-import { type ReactElement, type ReactNode, useState, useSyncExternalStore } from 'react'
+import { Coins, LayoutGrid, LockOpen, RotateCcw, Shapes, Truck, Undo2 } from 'lucide-react'
+import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react'
 
 import { formatNumber, t, tn } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
+import { createMuteStorage } from '../_shared/audio/muteStorage'
+import { SoundToggle } from '../_shared/audio/SoundToggle'
+import type { SynthSfx } from '../_shared/audio/synthSfx'
+import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -14,31 +18,140 @@ import { LEVELS } from './levels'
 import { NOTICES, noticeValues, RIDER_NAMES } from './names'
 import { ParkingScene } from './ParkingScene'
 import { Round } from './play/round'
+import { type Campaign, loadCampaign, loadLevel, recordWin, saveLevel, saveWin } from './progress'
 import { MARKS, PAINT } from './scene/models'
+import { createParkingSfx, parkingMute, type ParkingSound, soundFor } from './sound'
 
 const CHIP = 'rounded-lg bg-slate-950/80 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white'
 
 const prefersCalm = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-export function ParkingPickupGame({ firstLevel = 1 }: { firstLevel?: number }): ReactElement {
-  const [marks, setMarks] = useState(false)
-  const [level, setLevel] = useState(firstLevel)
-  const [round, setRound] = useState(() => new Round(LEVELS[firstLevel - 1]!, 0, prefersCalm()))
-  const [startCoins, setStartCoins] = useState(0)
-  const status = useSyncExternalStore(round.watch, () => round.status)
+/** A device setting, kept the same way as the mute setting. */
+const shapesSetting = createMuteStorage('bwh.parking-pickup.shapes.v1')
+const LEVEL_IDS = LEVELS.map((_, index) => index + 1)
 
-  const start = (next: number, coins: number): void => {
-    setLevel(next)
-    setStartCoins(coins)
-    setRound(new Round(LEVELS[next - 1]!, coins, prefersCalm()))
+interface Play { level: number, round: Round }
+
+const begin = (level: number, coins: number): Play => ({ level, round: new Round(LEVELS[level - 1]!, coins, prefersCalm()) })
+
+/** The level that was left unfinished, if it is `level` or no level is asked for. */
+function pickUp({ unlockedLevel }: Campaign, level?: number): Play | null {
+  const saved = loadLevel()
+  if (!saved || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
+  const round = Round.resume(LEVELS[saved.level - 1]!, saved, prefersCalm())
+  return round && { level: saved.level, round }
+}
+
+export function ParkingPickupGame(): ReactElement {
+  const [campaign, setCampaign] = useState(loadCampaign)
+  const [play, setPlay] = useState(() => pickUp(campaign))
+  const [muted, setMuted] = useState(parkingMute.load)
+  const [sfx] = useState(() => createParkingSfx(muted))
+  useEffect(() => () => sfx.dispose(), [sfx])
+
+  const save = ({ level, round }: Play): void => saveLevel({ level, ...round.save() })
+  const start = (level: number): void => {
+    const next = begin(level, campaign.coins)
+    // Saved at once, so reloading does not bring back the attempt that was just given up.
+    save(next)
+    setPlay(next)
   }
-  const nextLevel = level < LEVELS.length ? level + 1 : 1
+  const keep = (played: Play): void => {
+    const { level, round } = played
+    if (!round.isWon) {
+      save(played)
+      return
+    }
+    const next = recordWin(campaign, level, round.status.stars, round.state.coins - round.startCoins)
+    saveWin(next)
+    setCampaign(next)
+  }
 
   return (
     <PortraitGameShell
-      className="parking-pickup fixed inset-x-0 top-0 bg-[#747b8c] pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-white"
+      className={cn(
+        'parking-pickup fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
+        play ? 'bg-[#747b8c] text-white' : 'bg-slate-100 dark:bg-slate-950',
+      )}
       contentClassName="relative"
     >
+      {play
+        ? (
+            <LevelPlay
+              play={play}
+              sfx={sfx}
+              sound={(
+                <SoundToggle
+                  className="pointer-events-auto -my-1 rounded-lg bg-slate-950/80"
+                  iconClassName="size-5"
+                  muted={muted}
+                  onMutedChange={(next) => {
+                    setMuted(next)
+                    parkingMute.save(next)
+                    sfx.setMuted(next)
+                  }}
+                />
+              )}
+              onChange={keep}
+              onLeave={() => setPlay(null)}
+              onStart={start}
+            />
+          )
+        : (
+            <LevelSelectGrid
+              emoji="🚕"
+              exitHref="/"
+              footer={tn(':count coin|:count coins', campaign.coins)}
+              levelIds={LEVEL_IDS}
+              progress={campaign}
+              title={t('Parking Pickup')}
+              onSelectLevel={(level) => {
+                sfx.unlock()
+                setPlay(pickUp(campaign, level) ?? begin(level, campaign.coins))
+              }}
+            />
+          )}
+    </PortraitGameShell>
+  )
+}
+
+interface LevelPlayProps {
+  play: Play
+  sfx: SynthSfx<ParkingSound>
+  sound: ReactElement
+  /** Hears about every move, and once about a win. */
+  onChange: (play: Play) => void
+  onLeave: () => void
+  onStart: (level: number) => void
+}
+
+function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayProps): ReactElement {
+  const { level, round } = play
+  const [marks, setMarks] = useState(shapesSetting.load)
+  const status = useSyncExternalStore(round.watch, () => round.status)
+
+  const changed = useEffectEvent(() => onChange(play))
+  // A round starts at 0 moves, also when it was picked up from a save.
+  useEffect(() => { if (status.moves > 0) changed() }, [round, status.moves])
+
+  useEffect(() => round.listen((event) => sfx.play(...soundFor(round, event))), [round, sfx])
+  // Phones only allow sound once a finger lifts, and a level can open without a tap.
+  useEffect(() => {
+    const unlock = (): void => sfx.unlock()
+    window.addEventListener('pointerup', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      window.removeEventListener('pointerup', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [sfx])
+
+  const isLast = level === LEVELS.length
+  /** Below zero when opening spaces cost more than the level paid. */
+  const earned = status.coins - round.startCoins
+
+  return (
+    <>
       <h1 className="sr-only">{t('Parking Pickup')}</h1>
       {/* The scene shows the level on the station sign. */}
       <h2 className="sr-only">{t('Level :level', { level })}</h2>
@@ -47,6 +160,14 @@ export function ParkingPickupGame({ firstLevel = 1 }: { firstLevel?: number }): 
       </div>
 
       <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start gap-1.5">
+        <button
+          aria-label={t('Level select')}
+          className="pointer-events-auto -my-1 grid size-11 shrink-0 place-items-center rounded-lg bg-slate-950/80"
+          type="button"
+          onClick={onLeave}
+        >
+          <LayoutGrid aria-hidden="true" className="size-5" />
+        </button>
         <span className={CHIP}>{t(':count to go', { count: status.left })}</span>
         <span className={cn(CHIP, 'ml-auto flex items-center gap-1 text-amber-300')}>
           <Coins aria-hidden="true" className="size-4" />
@@ -56,12 +177,16 @@ export function ParkingPickupGame({ firstLevel = 1 }: { firstLevel?: number }): 
         <button
           aria-label={t('Show shapes with the colors')}
           aria-pressed={marks}
-          className={cn('pointer-events-auto -my-1 grid size-11 place-items-center rounded-lg bg-slate-950/80', marks && 'bg-white text-slate-950')}
+          className={cn('pointer-events-auto -my-1 grid size-11 shrink-0 place-items-center rounded-lg bg-slate-950/80', marks && 'bg-white text-slate-950')}
           type="button"
-          onClick={() => setMarks(!marks)}
+          onClick={() => {
+            setMarks(!marks)
+            shapesSetting.save(!marks)
+          }}
         >
           <Shapes aria-hidden="true" className="size-5" />
         </button>
+        {sound}
       </div>
 
       <div className="pointer-events-none absolute inset-x-2 bottom-2 flex flex-col items-center gap-2">
@@ -72,7 +197,7 @@ export function ParkingPickupGame({ firstLevel = 1 }: { firstLevel?: number }): 
           <Control count={status.undos} disabled={!status.canUndo} icon={<Undo2 />} label={t('Undo')} onClick={() => round.undo()} />
           <Control count={status.tows} disabled={!status.tows || status.ending !== null} icon={<Truck />} label={t('Tow')} pressed={status.towing} onClick={() => round.toggleTow()} />
           <Control {...(status.unlockPrice === null ? {} : { count: status.unlockPrice })} disabled={status.unlockPrice === null || status.ending !== null} icon={<LockOpen />} label={t('Open space')} onClick={() => round.unlock()} />
-          <Control disabled={false} icon={<RotateCcw />} label={t('Restart')} onClick={() => start(level, startCoins)} />
+          <Control disabled={false} icon={<RotateCcw />} label={t('Restart')} onClick={() => onStart(level)} />
         </div>
       </div>
 
@@ -80,9 +205,14 @@ export function ParkingPickupGame({ firstLevel = 1 }: { firstLevel?: number }): 
         <EndCard title={t('Everyone’s on the road')}>
           <StarRow stars={status.stars} />
           <p>{status.stars === 3 ? t('No extra spaces and no tow. Full marks!') : t('Win with no extra spaces and no tow for three stars.')}</p>
-          <p className="font-bold">{tn('You earned :count coin.|You earned :count coins.', status.coins - startCoins)}</p>
-          <EndButton primary onClick={() => start(nextLevel, status.coins)}>{t('Next level')}</EndButton>
-          <EndButton onClick={() => start(level, status.coins)}>{t('Play again')}</EndButton>
+          <p className="font-bold">
+            {earned > 0 ? tn('You earned :count coin.|You earned :count coins.', earned) : tn('You have :count coin.|You have :count coins.', status.coins)}
+          </p>
+          {isLast
+            ? <p>{t('That was the last level!')}</p>
+            : <EndButton primary onClick={() => onStart(level + 1)}>{t('Next level')}</EndButton>}
+          <EndButton onClick={() => onStart(level)}>{t('Play again')}</EndButton>
+          <EndButton primary={isLast} onClick={onLeave}>{t('Level select')}</EndButton>
         </EndCard>
       )}
       {status.ending === 'jammed' && (
@@ -95,10 +225,11 @@ export function ParkingPickupGame({ firstLevel = 1 }: { firstLevel?: number }): 
             <EndButton primary onClick={() => round.unlock()}>{t('Open a space for :price', { price: status.unlockPrice })}</EndButton>
           )}
           {status.canUndo && <EndButton onClick={() => round.undo()}>{t('Undo last move')}</EndButton>}
-          <EndButton onClick={() => start(level, startCoins)}>{t('Start over')}</EndButton>
+          <EndButton onClick={() => onStart(level)}>{t('Start over')}</EndButton>
+          <EndButton onClick={onLeave}>{t('Level select')}</EndButton>
         </EndCard>
       )}
-    </PortraitGameShell>
+    </>
   )
 }
 

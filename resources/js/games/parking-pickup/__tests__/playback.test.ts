@@ -1,17 +1,16 @@
 import { overlaps } from '../engine/geometry'
 import { type Level, VEHICLES } from '../engine/types'
 import { LEVELS } from '../levels'
-import type { PlaybackEvent } from '../play/playback'
-import { Round } from '../play/round'
+import { Round, type RoundEvent } from '../play/round'
 import { boxFor } from '../play/traffic'
 
 const STEP = 1 / 30
 
-interface Showing { events: PlaybackEvent[], seconds: number, brushes: number }
+interface Showing { events: RoundEvent[], seconds: number, brushes: number }
 
 /** Runs the playback until it finishes, or fails after a minute and a half. */
 function watch(round: Round, onStep: () => void = () => {}): Showing {
-  const events: PlaybackEvent[] = []
+  const events: RoundEvent[] = []
   round.listen((event) => events.push(event))
   let brushes = 0
   let steps = 0
