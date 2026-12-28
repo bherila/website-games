@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Recover only the activated build whose external verification failed on 28 December.
-# No other release, unfinished transaction, migration or course import can use this path.
+# Called only after checking the main deployment log for a failed live probe.
 set -euo pipefail
 umask 077
-release=f8ebee99244d-52240262508-1
-commit=f8ebee99244d94beebfb064a11504467f347e9ee
+release=${1:?missing release}
+commit=${2:?missing commit}
+[[ $release =~ ^[0-9a-f]{12}-[0-9]+-[0-9]+$ && $commit =~ ^[0-9a-f]{40}$ && ${release%%-*} == "${commit:0:12}" ]]
 control="$HOME/.deployments/games-laravel"
 paused="$control/recovery/$release.cron"
 php=/opt/cpanel/ea-php85/root/usr/bin/php

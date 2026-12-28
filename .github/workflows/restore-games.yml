@@ -1,10 +1,16 @@
-name: Restore Games after the December 28 verification failure
+name: Restore Games after failed live verification
 
 on:
   workflow_dispatch:
+    inputs:
+      job_id:
+        description: Failed production deployment job ID after successful activation
+        required: true
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   recover:
@@ -20,9 +26,36 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Confirm the exact deployment and failure phase
+        id: incident
+        env:
+          JOB: ${{ inputs.job_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $JOB =~ ^[0-9]+$ ]]
+          api="repos/$GITHUB_REPOSITORY/actions"
+          job=$(gh api "$api/jobs/$JOB")
+          run=$(jq -er 'select(.name=="Deploy to Production" and .conclusion=="failure") | .run_id' <<<"$job")
+          metadata=$(gh api "$api/runs/$run")
+          commit=$(jq -er 'select(.event=="push" and .head_branch=="main" and .path==".github/workflows/ci.yml" and .conclusion=="failure") | .head_sha' <<<"$metadata")
+          attempt=$(jq -er '.run_attempt' <<<"$job")
+          [[ $commit =~ ^[0-9a-f]{40}$ && $run =~ ^[0-9]+$ && $attempt =~ ^[0-9]+$ ]]
+          release="${commit:0:12}-$run-$attempt"
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' \
+            --header "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$api/jobs/$JOB/logs" >"$log"
+          grep -Fq '.site-health;outcome=success;conclusion=success;' "$log"
+          grep -Fq '.atomic-live-verification;outcome=failure;conclusion=failure;' "$log"
+          grep -Fq "Selected release: $release ($commit); state: maintenance." "$log"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - name: Recover only the selected release
         shell: bash
         env:
+          RELEASE: ${{ steps.incident.outputs.release }}
+          COMMIT: ${{ steps.incident.outputs.commit }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -30,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           : "${SSH_HOST:?Missing deploy host}" "${SSH_USERNAME:?Missing deploy user}" "${SSH_PRIVATE_KEY:?Missing deploy key}" "${SSH_KNOWN_HOSTS:?Missing pinned host key}"
-          key_dir=$(mktemp -d "$RUNNER_TEMP/provider-status.XXXXXX")
+          key_dir=$(mktemp -d "$RUNNER_TEMP/games-recovery.XXXXXX")
           trap 'rm -rf "$key_dir"' EXIT
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$key_dir/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$key_dir/known_hosts"
@@ -38,14 +71,14 @@ jobs:
           ssh -F /dev/null -i "$key_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 \
             -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" \
             "$SSH_USERNAME@$SSH_HOST" \
-            'bash -s' < scripts/deploy/restore-games.sh
+            "bash -s -- $RELEASE $COMMIT" < scripts/deploy/restore-games.sh
       - name: Verify the recovered public site
         env:
           DEPLOYMENT_MODE: atomic
           DEPLOY_SITE_URL: https://games.bherila.net
-          DEPLOY_SOURCE_COMMIT: f8ebee99244d94beebfb064a11504467f347e9ee
-          DEPLOY_LIVE_COMMIT: f8ebee99244d94beebfb064a11504467f347e9ee
-          DEPLOY_RELEASE_ID: f8ebee99244d-52240262508-1
-          DEPLOY_LIVE_RELEASE: f8ebee99244d-52240262508-1
+          DEPLOY_SOURCE_COMMIT: ${{ steps.incident.outputs.commit }}
+          DEPLOY_LIVE_COMMIT: ${{ steps.incident.outputs.commit }}
+          DEPLOY_RELEASE_ID: ${{ steps.incident.outputs.release }}
+          DEPLOY_LIVE_RELEASE: ${{ steps.incident.outputs.release }}
           DEPLOY_LIVE_STATE: serving
         run: bash scripts/deploy/verify-production.sh
