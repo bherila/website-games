@@ -13,6 +13,7 @@
   "Break math gates, multiply your neon army, and blast through enemy hordes and bosses.": "Franchis des portes mathématiques, multiplie ton armée de néon et balaie les hordes d’ennemis et les boss.",
   "Build a marble run from ramps, tubes, turns and jumps to roll the marble into the basket.": "Construis un circuit avec des rampes, des tubes, des virages et des sauts pour amener la bille dans le panier.",
   "Build each suit up from its ace. Draw one card or three, and deal only games that can be won.": "Monte chaque couleur à partir de l’as. Pioche une carte ou trois, et ne distribue que des parties gagnables.",
+  "Check for updates": "Rechercher des mises à jour",
   "Check your connection and storage, then try again.": "Vérifie ta connexion et l’espace libre, puis réessaie.",
   "Chick's Challenge": "Chick's Challenge",
   "Continue playing": "Continuer",
@@ -39,6 +40,7 @@
   "Marble Sort": "Marble Sort",
   "Marble Works": "Marble Works",
   "Math Horde": "Math Horde",
+  "Offline update pending": "Mise à jour hors ligne en attente",
   "Park color-matched cars and board the passenger queue before the lot overflows.": "Gare les voitures de la bonne couleur et fais monter les passagers de la file avant que le parking ne déborde.",
   "Parking Pickup": "Parking Pickup",
   "Pick a game to play. Progress saves automatically, so you can switch games any time and pick up where you left off.": "Ta progression s’enregistre automatiquement : change de jeu quand tu veux et reprends là où tu t’étais arrêté.",
@@ -53,8 +55,10 @@
   "Scenes": "Scènes",
   "Start with four characters · not played yet": "Commence par quatre caractères · jamais joué",
   "Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.": "Fais glisser et fusionne des tuiles numérotées jusqu’à 2048, avec annulation, quatre tailles de grille et aucun niveau à finir.",
+  "The previous version stays available until the update finishes.": "La version précédente reste disponible pendant la mise à jour.",
   "Tower Defense": "Tower Defense",
   "Tower Throwback": "Tower Throwback",
   "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "Fais tourner un assemblage 3D, trie des vis colorées et libère chaque plaque dans un casse-tête mécanique tout en douceur.",
+  "Updating offline games…": "Mise à jour des jeux hors ligne…",
   "Words": "Mots"
 }
