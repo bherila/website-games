@@ -3,7 +3,6 @@
   ":cleared / :count level|:cleared / :count levels": ":cleared / :count 關",
   ":count board size · not played yet|:count board sizes · not played yet": ":count 種棋盤大小 · 還沒玩過",
   ":count level · not played yet|:count levels · not played yet": "共 :count 關 · 還沒玩過",
-  ":count scene · not played yet|:count scenes · not played yet": "共 :count 幕 · 還沒玩過",
   ":ready of :total games saved offline": "已離線儲存 :ready / :total 款遊戲",
   ":size MB on this device": "本機佔用 :size MB",
   "Aim the cannon and clear every block tower with a limited supply of balls.": "瞄準大砲，用有限的砲彈打倒每一座積木塔。",
@@ -32,8 +31,8 @@
   "Install BWH Games": "安裝 BWH Games",
   "Install BWH Games for quick access and offline play after visiting a game.": "安裝 BWH Games，方便開啟；開啟過的遊戲還可以離線玩。",
   "Install app": "安裝應用程式",
-  "Join Xiaolin and an aspiring cook across ten scenes of sword-school adventure. Listen to Mandarin first, then recognize written Chinese.": "和小林以及一位想當廚師的朋友一起，經歷十幕劍派冒險。先聽中文，再認漢字。",
   "Klondike Solitaire": "克朗代克接龍",
+  "Learn Chinese characters, snap them into words, and read them at TV subtitle speed. No sound needed.": "學漢字，拼成詞，再用電視字幕的速度來讀。不需要聲音。",
   "Lessons": "課程",
   "Mandarin Quest": "中文大冒險",
   "Mandarin audio saves as you listen.": "華語音訊會在收聽時儲存。",
@@ -52,8 +51,10 @@
   "Refresh downloads": "更新下載",
   "Run your hero around the field to build towers and mazes, collect the gold, and hold back wave after wave.": "帶著英雄在場上奔跑，建造防禦塔和迷宮，收集金幣，擋住一波又一波的敵人。",
   "Scenes": "場景",
+  "Start with four characters · not played yet": "從四個字開始 · 還沒玩過",
   "Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.": "滑動並合併數字方塊，拼出 2048。可以復原，有四種棋盤大小，沒有關卡限制。",
   "Tower Defense": "塔防",
   "Tower Throwback": "懷舊摩天樓",
-  "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "轉動 3D 組件，給彩色螺絲分類，取下每一塊板。一款輕鬆的機械解謎遊戲。"
+  "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "轉動 3D 組件，給彩色螺絲分類，取下每一塊板。一款輕鬆的機械解謎遊戲。",
+  "Words": "詞語"
 }

@@ -16,6 +16,8 @@ import { createInitialProgress, parseStoredProgress, type PreviewProgress } from
 import { newerProjection } from './domain/projection'
 import { isSchedulerOutdated } from './domain/scheduler'
 import { DEFAULT_SETTINGS, type MandarinSettings, parseSettings } from './domain/settings'
+import { EMPTY_UNIT_PROGRESS, type UnitProgress } from './domain/unitProgress'
+import { UNIT_LESSONS } from './domain/units'
 import type { MandarinRuntime } from './runtime/MandarinRuntime'
 import type { DioramaBeat } from './scene/sceneConfigs'
 import { type ActiveAssessment, type GameApi, GameContext, type Overlay, type Route } from './ui/GameContext'
@@ -32,6 +34,7 @@ import { ReviewScreen } from './ui/screens/ReviewScreen'
 import { SceneCompleteScreen } from './ui/screens/SceneCompleteScreen'
 import { SettingsScreen } from './ui/screens/SettingsScreen'
 import { TeachingScreen } from './ui/screens/TeachingScreen'
+import { UnitLessonScreen } from './ui/screens/UnitLessonScreen'
 
 interface Loaded {
   bootstrap: Bootstrap<Course>
@@ -77,6 +80,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
   const { course, gateway, store, audio } = runtime
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [unitProgress, setUnitProgress] = useState(() => runtime.unitProgress.load())
   const [settings, setSettings] = useState<MandarinSettings>(() => parseSettings(store.loadSettings()))
   const [saveState, setSaveState] = useState<SaveState>(runtime.scenario?.saveState ?? 'local_preview')
   const [route, setRoute] = useState<Route>({ name: 'home' })
@@ -112,7 +116,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
         const stored = parseStoredProgress(store.loadProgress(), course)
         const progress = seedFromProjection(stored ?? createInitialProgress(course), projection)
         setLoaded({ bootstrap, projection, progress })
-        setRoute(progress.onboardingComplete ? { name: 'home' } : { name: 'onboarding' })
+        setRoute({ name: 'home' })
       } catch (error) {
         if (!cancelled) setLoadError(loadErrorText(error))
       }
@@ -142,6 +146,12 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
   const updateProgress = useCallback((update: (progress: PreviewProgress) => PreviewProgress) => {
     setLoaded((current) => current ? { ...current, progress: update(current.progress) } : current)
   }, [])
+
+  const updateUnitProgress = useCallback((update: (progress: UnitProgress) => UnitProgress) => setUnitProgress(update), [])
+
+  useEffect(() => {
+    runtime.unitProgress.save(unitProgress)
+  }, [runtime, unitProgress])
 
   const updateSettings = useCallback((patch: Partial<MandarinSettings>) => {
     setSettings((current) => ({ ...current, ...patch }))
@@ -239,7 +249,8 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
     setDeadLetterCount(0)
     setSaveState(runtime.scenario?.saveState ?? 'local_preview')
     setSettings({ ...DEFAULT_SETTINGS })
-    setRoute({ name: 'onboarding' })
+    setUnitProgress(EMPTY_UNIT_PROGRESS)
+    setRoute({ name: 'home' })
     setReloadKey((key) => key + 1)
   }, [audio, runtime, store])
 
@@ -301,6 +312,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
     bootstrap: loaded.bootstrap,
     projection: loaded.projection,
     progress,
+    unitProgress,
     settings,
     saveState,
     deadLetterCount,
@@ -319,6 +331,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
     registerAssessment,
     setBeat,
     updateProgress,
+    updateUnitProgress,
     updateSettings,
     resetPreview,
     appendEvents,
@@ -327,7 +340,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
 
   return (
     <GameContext.Provider value={api}>
-      <GameShell scenery={route.name !== 'settings'} title={shellTitle(route, api)}>
+      <GameShell scenery={!['home', 'unit', 'settings'].includes(route.name)} title={shellTitle(route, api)}>
         <Screen route={route} key={reloadKey} />
       </GameShell>
       {overlay === 'map' && <MapOverlay />}
@@ -343,6 +356,10 @@ function shellTitle(route: Route, api: GameApi): ReactNode {
       const scene = api.course.sceneForNode(route.nodeId)
       return tRich('Scene :order · :title', { order: scene.order, title: <CourseText>{scene.title}</CourseText> })
     }
+    case 'unit': {
+      const lesson = UNIT_LESSONS.find((entry) => entry.id === route.lessonId)
+      return lesson ? <CourseText>{lesson.title}</CourseText> : t('Warm-up')
+    }
     case 'review': return route.kind === 'scheduled' ? t('Review') : t('Extra practice')
     case 'checkpoint': return t('Listening check')
     case 'settings': return t('Settings')
@@ -355,6 +372,7 @@ function shellTitle(route: Route, api: GameApi): ReactNode {
 function Screen({ route }: { route: Route }): ReactElement {
   switch (route.name) {
     case 'onboarding': return <OnboardingScreen />
+    case 'unit': return <UnitLessonScreen key={route.lessonId} lessonId={route.lessonId} />
     case 'teaching': return <TeachingScreen nodeId={route.nodeId} />
     case 'lesson': return <LessonScreen nodeId={route.nodeId} />
     case 'sceneComplete': return <SceneCompleteScreen sceneId={route.sceneId} />

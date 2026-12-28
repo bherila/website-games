@@ -133,6 +133,9 @@ test.describe('BWH Games PWA offline reload', () => {
     await context.unroute('**/api/games/mandarin/bootstrap')
     await context.setOffline(true)
     await page.goto('/mandarin')
+    // The unit lessons come with the page; the story comes from the saved course.
+    await expect(page.getByTestId('unit-main')).toBeEnabled()
+    await page.getByTestId('continue-button').click()
     await page.getByTestId('onboarding-skip').click()
     await expect(page.getByTestId('teaching-screen')).toHaveAttribute('data-node-id', 's1n1')
   })

@@ -8,6 +8,7 @@ import type { AudioResolution, AudioSourceRef, MandarinGateway } from '../contra
 import type { PlaybackOutcome } from '../domain/assessment'
 import { type CourseIndex, sourceKey } from '../domain/course'
 import type { Course } from '../domain/courseSchema'
+import { unitSpeech } from '../domain/units'
 import { findMandarinVoice, type SpeechSynthesisLike, watchVoices } from './deviceVoice'
 import type { SfxPlayer, SfxRecipeId } from './sfxRecipes'
 import type { SpeechChannel } from './speechChannel'
@@ -116,6 +117,11 @@ export function createAudioManager(deps: AudioManagerDeps): AudioManager {
     if (resolution.state === 'preview') {
       return settings.deviceVoicePreview && voice ? 'device_voice' : 'simulated'
     }
+    // Unit lessons never need sound and don't score listening, so a clip that has not been
+    // recorded yet can be read by the device's own voice instead.
+    if (resolution.source.sourceKind === 'unit' && (resolution.state === 'unavailable' || resolution.state === 'failed')) {
+      return settings.deviceVoicePreview && voice ? 'device_voice' : null
+    }
     return null
   }
 
@@ -158,7 +164,7 @@ export function createAudioManager(deps: AudioManagerDeps): AudioManager {
       retryAfterMs: 2000,
       message: 'Still preparing after several checks. You can try again in a moment.',
     }
-    status.effectiveDelivery = null
+    status.effectiveDelivery = deliveryFor(status.resolution)
     notify()
   }
 
@@ -199,7 +205,7 @@ export function createAudioManager(deps: AudioManagerDeps): AudioManager {
       retryAfterMs: 1500,
       message: 'Could not reach the audio service. Check your connection and try again.',
     }
-    status.effectiveDelivery = null
+    status.effectiveDelivery = deliveryFor(status.resolution)
     notify()
   }
 
@@ -241,6 +247,7 @@ export function createAudioManager(deps: AudioManagerDeps): AudioManager {
     if (ref.sourceKind === 'utterance') return deps.course.utteranceById.get(ref.sourceId)?.speechText ?? null
     if (ref.sourceKind === 'target') return deps.course.targetById.get(ref.sourceId)?.speechText ?? null
     if (ref.sourceKind === 'support') return deps.course.supportById.get(ref.sourceId)?.zh ?? null
+    if (ref.sourceKind === 'unit') return unitSpeech(ref.sourceId)?.zh ?? null
     return null
   }
 
@@ -274,11 +281,9 @@ export function createAudioManager(deps: AudioManagerDeps): AudioManager {
       const status = statusFor(ref)
       if (status.phase === 'idle') resolveBatch([ref])
       const resolution = status.resolution
-      if (!resolution || (resolution.state !== 'ready' && resolution.state !== 'preview')) {
-        return 'unavailable'
-      }
+      if (!resolution || status.effectiveDelivery === null) return 'unavailable'
       const text = resolution.state === 'ready' ? null : speechTextFor(ref)
-      if (resolution.state === 'preview' && text === null) return 'unavailable'
+      if (resolution.state !== 'ready' && text === null) return 'unavailable'
       // A new play supersedes the previous one, so the source flips before the
       // await: a rapid second tap must not leave the first line on screen.
       speaking = ref

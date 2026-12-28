@@ -364,6 +364,21 @@ class GameDataApiTest extends TestCase
             ->assertJsonValidationErrors('slot');
     }
 
+    public function test_mandarin_unit_progress_merges_from_two_devices(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $unit = '/api/games/mandarin/data/level/1';
+
+        $this->putJson($unit, ['data' => ['words' => ['you' => ['clears' => 4, 'first' => '2026-12-28', 'last' => '2026-12-29']]]])->assertOk();
+        $this->putJson($unit, ['data' => ['lessons' => ['u1-l1' => '2026-12-29'], 'words' => ['you' => ['clears' => 1], 'i' => ['clears' => 0]]]])
+            ->assertOk()
+            ->assertJsonPath('data.data.words.you', ['clears' => 4, 'first' => '2026-12-28', 'last' => '2026-12-29'])
+            ->assertJsonPath('data.data.words.i.clears', 0)
+            ->assertJsonPath('data.data.lessons.u1-l1', '2026-12-29');
+        $this->putJson('/api/games/mandarin/data/profile/default', ['data' => ['days' => ['mon' => '2026-12-28']]])->assertOk();
+        $this->putJson('/api/games/mandarin/data/save/autosave', ['data' => ['at' => 1]])->assertUnprocessable();
+    }
+
     public function test_learning_mode_merges_cards_from_two_devices_and_lets_points_go_down(): void
     {
         $user = User::factory()->create();

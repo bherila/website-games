@@ -39,6 +39,7 @@ test.describe('Mandarin Quest live runtime', () => {
   test('guest plays real pre-warmed Mandarin audio with no preview labelling', async ({ page }, testInfo) => {
     await clearLive(page)
     await page.goto('/mandarin')
+    await page.getByTestId('continue-button').click()
     await expect(page.getByTestId('onboarding-screen')).toBeVisible()
     await expect(page.getByTestId('preview-banner')).toHaveCount(0)
     await page.getByTestId('onboarding-skip').click()
@@ -63,6 +64,7 @@ test.describe('Mandarin Quest live runtime', () => {
     test.skip(!(await signIn(page)), 'E2E_AUTH_TOKEN not configured')
     await clearLive(page)
     await page.goto('/mandarin')
+    await page.getByTestId('continue-button').click()
     await expect(page.getByTestId('onboarding-screen')).toBeVisible()
     await expect(page.getByTestId('preview-banner')).toHaveCount(0)
     await page.getByTestId('onboarding-skip').click()

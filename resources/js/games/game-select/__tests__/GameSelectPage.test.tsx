@@ -133,7 +133,7 @@ describe('GameSelectPage', () => {
 
     const card = screen.getByTestId('game-card-mandarin')
     expect(card).toHaveAttribute('href', '/mandarin')
-    expect(card).toHaveTextContent('10 scenes · not played yet')
+    expect(card).toHaveTextContent('Start with four characters · not played yet')
     expect(card).not.toHaveTextContent('Preview')
     expect(card).not.toHaveTextContent('progress stays in this browser')
     expect(card).toHaveTextContent('Play now')
@@ -152,7 +152,7 @@ describe('GameSelectPage', () => {
     // Card should still be unplayed because preview storage is ignored
     const { unmount } = render(<GameSelectPage />)
     const card = screen.getByTestId('game-card-mandarin')
-    expect(card).toHaveTextContent('10 scenes · not played yet')
+    expect(card).toHaveTextContent('Start with four characters · not played yet')
     expect(card).toHaveTextContent('Play now')
     unmount()
 

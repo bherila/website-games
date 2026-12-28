@@ -23,6 +23,7 @@ import type {
 import type { CourseIndex } from '../domain/course'
 import { sourceKey } from '../domain/course'
 import type { Course } from '../domain/courseSchema'
+import { unitSpeech } from '../domain/units'
 import type { PreviewScenario } from './previewScenarios'
 
 export interface MockGatewayOptions {
@@ -198,6 +199,7 @@ export class MockMandarinGateway implements MandarinGateway<Course> {
     if (source.sourceKind === 'sfx') return this.course.course.sfx.some((sfx) => sfx.id === source.sourceId)
     if (source.sourceKind === 'utterance') return this.course.utteranceById.has(source.sourceId)
     if (source.sourceKind === 'target') return this.course.targetById.has(source.sourceId)
+    if (source.sourceKind === 'unit') return unitSpeech(source.sourceId) !== null
     return this.course.supportById.has(source.sourceId)
   }
 

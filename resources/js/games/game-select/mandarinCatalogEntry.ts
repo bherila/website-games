@@ -3,8 +3,9 @@
  * into `games/mandarin`, so the boundary guard (`scripts/check-mandarin-boundary.mjs`)
  * allow-lists this file and nothing else here.
  */
-import { msg, t, tn } from '@/i18n/translate'
+import { msg, t } from '@/i18n/translate'
 
+import { MANDARIN_UNITS_DATA } from '../mandarin/domain/unitProgress'
 import { summarizeMandarinLive, summarizeMandarinPreview } from '../mandarin/previewSummary'
 import type { GameCatalogEntry, GameScoreSummary } from './gameCatalog'
 
@@ -33,20 +34,24 @@ export function summarizeMandarin(
     started: summary.started,
     emptyLabel: preview
       ? t('Preview · progress stays in this browser')
-      : tn(':count scene · not played yet|:count scenes · not played yet', summary.totalScenes),
+      : t('Start with four characters · not played yet'),
     stats: [
+      { label: msg('Words'), value: `${summary.wordsMet}/${summary.totalWords}` },
       { label: msg('Scenes'), value: `${summary.scenesCompleted}/${summary.totalScenes}` },
       { label: msg('Lessons'), value: `${summary.nodesCompleted}/${summary.totalNodes}` },
     ],
   }
 }
 
+/** Loaded with the other games' progress, so the card can count the words met. */
+export const MANDARIN_PROGRESS_DATA = MANDARIN_UNITS_DATA
+
 export const MANDARIN_CATALOG_ENTRY: GameCatalogEntry = {
   kind: 'score',
   slug: 'mandarin',
   title: msg('Mandarin Quest'),
   emoji: '🏮',
-  description: msg('Join Xiaolin and an aspiring cook across ten scenes of sword-school adventure. Listen to Mandarin first, then recognize written Chinese.'),
+  description: msg('Learn Chinese characters, snap them into words, and read them at TV subtitle speed. No sound needed.'),
   href: '/mandarin',
   loadSummary: () => summarizeMandarin(),
 }

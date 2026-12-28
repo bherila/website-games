@@ -1,6 +1,6 @@
 @extends('layouts.game')
 
-@section('title', __('Mandarin Quest: The Seven-School Supper'))
+@section('title', __('Mandarin Quest'))
 @section('viewport-content', 'width=device-width, initial-scale=1, viewport-fit=cover')
 
 @section('content')

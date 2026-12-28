@@ -14,7 +14,9 @@ import {
   safeLocalStorage,
 } from './adapters/previewStore'
 import { loadCourse } from './domain/course'
-import { parseStoredProgress } from './domain/progress'
+import { parseStoredProgress,type PreviewProgress } from './domain/progress'
+import { accountUnitProgress, EMPTY_UNIT_PROGRESS, parseUnitProgress, type UnitProgress } from './domain/unitProgress'
+import { UNIT_WORDS } from './domain/units'
 
 export interface MandarinSummary {
   started: boolean
@@ -22,9 +24,26 @@ export interface MandarinSummary {
   totalScenes: number
   nodesCompleted: number
   totalNodes: number
+  /** Characters and words met in the unit lessons. */
+  wordsMet: number
+  totalWords: number
 }
 
 export type MandarinPreviewSummary = MandarinSummary
+
+function summarize(progress: PreviewProgress | null, units: UnitProgress): MandarinSummary {
+  const course = loadCourse()
+  const wordsMet = Object.keys(units.words).length
+  return {
+    started: wordsMet > 0 || (!!progress && (progress.onboardingComplete || progress.completedNodeIds.length > 0)),
+    scenesCompleted: progress?.completedSceneIds.length ?? 0,
+    totalScenes: course.scenes.length,
+    nodesCompleted: progress?.completedNodeIds.length ?? 0,
+    totalNodes: course.nodes.length,
+    wordsMet,
+    totalWords: UNIT_WORDS.length,
+  }
+}
 
 /**
  * Resolves the account partition identifier from the current authentication context.
@@ -43,15 +62,9 @@ export function resolveMandarinAccountPartitionId(storage: Storage | null = safe
  * scenarios where preview mode is intentionally used.
  */
 export function summarizeMandarinPreview(storage: Storage | null = safeLocalStorage()): MandarinPreviewSummary {
-  const course = loadCourse()
-  const progress = parseStoredProgress(createLocalPreviewStore(storage).loadProgress(), course)
-  return {
-    started: !!progress && (progress.onboardingComplete || progress.completedNodeIds.length > 0),
-    scenesCompleted: progress?.completedSceneIds.length ?? 0,
-    totalScenes: course.scenes.length,
-    nodesCompleted: progress?.completedNodeIds.length ?? 0,
-    totalNodes: course.nodes.length,
-  }
+  const store = createLocalPreviewStore(storage)
+  const progress = parseStoredProgress(store.loadProgress(), loadCourse())
+  return summarize(progress, parseUnitProgress(store.loadUnits()) ?? EMPTY_UNIT_PROGRESS)
 }
 
 /**
@@ -66,13 +79,6 @@ export function summarizeMandarinLive(
   const partitionId = accountPartitionId !== undefined
     ? accountPartitionId
     : resolveMandarinAccountPartitionId(storage)
-  const course = loadCourse()
-  const progress = parseStoredProgress(createLocalStore(storage, livePartitionPrefix(partitionId)).loadProgress(), course)
-  return {
-    started: !!progress && (progress.onboardingComplete || progress.completedNodeIds.length > 0),
-    scenesCompleted: progress?.completedSceneIds.length ?? 0,
-    totalScenes: course.scenes.length,
-    nodesCompleted: progress?.completedNodeIds.length ?? 0,
-    totalNodes: course.nodes.length,
-  }
+  const progress = parseStoredProgress(createLocalStore(storage, livePartitionPrefix(partitionId)).loadProgress(), loadCourse())
+  return summarize(progress, accountUnitProgress.load())
 }

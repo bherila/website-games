@@ -34,12 +34,13 @@ describe('scenery height by route', () => {
     const runtime = startRuntime()
     render(<MandarinGame runtime={runtime} />)
 
-    // Home and teaching are narrative beats: the scenery earns its space.
+    // Home has the unit lessons' own picture instead of the story's.
     const home = await screen.findByTestId('home-screen')
-    expect(dioramaTakesPhoneHeight()).toBe(true)
+    expect(screen.queryByTestId('diorama')).toBeNull()
     expect(screen.queryByTestId('scenery-toggle')).toBeNull()
 
     click(within(home).getByTestId('continue-button'))
+    // Teaching is a narrative beat: the scenery earns its space.
     const teaching = await screen.findByTestId('teaching-screen')
     expect(dioramaTakesPhoneHeight()).toBe(true)
     expect(screen.queryByTestId('scenery-toggle')).toBeNull()

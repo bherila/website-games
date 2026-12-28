@@ -6,10 +6,13 @@ import type { Course, SceneSetting } from '../domain/courseSchema'
 import type { EventContext } from '../domain/events'
 import type { PreviewProgress } from '../domain/progress'
 import type { MandarinSettings } from '../domain/settings'
+import type { UnitProgress } from '../domain/unitProgress'
 import type { DioramaBeat } from '../scene/sceneConfigs'
 
 export type Route =
   | { name: 'home' }
+  /** A unit lesson, or the warm-up under its own id. */
+  | { name: 'unit'; lessonId: string }
   | { name: 'onboarding' }
   | { name: 'teaching'; nodeId: string }
   | { name: 'lesson'; nodeId: string }
@@ -42,6 +45,7 @@ export interface GameApi {
   bootstrap: Bootstrap<Course>
   projection: ProgressProjection | null
   progress: PreviewProgress
+  unitProgress: UnitProgress
   settings: MandarinSettings
   saveState: SaveState
   /** Answers the server refused for good; set aside and never resent. */
@@ -66,6 +70,7 @@ export interface GameApi {
   registerAssessment: (entry: ActiveAssessment) => () => void
   setBeat: (beat: DioramaBeat) => void
   updateProgress: (update: (progress: PreviewProgress) => PreviewProgress) => void
+  updateUnitProgress: (update: (progress: UnitProgress) => UnitProgress) => void
   updateSettings: (patch: Partial<MandarinSettings>) => void
   resetPreview: () => void
   appendEvents: (events: PracticeEvent[]) => void

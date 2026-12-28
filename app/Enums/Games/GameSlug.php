@@ -22,6 +22,8 @@ enum GameSlug: string
     case Tower2 = 'tower-2';
     case TowerDefense = 'tower-defense';
     case Klondike = 'klondike';
+    /** The unit lessons, one level row for each unit. The course keeps its own progress in `mandarin_practice_events`. */
+    case Mandarin = 'mandarin';
     /** Not a game: the flash cards shown between levels, the player's settings for them, and their points. */
     case Learning = 'learning';
 

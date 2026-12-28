@@ -3,7 +3,6 @@
   ":cleared / :count level|:cleared / :count levels": ":cleared / :count nivel|:cleared / :count niveles",
   ":count board size · not played yet|:count board sizes · not played yet": ":count tamaño de tablero · sin jugar|:count tamaños de tablero · sin jugar",
   ":count level · not played yet|:count levels · not played yet": ":count nivel · sin jugar|:count niveles · sin jugar",
-  ":count scene · not played yet|:count scenes · not played yet": ":count escena · sin jugar|:count escenas · sin jugar",
   ":ready of :total games saved offline": ":ready de :total juegos sin conexión",
   ":size MB on this device": ":size MB en este dispositivo",
   "Aim the cannon and clear every block tower with a limited supply of balls.": "Apunta el cañón y derriba todas las torres de bloques con un número limitado de bolas.",
@@ -32,8 +31,8 @@
   "Install BWH Games": "Instalar BWH Games",
   "Install BWH Games for quick access and offline play after visiting a game.": "Instala BWH Games para abrirlo rápido y jugar sin conexión después de visitar un juego.",
   "Install app": "Instalar",
-  "Join Xiaolin and an aspiring cook across ten scenes of sword-school adventure. Listen to Mandarin first, then recognize written Chinese.": "Acompaña a Xiaolin y a un aspirante a cocinero en diez escenas de aventuras entre escuelas de espada. Primero escucha mandarín y luego reconoce el chino escrito.",
   "Klondike Solitaire": "Solitario Klondike",
+  "Learn Chinese characters, snap them into words, and read them at TV subtitle speed. No sound needed.": "Aprende caracteres chinos, únelos para formar palabras y léelos a la velocidad de los subtítulos. No hace falta sonido.",
   "Lessons": "Lecciones",
   "Mandarin Quest": "Mandarin Quest",
   "Mandarin audio saves as you listen.": "El audio en mandarín se guarda al escucharlo.",
@@ -52,8 +51,10 @@
   "Refresh downloads": "Actualizar descargas",
   "Run your hero around the field to build towers and mazes, collect the gold, and hold back wave after wave.": "Mueve a tu héroe por el campo para construir torres y laberintos, recoge el oro y frena una oleada tras otra.",
   "Scenes": "Escenas",
+  "Start with four characters · not played yet": "Empieza con cuatro caracteres · sin jugar",
   "Swipe to slide and merge numbered tiles into 2048 — with undo, four board sizes, and no level to finish.": "Desliza y combina fichas numeradas hasta llegar a 2048, con opción de deshacer, cuatro tamaños de tablero y sin niveles que terminar.",
   "Tower Defense": "Tower Defense",
   "Tower Throwback": "Tower Throwback",
-  "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "Gira un montaje en 3D, clasifica tornillos de colores y libera cada placa en un tranquilo rompecabezas mecánico."
+  "Turn a 3D assembly, sort colorful screws, and free every plate in a gentle mechanical puzzle.": "Gira un montaje en 3D, clasifica tornillos de colores y libera cada placa en un tranquilo rompecabezas mecánico.",
+  "Words": "Palabras"
 }

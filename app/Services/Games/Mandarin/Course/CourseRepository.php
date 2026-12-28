@@ -55,6 +55,18 @@ class CourseRepository
     {
         $key = $revision->course_id.'@'.$revision->content_version.'#'.$revision->content_hash;
 
-        return $this->cache[$key] ??= new CourseIndex($revision->decoded());
+        return $this->cache[$key] ??= new CourseIndex($revision->decoded(), $this->unitSpeech());
+    }
+
+    /**
+     * Every word and line of the unit lessons.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function unitSpeech(): array
+    {
+        $units = json_decode((string) file_get_contents((string) config('mandarin.units_source')), true, 512, JSON_THROW_ON_ERROR);
+
+        return [...$units['words'], ...$units['lines']];
     }
 }

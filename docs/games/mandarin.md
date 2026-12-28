@@ -1,6 +1,11 @@
-# Mandarin Quest: The Seven-School Supper
+# Mandarin Quest
 
-A listening-first Mandarin course told as a ten-scene story. Served at `/mandarin`;
+The page opens on the [unit lessons](#unit-lessons), which start from single characters and work
+towards following Chinese shows. The earlier course, The Seven-School Supper, is below them on
+the same home screen under "Earlier story lessons", and the rest of this document is about it
+unless it says otherwise.
+
+The story is a listening-first Mandarin course told as a ten-scene story. Served at `/mandarin`;
 entry point `resources/js/games/mandarin/index.tsx`.
 
 Shipped story design: `docs/games/mandarin-story-review.md` describes revision `1.1.0`,
@@ -13,6 +18,32 @@ Teaching redesign (#95) and rollout references include `docs/games/mandarin-skil
 cards and the first retrieval loop) and `docs/games/mandarin-event-schema-v2.md` (event schema v2
 and its rollout). Background: `mandarin-scheduler-audit.md`, `mandarin-pedagogy-digest.md`,
 `mandarin-curriculum-map.md`.
+
+## Unit lessons
+
+A unit is three short lessons. Each teaches a few characters, has the player build words from
+them and guess what those words mean, and ends in a scene that uses nothing new. The reading
+practice shows a line for as long as a subtitle stays up, starting at four seconds. After some
+units a "Try watching" goal links something real to watch, with the words to listen and look for.
+
+- **Content** is `resources/data/mandarin/units.v1.json`, validated by `domain/units.ts`.
+  `__tests__/units.test.ts` fails when a step uses a word before it is taught. It is separate from the immutable
+  course revision, so adding a unit needs no publish and no recording has to exist before a
+  deploy. Keep the text neutral: units prepare players for shows, and are not about one. Ids are
+  stored in progress and must stay the same.
+- **Sound is optional.** Every question can be answered in silence. A word or line is an audio
+  source of kind `unit` (variant `normal`), played from its stored recording, else by the
+  device's Mandarin voice, else its Hear button is not shown. Recordings are made like the
+  course's: when an administrator plays one, or from the [audio dashboard](#audio-dashboard-admin-panel).
+  Text the course already recorded in the same voice is reused.
+- **Progress** goes through the shared game-data adapter under the slug `mandarin`: one `level`
+  row for each unit and a `profile` row for the days played and the words caught while watching
+  (`domain/unitProgress.ts`). A word becomes strong with four right answers over two different
+  days. Unit answers are not practice events, so the scheduler never sees them.
+- **A miss costs nothing.** The question returns a few steps later (`domain/unitRun.ts`), and a
+  lesson left half way resumes on the same device.
+
+The Chinese has not been checked by a fluent speaker yet (#57).
 
 ## Prepare a review of course 1.2.0
 
@@ -417,7 +448,7 @@ the README for granting the flag, locally too). Production additionally needs
 ## Audio dashboard (admin panel)
 
 `/admin` (administrators only; see the README) lists every audio source of the published
-revision with the state of the asset that serves it: `ready`, `queued`, `generating`, `failed`,
+revision and of the unit lessons with the state of the asset that serves it: `ready`, `queued`, `generating`, `failed`,
 `missing` (no asset under the current recipe) or `unavailable` (no recipe can be made). The
 list reads asset rows only, never storage, and never generates
 (`App\Services\Games\Mandarin\Audio\AudioCatalog`). From it an administrator can request a
