@@ -1,8 +1,8 @@
 # Parking Pickup rebuild
 
-The replacement for the current Parking Pickup (`parking-pickup.md`, `resources/js/games/cars`). The rules and
-campaign are in `resources/js/games/parking-pickup`. Nothing on the site loads them yet; the current game stays live
-until the new one has a scene, controls and saving. This file replaces `parking-pickup.md` at that point.
+The replacement for the current Parking Pickup (`parking-pickup.md`, `resources/js/games/cars`). The rules, campaign
+and 3D scene are in `resources/js/games/parking-pickup`. Nothing on the site loads them yet; the current game stays
+live until the new one has level select, saving, sound and translations. This file replaces `parking-pickup.md` then.
 
 ## Rules
 
@@ -51,3 +51,26 @@ node scripts/parking-pickup/generate-levels.mjs 12 13   # or no numbers for all 
 The generator lays out a lot that can always be cleared, plays a random legal order, and adds people to suit it, so
 every level starts with a solution. `__tests__/levels.test.ts` proves each shipped level again: nothing overlaps, there
 is a seat for everyone, the solution wins without help in any boarding order, and the difficulty is close to the plan.
+
+## Scene
+
+A tap settles the whole move in the rules at once. Everything on screen only acts out what the rules decided, so
+tapping fast queues up movement but never changes a result.
+
+- `play/playback.ts` acts moves out: where every vehicle and person is at each moment. It knows nothing about WebGL.
+- `play/traffic.ts` holds the paths vehicles drive. A trip waits until it can finish without hitting another vehicle.
+- `play/round.ts` is one play of a level: the rules, undo, towing, notices and the playback.
+- `scene/view.ts` draws a round with Three.js. `scene/models.ts` builds the vehicles, people and scenery from code.
+- `ParkingScene.tsx` runs the view and handles touch and keyboard. `ParkingPickupGame.tsx` adds the controls.
+
+`__tests__/playback.test.ts` plays every level's solution, tapped all at once and one move at a time, and checks that
+everyone ends up in the vehicle the rules chose.
+
+### Accessibility
+
+- Every vehicle in the lot is also a button named by kind, color, seats and whether it can leave. The lot is one tab
+  stop. Arrow keys move between vehicles, and Enter sends one.
+- Hidden text lists who is in the loop, who is next, and how full each parked vehicle is.
+- The shapes button gives each color its own shape, on open seats and on caps.
+- Under reduced motion vehicles and people appear in their new places instead of traveling there. The setting is read
+  when a level starts.

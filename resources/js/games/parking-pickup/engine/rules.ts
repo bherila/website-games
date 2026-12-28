@@ -223,14 +223,20 @@ export function depart(state: GameState, id: number): number {
   return paid
 }
 
-/** Plays out all boarding and departures at once. `pick` chooses who goes first; the outcome is the same. */
-export function settle(state: GameState, pick: (choices: number) => number = () => 0): void {
+/**
+ * Plays out all boarding and departures at once. `pick` chooses who goes first; the outcome is the same.
+ * `onBoard` hears which vehicle each person takes, as an index into `people`.
+ */
+export function settle(state: GameState, pick: (choices: number) => number = () => 0, onBoard?: (person: number, vehicle: number) => void): void {
   for (;;) {
     fillLoop(state)
     const ready = state.loop.flatMap((_, place) => (rideFor(state, place) === null ? [] : [place]))
     if (!ready.length) return
-    const ride = board(state, ready[pick(ready.length)]!)
-    if (ride !== null) depart(state, ride)
+    const place = ready[pick(ready.length)]!
+    const person = state.loop[place]!
+    const ride = board(state, place)!
+    onBoard?.(person, ride)
+    depart(state, ride)
   }
 }
 
