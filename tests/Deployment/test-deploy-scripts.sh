@@ -244,6 +244,12 @@ for path in /deployment-identity.json /manifest.webmanifest /api/games/mandarin/
     (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err") \
         || fail "transient HTML at $path was not retried: $(cat "$temporary/verify.err")"
 done
+# curl transport retries are off here. The page check must retry the whole request.
+start_server transient_forbidden
+(cd "$repository" && verify >/dev/null 2>"$temporary/verify.err") \
+    || fail "transient HTTP 403 was not retried: $(cat "$temporary/verify.err")"
+grep -q '403' "$temporary/verify.err" || fail 'the transient failure was not exercised'
+
 start_server cached_html_identity
 (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err") \
     || fail "verification did not bypass a cached identity page: $(cat "$temporary/verify.err")"
@@ -275,7 +281,7 @@ for path in "${redirect_paths[@]}"; do
     if (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err"); then
         fail "verification followed an HTTP redirect from $path"
     fi
-    grep -Eq 'Protocol "?http"? (not supported|disabled)' "$temporary/verify.err" \
+    grep -Eq 'Protocol "?http"? (not supported|(is )?disabled)' "$temporary/verify.err" \
         || fail "HTTP redirect from $path failed for the wrong reason: $(cat "$temporary/verify.err")"
 done
 
@@ -283,7 +289,7 @@ start_server 'ftp_redirect:/deployment-identity.json'
 if (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err"); then
     fail 'verification followed a non-HTTP redirect'
 fi
-grep -Eq 'Protocol "?ftp"? (not supported|disabled)' "$temporary/verify.err" \
+grep -Eq 'Protocol "?ftp"? (not supported|(is )?disabled)' "$temporary/verify.err" \
     || fail "non-HTTP redirect failed for the wrong reason: $(cat "$temporary/verify.err")"
 
 echo 'Deployment script tests passed.'

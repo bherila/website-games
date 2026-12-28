@@ -51,6 +51,16 @@ if ($path === '/deployment-identity.json' && ($scenario === 'html_identity' || (
     return;
 }
 
+if ($scenario === 'transient_forbidden' && $path === '/mandarin') {
+    $marker = getenv('VERIFY_COUNTER_DIR').'/forbidden';
+    if (! is_file($marker)) {
+        touch($marker);
+        http_response_code(403);
+
+        return;
+    }
+}
+
 if ($scenario === 'endpoint_failure' && $path === '/mandarin') {
     http_response_code(503);
     echo 'unavailable';
