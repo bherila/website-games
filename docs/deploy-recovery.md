@@ -31,7 +31,28 @@ by itself, so a person has to.
 3. `client_loop: send disconnect: Broken pipe` with exit 255 means the
    runner's SSH connection dropped. It is not an application error.
 
-## Recover
+## Recovery after a failed live verification
+
+For a completed, failed push to main where activation and the initial site health check
+succeeded, review the failed HTTP probe, release identity and deployment log. Confirm the
+candidate is safe to serve and that no operator has requested ongoing maintenance. Select
+the numeric ID of the **Deploy to Production** job from the original failure. A run ID or
+a later refusal to deploy will fail the checks.
+
+```bash
+gh workflow run restore-games.yml --ref main -f job_id="$job_id"
+```
+
+This dispatch requires the production environment. It checks the job and failure phase
+against the Actions log, then checks the selected release, identity file, lock, maintenance
+state and scheduler backup on the host. It refuses unexpected cron entries. It restores
+the scheduler, runs Artisan up and verifies the public site. Check the workflow result,
+the public home page and the release identity. If only the public probe failed, inspect
+the live site before any further action. Do not repeat the recovery on a serving site.
+
+Use manual recovery for earlier failures, missing logs or any guard that needs operator review.
+
+## Recover manually
 
 On the deploy host, inside the deploy directory (`deploy-dir` in `ci.yml`),
 use the PHP binary and memory limit from the deploy log:
