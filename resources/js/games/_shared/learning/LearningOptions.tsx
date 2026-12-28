@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
-import { CARDS_PER_BREAK, GAP_MINUTES, updateLearningSettings, useLearningSettings } from './learningSettings'
+import { CARDS_PER_BREAK, GAP_MINUTES, updateLearning, useLearningState } from './state'
 
 interface ChoiceRowProps<Value> {
   label: string
@@ -36,7 +36,7 @@ function ChoiceRow<Value extends string | number | null>({ label, options, value
 
 /** The same choices wherever they are shown: the home page, or the gear on a card. */
 export function LearningOptions(): ReactElement {
-  const settings = useLearningSettings()
+  const settings = useLearningState()
 
   return (
     <div className="flex flex-col gap-4 text-left">
@@ -44,7 +44,7 @@ export function LearningOptions(): ReactElement {
         label={t('What to learn')}
         options={[{ value: null, label: t('Nothing') }, { value: 'mandarin' as const, label: t('Mandarin') }]}
         value={settings.subject}
-        onChange={(subject) => updateLearningSettings({ subject })}
+        onChange={(subject) => updateLearning({ subject })}
       />
       {settings.subject !== null && (
         <>
@@ -52,19 +52,19 @@ export function LearningOptions(): ReactElement {
             label={t('Cards each time')}
             options={CARDS_PER_BREAK.map((value) => ({ value, label: String(value) }))}
             value={settings.cardsPerBreak}
-            onChange={(cardsPerBreak) => updateLearningSettings({ cardsPerBreak })}
+            onChange={(cardsPerBreak) => updateLearning({ cardsPerBreak })}
           />
           <ChoiceRow
             label={t('How often')}
             options={GAP_MINUTES.map((value) => ({ value, label: value === 0 ? t('Every level') : t(':minutes minutes', { minutes: value }) }))}
             value={settings.gapMinutes}
-            onChange={(gapMinutes) => updateLearningSettings({ gapMinutes })}
+            onChange={(gapMinutes) => updateLearning({ gapMinutes })}
           />
           <ChoiceRow
             label={t('Show pinyin')}
             options={[{ value: 'after-answer' as const, label: t('After I answer') }, { value: 'always' as const, label: t('Always') }]}
             value={settings.pinyin}
-            onChange={(pinyin) => updateLearningSettings({ pinyin })}
+            onChange={(pinyin) => updateLearning({ pinyin })}
           />
         </>
       )}

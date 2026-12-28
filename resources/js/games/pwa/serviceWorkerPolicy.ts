@@ -43,7 +43,7 @@ interface ViteManifestChunk {
 /**
  * The build files the games need: every game entry in Vite's manifest with the chunks it
  * imports, their styles and the files they emit (fonts, sprite sheets, icons), plus the site
- * stylesheet and the translations, which load on demand. The operator panel is left out.
+ * stylesheet, the translations and Learning Mode's cards, which load on demand. The operator panel is left out.
  */
 export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): string[] {
   const files = new Set<string>()
@@ -58,7 +58,7 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): st
     for (const asset of chunk.assets ?? []) files.add(asset)
     for (const imported of chunk.imports ?? []) visit(imported, seen)
     for (const imported of chunk.dynamicImports ?? []) {
-      if (/\/lang\/[^/]+\.json$/.test(imported)) visit(imported, seen)
+      if (/\/lang\/[^/]+\.json$|\/_shared\/learning\//.test(imported)) visit(imported, seen)
     }
   }
   const seen = new Set<string>()

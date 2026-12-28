@@ -364,6 +364,28 @@ class GameDataApiTest extends TestCase
             ->assertJsonValidationErrors('slot');
     }
 
+    public function test_learning_mode_merges_cards_from_two_devices_and_lets_points_go_down(): void
+    {
+        $user = User::factory()->create();
+        $url = '/api/games/learning/data/profile';
+        $this->actingAs($user);
+
+        $this->putJson("$url/inventory", ['data' => ['subject' => 'mandarin', 'points' => 8]])->assertOk();
+        $this->putJson("$url/inventory", ['data' => ['subject' => null, 'points' => 2]])->assertOk()
+            ->assertJsonPath('data.data.points', 2)
+            ->assertJsonPath('data.data.subject', null);
+
+        $this->putJson("$url/cards-8", ['data' => ['mandarin:hello' => [3, 100, 100]]])->assertOk();
+        $this->putJson("$url/cards-8", ['data' => ['mandarin:hello' => [0, 200, 200]]])->assertOk();
+        $this->putJson("$url/cards-8", ['data' => ['mandarin:bowl' => [1, 150, 150]]])->assertOk()
+            ->assertJsonPath('data.data.mandarin:hello', [0, 200, 200])
+            ->assertJsonPath('data.data.mandarin:bowl', [1, 150, 150]);
+
+        foreach (['profile/default', 'profile/cards-9', 'profile/cards-0', 'level/1', 'save/autosave'] as $address) {
+            $this->putJson("/api/games/learning/data/$address", ['data' => ['points' => 1]])->assertUnprocessable();
+        }
+    }
+
     public function test_tower_2_keeps_one_tower_per_account_in_its_main_save_slot(): void
     {
         $user = User::factory()->create();

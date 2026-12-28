@@ -33,6 +33,8 @@ The database adapter currently covers Chick's Challenge, Block Blaster, Marble S
 
 Klondike keeps stats per draw count in `profile/default` and stores a live game as its shuffled pack plus the moves played, which rebuild the table and the undo history. See `klondike.md`.
 
+Learning Mode stores its settings, points and cards here too, as if it were a game called `learning`. Every page that uses `mountPersistedGame` loads it. See `learning-mode.md`.
+
 When adding another game, add its backend slug/slot allowlist, define versioned frontend row codecs, register only the definitions needed by each page, and cover anonymous promotion, malformed data, reconciliation, and concurrent-save behavior with tests.
 
 ### Interrupted levels on this device

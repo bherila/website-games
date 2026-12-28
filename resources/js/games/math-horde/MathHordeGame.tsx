@@ -7,6 +7,7 @@ import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenIconButton } from '../_shared/FullscreenButton'
+import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -19,6 +20,8 @@ import { TOTAL_LEVELS } from './gameTypes'
 import { levelById,LEVELS } from './levels'
 import { type GraphicsStatus, MathHordeScene } from './MathHordeScene'
 
+/** What a boost adds to an army that starts at 5. */
+const EXTRA_SOLDIERS = 3
 const TUTORIAL_STORAGE_KEY = 'bwh.math-horde.tutorial.v1'
 const MUTED_STORAGE_KEY = 'bwh.math-horde.muted.v1'
 
@@ -63,13 +66,14 @@ export function MathHordeGame(): ReactElement {
 
   const level = useMemo(() => levelId === null ? null : levelById(levelId), [levelId])
 
-  const startLevel = useCallback((id: number): void => {
+  const startLevel = useCallback((id: number): void => learning.breakThen((boosted) => {
     sfx.unlock()
     const selected = levelById(id)
     if (!selected) {
       return
     }
     const nextState = createGameState(selected)
+    if (boosted) nextState.armySize += EXTRA_SOLDIERS
     graphicsReadyRef.current = false
     focusBlockedRef.current = document.hidden
     steeringKeysRef.current.clear()
@@ -85,7 +89,7 @@ export function MathHordeGame(): ReactElement {
     } catch {
       setShowTutorial(true)
     }
-  }, [sfx])
+  }, t(':count extra soldiers', { count: EXTRA_SOLDIERS })), [sfx])
 
   const finishTutorial = useCallback((): void => {
     if (!graphicsReadyRef.current || document.hidden) {
@@ -136,6 +140,7 @@ export function MathHordeGame(): ReactElement {
     if (!graphicsReadyRef.current) {
       return
     }
+    learning.attemptEnded()
     if (finished.status === 'lost') {
       playSfx('lose')
       setPhase('lost')

@@ -8,6 +8,7 @@ import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } from '../_shared/GameControlPrimitives'
+import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { createSfxEngine, type SfxName } from './audio/sfx'
@@ -50,6 +51,8 @@ import { BuildingPanel, HeroPanel, TowerPreview } from './ui/Panels'
 // when Safari shows its address bar. Keep the notch outside every child, including dialogs.
 const GAME_VIEWPORT = 'fixed inset-x-0 top-0 touch-manipulation select-none pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] [-webkit-touch-callout:none]'
 
+/** What a boost adds: about a third of what a level starts with. */
+const EXTRA_GOLD = 40
 const TUTORIAL_STORAGE_KEY = 'bwh.tower-defense.tutorial.v1'
 const MUTED_STORAGE_KEY = 'bwh.tower-defense.muted.v1'
 const mute = createMuteStorage(MUTED_STORAGE_KEY, 'flag')
@@ -200,13 +203,13 @@ export function TowerDefenseGame(): ReactElement {
     checkpointTimerRef.current = window.setTimeout(checkpoint, 750)
   }, [checkpoint])
 
-  const startLevel = useCallback((id: number, mode: PlayMode = endless ? 'endless' : 'campaign', day?: number): boolean => {
+  const startLevel = useCallback((id: number, mode: PlayMode = endless ? 'endless' : 'campaign', day?: number): void => learning.breakThen((boosted) => {
     const difficult = mode === 'campaign' && hard
-    if (mode === 'endless' && !progress.stars[id] && !(game?.endless && game.level.id === id)) return false
-    if (difficult && !progress.stars[id] && !(game?.level.hard && game.level.id === id)) return false
+    if (mode === 'endless' && !progress.stars[id] && !(game?.endless && game.level.id === id)) return
+    if (difficult && !progress.stars[id] && !(game?.level.hard && game.level.id === id)) return
     const level = levelById(id, difficult)
     if (!level) {
-      return false
+      return
     }
     sfx.unlock()
     const next = createGameState(level)
@@ -217,11 +220,12 @@ export function TowerDefenseGame(): ReactElement {
       next.roster = campaignRoster(id, progress.unlockedLevel)
       if (mode === 'endless') next.endless = true
       equip(next, progress.ledger?.upgrade_tier ?? 0)
+      if (boosted) next.gold += EXTRA_GOLD
     }
     const result = saveRun(next)
     if (!result.ok && (retainedRun || recovery.snapshot || recovery.problem === 'invalid')) {
       setSaveError(t('The new run could not be saved. Your previous saved run is unchanged.'))
-      return false
+      return
     }
     if (result.ok) {
       discardInvalidBrowserRun()
@@ -248,8 +252,8 @@ export function TowerDefenseGame(): ReactElement {
     setAttempt((value) => value + 1)
     setShowTutorial(!tutorialSeen())
     setPendingLevel(null)
-    return true
-  }, [clearSelections, endless, game, hard, progress, recovery.problem, recovery.snapshot, retainedRun, sfx])
+  // Everyone plays the daily challenge with the same gold.
+  }, mode === 'daily' ? undefined : t(':count extra gold', { count: EXTRA_GOLD })), [clearSelections, endless, game, hard, progress, recovery.problem, recovery.snapshot, retainedRun, sfx])
 
   const replacing = Boolean(retainedRun || recovery.snapshot || recovery.problem === 'invalid')
   const requestLevel = useCallback((id: number, day?: number): void => {
@@ -310,6 +314,7 @@ export function TowerDefenseGame(): ReactElement {
 
   const handleFinish = useCallback((finished: GameState): void => {
     if (activeRunRef.current !== finished) return
+    learning.attemptEnded()
     if (modeOf(finished) === 'campaign') recordResult(finished)
     activeRunRef.current = null
     window.clearTimeout(checkpointTimerRef.current)

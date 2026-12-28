@@ -1,4 +1,5 @@
 {
+  "1 extra undo": "1 deshacer extra",
   ":count point on the :size board. Keep going for a bigger tile?|:count points on the :size board. Keep going for a bigger tile?": ":count punto en el tablero de :size. ¿Sigues hasta una ficha mayor?|:count puntos en el tablero de :size. ¿Sigues hasta una ficha mayor?",
   ":count point · best :best · highest tile :tile|:count points · best :best · highest tile :tile": ":count punto · récord :best · ficha más alta :tile|:count puntos · récord :best · ficha más alta :tile",
   ":size by :size board": "Tablero de :size por :size",

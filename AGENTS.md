@@ -23,6 +23,7 @@ Laravel 13 (PHP 8.5) + Vite + React 19 / TypeScript, with an authenticated cloud
   before adding or changing visible text on a translated page.
 - `docs/games/*.md` — per-game design/implementation notes; read the relevant one first.
   Parking Pickup is being replaced: `resources/js/games/cars` is live, `resources/js/games/parking-pickup` is next (`parking-pickup-rebuild.md`).
+- Learning Mode shows flash cards between levels. A new game with levels calls it in two places, like an ad SDK (`docs/games/learning-mode.md`).
 - Routes are root-mounted (`/`, `/2048`, `/tower-throwback`, …); route *names* use the
   `games.` prefix. The API lives under `/api/games/...`.
 - Auth is authorization-code + PKCE against an external identity provider, plus optional

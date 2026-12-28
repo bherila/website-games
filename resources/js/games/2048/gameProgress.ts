@@ -329,7 +329,8 @@ export function parseSavedRun(value: unknown): GameRun | null {
     || score === null
     || randomSeed === null
     || undosRemaining === null
-    || undosRemaining > MAX_UNDOS_PER_RUN
+    // One more than usual can be bought with learning points.
+    || undosRemaining > MAX_UNDOS_PER_RUN + 1
     || moves === null
     || status === null
     || history === null

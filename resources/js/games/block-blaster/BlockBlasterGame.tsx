@@ -3,11 +3,11 @@ import { type ReactElement, useCallback, useMemo, useRef, useState } from 'react
 import { t } from '@/i18n/translate'
 
 import { recordDaily } from '../_shared/DailyChallenge'
-import { useLearningBreak } from '../_shared/learning/useLearningBreak'
+import { learning } from '../_shared/learning'
 import { TapHint } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { BlockBlasterScene } from './BlockBlasterScene'
-import { loadBlockRun, useBlockCheckpoint } from './deviceRun'
+import { loadBlockRun, useBlockCheckpoint, withExtraBall } from './deviceRun'
 import { GameHud } from './GameHud'
 import { GameOverOverlay } from './GameOverOverlay'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
@@ -66,39 +66,43 @@ export function BlockBlasterGame(): ReactElement {
   const endedRef = useRef(false)
   const ballsRemainingRef = useRef(budget)
 
-  const level = attempt === 0 && resume ? resume.level : LEVELS.find((candidate) => candidate.id === levelId) ?? null
+  const [extraBall, setExtraBall] = useState(false)
+  const level = useMemo(() => {
+    if (attempt === 0 && resume) return resume.level
+    const played = LEVELS.find((candidate) => candidate.id === levelId) ?? null
 
-  const { attemptEnded, beforeStart, layer: learningLayer } = useLearningBreak()
+    return played && extraBall ? withExtraBall(played) : played
+  }, [attempt, extraBall, levelId, resume])
 
-  const startLevel = useCallback((id: number): void => {
+  const startLevel = useCallback((id: number): void => learning.breakThen((boosted) => {
     const target = LEVELS.find((candidate) => candidate.id === id)
     if (!target) {
       return
     }
 
+    const { balls } = boosted ? withExtraBall(target) : target
     setGraphicsUnavailable(false)
     endedRef.current = false
-    ballsRemainingRef.current = target.balls
+    ballsRemainingRef.current = balls
+    setExtraBall(boosted)
     setBlocksCleared(0)
     setLevelId(id)
-    setBallsRemaining(target.balls)
+    setBallsRemaining(balls)
     setStatus('playing')
     setHintVisible(Boolean(target.hint))
     setHintPosition(null)
     setAttempt((current) => current + 1)
-  }, [])
+  }, t('1 extra ball')), [])
 
   const handleSelectLevel = useCallback((id: number): void => {
-    // The level being left must not be won or lost behind the cards.
-    endedRef.current = true
-    beforeStart(() => startLevel(id), id === levelId ? t('Try again') : t('Play level :level', { level: id }))
-  }, [beforeStart, levelId, startLevel])
+    startLevel(id)
+  }, [startLevel])
 
   const handleRetry = useCallback((): void => {
     if (levelId !== null) {
-      handleSelectLevel(levelId)
+      startLevel(levelId)
     }
-  }, [handleSelectLevel, levelId])
+  }, [levelId, startLevel])
 
   const handleGoToSelect = useCallback((): void => {
     setStatus('select')
@@ -107,9 +111,9 @@ export function BlockBlasterGame(): ReactElement {
 
   const handleNext = useCallback((): void => {
     if (levelId !== null) {
-      handleSelectLevel(levelId + 1)
+      startLevel(levelId + 1)
     }
-  }, [handleSelectLevel, levelId])
+  }, [levelId, startLevel])
 
   const handleShotFired = useCallback((): void => {
     ballsRemainingRef.current = Math.max(0, ballsRemainingRef.current - 1)
@@ -123,8 +127,10 @@ export function BlockBlasterGame(): ReactElement {
     }
 
     endedRef.current = true
-    attemptEnded()
-    const stars = computeStars(ballsRemainingRef.current, level.starThresholds)
+    learning.attemptEnded()
+    // An extra ball helps to win. The stars still count the shots it took.
+    const extraBalls = level.balls - LEVELS.find(({ id }) => id === level.id)!.balls
+    const stars = computeStars(ballsRemainingRef.current - extraBalls, level.starThresholds)
     setLastWinStars(stars)
     setStatus('won')
     const previous = loadProgress()
@@ -132,7 +138,7 @@ export function BlockBlasterGame(): ReactElement {
     const next = recordWin(previous, level.id, stars)
     saveProgress(next)
     setProgress(next)
-  }, [attemptEnded, level])
+  }, [level])
 
   const handleLose = useCallback((): void => {
     if (endedRef.current) {
@@ -140,15 +146,14 @@ export function BlockBlasterGame(): ReactElement {
     }
 
     endedRef.current = true
-    attemptEnded()
+    learning.attemptEnded()
     setStatus('lost')
-  }, [attemptEnded])
+  }, [])
 
   if (status === 'select' || level === null) {
     return (
       <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
-        {learningLayer}
       </PortraitGameShell>
     )
   }
@@ -189,8 +194,6 @@ export function BlockBlasterGame(): ReactElement {
         {status === 'lost' && (
           <GameOverOverlay onLevelSelect={handleGoToSelect} onReplay={handleRetry} />
         )}
-
-        {learningLayer}
       </section>
     </PortraitGameShell>
   )

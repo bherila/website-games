@@ -1,5 +1,6 @@
 {
   ":count coin|:count coins": ":count 枚金幣",
+  ":count extra coins": "多 :count 枚金幣",
   ":count more in the garage|:count more in the garage": "車庫裡還有 :count 輛",
   ":count seat|:count seats": ":count 個座位",
   ":count to go": "還剩 :count 人",

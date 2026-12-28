@@ -26,8 +26,10 @@ describe('games service worker policy', () => {
         isEntry: true,
         imports: ['_shared.js'],
         // Translations load on demand, but a player can switch language offline.
-        dynamicImports: ['resources/js/games/2048/lang/es.json', 'resources/js/games/plate-escape/lazy.ts'],
+        // Learning Mode's cards do too, and have to come up offline as well.
+        dynamicImports: ['resources/js/games/2048/lang/es.json', 'resources/js/games/plate-escape/lazy.ts', 'resources/js/games/_shared/learning/showBreak.tsx'],
       },
+      'resources/js/games/_shared/learning/showBreak.tsx': { file: 'assets/showBreak-16.js' },
       'resources/js/games/2048/lang/es.json': { file: 'assets/es-15.js' },
       '_three.js': { file: 'assets/three-5.js', imports: ['_shared.js'] },
       // A cycle between shared chunks must not loop.
@@ -46,6 +48,7 @@ describe('games service worker policy', () => {
       '/build/assets/plate-3.css',
       '/build/assets/shared-6.js',
       '/build/assets/shared-7.css',
+      '/build/assets/showBreak-16.js',
       '/build/assets/style-gate-13.webp',
       '/build/assets/three-5.js',
       '/build/assets/tower-12.js',

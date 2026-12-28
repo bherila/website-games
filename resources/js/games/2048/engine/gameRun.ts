@@ -7,7 +7,7 @@ function statusForBoard(board: Board): RunStatus {
   return hasAvailableMove(board) ? 'playing' : 'over'
 }
 
-export function startRun(size: BoardSize, seed: number): GameRun {
+export function startRun(size: BoardSize, seed: number, undosRemaining = MAX_UNDOS_PER_RUN): GameRun {
   const started = createStartingBoard(size, seed)
 
   return {
@@ -19,7 +19,7 @@ export function startRun(size: BoardSize, seed: number): GameRun {
     recorded: false,
     status: 'playing',
     randomSeed: started.seed,
-    undosRemaining: MAX_UNDOS_PER_RUN,
+    undosRemaining,
     history: [],
     reachedWinningTile: false,
     moves: 0,

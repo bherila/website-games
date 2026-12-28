@@ -1,5 +1,6 @@
 {
   ":count coin|:count coins": ":count pièce|:count pièces",
+  ":count extra coins": ":count pièces en plus",
   ":count more in the garage|:count more in the garage": "encore :count dans le garage|encore :count dans le garage",
   ":count seat|:count seats": ":count place assise|:count places assises",
   ":count to go": "Reste :count",

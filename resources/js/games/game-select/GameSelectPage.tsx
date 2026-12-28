@@ -5,6 +5,7 @@ import Container from '@/components/container'
 import MainTitle from '@/components/MainTitle'
 import { t, tn } from '@/i18n/translate'
 
+import { LearningModeCard } from '../_shared/learning/LearningModeCard'
 import {
   GAME_CATALOG,
   type GameCardSummary,
@@ -35,6 +36,7 @@ export function GameSelectPage(): ReactElement {
           </p>
         </header>
         <GameInstallCard />
+        <LearningModeCard />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {GAME_CATALOG.map((game) => (
             <GameCard key={game.slug} game={game} summary={summaries.get(game.slug)} />

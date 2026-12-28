@@ -6,6 +6,7 @@ import { formatNumber, t, tn } from '@/i18n/translate'
 import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
 import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } from '../_shared/GameControlPrimitives'
+import { learning } from '../_shared/learning'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { loadMuted, saveMuted } from './audio/muteStorage'
@@ -87,12 +88,15 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
     }
   }, [random, updateElapsed])
 
-  const deal = (next: DealOptions): void => {
+  // Opens on a table in play, so giving that one up counts as well.
+  useEffect(() => learning.attemptStarted(), [])
+
+  const deal = (next: DealOptions): void => learning.breakThen(() => {
     setChoosing(false)
     setOptions(next)
     saveOptions(next)
     void dealCards(next)
-  }
+  })
 
   // Opens on a deal rather than a menu; the choices are one tap away in the header.
   const needsDeal = run === null
@@ -141,7 +145,10 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
     const nextTable = currentTable(next)
     const nextWon = isWon(nextTable)
     let nextProgress = run.counted ? progress : recordGamePlayed(progress, drawCount)
-    if (nextWon) nextProgress = recordWin(nextProgress, drawCount, elapsedRef.current, next.moves.length)
+    if (nextWon) {
+      learning.attemptEnded()
+      nextProgress = recordWin(nextProgress, drawCount, elapsedRef.current, next.moves.length)
+    }
     if (nextProgress !== progress) {
       setProgress(nextProgress)
       saveProgress(nextProgress)
@@ -167,13 +174,13 @@ export function KlondikeGame({ random = Math.random }: KlondikeGameProps): React
     sfx.play('undo')
   }, [run, sfx, undoAvailable])
 
-  const restart = useCallback((): void => {
+  const restart = useCallback((): void => learning.breakThen(() => {
     setChoosing(false)
     setFinishing(false)
     setRun((current) => current && restartRun(current))
     setDealNumber((number) => number + 1)
     setAnnouncement(t('Deal restarted'))
-  }, [])
+  }), [])
 
   const draw = useCallback((): void => play(DRAW), [play])
   const blocked = useCallback((): void => sfx.play('blocked'), [sfx])
