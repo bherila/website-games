@@ -23,11 +23,13 @@ class GameDataMerger
         // report 5 games settle on 5. Summing would double-count a replayed
         // batch, and this row must never move backwards.
         'games_played',
+        'games_won',
     ];
 
     /** @var list<string> */
     private const MINIMUM_POSITIVE_METRICS = [
         'best_moves',
+        'best_seconds',
     ];
 
     /**

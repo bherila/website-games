@@ -1,4 +1,4 @@
-import { formatNumber, msg, tn } from '@/i18n/translate'
+import { formatNumber, msg, t, tn } from '@/i18n/translate'
 
 import type { LevelSelectProgress } from '../_shared/LevelSelectGrid'
 import { loadScoreSummary as loadTwenty48Summary } from '../2048/gameProgress'
@@ -11,6 +11,8 @@ import { loadProgress as loadChicksProgress } from '../chicks-challenge/gameProg
 import { TOTAL_LEVELS as CHICKS_TOTAL_LEVELS } from '../chicks-challenge/gameTypes'
 import { loadProgress as loadHoverProgress } from '../hover/gameProgress'
 import { TOTAL_LEVELS as HOVER_TOTAL_LEVELS } from '../hover/maps/maps'
+import { formatDuration } from '../klondike/formatDuration'
+import { loadStatsSummary as loadKlondikeSummary } from '../klondike/gameProgress'
 import { loadProgress as loadMarbleSortProgress } from '../marble-sort/gameProgress'
 import { TOTAL_LEVELS as MARBLE_SORT_TOTAL_LEVELS } from '../marble-sort/levels'
 import { loadProgress as loadMarbleWorksProgress } from '../marble-works/gameProgress'
@@ -189,6 +191,15 @@ const CATALOG: GameCatalogEntry[] = [
     href: '/2048',
     loadSummary: () => summarizeTwenty48(),
   },
+  {
+    kind: 'score',
+    slug: 'klondike',
+    title: msg('Klondike Solitaire'),
+    emoji: '🃏',
+    description: msg('Build each suit up from its ace. Draw one card or three, and deal only games that can be won.'),
+    href: '/klondike',
+    loadSummary: () => summarizeKlondike(),
+  },
 ]
 
 /**
@@ -256,6 +267,21 @@ function summarizeTwenty48(): GameScoreSummary {
       { label: msg('Best'), value: formatNumber(summary.bestScore) },
       { label: msg('Highest tile'), value: formatNumber(summary.highestTile) },
       { label: msg('Games played'), value: formatNumber(summary.gamesPlayed) },
+    ],
+  }
+}
+
+function summarizeKlondike(): GameScoreSummary {
+  const summary = loadKlondikeSummary()
+
+  return {
+    kind: 'score',
+    started: summary.gamesPlayed > 0,
+    emptyLabel: t('Draw 1 or draw 3 · not played yet'),
+    stats: [
+      { label: msg('Games won'), value: formatNumber(summary.gamesWon) },
+      { label: msg('Games played'), value: formatNumber(summary.gamesPlayed) },
+      ...(summary.bestSeconds === null ? [] : [{ label: msg('Best time'), value: formatDuration(summary.bestSeconds) }]),
     ],
   }
 }

@@ -1,7 +1,7 @@
 # BWH Games
 
 A small collection of browser games (2048, Block Blaster, Chick's Challenge, Hover,
-Marble Sort, Math Horde, Parking Pickup, Tower Throwback) served from
+Klondike Solitaire, Marble Sort, Math Horde, Parking Pickup, Tower Throwback) served from
 `games.bherila.net`. Laravel 13 + Vite + React 19, with a server-side API for
 authenticated cloud-saves.
 
@@ -20,7 +20,7 @@ authenticated cloud-saves.
 ## Route prefix
 
 Routes are root-mounted — `/`, `/2048`, `/block-blaster`, `/chicks-challenge`,
-`/hover`, `/marble-sort`, `/marble-works`, `/math-horde`, `/parking-pickup`,
+`/hover`, `/klondike`, `/marble-sort`, `/marble-works`, `/math-horde`, `/parking-pickup`,
 `/tower-defense`, `/tower-throwback` — with
 no `/games` prefix. Route *names* use the `games.` prefix (`games.index`,
 `games.2048`, ...), while the service worker and user-facing routes are rooted at `/`.

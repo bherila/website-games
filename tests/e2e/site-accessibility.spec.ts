@@ -6,11 +6,11 @@ const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const SITE_PAGES = ['/', '/login', '/privacy', '/accessibility']
 /** Games with a `lang` folder; docs/localization.md says how to add one. */
 const TRANSLATED_GAMES = [
-  '/2048', '/bingo', '/block-blaster', '/chicks-challenge', '/hover', '/mandarin', '/marble-sort', '/marble-works',
+  '/2048', '/bingo', '/block-blaster', '/chicks-challenge', '/hover', '/klondike', '/mandarin', '/marble-sort', '/marble-works',
   '/math-horde', '/parking-pickup', '/plate-escape', '/tower-defense', '/tower-throwback',
 ]
 const GAME_PAGES = [
-  '/2048', '/bingo', '/block-blaster', '/chicks-challenge', '/hover', '/mandarin', '/marble-sort', '/marble-works',
+  '/2048', '/bingo', '/block-blaster', '/chicks-challenge', '/hover', '/klondike', '/mandarin', '/marble-sort', '/marble-works',
   '/math-horde', '/parking-pickup', '/plate-escape', '/tower-2', '/tower-defense', '/tower-throwback',
 ]
 
