@@ -66,6 +66,16 @@ tapping fast queues up movement but never changes a result.
 `__tests__/playback.test.ts` plays every level's solution, tapped all at once and one move at a time, and checks that
 everyone ends up in the vehicle the rules chose.
 
+### Controls and daily challenge
+
+The header and toolbar sit outside the canvas and the phone's safe insets. The first car has a tap hint, and the
+toolbar explains new rules as they appear. When graphics are unavailable, the player can retry or leave the level
+without accidentally spending coins or a tow.
+
+The daily challenge uses the same unlocked levels and unfinished round as level select. It tracks today's best stars
+on the device, separately for each account and guests. Its target stays fixed as the player unlocks new boards.
+The daily rotation visits every available board once before repeating, including at 31 to 40 unlocked levels.
+
 ### Sound
 
 `sound.ts` holds the synthesized sounds and picks one for each `RoundEvent`. The pop for a boarding person rises as the
@@ -104,4 +114,3 @@ vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks
 - Point the `/parking-pickup` route, its Blade view and `vite.config.ts` at `parking-pickup/index.tsx`.
 - Replace `CARS_GAME_DATA` and `CARS_CATALOG_GAME_DATA` in `_shared/databaseGameData.ts`.
 - Move the Playwright specs and `scripts/select-gameplay-tests.mjs` over, then remove `resources/js/games/cars`.
-- Bring over the daily challenge, which the current game has on its level select (`_shared/DailyChallenge.tsx`).

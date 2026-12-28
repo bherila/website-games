@@ -131,3 +131,34 @@ it('mutes, and remembers', () => {
   fireEvent.click(screen.getByTestId('level-tile-1'))
   expect(screen.getByRole('button', { name: 'Unmute sound' })).toBeInTheDocument()
 })
+
+it('uses the same level picker for the daily, keeps its three stars and unlocks the next level', () => {
+  render(<ParkingPickupGame />)
+  fireEvent.click(screen.getByTestId('daily-challenge'))
+  expect(screen.getByRole('status')).toHaveTextContent('Tap a car with a clear road')
+  expect(screen.getByTestId('tap-hint')).toBeInTheDocument()
+  for (const id of LEVELS[0]!.solution) send(id)
+  expect(screen.queryByTestId('tap-hint')).not.toBeInTheDocument()
+  press('Level select')
+  const challenge = screen.getByTestId('daily-challenge')
+  expect(challenge).toHaveTextContent('Daily challenge · Level 1')
+  expect(challenge).toHaveTextContent('Three stars earned today!')
+  expect(challenge).toHaveTextContent('Today 3/3 · Best 3/3')
+  expect(screen.getByTestId('level-tile-2')).toBeEnabled()
+})
+
+it('pauses the controls on context loss and restores the same round', () => {
+  open(1)
+  send(LEVELS[0]!.solution[0]!)
+  const before = loadLevel()
+  const canvas = document.querySelector('canvas')!
+  fireEvent(canvas, new Event('webglcontextlost', { cancelable: true }))
+  for (const name of ['Undo, 3', 'Tow, 1', 'Open space, 100', 'Restart']) {
+    expect(screen.getByRole('button', { name })).toBeDisabled()
+  }
+  expect(screen.getByRole('button', { name: 'Level select' })).toBeEnabled()
+  fireEvent(canvas, new Event('webglcontextrestored'))
+  expect(screen.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+  expect(loadLevel()).toEqual(before)
+  expect(screen.queryByTestId('tap-hint')).not.toBeInTheDocument()
+})
