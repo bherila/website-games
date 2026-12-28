@@ -73,13 +73,14 @@ export function PauseOverlay({ onResume, onExit }: { onResume: () => void; onExi
   )
 }
 
-export function LostOverlay({ wave, onRetry, onExit }: { wave: number; onRetry: () => void; onExit: () => void }): ReactElement {
+export function LostOverlay({ wave, onRetry, onExit, children }: { children?: ReactNode; wave: number; onRetry: () => void; onExit: () => void }): ReactElement {
   return (
     <Overlay label={t('Keep lost')}>
       <div className="flex flex-col items-center gap-3 text-white">
         <X aria-hidden="true" className="size-14 text-rose-400" />
         <h2 className="text-3xl font-black">{t('The keep has fallen')}</h2>
         <p className="text-sm font-bold text-slate-300">{t('You held until wave :wave.', { wave })}</p>
+        {children}
         <div className="flex flex-wrap justify-center gap-3">
           <ActionButton label={t('Try again')} primary onClick={onRetry}><RotateCcw aria-hidden="true" className="size-4" /></ActionButton>
           <ActionButton label={t('Level select')} onClick={onExit}><Grid3x3 aria-hidden="true" className="size-4" /></ActionButton>
@@ -90,6 +91,7 @@ export function LostOverlay({ wave, onRetry, onExit }: { wave: number; onRetry: 
 }
 
 interface WonOverlayProps {
+  children?: ReactNode
   stars: 1 | 2 | 3
   lives: number
   maxLives: number
@@ -99,7 +101,7 @@ interface WonOverlayProps {
   onExit: () => void
 }
 
-export function WonOverlay({ stars, lives, maxLives, finalLevel, onNext, onRetry, onExit }: WonOverlayProps): ReactElement {
+export function WonOverlay({ children, stars, lives, maxLives, finalLevel, onNext, onRetry, onExit }: WonOverlayProps): ReactElement {
   return (
     <Overlay label={t('Level complete')}>
       <div className="flex flex-col items-center gap-3 text-white">
@@ -108,6 +110,7 @@ export function WonOverlay({ stars, lives, maxLives, finalLevel, onNext, onRetry
         </div>
         <h2 className="text-3xl font-black">{t('Keep defended!')}</h2>
         <p className="text-sm font-bold text-slate-300">{t(':lives of :total lives left. Keep at least 18 for three stars.', { lives, total: maxLives })}</p>
+        {children}
         <div className="flex flex-wrap justify-center gap-3">
           <ActionButton label={t('Replay')} onClick={onRetry}><RotateCcw aria-hidden="true" className="size-4" /></ActionButton>
           {finalLevel
@@ -120,14 +123,15 @@ export function WonOverlay({ stars, lives, maxLives, finalLevel, onNext, onRetry
 }
 
 interface ElementPickOverlayProps {
+  roster?: readonly ElementId[] | undefined
   unlocked: readonly ElementId[]
   nextWave: WaveDef | null
   onPick: (element: ElementId) => void
 }
 
-export function ElementPickOverlay({ unlocked, nextWave, onPick }: ElementPickOverlayProps): ReactElement {
+export function ElementPickOverlay({ unlocked, roster, nextWave, onPick }: ElementPickOverlayProps): ReactElement {
   const counter = nextWave?.element ? elementWeakTo(nextWave.element) : null
-  const options = ELEMENT_IDS.filter((element) => !unlocked.includes(element))
+  const options = (roster ?? ELEMENT_IDS).filter((element) => !unlocked.includes(element))
 
   return (
     <Overlay label={t('Choose an element')}>

@@ -7,6 +7,26 @@ use PHPUnit\Framework\TestCase;
 
 class GameDataMergerTest extends TestCase
 {
+    public function test_stale_tower_campaign_writes_cannot_spend_again_or_erase_records(): void
+    {
+        $ledger = [
+            'upgrade_tier' => 2,
+            'daily_record' => 123,
+            'records' => ['n2' => ['banked_gold' => 300, 'score' => 12000]],
+            'survival' => ['m1' => ['best_wave' => 21]],
+        ];
+        $stale = [
+            'upgrade_tier' => 1,
+            'daily_record' => 122,
+            'records' => ['n2' => ['banked_gold' => 100, 'score' => 9000]],
+            'survival' => ['m1' => ['best_wave' => 12]],
+        ];
+
+        $result = (new GameDataMerger)->merge(['ledger' => $ledger], ['ledger' => $stale]);
+
+        $this->assertSame($ledger, $result['ledger']);
+    }
+
     public function test_merge_preserves_monotonic_metrics_and_updates_other_values(): void
     {
         $result = (new GameDataMerger)->merge(

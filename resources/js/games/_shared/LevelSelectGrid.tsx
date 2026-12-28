@@ -18,6 +18,8 @@ interface LevelSelectGridProps {
   progress: LevelSelectProgress
   exitHref?: string
   challenge?: ReactElement
+  collection?: ReactElement
+  detail?: (id: number) => string
   footer?: string
   isUnlocked?: (id: number) => boolean
   onSelectLevel: (levelId: number) => void
@@ -27,7 +29,7 @@ interface LevelSelectGridProps {
  * Shared campaign level-select grid: locked tiles past the unlock watermark,
  * best-star rows on unlocked tiles, and a pulse on the next unplayed level.
  */
-export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, footer, isUnlocked, onSelectLevel }: LevelSelectGridProps): ReactElement {
+export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, collection, detail, footer, isUnlocked, onSelectLevel }: LevelSelectGridProps): ReactElement {
   const nextUnplayedLevelId = findNextUnplayedLevelId(isUnlocked ? levelIds.filter(isUnlocked) : levelIds, progress)
 
   return (
@@ -59,6 +61,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, ch
             <LevelTile
               key={levelId}
               levelId={levelId}
+              detail={detail?.(levelId)}
               pulsing={levelId === nextUnplayedLevelId}
               stars={progress.stars[levelId] ?? 0}
               unlocked={isUnlocked ? isUnlocked(levelId) : levelId <= progress.unlockedLevel}
@@ -66,6 +69,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, ch
             />
           ))}
         </div>
+        {collection}
         {footer && <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{footer}</p>}
       </div>
     </div>
@@ -73,6 +77,7 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, ch
 }
 
 interface LevelTileProps {
+  detail: string | undefined
   levelId: number
   pulsing: boolean
   stars: number
@@ -80,7 +85,7 @@ interface LevelTileProps {
   onSelect: (levelId: number) => void
 }
 
-function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTileProps): ReactElement {
+function LevelTile({ levelId, detail, pulsing, stars, unlocked, onSelect }: LevelTileProps): ReactElement {
   if (!unlocked) {
     return (
       <div
@@ -97,7 +102,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
 
   return (
     <button
-      aria-label={tn('Level :level, :count star|Level :level, :count stars', stars, { level: levelId })}
+      aria-label={[tn('Level :level, :count star|Level :level, :count stars', stars, { level: levelId }), detail].filter(Boolean).join(', ')}
       className={cn(
         'flex size-[3.25rem] min-[350px]:size-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-white/70 bg-white/90 text-slate-900 shadow-md shadow-slate-950/10 transition-transform active:scale-95 dark:border-white/10 dark:bg-slate-900/85 dark:text-slate-50',
         pulsing && 'animate-pulse',
@@ -120,6 +125,7 @@ function LevelTile({ levelId, pulsing, stars, unlocked, onSelect }: LevelTilePro
           />
         ))}
       </span>
+      {detail && <span className="max-w-full truncate text-[10px] font-bold leading-none text-cyan-200">{detail}</span>}
     </button>
   )
 }
