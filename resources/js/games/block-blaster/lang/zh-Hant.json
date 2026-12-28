@@ -2,6 +2,7 @@
   ":cleared of :total blocks cleared": "已擊落 :cleared 個方塊，共 :total 個",
   ":count star|:count stars": ":count 顆星",
   ":stars/3 stars": ":stars/3 星",
+  "1 extra ball": "多 1 顆球",
   "All levels complete": "所有關卡已完成",
   "Balls remaining :count": "剩餘球數：:count",
   "Block Blaster": "積木砲手",
@@ -16,6 +17,6 @@
   "Retry": "重試",
   "Retry graphics": "重新載入畫面",
   "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "無法啟動遊戲畫面。本關還沒有開始。請重試，或返回關卡選單。",
-  "Three stars in one shot.": "一發拿三星。",
-  "Three stars in :shots shots or fewer.": "在 :shots 次射擊內獲得三星。"
+  "Three stars in :shots shots or fewer.": "在 :shots 次射擊內獲得三星。",
+  "Three stars in one shot.": "一發拿三星。"
 }

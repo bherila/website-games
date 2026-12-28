@@ -20,6 +20,8 @@ export const DATABASE_GAME_SLUGS = [
   'tower-defense',
   'klondike',
   'mandarin',
+  // Not a game: Learning Mode keeps its settings and cards here. See docs/games/learning-mode.md.
+  'learning',
 ] as const
 
 export type DatabaseGameSlug = (typeof DATABASE_GAME_SLUGS)[number]

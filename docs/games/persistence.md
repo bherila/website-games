@@ -35,6 +35,8 @@ Klondike keeps stats per draw count in `profile/default` and stores a live game 
 
 Mandarin Quest stores one `level` row for each unit (lessons finished, and right answers and days for each word) and the days played and words caught in `profile/default`. It has no `save` row: a lesson left half way resumes on the same device only. The story course keeps its own progress, described in `mandarin.md`.
 
+Learning Mode stores its settings, points and cards here too, as if it were a game called `learning`. Every page that uses `mountPersistedGame` loads it. See `learning-mode.md`.
+
 When adding another game, add its backend slug/slot allowlist, define versioned frontend row codecs, register only the definitions needed by each page, and cover anonymous promotion, malformed data, reconciliation, and concurrent-save behavior with tests.
 
 ### Interrupted levels on this device

@@ -24,6 +24,8 @@ enum GameSlug: string
     case Klondike = 'klondike';
     /** The unit lessons, one level row for each unit. The course keeps its own progress in `mandarin_practice_events`. */
     case Mandarin = 'mandarin';
+    /** Not a game: the flash cards shown between levels, the player's settings for them, and their points. */
+    case Learning = 'learning';
 
     public function supports(GameDataScope $scope, string $slot): bool
     {
@@ -38,6 +40,11 @@ enum GameSlug: string
 
     private function supportsProfileSlot(string $slot): bool
     {
+        // The cards are spread over rows, so that a long word list fits the size limit of each.
+        if ($this === self::Learning) {
+            return $slot === 'inventory' || preg_match('/^cards-[1-8]$/D', $slot) === 1;
+        }
+
         if ($slot === 'default') {
             return true;
         }
@@ -48,8 +55,8 @@ enum GameSlug: string
 
     private function supportsLevelSlot(string $slot): bool
     {
-        // Tower 2 is a sandbox: no level campaign.
-        if ($this === self::Tower2) {
+        // Tower 2 is a sandbox and Learning is not a game: no level campaign.
+        if (in_array($this, [self::Tower2, self::Learning], true)) {
             return false;
         }
 

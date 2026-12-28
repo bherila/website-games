@@ -1,4 +1,5 @@
 {
+  "1 extra undo": "多 1 次撤销",
   ":count point on the :size board. Keep going for a bigger tile?|:count points on the :size board. Keep going for a bigger tile?": "你在 :size 棋盘上得了 :count 分。要继续挑战更大的方块吗？",
   ":count point · best :best · highest tile :tile|:count points · best :best · highest tile :tile": ":count 分 · 最高分 :best · 最大方块 :tile",
   ":size by :size board": ":size 乘 :size 的棋盘",
