@@ -151,6 +151,33 @@ describe('BlockBlasterGame', () => {
     })
   })
 
+  it('keeps consecutive wins in the tab when storage is full and retries without lowering newer stars', () => {
+    render(<BlockBlasterGame />)
+    const save = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage full', 'QuotaExceededError')
+    })
+    fireEvent.click(screen.getByTestId('level-tile-1'))
+    fireEvent.click(screen.getByText('win'))
+    expect(screen.getByRole('alert')).toHaveTextContent('Progress not saved')
+    fireEvent.click(screen.getByLabelText('Next level'))
+    fireEvent.click(screen.getByText('fire'))
+    fireEvent.click(screen.getByText('fire'))
+    fireEvent.click(screen.getByText('win'))
+    fireEvent.click(screen.getByLabelText('Level select'))
+    expect(screen.getByTestId('level-tile-1')).toHaveAccessibleName('Level 1, 3 stars')
+    expect(screen.getByTestId('level-tile-2')).toHaveAccessibleName('Level 2, 2 stars')
+    expect(screen.getByTestId('level-tile-3')).toBeEnabled()
+    expect(localStorage.getItem(BLOCK_BLASTER_PROGRESS_STORAGE_KEY)).toBeNull()
+
+    save.mockRestore()
+    seedProgress({ version: 1, unlockedLevel: 3, stars: { 2: 3 } })
+    fireEvent.click(screen.getByRole('button', { name: 'Retry save' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem(BLOCK_BLASTER_PROGRESS_STORAGE_KEY) ?? '{}')).toMatchObject({
+      unlockedLevel: 3, stars: { 1: 3, 2: 3 },
+    })
+  })
+
   it('shows the lose overlay when the scene reports a loss', () => {
     render(<BlockBlasterGame />)
 

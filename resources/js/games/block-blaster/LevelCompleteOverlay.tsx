@@ -8,13 +8,14 @@ import { OverlayDialog } from '../_shared/OverlayDialog'
 
 interface LevelCompleteOverlayProps {
   isFinalLevel: boolean
+  saveWarning: ReactElement | null
   stars: 1 | 2 | 3
   onLevelSelect: () => void
   onNext: () => void
   onReplay: () => void
 }
 
-export function LevelCompleteOverlay({ isFinalLevel, stars, onLevelSelect, onNext, onReplay }: LevelCompleteOverlayProps): ReactElement {
+export function LevelCompleteOverlay({ isFinalLevel, saveWarning, stars, onLevelSelect, onNext, onReplay }: LevelCompleteOverlayProps): ReactElement {
   return (
     <OverlayDialog
       aria-label={t('Level complete')}
@@ -59,6 +60,8 @@ export function LevelCompleteOverlay({ isFinalLevel, stars, onLevelSelect, onNex
             />
           ))}
         </div>
+
+        {saveWarning}
 
         <div className="flex items-center gap-4">
           <button

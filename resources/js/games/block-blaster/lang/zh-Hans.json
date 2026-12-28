@@ -13,9 +13,11 @@
   "Level menu": "关卡菜单",
   "Level select": "选择关卡",
   "Next level": "下一关",
+  "Progress not saved. Keep this tab open.": "进度未保存。请保持此标签页打开。",
   "Replay level": "重玩本关",
   "Retry": "重试",
   "Retry graphics": "重新加载画面",
+  "Retry save": "重新保存",
   "The game could not start its graphics. Your level has not started. Try again or return to the level menu.": "无法启动游戏画面。本关还没有开始。请重试，或返回关卡菜单。",
   "Three stars in :shots shots or fewer.": "在 :shots 次射击内获得三星。",
   "Three stars in one shot.": "一发拿三星。"

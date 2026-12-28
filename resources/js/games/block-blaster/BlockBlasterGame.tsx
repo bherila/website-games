@@ -10,7 +10,7 @@ import { BlockBlasterScene } from './BlockBlasterScene'
 import { loadBlockRun, useBlockCheckpoint, withExtraBall } from './deviceRun'
 import { GameHud } from './GameHud'
 import { GameOverOverlay } from './GameOverOverlay'
-import { loadProgress, recordWin, saveProgress } from './gameProgress'
+import { latestProgress, loadProgress, recordWin, saveProgress } from './gameProgress'
 import { type GameStatus, type HintScreenPosition, type SavedProgress, starsForAttempt } from './gameTypes'
 import { LevelCompleteOverlay } from './LevelCompleteOverlay'
 import { LEVELS } from './levels/levels'
@@ -47,6 +47,7 @@ export function BlockBlasterGame(): ReactElement {
   const devJumpLevel = useMemo(() => resolveDevJumpLevel(), [])
 
   const [progress, setProgress] = useState<SavedProgress>(() => loadProgress())
+  const [saveFailed, setSaveFailed] = useState(false)
   const [resume] = useState(() => devJumpLevel ? null : loadBlockRun(progress.unlockedLevel))
   const initial = devJumpLevel ?? resume?.level
   const budget = (initial?.balls ?? 0) - (resume?.state.shots ?? 0)
@@ -124,6 +125,11 @@ export function BlockBlasterGame(): ReactElement {
     setHintVisible(false)
   }, [])
 
+  const persist = useCallback((value: SavedProgress): void => {
+    setSaveFailed(!saveProgress(value))
+    setProgress(value)
+  }, [])
+
   const handleWin = useCallback((): void => {
     if (level === null || endedRef.current) {
       return
@@ -134,12 +140,10 @@ export function BlockBlasterGame(): ReactElement {
     const stars = starsForAttempt(level, ballsRemainingRef.current)
     setLastWinStars(stars)
     setStatus('won')
-    const previous = loadProgress()
+    const previous = latestProgress(saveFailed ? progress : undefined)
+    persist(recordWin(previous, level.id, stars))
     recordDaily('block-blaster', level.id, stars, previous.unlockedLevel)
-    const next = recordWin(previous, level.id, stars)
-    saveProgress(next)
-    setProgress(next)
-  }, [level])
+  }, [level, persist, progress, saveFailed])
 
   const handleLose = useCallback((): void => {
     if (endedRef.current) {
@@ -151,9 +155,23 @@ export function BlockBlasterGame(): ReactElement {
     setStatus('lost')
   }, [])
 
+  const saveWarning = saveFailed ? (
+    <div className="mx-2 flex max-w-96 shrink-0 items-center gap-2 self-center rounded-xl bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-950 shadow-md">
+      <span role="alert">{t('Progress not saved. Keep this tab open.')}</span>
+      <button
+        className="min-h-11 shrink-0 rounded-lg bg-amber-900 px-3 text-white"
+        onClick={() => persist(latestProgress(progress))}
+        type="button"
+      >
+        {t('Retry save')}
+      </button>
+    </div>
+  ) : null
+
   if (status === 'select' || level === null) {
     return (
       <PortraitGameShell contentClassName={PHONE_WIDTH} className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)]`}>
+        {saveWarning}
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={handleSelectLevel} />
       </PortraitGameShell>
     )
@@ -186,6 +204,7 @@ export function BlockBlasterGame(): ReactElement {
         {status === 'won' && (
           <LevelCompleteOverlay
             isFinalLevel={level.id >= LEVELS.length}
+            saveWarning={saveWarning}
             stars={lastWinStars}
             onLevelSelect={handleGoToSelect}
             onNext={handleNext}
