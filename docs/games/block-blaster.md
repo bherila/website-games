@@ -410,3 +410,7 @@ Integration (sole-writer, last):
 - [ ] Wire A+B+C, run all gates (criteria A), fix-forward.
 - [ ] Manual playthrough pass (criteria G/H) + browser screenshot sanity.
 - [ ] PR ready-for-review; address codex findings as follow-up commits.
+
+### Daily challenge and extended campaign
+
+Levels 26–30 add twin arches, counter-rotating windmills, stepped bridges, a rotating drum and a courtyard. An existing clear of level 25 opens the new chapter. The daily replay card translates the chosen level's three-star threshold into a shot budget. The day's best result stays on this device per account. Campaign stars keep their usual cloud save.

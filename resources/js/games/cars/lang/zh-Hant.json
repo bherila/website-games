@@ -1,6 +1,7 @@
 {
   "'?' cars keep their color secret until their lane is clear.": "帶「?」的車在車道暢通之前不會顯示顏色。",
   ", back to level select": "，返回選擇關卡",
+  ":score points": ":score 分",
   "A chevron of buses — the point of the V leads the way.": "巴士排成 V 形，由尖端的車帶路。",
   "A diamond lattice — every diagonal has exactly one way out.": "菱形格子：每條斜線只有一個出口。",
   "A herringbone lot — diagonals weave between the straights.": "人字形停車場：斜停的車穿插在直停的車之間。",
@@ -79,6 +80,7 @@
   "The trophy run. Earn it.": "冠軍之戰，靠你自己贏下來。",
   "There is nothing useful to shuffle.": "現在沒有必要打亂。",
   "Three lanes of traffic — peel each lane from the front.": "三條車道，每條都從最前面的車開始清。",
+  "Three stars with no extra spaces or power-ups.": "不加車位、不用道具即可獲得三星。",
   "Tutorial": "教學",
   "Tutorial progress": "教學進度",
   "Twin spirals — unwind them from the outside in.": "兩個螺旋，從外往裡解開。",

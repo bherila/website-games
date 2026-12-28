@@ -61,6 +61,11 @@ describe('block blaster progress persistence', () => {
     expect(next.unlockedLevel).toBe(5)
   })
 
+  it('opens the new chapter for players who cleared the previous finale', () => {
+    saveProgress({ version: 1, unlockedLevel: 25, stars: { 25: 2 } })
+    expect(loadProgress()).toEqual({ version: 1, unlockedLevel: 26, stars: { 25: 2 } })
+  })
+
   it('caps the unlocked level at TOTAL_LEVELS', () => {
     const progress = { version: 1 as const, unlockedLevel: TOTAL_LEVELS, stars: {} }
 

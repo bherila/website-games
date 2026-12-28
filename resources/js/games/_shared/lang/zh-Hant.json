@@ -5,6 +5,7 @@
   "Cancel": "取消",
   "Close": "關閉",
   "Colorblind mode": "色盲模式",
+  "Daily challenge · Level :level": "每日挑戰 · 第 :level 關",
   "Enter fullscreen": "進入全螢幕",
   "Exit fullscreen": "退出全螢幕",
   "Game controls": "遊戲控制",
@@ -15,5 +16,7 @@
   "Reload": "重新載入",
   "Saved game data could not be loaded. Reload the page to try again.": "無法載入存檔。請重新載入頁面再試一次。",
   "This game is active in another tab or device. This tab stopped saving its active game to protect the newer save. Reload to continue from the latest save.": "這個遊戲正在其他分頁或裝置上進行。為了保護較新的存檔，本分頁已停止儲存。請重新載入，從最新的存檔繼續。",
+  "Three stars earned today!": "今天已獲得三星！",
+  "Today :stars/3 · Best :best": "今天 :stars/3 · 最佳 :best",
   "Unmute sound": "開啟聲音"
 }
