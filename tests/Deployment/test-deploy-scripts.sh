@@ -226,16 +226,31 @@ start_server() {
     fail "fixture server did not start for $scenario"
 }
 
+preflight() {
+    DEPLOY_SITE_URL="http://127.0.0.1:$port" DEPLOY_VERIFY_ALLOW_HTTP=true \
+        bash "$repository/scripts/deploy/preflight-identity.sh"
+}
+
 verify() {
     DEPLOY_SITE_URL="http://127.0.0.1:$port" \
-    DEPLOY_RELEASE_ID=release DEPLOY_SOURCE_COMMIT=aaaaaaaa \
-    DEPLOY_LIVE_RELEASE=release DEPLOY_LIVE_COMMIT=aaaaaaaa DEPLOY_LIVE_STATE=serving \
+    DEPLOY_RELEASE_ID=release DEPLOY_SOURCE_COMMIT=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+    DEPLOY_LIVE_RELEASE=release DEPLOY_LIVE_COMMIT=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa DEPLOY_LIVE_STATE=serving \
     DEPLOYMENT_MODE=atomic DEPLOY_VERIFY_ALLOW_HTTP=true DEPLOY_VERIFY_RETRIES=0 DEPLOY_VERIFY_DELAY=0 \
         bash "$repository/scripts/deploy/verify-production.sh"
 }
 
 start_server success
 (cd "$repository" && verify >/dev/null) || fail 'successful production fixture was rejected'
+
+# The old release is expected before maintenance. Never require the candidate here.
+start_server stale_deployment
+preflight >/dev/null || fail 'preflight required the upcoming commit'
+for scenario in html_identity malformed_identity http_redirect:/deployment-identity.json; do
+    start_server "$scenario"
+    if preflight >/dev/null 2>&1; then
+        fail "preflight accepted $scenario"
+    fi
+done
 
 # A 200 with the wrong body right after maintenance passes once the real file answers (#156),
 # and every content probe asks caches not to answer for the origin.
@@ -244,6 +259,13 @@ for path in /deployment-identity.json /manifest.webmanifest /api/games/mandarin/
     (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err") \
         || fail "transient HTML at $path was not retried: $(cat "$temporary/verify.err")"
 done
+# A fixed attempt budget still applies, including on HTML responses.
+start_server transient_html:/deployment-identity.json
+if (cd "$repository" && DEPLOY_VERIFY_ATTEMPTS=10 verify >/dev/null 2>"$temporary/verify.err"); then
+    fail 'verification ignored the operator retry limit'
+fi
+grep -q 'after 10 attempts' "$temporary/verify.err" || fail 'unexpected retry count'
+
 # curl transport retries are off here. The page check must retry the whole request.
 start_server transient_forbidden
 (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err") \
@@ -260,14 +282,17 @@ if (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err"); then
     fail 'verification accepted an HTML identity page'
 fi
 grep -q 'Last response Content-Type: text/html' "$temporary/verify.err" \
-    && grep -q 'Last response began: <!doctype html>' "$temporary/verify.err" \
-    || fail "HTML identity failure did not report what answered: $(cat "$temporary/verify.err")"
+    && ! grep -q '<!doctype html>' "$temporary/verify.err" \
+    || fail "HTML failure should report the MIME type without logging the body: $(cat "$temporary/verify.err")"
+
+grep -q 'after 51 attempts' "$temporary/verify.err" || fail 'identity extension was not bounded'
 
 for scenario in stale_deployment wrong_mime stale_course preview_runtime endpoint_failure; do
     start_server "$scenario"
-    if (cd "$repository" && verify >/dev/null 2>&1); then
+    if (cd "$repository" && verify >/dev/null 2>"$temporary/verify.err"); then
         fail "verification accepted $scenario"
     fi
+    grep -q 'after 10 attempts' "$temporary/verify.err" || fail "unexpected extension for $scenario"
 done
 
 # Every redirect-following probe must refuse to leave HTTPS, even in the loopback HTTP

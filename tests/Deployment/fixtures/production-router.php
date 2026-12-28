@@ -35,7 +35,7 @@ $htmlPage = static function (): void {
 if (preg_match('/^transient_html:(\/.*)$/', $scenario, $transient) === 1 && $path === $transient[1]) {
     $counter = (getenv('VERIFY_COUNTER_DIR') ?: sys_get_temp_dir()).'/transient-'.md5($path);
     $served = is_file($counter) ? (int) file_get_contents($counter) : 0;
-    if ($served < 2) {
+    if ($served < (isset($_GET['commit']) ? 12 : 2)) {
         file_put_contents($counter, (string) ($served + 1));
         $htmlPage();
 
@@ -78,7 +78,11 @@ if ($path === '/manifest.webmanifest') {
 if ($path === '/deployment-identity.json') {
     header('Content-Type: application/json');
     echo json_encode([
-        'source_commit' => $scenario === 'stale_deployment' ? 'bbbbbbbb' : 'aaaaaaaa',
+        'source_commit' => match ($scenario) {
+            'stale_deployment' => str_repeat('b', 40),
+            'malformed_identity' => 'not-a-commit',
+            default => str_repeat('a', 40),
+        },
     ], JSON_THROW_ON_ERROR);
 
     return;
