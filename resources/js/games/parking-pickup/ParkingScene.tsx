@@ -4,12 +4,12 @@ import { formatNumber, t, tn } from '@/i18n/translate'
 
 import { TapHint } from '../_shared/TapHint'
 import { attachContextLossHandlers } from '../_shared/three/contextLoss'
-import { markParkingPickupVisualReady, type ParkingPickupVisualTestOptions, resetParkingPickupVisualReadiness } from '../cars/visualTestMode'
 import { pathIsClear } from './engine/rules'
 import { type Vehicle, VEHICLES } from './engine/types'
 import { COLOR_NAMES, KIND_NAMES, RIDER_NAMES } from './names'
 import type { Round } from './play/round'
 import { createParkingView, type ParkingView } from './scene/view'
+import { markParkingPickupVisualReady, type ParkingPickupVisualTestOptions, resetParkingPickupVisualReadiness } from './visualTestMode'
 
 interface Props {
   round: Round

@@ -3,9 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { loadMessages, type MessageLoader } from '@/i18n/translate'
 
 import { loadSharedMessages, mountPersistedGame } from '../_shared/mountPersistedGame'
-import { readParkingPickupVisualTestOptions } from '../cars/visualTestMode'
 import { ParkingPickupGame } from './ParkingPickupGame'
 import { PARKING_PICKUP_GAME_DATA, TOTAL_LEVELS } from './progress'
+import { readParkingPickupVisualTestOptions } from './visualTestMode'
 
 const mountId = 'parking-pickup-root'
 const messages: MessageLoader = (locale) => import(`./lang/${locale}.json`)
