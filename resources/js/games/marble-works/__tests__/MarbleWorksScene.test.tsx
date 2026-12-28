@@ -1,25 +1,26 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 
+import { NO_HUD } from '../board/layout'
 import { LEVELS } from '../levels/levels'
 import { MarbleWorksScene, type MarbleWorksSceneProps } from '../MarbleWorksScene'
 import { MarbleWorksSceneController } from '../scene/sceneController'
 
 jest.mock('../scene/sceneController', () => ({ MarbleWorksSceneController: jest.fn() }))
 const factory = jest.mocked(MarbleWorksSceneController)
-const layout = { width: 600, height: 800, cellSize: 80, left: 0, top: 0 }
+const layout = { width: 600, height: 800, cellSize: 80, left: 0, top: 0, hud: NO_HUD }
 function controller() {
   return {
     resize: jest.fn(() => layout), setPlacements: jest.fn(), setGhost: jest.fn(), setSelection: jest.fn(),
-    setBuildOverlay: jest.fn(), setGhostPaths: jest.fn(), renderFirstFrame: jest.fn(), dispose: jest.fn(),
+    setBuildOverlay: jest.fn(), setGhostPaths: jest.fn(), setSpeed: jest.fn(), renderFirstFrame: jest.fn(), dispose: jest.fn(),
     startRun: jest.fn(), resetRun: jest.fn(),
   }
 }
 function props(): MarbleWorksSceneProps {
   return {
     level: LEVELS[0]!, placements: [{ uid: 'kept', pieceId: 'ramp-steep', col: 1, row: 3, variant: 0, flipped: false }],
-    ghost: null, selected: null, editing: true, freeCells: [], tutorialCell: null, ghostPaths: null, runToken: null,
-    onReady: jest.fn(), onMenu: jest.fn(), onRunEnd: jest.fn(), onLayout: jest.fn(), onBoardPointer: jest.fn(),
+    ghost: null, selected: null, editing: true, freeCells: [], tutorialCell: null, ghostPaths: null, ghostPathsStale: false, speed: 1, runToken: null,
+    measureHud: () => NO_HUD, onReady: jest.fn(), onMenu: jest.fn(), onRunEnd: jest.fn(), onLayout: jest.fn(), onBoardPointer: jest.fn(),
   }
 }
 
@@ -133,4 +134,26 @@ it('returns to recovery when an incremental ghost update fails', () => {
   expect(active.dispose).toHaveBeenCalledTimes(1)
   expect(screen.getByRole('alert')).toHaveTextContent('Your pieces are kept')
   expect(screen.queryByTestId('marble-works-canvas')).not.toBeInTheDocument()
+})
+
+it('aims a dragged touch above the finger, but a tap and the mouse exactly where they are', () => {
+  factory.mockImplementation(() => controller() as unknown as MarbleWorksSceneController)
+  const callbacks = props()
+  render(<MarbleWorksScene {...callbacks} />)
+  const board = screen.getByTestId('marble-works-board')
+  const pointer = (type: 'pointerDown' | 'pointerMove' | 'pointerUp', pointerType: string, x: number, y: number) => {
+    const event = createEvent[type](board, { button: 0 })
+    Object.defineProperties(event, { clientX: { value: x }, clientY: { value: y }, pointerType: { value: pointerType } })
+    fireEvent(board, event)
+    return jest.mocked(callbacks.onBoardPointer).mock.lastCall![0].cell
+  }
+
+  // Cells are 80 px, so the lift is 72 px.
+  expect(pointer('pointerDown', 'touch', 120, 280)).toEqual({ col: 1, row: 3 })
+  expect(pointer('pointerUp', 'touch', 124, 284)).toEqual({ col: 1, row: 3 })
+  pointer('pointerDown', 'touch', 120, 280)
+  expect(pointer('pointerMove', 'touch', 200, 280)).toEqual({ col: 2, row: 2 })
+  expect(pointer('pointerUp', 'touch', 200, 280)).toEqual({ col: 2, row: 2 })
+  pointer('pointerDown', 'mouse', 120, 280)
+  expect(pointer('pointerMove', 'mouse', 200, 280)).toEqual({ col: 2, row: 3 })
 })

@@ -1,12 +1,13 @@
-import { Eraser, Grid3x3, Play, Square } from 'lucide-react'
+import { Eraser, FastForward, Grid3x3, Play, Square, Undo2 } from 'lucide-react'
 import { type PointerEvent as ReactPointerEvent, type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { t } from '@/i18n/translate'
 
+import { SoundBottomControlButton } from '../_shared/audio/SoundToggle'
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
-import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } from '../_shared/GameControlPrimitives'
+import { BottomControlButton, GameBottomToolbar } from '../_shared/GameControlPrimitives'
 import { learning } from '../_shared/learning'
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
@@ -25,20 +26,23 @@ import {
   remainingCount,
   rotatePlacement,
 } from './board/grid'
-import { type BoardLayout, worldToScreen } from './board/layout'
+import { type BoardLayout, HINT_HEIGHT, HUD_GAP, type HudArea, measureHudArea, MESSAGE_HEIGHT, NO_HUD, placeMessage, worldToScreen } from './board/layout'
 import { restoreTrack } from './deviceRun'
-import { loadProgress, recordWin, saveProgress } from './gameProgress'
+import { loadProgress, recordWin, saveProgress, skipLevel } from './gameProgress'
+import { nextSolutionPiece } from './levels/introductions'
 import { LEVELS } from './levels/levels'
 import type { Cell, LevelDef, PiecePlacement, PlacedPiece } from './levels/levelTypes'
 import { LevelSelect } from './LevelSelect'
 import { type BoardPointerEvent, MarbleWorksScene } from './MarbleWorksScene'
 import type { MarbleKind } from './physics/marbles'
 import type { FailStatus } from './physics/runOutcome'
-import { marbleSchedule, type RunResult } from './physics/runWorld'
-import { PIECE_IDS, type PieceId, type Vec2 } from './pieces/pieceCatalog'
+import { marbleSchedule, type RunEvent, type RunResult } from './physics/runWorld'
+import { PIECE_IDS, type PieceId, PIECES, type Vec2 } from './pieces/pieceCatalog'
+import { createMarbleSfx, marbleMute } from './sfx'
 import { GameHud } from './ui/GameHud'
-import { HintBubble, LevelCompleteOverlay, RunFailedToast, type WinSummary } from './ui/Overlays'
-import { PieceActionBar } from './ui/PieceActionBar'
+import { LevelIntro } from './ui/LevelIntro'
+import { BoardMessage, HintBubble, LevelCompleteOverlay, RunFailedToast, type WinSummary } from './ui/Overlays'
+import { PieceActionBar, TOOLBAR_TOP_LIMIT } from './ui/PieceActionBar'
 import { PieceIcon } from './ui/PieceIcon'
 import { PieceTray } from './ui/PieceTray'
 
@@ -77,6 +81,18 @@ const TRAY_DRAG_THRESHOLD_PX = 6
 const TRAY_CLICK_AFTER_DRAG_MS = 250
 
 const FAIL_RESET_DELAY_MS = 650
+const UNDO_LIMIT = 50
+/** Failed runs on one visit after which the hint also offers to skip the level. */
+const SKIP_AFTER_FAILURES = 3
+const FAST_SPEED = 2
+
+/** Pins the shell to the dynamic viewport: the page behind it can be taller when Safari shows its address bar. */
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0'
+/**
+ * Room for the toolbar under the tray. The Go button makes this toolbar taller than the shared
+ * padding allows for, and the toolbar also moves up above a home indicator.
+ */
+const TOOLBAR_PADDING = 'pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+4.75rem)] sm:pb-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)]'
 
 /** Dev jump: `?level=N` opens level N directly without touching saved progress. */
 function resolveDevJumpLevel(): number | null {
@@ -114,10 +130,21 @@ export function MarbleWorksGame(): ReactElement {
   useDeviceRun('marble-works', levelId !== null && phase !== 'won', () => placements.length ? { id: levelId, placements } : null, !devJumpLevel)
   const [runToken, setRunToken] = useState<number | null>(null)
   const [failed, setFailed] = useState<{ status: FailStatus; kind: MarbleKind | null } | null>(null)
+  /** The last failed run's paths, kept as a guide until the next run. */
   const [ghostPaths, setGhostPaths] = useState<Vec2[][] | null>(null)
+  const [ghostPathsStale, setGhostPathsStale] = useState(false)
+  /** Earlier boards of this visit, newest last. */
+  const [history, setHistory] = useState<PlacedPiece[][]>([])
+  const [introOpen, setIntroOpen] = useState(false)
+  const [fast, setFast] = useState(false)
+  const [muted, setMuted] = useState(marbleMute.load)
+  const [sfx] = useState(() => createMarbleSfx(muted))
   const [liveGems, setLiveGems] = useState(0)
   const [layout, setLayout] = useState<BoardLayout | null>(null)
   const [hintOpen, setHintOpen] = useState(false)
+  /** The one piece this visit's second hint gives away; `showing` until the board changes. */
+  const [hintPiece, setHintPiece] = useState<{ placement: PiecePlacement; showing: boolean } | null>(null)
+  const [failures, setFailures] = useState(0)
   const [lastWin, setLastWin] = useState<WinSummary | null>(null)
   const [trayShake, setTrayShake] = useState<{ pieceId: PieceId; key: number } | null>(null)
   const [tutorialHint, setTutorialHint] = useState<TapHintPosition | null>(null)
@@ -130,14 +157,19 @@ export function MarbleWorksGame(): ReactElement {
   const orientationsRef = useRef(new Map<PieceId, { variant: number; flipped: boolean }>())
   const nextUidRef = useRef((resume?.placements.length ?? 0) + 1)
   const failTimerRef = useRef<number | null>(null)
+  const homeCountRef = useRef(0)
   const sectionRef = useRef<HTMLElement | null>(null)
   const playRef = useRef<HTMLDivElement | null>(null)
   const trayRef = useRef<HTMLDivElement | null>(null)
   const goButtonRef = useRef<HTMLDivElement | null>(null)
+  const leftPillRef = useRef<HTMLDivElement | null>(null)
+  const rightPillRef = useRef<HTMLDivElement | null>(null)
 
   const level = useMemo<LevelDef | null>(() => LEVELS.find((candidate) => candidate.id === levelId) ?? null, [levelId])
   const editing = phase === 'edit' && graphicsReady
 
+
+  useEffect(() => () => sfx.dispose(), [sfx])
 
   useEffect(() => () => {
     if (failTimerRef.current !== null) {
@@ -169,14 +201,42 @@ export function MarbleWorksGame(): ReactElement {
   }, [])
 
 
-  const updatePlacements = useCallback((next: PlacedPiece[]): void => {
+  const measureHud = useCallback((): HudArea => {
+    const [section, left, right] = [sectionRef.current, leftPillRef.current, rightPillRef.current]
+
+    return section && left && right
+      ? measureHudArea(section.getBoundingClientRect(), left.getBoundingClientRect(), right.getBoundingClientRect())
+      : NO_HUD
+  }, [])
+
+  const showPlacements = (next: PlacedPiece[]): void => {
     setPlacements(next)
-    setGhostPaths(null)
+    setGhostPathsStale(true)
     setFailed(null)
+    setHintPiece((current) => current && { ...current, showing: false })
     if (levelId !== null) {
       placementsByLevelRef.current.set(levelId, next)
     }
-  }, [levelId])
+  }
+
+  const updatePlacements = (next: PlacedPiece[]): void => {
+    setHistory((current) => [...current, placements].slice(-UNDO_LIMIT))
+    showPlacements(next)
+  }
+
+  const handleUndo = (): void => {
+    const previous = history.at(-1)
+    if (!previous || !editing || !graphicsReadyRef.current) {
+      return
+    }
+    setHistory(history.slice(0, -1))
+    showPlacements(previous)
+    setSelectedUid(null)
+    setArmed(null)
+    setHover(null)
+    setDrag(null)
+    sfx.play('remove')
+  }
 
   const startLevel = useCallback((id: number): void => learning.breakThen(() => {
     const target = LEVELS.find((candidate) => candidate.id === id)
@@ -198,8 +258,12 @@ export function MarbleWorksGame(): ReactElement {
     setGhostPaths(null)
     setLiveGems(0)
     setLastWin(null)
-    setHintOpen(Boolean(target.hint) && target.autoHint === true && !target.tutorial && progress.stars[id] === undefined)
-  }), [progress.stars])
+    setHistory([])
+    setHintOpen(false)
+    setHintPiece(null)
+    setFailures(0)
+    setIntroOpen(true)
+  }), [])
 
   const goToSelect = useCallback((): void => {
     clearFailTimer()
@@ -208,6 +272,7 @@ export function MarbleWorksGame(): ReactElement {
     setLevelId(null)
     setRunToken(null)
     setPhase('edit')
+    setIntroOpen(false)
   }, [])
 
   const remaining = useMemo(() => {
@@ -238,8 +303,8 @@ export function MarbleWorksGame(): ReactElement {
       return { placement: hover, ok: placementProblem(level, placements, hover) === null }
     }
 
-    return null
-  }, [armed, drag, editing, hover, level, placements])
+    return hintPiece?.showing ? { placement: hintPiece.placement, ok: true } : null
+  }, [armed, drag, editing, hintPiece, hover, level, placements])
 
   // Highlight exactly the cells a tap would accept: same anchoring and legality check as placing.
   const freeCells = useMemo<Cell[]>(() => {
@@ -259,7 +324,7 @@ export function MarbleWorksGame(): ReactElement {
   }, [armed, editing, level, placements])
 
   const tutorial = level?.tutorial && progress.stars[level.id] === undefined ? level.tutorial : null
-  const tutorialStep: TutorialStep | null = !tutorial || !editing
+  const tutorialStep: TutorialStep | null = !tutorial || !editing || introOpen
     ? null
     : placements.length === 0
       ? (armed?.pieceId === tutorial.pieceId ? 'place' : 'pick')
@@ -356,6 +421,7 @@ export function MarbleWorksGame(): ReactElement {
     nextUidRef.current += 1
     const next = [...placements, { ...placement, uid }]
     updatePlacements(next)
+    sfx.play('place')
     // Select what just landed, so Rotate / Flip are one tap away while it is still in mind.
     setSelectedUid(uid)
     if (remainingCount(level, next, placement.pieceId) <= 0) {
@@ -374,6 +440,7 @@ export function MarbleWorksGame(): ReactElement {
     }
     orientationsRef.current.set(candidate.pieceId, { variant: candidate.variant, flipped: candidate.flipped })
     updatePlacements(placements.map((placement) => (placement.uid === candidate.uid ? candidate : placement)))
+    sfx.play('turn')
   }
 
   const removeSelected = (): void => {
@@ -381,6 +448,7 @@ export function MarbleWorksGame(): ReactElement {
       return
     }
     updatePlacements(placements.filter((placement) => placement.uid !== selected.uid))
+    sfx.play('remove')
     setSelectedUid(null)
   }
 
@@ -496,13 +564,17 @@ export function MarbleWorksGame(): ReactElement {
     if (!source) {
       return
     }
-    if (isOverTray(event.clientX, event.clientY)) {
+    // A dragged touch aims above the finger, so the finger can be on the tray while the piece
+    // is still over the bottom rows.
+    if (!cell && isOverTray(event.clientX, event.clientY)) {
       updatePlacements(placements.filter((placement) => placement.uid !== source.uid))
+      sfx.play('remove')
       setSelectedUid(null)
       return
     }
-    if (placementProblem(level, placements, current.placement, index) === null) {
+    if (!sameCell(source, current.placement) && placementProblem(level, placements, current.placement, index) === null) {
       updatePlacements(placements.map((placement) => (placement.uid === source.uid ? { ...source, col: current.placement.col, row: current.placement.row } : placement)))
+      sfx.play('place')
     }
   }
 
@@ -520,6 +592,9 @@ export function MarbleWorksGame(): ReactElement {
       setGhostPaths(null)
       setLiveGems(0)
       setHintOpen(false)
+      setHintPiece((current) => current && { ...current, showing: false })
+      homeCountRef.current = 0
+      sfx.unlock()
       setPhase('running')
       setRunToken((current) => (current ?? 0) + 1)
     } else if (phase === 'running') {
@@ -528,6 +603,15 @@ export function MarbleWorksGame(): ReactElement {
       setRunToken(null)
     }
   }
+
+  const handleRunEvent = useCallback((event: RunEvent): void => {
+    if (event.kind === 'home' && level) {
+      homeCountRef.current += 1
+      sfx.play('home', homeCountRef.current / marbleSchedule(level).length)
+    } else {
+      sfx.play(event.kind)
+    }
+  }, [level, sfx])
 
   const handleRunEnd = useCallback((result: RunResult): void => {
     if (!level || !graphicsReadyRef.current) {
@@ -539,6 +623,7 @@ export function MarbleWorksGame(): ReactElement {
       const breakdown = computeStars(placements.length, level, result.gems)
       setLastWin({ ...breakdown, pieces: placements.length, parPieces: level.par, gemsCollected: result.gems, gemsTotal: level.gems.length })
       setPhase('won')
+      sfx.play('win')
       const next = recordWin(loadProgress(), level.id, breakdown.stars)
       saveProgress(next)
       setProgress(next)
@@ -549,13 +634,16 @@ export function MarbleWorksGame(): ReactElement {
     }
     setFailed({ status: result.status, kind: marbleSchedule(level)[result.failedMarble]?.kind ?? null })
     setGhostPaths(result.paths)
+    setGhostPathsStale(false)
+    setFailures((count) => count + 1)
+    sfx.play('fail')
     clearFailTimer()
     failTimerRef.current = window.setTimeout(() => {
       failTimerRef.current = null
       setPhase('edit')
       setRunToken(null)
     }, FAIL_RESET_DELAY_MS)
-  }, [level, placements.length])
+  }, [level, placements.length, sfx])
 
   const handleReplay = (): void => learning.breakThen(() => {
     setLastWin(null)
@@ -567,6 +655,29 @@ export function MarbleWorksGame(): ReactElement {
     if (!graphicsReadyRef.current) return
     updatePlacements([])
     setSelectedUid(null)
+    sfx.play('remove')
+  }
+
+  // One piece per visit: asking again shows the same piece until it is on the board.
+  const nextPiece = level ? nextSolutionPiece(level, placements, hintPiece?.placement) : null
+  const suggestion = hintPiece?.showing ? null : nextPiece
+
+  const handleShowPiece = (): void => {
+    if (!suggestion || !editing) return
+    setArmed(null)
+    setHover(null)
+    setSelectedUid(null)
+    setHintPiece({ placement: suggestion, showing: true })
+  }
+
+  const canSkip = level !== null && level.id < LEVELS.length && progress.unlockedLevel <= level.id && (hintPiece !== null || failures >= SKIP_AFTER_FAILURES)
+
+  const handleSkip = (): void => {
+    if (!level) return
+    const next = skipLevel(loadProgress(), level.id)
+    saveProgress(next)
+    setProgress(next)
+    startLevel(level.id + 1)
   }
 
   useEffect(() => {
@@ -575,12 +686,13 @@ export function MarbleWorksGame(): ReactElement {
     }
     const onKey = (event: KeyboardEvent): void => {
       const target = event.target instanceof HTMLElement ? event.target : null
-      if (!graphicsReadyRef.current || event.repeat || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
+      const key = event.key.toLowerCase()
+      const undo = key === 'z' && event.ctrlKey !== event.metaKey
+      if (!graphicsReadyRef.current || event.repeat || event.defaultPrevented || ((event.ctrlKey || event.metaKey) && !undo) || event.altKey || event.shiftKey
         || document.querySelector('[role="alertdialog"], [role="dialog"][aria-modal="true"]')
         || target?.closest('form, input, textarea, select, a, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="slider"], [role="switch"]')) {
         return
       }
-      const key = event.key.toLowerCase()
       if (key === ' ') {
         if (target?.closest('button, [role="button"]')) {
           return
@@ -589,6 +701,9 @@ export function MarbleWorksGame(): ReactElement {
         handleGo()
       } else if (!editing) {
         return
+      } else if (undo) {
+        event.preventDefault()
+        handleUndo()
       } else if (key === 'r') {
         event.preventDefault()
         if (selected) {
@@ -649,7 +764,7 @@ export function MarbleWorksGame(): ReactElement {
 
   if (!level) {
     return (
-      <PortraitGameShell>
+      <PortraitGameShell allowLandscape className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={startLevel} />
       </PortraitGameShell>
     )
@@ -678,20 +793,46 @@ export function MarbleWorksGame(): ReactElement {
             ? t('Press Go and let it roll!')
             : null
 
+  const message = hintOpen && level.hint
+    ? (
+        <HintBubble
+          shownPiece={hintPiece?.showing ? t(PIECES[hintPiece.placement.pieceId].name) : undefined}
+          text={t(level.hint)}
+          onClose={() => {
+            setHintOpen(false)
+            setHintPiece((current) => current && { ...current, showing: false })
+          }}
+          onShowPiece={suggestion && editing && !tutorial ? handleShowPiece : undefined}
+          onSkip={canSkip ? handleSkip : undefined}
+        />
+      )
+    : failed
+      ? <RunFailedToast kind={failed.kind} status={failed.status} />
+      : tutorialMessage
+        ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/95 px-4 py-2 text-center text-sm font-bold text-amber-950 shadow-lg dark:border-amber-700 dark:bg-amber-950/95 dark:text-amber-100" data-testid="tutorial-message" role="status">
+              {tutorialMessage}
+            </div>
+          )
+        : null
+
   return (
-    <PortraitGameShell allowLandscape>
-      <div className={`relative flex min-h-0 flex-1 flex-col md:flex-row ${GAME_TOOLBAR_PADDING_CLASS}`} data-phase={phase} data-testid="marble-works-play" ref={playRef}>
+    <PortraitGameShell allowLandscape className={GAME_VIEWPORT}>
+      <div className={`relative flex min-h-0 flex-1 flex-col md:flex-row ${TOOLBAR_PADDING}`} data-phase={phase} data-testid="marble-works-play" inert={introOpen} ref={playRef}>
         <section className="relative min-h-0 flex-1 overflow-hidden md:order-2" ref={sectionRef}>
           <MarbleWorksScene
             editing={editing}
             freeCells={freeCells}
             ghost={ghost}
             ghostPaths={ghostPaths}
+            ghostPathsStale={ghostPathsStale}
             key={level.id}
             level={level}
+            measureHud={measureHud}
             placements={placements}
             runToken={runToken}
             selected={editing ? selected : null}
+            speed={fast ? FAST_SPEED : 1}
             tutorialCell={tutorialStep === 'place' || tutorialStep === 'fix' || tutorialStep === 'flip' ? tutorial?.cell ?? null : null}
             onBoardPointer={handleBoardPointer}
             onReady={handleGraphicsReady}
@@ -699,34 +840,29 @@ export function MarbleWorksGame(): ReactElement {
             onGem={setLiveGems}
             onLayout={setLayout}
             onRunEnd={handleRunEnd}
+            onRunEvent={handleRunEvent}
           />
 
-          <GameHud gemsCollected={liveGems} hintOpen={hintOpen} level={level} piecesUsed={placements.length} onToggleHint={() => setHintOpen((open) => !open)} />
+          <GameHud gemsCollected={liveGems} hintOpen={hintOpen} leftPillRef={leftPillRef} level={level} rightPillRef={rightPillRef} piecesUsed={placements.length} onToggleHint={() => {
+            setHintOpen((open) => !open)
+            setHintPiece((current) => current && { ...current, showing: false })
+          }} />
 
-          {hintOpen && level.hint && <HintBubble text={t(level.hint)} onClose={() => setHintOpen(false)} />}
-
-          {tutorialMessage && (
-            <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center" data-testid="tutorial-message" role="status">
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/95 px-4 py-2 text-center text-sm font-bold text-amber-950 shadow-lg dark:border-amber-700 dark:bg-amber-950/95 dark:text-amber-100">
-                {tutorialMessage}
-              </div>
-            </div>
-          )}
-
-          {failed && <RunFailedToast kind={failed.kind} status={failed.status} />}
+          {message && layout && <BoardMessage place={placeMessage(level, layout, hintOpen ? HINT_HEIGHT : MESSAGE_HEIGHT)}>{message}</BoardMessage>}
 
           {actionBar && selected && (
             <PieceActionBar
               canFlip={canFlip(selected.pieceId)}
               canRotate={canRotate(selected.pieceId)}
               containerHeight={layout?.height ?? 0}
-              containerWidth={layout?.width ?? 0}
+              containerWidth={layout ? layout.width - layout.hud.insetRight : 0}
               flipFits={actionBar.flipFits}
               flipped={selected.flipped}
               pieceBottom={actionBar.pieceBottom}
               pieceId={selected.pieceId}
               pieceTop={actionBar.pieceTop}
               rotateFits={actionBar.rotateFits}
+              topLimit={layout && layout.hud.bottom > 0 ? layout.hud.bottom + HUD_GAP : TOOLBAR_TOP_LIMIT}
               variant={selected.variant}
               x={actionBar.x}
               onFlip={() => replaceSelected(flipPlacement)}
@@ -784,6 +920,9 @@ export function MarbleWorksGame(): ReactElement {
             variant="ghost"
             onClick={handleClear}
           />
+          {phase === 'running'
+            ? <BottomControlButton active={fast} disabled={false} icon={<FastForward />} label={t('Double speed')} variant="ghost" onClick={() => setFast((current) => !current)} />
+            : <BottomControlButton disabled={!editing || history.length === 0} icon={<Undo2 />} label={t('Undo')} variant="ghost" onClick={handleUndo} />}
           <div ref={goButtonRef}>
             <BottomControlButton
               accentClassName={phase === 'running'
@@ -795,9 +934,19 @@ export function MarbleWorksGame(): ReactElement {
               onClick={handleGo}
             />
           </div>
-          <FullscreenBottomControlButton />
+          <SoundBottomControlButton
+            muted={muted}
+            onMutedChange={(next) => {
+              setMuted(next)
+              marbleMute.save(next)
+              sfx.setMuted(next)
+            }}
+          />
+          {/* The narrowest phones have no room for a sixth button. */}
+          <div className="max-[359px]:hidden"><FullscreenBottomControlButton /></div>
         </GameBottomToolbar>
       </div>
+      {introOpen && <LevelIntro key={level.id} level={level} onLevels={goToSelect} onStart={() => setIntroOpen(false)} />}
     </PortraitGameShell>
   )
 }

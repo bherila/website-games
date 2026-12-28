@@ -1,5 +1,5 @@
 import { Gem, Lightbulb, Puzzle } from 'lucide-react'
-import type { ReactElement } from 'react'
+import type { ReactElement, Ref } from 'react'
 
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
@@ -15,22 +15,25 @@ interface GameHudProps {
   gemsCollected: number
   hintOpen: boolean
   onToggleHint: () => void
+  leftPillRef?: Ref<HTMLDivElement>
+  rightPillRef?: Ref<HTMLDivElement>
 }
 
 const PILL = 'rounded-2xl border border-white/70 bg-white/85 px-3 py-1.5 shadow-lg shadow-slate-950/10 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/80'
 
 /**
  * Level pill with the marbles in release order (left), and the two star goals — pieces
- * within par and gems collected — plus the hint toggle (right).
+ * within par and gems collected — plus the hint toggle (right). The canvas runs under the
+ * status bar and cutout, so the pills add the safe-area insets themselves.
  */
-export function GameHud({ level, piecesUsed, gemsCollected, hintOpen, onToggleHint }: GameHudProps): ReactElement {
+export function GameHud({ level, piecesUsed, gemsCollected, hintOpen, onToggleHint, leftPillRef, rightPillRef }: GameHudProps): ReactElement {
   const marbles = marbleSchedule(level)
   const overPar = piecesUsed > level.par
   const gemsTotal = level.gems.length
 
   return (
     <>
-      <div className={cn(PILL, 'pointer-events-none absolute left-2 top-2 z-10 flex max-w-[55%] flex-col gap-1')} data-testid="level-pill">
+      <div className={cn(PILL, 'pointer-events-none absolute left-2 top-[calc(env(safe-area-inset-top)+0.5rem)] z-10 flex max-w-[55%] flex-col gap-1')} data-testid="level-pill" ref={leftPillRef}>
         <div className="flex items-baseline gap-2">
           <span className="text-xl font-black leading-none tabular-nums text-slate-900 dark:text-slate-50">{level.id}</span>
           <span className="truncate text-xs font-bold text-slate-600 dark:text-slate-300">{t(level.title)}</span>
@@ -42,7 +45,7 @@ export function GameHud({ level, piecesUsed, gemsCollected, hintOpen, onToggleHi
         ) : null}
       </div>
 
-      <div className="absolute right-2 top-2 z-10 flex items-center gap-1.5">
+      <div className="absolute right-[calc(env(safe-area-inset-right)+0.5rem)] top-[calc(env(safe-area-inset-top)+0.5rem)] z-10 flex items-center gap-1.5" ref={rightPillRef}>
         <div
           aria-label={[
             t(':count pieces placed, par :par.', { count: piecesUsed, par: level.par }),

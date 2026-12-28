@@ -34,7 +34,10 @@ const GAMES: { path: string, open?: (page: Page) => Promise<void>, startOver: (p
   { path: '/marble-sort', open: pickLevel, startOver: (page) => tap(page, 'Reset') },
   {
     path: '/marble-works',
-    open: pickLevel,
+    open: async (page) => {
+      await pickLevel(page)
+      await tap(page, 'Start')
+    },
     startOver: async (page) => {
       await tap(page, 'Level select')
       await pickLevel(page)

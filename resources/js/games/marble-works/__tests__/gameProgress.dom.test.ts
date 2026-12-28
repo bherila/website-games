@@ -1,5 +1,5 @@
 import { definitionRowKey } from '../../_shared/gameDataPersistence'
-import { createInitialProgress, loadProgress, MARBLE_WORKS_GAME_DATA, recordWin, saveProgress } from '../gameProgress'
+import { createInitialProgress, loadProgress, MARBLE_WORKS_GAME_DATA, recordWin, saveProgress, skipLevel } from '../gameProgress'
 import { MARBLE_WORKS_PROGRESS_STORAGE_KEY, TOTAL_LEVELS } from '../gameTypes'
 
 describe('Marble Works progress', () => {
@@ -21,6 +21,16 @@ describe('Marble Works progress', () => {
 
   it('never unlocks past the last level', () => {
     expect(recordWin({ version: 1, unlockedLevel: TOTAL_LEVELS, stars: {} }, TOTAL_LEVELS, 2).unlockedLevel).toBe(TOTAL_LEVELS)
+  })
+
+  it('opens the new levels for a player who had already won the old last one', () => {
+    saveProgress({ version: 1, unlockedLevel: 19, stars: { 18: 2, 19: 1 } })
+    expect(loadProgress().unlockedLevel).toBe(20)
+  })
+
+  it('skips a level by opening the next one, without stars and never backwards', () => {
+    expect(skipLevel({ version: 1, unlockedLevel: 4, stars: { 1: 3 } }, 4)).toEqual({ version: 1, unlockedLevel: 5, stars: { 1: 3 } })
+    expect(skipLevel({ version: 1, unlockedLevel: 9, stars: {} }, 4).unlockedLevel).toBe(9)
   })
 
   it('encodes one profile row plus one row per starred level, and decodes them back', () => {

@@ -18,6 +18,7 @@ export function LevelSelect({ levels, progress, onSelectLevel }: LevelSelectProp
       emoji="🎢"
       exitHref="/"
       footer={t('Build a run, press Go, and land the marble in the basket.')}
+      levelTitle={(id) => t(levels.find((level) => level.id === id)?.title ?? '')}
       levelIds={levels.map((level) => level.id)}
       progress={progress}
       title={t('Marble Works')}
