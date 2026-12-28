@@ -1,3 +1,4 @@
+import { ArrowRight, EyeOff, Lock, UserRound } from 'lucide-react'
 import { type KeyboardEvent, type ReactElement, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { formatNumber, t, tn } from '@/i18n/translate'
@@ -8,6 +9,7 @@ import { pathIsClear } from './engine/rules'
 import { type Vehicle, VEHICLES } from './engine/types'
 import { COLOR_NAMES, KIND_NAMES, RIDER_NAMES } from './names'
 import type { Round } from './play/round'
+import { vehiclePaint } from './scene/models'
 import { createParkingView, type ParkingView } from './scene/view'
 import { markParkingPickupVisualReady, type ParkingPickupVisualTestOptions, resetParkingPickupVisualReadiness } from './visualTestMode'
 
@@ -38,7 +40,7 @@ function neighbor(from: Vehicle, vehicles: readonly { id: number, vehicle: Vehic
   return options.sort((a, b) => a.cost - b.cost)[0]?.id ?? null
 }
 
-function describe(round: Round, id: number): string {
+function describe(round: Round, id: number, clear: boolean): string {
   const vehicle = round.state.vehicles[id]!
   const inGarage = round.state.vehicles.filter((other) => other.garage !== undefined && other.garage === vehicle.garage && other.status === 'garage').length
   return [
@@ -47,7 +49,7 @@ function describe(round: Round, id: number): string {
     tn(':count seat|:count seats', VEHICLES[vehicle.kind].seats),
     ...(vehicle.trailer !== undefined || round.state.vehicles.some(({ trailer }) => trailer === id) ? [t('Chained to another vehicle')] : []),
     ...(inGarage ? [tn(':count more in the garage|:count more in the garage', inGarage)] : []),
-    pathIsClear(round.state, id) ? t('Can leave') : t('Blocked'),
+    clear ? t('Can leave') : t('Blocked'),
   ].join(', ')
 }
 
@@ -208,7 +210,7 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
     if (round.state.vehicles[id]!.status === 'lot') return
     const left = choices.filter((choice) => round.state.vehicles[choice.id]!.status === 'lot')
     const nearest = left.sort((a, b) => Math.hypot(a.vehicle.x - here.x, a.vehicle.z - here.z) - Math.hypot(b.vehicle.x - here.x, b.vehicle.z - here.z))[0]
-    if (nearest) buttonsRef.current.get(nearest.id)?.focus()
+    if (nearest) buttonsRef.current.get(nearest.id)?.focus({ preventScroll: true })
   }
 
   if (failed) {
@@ -237,20 +239,25 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
     : null
 
   return (
-    <div ref={hostRef} className="relative h-full min-h-0 w-full overflow-hidden" data-testid="parking-scene">
-      {lost && (
-        <button
-          className="absolute inset-x-4 top-1/2 z-20 min-h-11 rounded-lg bg-white font-bold text-slate-950"
-          type="button"
-          onClick={() => { setLost(false); setAttempt((count) => count + 1) }}
-        >
-          {t('Try again')}
-        </button>
-      )}
-      <TapHint position={hint && locate && !lost ? locate(hint) : null} />
-      <div inert={lost} aria-describedby="parking-pickup-scene" aria-label={t('Vehicles in the lot')} role="group">
+    <div className="parking-field relative h-full min-h-0 w-full overflow-hidden">
+      <div ref={hostRef} className="relative h-full min-w-0 overflow-hidden" data-testid="parking-scene">
+        {lost && (
+          <button
+            className="absolute inset-x-4 top-1/2 z-20 min-h-11 rounded-lg bg-white font-bold text-slate-950"
+            type="button"
+            onClick={() => { setLost(false); setAttempt((count) => count + 1) }}
+          >
+            {t('Try again')}
+          </button>
+        )}
+        <TapHint position={hint && locate && !lost ? locate(hint) : null} />
+      </div>
+      <div className="parking-choices" inert={lost} aria-describedby="parking-pickup-scene" aria-label={t('Vehicles in the lot')} role="group">
         {choices.map(({ id, vehicle }) => {
           const at = locate?.(vehicle)
+          const clear = pathIsClear(round.state, id)
+          const color = vehicle.tarp ? null : vehicle.color
+          const paint = vehiclePaint(vehicle.kind, color, vehicle.tarp)
           return (
             <button
               key={id}
@@ -259,8 +266,8 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
                 if (button) buttonsRef.current.set(id, button)
                 else buttonsRef.current.delete(id)
               }}
-              // Touches go to the canvas, which knows each vehicle's true outline.
-              className="pointer-events-none absolute rounded-lg opacity-0"
+              // In landscape the same keyboard buttons become a scrollable touch list.
+              className="parking-choice pointer-events-none absolute rounded-lg opacity-0"
               style={{ width: TARGET, height: TARGET, left: (at?.x ?? 0) - TARGET / 2, top: (at?.y ?? 0) - TARGET / 2 }}
               tabIndex={id === tabStop ? 0 : -1}
               type="button"
@@ -272,7 +279,16 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
               }}
               onKeyDown={(event) => move(event, id)}
             >
-              {describe(round, id)}
+              <span className="parking-choice-label" aria-hidden="true" style={{ borderColor: `#${paint.toString(16).padStart(6, '0')}` }}>
+                <span className="flex items-center justify-center gap-0.5">
+                  <ArrowRight className="size-4" style={{ transform: `rotate(${vehicle.angle}deg)` }} />
+                  {!clear && <Lock className="size-3" />}
+                  <UserRound className="size-3" />
+                  {VEHICLES[vehicle.kind].seats}
+                </span>
+                {vehicle.tarp ? <EyeOff className="mx-auto size-4" /> : color ? t(COLOR_NAMES[color]) : t(KIND_NAMES[vehicle.kind])}
+              </span>
+              <span className="sr-only">{describe(round, id, clear)}</span>
             </button>
           )
         })}

@@ -63,10 +63,8 @@ test.describe('Parking Pickup visual smoke', () => {
   })
 
   test('exposes the styled power-up and action controls', async ({ page, isMobile }) => {
-    if (isMobile) {
-      const session = await page.context().newCDPSession(page)
-      await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
-    }
+    const session = isMobile ? await page.context().newCDPSession(page) : null
+    await session?.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
     await page.goto('/parking-pickup')
     await page.getByTestId('level-tile-1').click()
 
@@ -83,6 +81,27 @@ test.describe('Parking Pickup visual smoke', () => {
     }
     for (const name of ['Undo, 3', 'Tow, 1', 'Open space, 100', 'Restart', 'Level select', 'Show shapes with the colors', 'Mute sound', 'Enter fullscreen']) {
       await expect(page.getByRole('button', { exact: true, name })).toBeVisible()
+    }
+    if (session) {
+      await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 24, right: 24, bottom: 21, top: 0 } })
+      await page.setViewportSize({ width: 667, height: 320 })
+      await expect(page.locator('canvas')).toHaveCSS('height', '299px')
+      const targets = await page.locator('[data-vehicle]').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON() as DOMRect))
+      expect(targets).toHaveLength(3)
+      for (const [index, box] of targets.entries()) {
+        expect(box.width).toBeGreaterThanOrEqual(44)
+        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.left).toBeGreaterThanOrEqual(24)
+        expect(box.right).toBeLessThanOrEqual(667 - 24)
+        expect(box.bottom).toBeLessThanOrEqual(320 - 21)
+        for (const other of targets.slice(index + 1)) {
+          expect(box.top >= other.bottom || box.bottom <= other.top || box.right <= other.left || box.left >= other.right).toBe(true)
+        }
+      }
+      const first = page.locator('[data-vehicle="1"]')
+      await first.tap()
+      await expect(first).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
     }
   })
 

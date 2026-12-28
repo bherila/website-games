@@ -17,3 +17,82 @@
 @keyframes parking-pickup-fade {
   to { opacity: 0; }
 }
+
+.parking-choice-label {
+  display: none;
+}
+
+/* On a short landscape screen the lot needs the full height. The side list
+   gives even a tightly packed car a separate, finger-sized target. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 500px) {
+  .parking-play {
+    display: grid;
+    grid-template-columns: clamp(72px, 14%, 112px) minmax(0, 1fr) clamp(134px, 25%, 192px);
+  }
+
+  .parking-play > header,
+  .parking-actions {
+    flex-direction: column;
+    justify-content: safe center;
+    gap: 4px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+
+  .parking-play > header {
+    font-size: 12px;
+    gap: 2px;
+    padding-block: 0;
+  }
+
+  .parking-actions [role=toolbar] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .parking-actions [role=status] {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .parking-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(84px, 40%, 178px);
+  }
+
+  .parking-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+    align-content: safe center;
+    grid-auto-rows: max-content;
+    gap: 4px;
+    padding: 4px;
+    overflow-y: auto;
+    background-color: #1e293b;
+  }
+
+  .parking-choice {
+    position: static;
+    pointer-events: auto;
+    opacity: 1;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 44px;
+    background: #fff;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .parking-choice-label {
+    display: block;
+    border-top: 6px solid;
+    border-radius: inherit;
+    padding: 2px 0 4px;
+  }
+
+  .parking-field [data-testid=tap-hint] {
+    scale: 0.6;
+  }
+}

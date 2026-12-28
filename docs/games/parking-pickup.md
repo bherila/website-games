@@ -47,6 +47,11 @@ Fewer places make a harder level. The previous game used 18 to 34, where random 
 node scripts/parking-pickup/generate-levels.mjs 12 13   # or no numbers for all 40
 ```
 
+Keep the hand-tuned exits when rebuilding these boards. Level 2 puts one red car behind another so that
+following the arrows matters. On 37 and 39, a green car and a pink car respectively have independent
+exits. These let players who match the waiting riders open a second route through the traffic. Recheck
+the opening tips on 22, 24, 31 and 32 if you change their lines or their blockers.
+
 The generator lays out a lot that can always be cleared, plays a random legal order, and adds people to suit it, so
 every level starts with a solution. `__tests__/levels.test.ts` proves each shipped level again: nothing overlaps, there
 is a seat for everyone, the solution wins without help in any boarding order, and the difficulty is close to the plan.
@@ -70,6 +75,10 @@ everyone ends up in the vehicle the rules chose.
 The header and toolbar sit outside the canvas and the phone's safe insets. The first car has a tap hint, and the
 toolbar explains new rules as they appear. When graphics are unavailable, the player can retry or leave the level
 without accidentally spending coins or a tow.
+
+On short landscape phones, the controls move to the sides. The vehicle buttons become a scrollable
+list next to the lot with a separate touch target at least 44 pixels across for each vehicle. Each entry
+shows direction, seats and color. A lock indicates blocked traffic and a crossed-out eye hides a tarp’s color.
 
 The daily challenge uses the same unlocked levels and unfinished round as level select. It tracks today's best stars
 on the device, separately for each account and guests. Its target stays fixed as the player unlocks new boards.
@@ -103,8 +112,14 @@ vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks
   each game ignores the other's rows.
 - **An unfinished level is saved as its moves**, because the rules always play them the same way. `Round.resume` plays them
   again, which also brings back undo. A save that no longer fits its level is ignored. Raise `CAMPAIGN_REVISION` only for a
-  new campaign, since that resets stars as well.
+  new campaign, since that resets stars as well. If a level 2 save sent the rear red car before the front one,
+  its old direction stays in effect while replaying those moves. Restarting uses the new directions.
 - **A win counts from the winning tap**, before the last people are seated on screen. From then on the level cannot change.
+- The game saves stars and the absolute coin balance before replacing the checkpoint. Guests roll back
+  earlier writes if any step fails. Signed-in updates stage together in the account’s offline cache before sync.
+  On failure a warning offers a retry while the game keeps the latest moves and winnings in memory.
+  Retrying cannot pay the same fare twice. A Learning Mode boost starts only after the updated balance and
+  the new checkpoint have both been saved.
 - Coins earned or spent in a level only count once it is won. Restarting gives back what was spent.
 - Sound and shapes are settings of the device and stay in the browser.
 

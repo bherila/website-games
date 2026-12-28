@@ -110,11 +110,15 @@ export function capMark(color: RideColor): THREE.BufferGeometry {
 
 const ROOF: Record<VehicleKind, number> = { car: 0.86, taxi: 0.86, van: 1, bus: 1.12, limo: 0.82 }
 
+export function vehiclePaint(kind: VehicleKind, color: RideColor | null, tarp = false): number {
+  return tarp ? TARP : kind === 'taxi' ? TAXI : kind === 'limo' ? PAINT.vip : PAINT[color!]
+}
+
 export function vehicleGeometry(kind: VehicleKind, color: RideColor | null, look: { tarp: boolean, marks: boolean }): THREE.BufferGeometry {
   const { length, seats, width } = VEHICLES[kind]
   const { marks, tarp } = look
   const half = length / 2
-  const paint = tarp ? TARP : kind === 'taxi' ? TAXI : kind === 'limo' ? PAINT.vip : PAINT[color!]
+  const paint = vehiclePaint(kind, color, tarp)
   const glass = tarp ? 0xb4ad9c : 0x1f2f45
   const parts: Part[] = []
   const add = (geometry: THREE.BufferGeometry, tint: number): void => { parts.push([geometry, tint]) }

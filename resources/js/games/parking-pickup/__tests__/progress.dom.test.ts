@@ -78,3 +78,44 @@ it('plays on when nothing can be stored', () => {
   }).not.toThrow()
   setItem.mockRestore()
 })
+
+it.each([STARS, COINS])('keeps the last playable checkpoint if $localStorageKey cannot be saved', (target) => {
+  const prior = { ...fresh, coins: 40, unlockedLevel: 7 }
+  saveWin(prior)
+  saveLevel(saved)
+  const next = recordWin(prior, 7, 3, 15)
+  const original = Storage.prototype.setItem
+  const full = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (key === target.localStorageKey) throw new DOMException('Full', 'QuotaExceededError')
+    original.call(this, key, value)
+  })
+  try {
+    expect(saveWin(next)).toBe(false)
+    expect(loadCampaign()).toEqual(prior)
+    expect(loadLevel()).toEqual(saved)
+  } finally {
+    full.mockRestore()
+  }
+  expect(saveWin(next)).toBe(true)
+  expect(saveWin(next)).toBe(true)
+  expect(loadCampaign()).toEqual(next)
+  expect(loadLevel()).toBeNull()
+})
+
+it('rolls back a failed checkpoint deletion and can retry it without paying twice', () => {
+  const prior = { ...fresh, coins: 40, unlockedLevel: 7 }
+  saveWin(prior)
+  saveLevel(saved)
+  const next = recordWin(prior, 7, 3, 15)
+  const blocked = jest.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => { throw new Error('Blocked') })
+  try {
+    expect(saveWin(next)).toBe(false)
+    expect(loadLevel()).toEqual(saved)
+    expect(loadCampaign()).toEqual(prior)
+  } finally {
+    blocked.mockRestore()
+  }
+  expect(saveWin(next)).toBe(true)
+  expect(loadCampaign().coins).toBe(55)
+  expect(loadLevel()).toBeNull()
+})
