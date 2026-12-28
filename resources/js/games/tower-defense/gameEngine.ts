@@ -364,7 +364,7 @@ export function callNextWave(state: GameState): number | null {
 }
 
 export function pickElement(state: GameState, element: ElementId): boolean {
-  if (state.pendingPicks <= 0 || state.unlocked.includes(element)) {
+  if (state.pendingPicks <= 0 || state.unlocked.includes(element) || (state.roster && !state.roster.includes(element))) {
     return false
   }
   state.unlocked = [...state.unlocked, element]
@@ -416,6 +416,9 @@ function startWave(state: GameState): void {
     return
   }
   state.waveNumber = wave.number
+  if (state.endless && state.waveNumber === state.waves.length) {
+    state.waves = buildWaves({ ...state.level, waves: state.waveNumber + 5 })
+  }
   state.waveClock = 0
   state.nextWaveIn = null
   state.clearBonusPending = true
@@ -453,7 +456,7 @@ function tickWaves(state: GameState, dt: number): void {
 
   if (wave && state.spawnQueue.length === 0 && state.nextWaveIn === null && state.waveNumber < state.waves.length) {
     state.nextWaveIn = BETWEEN_WAVES_SECONDS
-    if (state.level.picksAfter.includes(wave.number) && state.unlocked.length + state.pendingPicks < ELEMENT_IDS.length) {
+    if ((state.level.picksAfter.includes(wave.number) || (state.endless && wave.number >= state.level.waves && wave.number % 5 === 0)) && state.unlocked.length + state.pendingPicks < (state.roster ?? ELEMENT_IDS).length) {
       state.pendingPicks += 1
     }
   }
@@ -1220,7 +1223,7 @@ export function buildHudSnapshot(state: GameState): HudSnapshot {
     lives: state.lives,
     maxLives: state.maxLives,
     waveNumber: state.waveNumber,
-    totalWaves: state.waves.length,
+    totalWaves: state.endless ? Infinity : state.waves.length,
     nextWaveIn: state.nextWaveIn,
     nextWave: nextWave(state),
     enemiesAlive: state.enemies.length,
