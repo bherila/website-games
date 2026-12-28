@@ -81,11 +81,66 @@
   }
 }
 
+/* Klondike cards: they glide between piles, turn over, and fly out of the stock on a new deal. */
+.klondike-felt {
+  background: radial-gradient(circle at 50% 25%, #14694f, #0a3d30);
+}
+
+.dark .klondike-felt {
+  background: radial-gradient(circle at 50% 25%, #0f4a3a, #06231c);
+}
+
+.klondike-card {
+  transition: transform 200ms ease-out;
+}
+
+.klondike-card-turn {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 200ms ease-out;
+}
+
+.klondike-card-down,
+.klondike-card-back {
+  transform: rotateY(180deg);
+}
+
+.klondike-card-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.klondike-card-back {
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.16) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.16) 0 2px, transparent 2px 7px),
+    #1d4f91;
+}
+
+.klondike-card-dealt {
+  animation: klondike-card-dealt 240ms ease-out backwards;
+}
+
+@keyframes klondike-card-dealt {
+  from {
+    transform: translate3d(var(--klondike-stock-x, 0), 0, 0);
+  }
+}
+
 @media print, (prefers-reduced-motion: reduce) {
+  .klondike-card-dealt {
+    animation-delay: 0ms !important;
+  }
+
   .animate-bounce,
   .animate-ping,
   .animate-pulse,
   .animate__animated,
+  .klondike-card,
+  .klondike-card-dealt,
+  .klondike-card-turn,
   .scroll-highlight-flash,
   .twenty48-tile,
   .twenty48-tile-appear,

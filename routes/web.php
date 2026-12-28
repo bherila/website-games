@@ -124,6 +124,8 @@ Route::get('/admin', AdminPanelController::class)
     ->middleware(['auth', 'identity-provider-session', 'can:administer'])
     ->name('admin.index');
 
+Route::view('/klondike', 'games.klondike')->middleware('locale')->name('games.klondike');
+
 Route::get('/2048', function () {
     return view('games.2048');
 })->middleware('locale')->name('games.2048');

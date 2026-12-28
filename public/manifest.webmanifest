@@ -97,6 +97,12 @@
       "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
+      "name": "Klondike Solitaire",
+      "short_name": "Solitaire",
+      "url": "/klondike",
+      "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Mandarin Quest",
       "short_name": "Mandarin",
       "url": "/mandarin",
