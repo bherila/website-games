@@ -9,10 +9,13 @@ import { cn } from '@/lib/utils'
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { SoundToggle } from '../_shared/audio/SoundToggle'
 import type { SynthSfx } from '../_shared/audio/synthSfx'
+import { DailyChallenge, recordDaily } from '../_shared/DailyChallenge'
+import { FullscreenIconButton } from '../_shared/FullscreenButton'
 import { learning } from '../_shared/learning'
 import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
+import type { ParkingPickupVisualTestOptions } from '../cars/visualTestMode'
 import { PortraitGameShell } from '../PortraitGameShell'
 import { COLORS, type Rider } from './engine/types'
 import { LEVELS } from './levels'
@@ -22,8 +25,6 @@ import { Round } from './play/round'
 import { type Campaign, loadCampaign, loadLevel, recordWin, saveLevel, saveWin } from './progress'
 import { MARKS, PAINT } from './scene/models'
 import { createParkingSfx, parkingMute, type ParkingSound, soundFor } from './sound'
-
-const CHIP = 'rounded-lg bg-slate-950/80 px-2.5 py-1.5 text-sm font-bold tabular-nums text-white'
 
 const prefersCalm = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -39,16 +40,20 @@ interface Play { level: number, round: Round }
 const begin = (level: number, coins: number): Play => ({ level, round: new Round(LEVELS[level - 1]!, coins, prefersCalm()) })
 
 /** The level that was left unfinished, if it is `level` or no level is asked for. */
-function pickUp({ unlockedLevel }: Campaign, level?: number): Play | null {
+function pickUp({ unlockedLevel, coins }: Campaign, level?: number): Play | null {
   const saved = loadLevel()
-  if (!saved || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
+  if (!saved || saved.coins !== coins || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
   const round = Round.resume(LEVELS[saved.level - 1]!, saved, prefersCalm())
-  return round && { level: saved.level, round }
+  return round && !round.isWon ? { level: saved.level, round } : null
 }
 
-export function ParkingPickupGame(): ReactElement {
+export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVisualTestOptions | null }): ReactElement {
   const [campaign, setCampaign] = useState(loadCampaign)
-  const [play, setPlay] = useState(() => pickUp(campaign))
+  const [play, setPlay] = useState(() => {
+    if (!visual) return pickUp(campaign)
+    const level = Math.min(visual.level ?? 1, LEVELS.length)
+    return { level, round: new Round(LEVELS[level - 1]!, 0, visual.reducedMotion || prefersCalm()) }
+  })
   const [muted, setMuted] = useState(parkingMute.load)
   const [sfx] = useState(() => createParkingSfx(muted))
   useEffect(() => () => sfx.dispose(), [sfx])
@@ -63,16 +68,24 @@ export function ParkingPickupGame(): ReactElement {
     }
     const next = begin(level, coins)
     // Saved at once, so reloading does not bring back the attempt that was just given up.
-    if (play) save(next)
+    if (play && !visual) save(next)
     setPlay(next)
   }, t(':count extra coins', { count: EXTRA_COINS }))
+  const select = (level: number): void => {
+    sfx.unlock()
+    const unfinished = pickUp(campaign, level)
+    if (unfinished) setPlay(unfinished)
+    else start(level)
+  }
   const keep = (played: Play): void => {
+    if (visual) return
     const { level, round } = played
     if (!round.isWon) {
       save(played)
       return
     }
     const next = recordWin(campaign, level, round.status.stars, round.state.coins - round.startCoins)
+    recordDaily('parking-pickup', level, round.status.stars, campaign.unlockedLevel)
     saveWin(next)
     setCampaign(next)
   }
@@ -83,44 +96,53 @@ export function ParkingPickupGame(): ReactElement {
         'parking-pickup fixed inset-x-0 top-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]',
         play ? 'bg-[#747b8c] text-white' : 'bg-slate-100 dark:bg-slate-950',
       )}
-      contentClassName="relative"
+      contentClassName="relative [@media(max-height:500px)]:max-w-lg!"
     >
       {play
         ? (
             <LevelPlay
               play={play}
+              visual={visual}
               sfx={sfx}
               sound={(
                 <SoundToggle
-                  className="pointer-events-auto -my-1 rounded-lg bg-slate-950/80"
                   iconClassName="size-5"
                   muted={muted}
                   onMutedChange={(next) => {
                     setMuted(next)
-                    parkingMute.save(next)
+                    if (!visual) parkingMute.save(next)
                     sfx.setMuted(next)
                   }}
                 />
               )}
               onChange={keep}
-              onLeave={() => setPlay(null)}
+              onLeave={() => visual ? window.location.assign('/parking-pickup') : setPlay(null)}
               onStart={start}
             />
           )
         : (
             <LevelSelectGrid
+              challenge={(
+                <div className="flex max-w-72 flex-col items-center gap-3">
+                  {Object.keys(campaign.stars).length === 0 && (
+                    <p className="text-center text-sm text-slate-700 dark:text-slate-200">{t('40 new levels! Everyone starts at level 1 in this campaign.')}</p>
+                  )}
+                  <DailyChallenge
+                    game="parking-pickup"
+                    unlocked={campaign.unlockedLevel}
+                    objective={() => t('Win with no extra spaces and no tow for three stars.')}
+                    best={(level) => `${campaign.stars[level] ?? 0}/3`}
+                    onPlay={select}
+                  />
+                </div>
+              )}
               emoji="🚕"
               exitHref="/"
               footer={tn(':count coin|:count coins', campaign.coins)}
               levelIds={LEVEL_IDS}
               progress={campaign}
               title={t('Parking Pickup')}
-              onSelectLevel={(level) => {
-                sfx.unlock()
-                const unfinished = pickUp(campaign, level)
-                if (unfinished) setPlay(unfinished)
-                else start(level)
-              }}
+              onSelectLevel={select}
             />
           )}
     </PortraitGameShell>
@@ -129,6 +151,7 @@ export function ParkingPickupGame(): ReactElement {
 
 interface LevelPlayProps {
   play: Play
+  visual: ParkingPickupVisualTestOptions | null
   sfx: SynthSfx<ParkingSound>
   sound: ReactElement
   /** Hears about every move, and once about a win. */
@@ -137,9 +160,10 @@ interface LevelPlayProps {
   onStart: (level: number) => void
 }
 
-function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayProps): ReactElement {
+function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: LevelPlayProps): ReactElement {
   const { level, round } = play
-  const [marks, setMarks] = useState(shapesSetting.load)
+  const [ready, setReady] = useState(false)
+  const [marks, setMarks] = useState(() => visual?.colorblind ?? shapesSetting.load())
   const status = useSyncExternalStore(round.watch, () => round.status)
 
   const changed = useEffectEvent(() => onChange(play))
@@ -159,78 +183,78 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayPr
     }
   }, [sfx])
 
+  const locked = !ready || status.ending !== null || round.isWon
   const isLast = level === LEVELS.length
   /** Below zero when opening spaces cost more than the level paid. */
   const earned = status.coins - round.startCoins
 
   return (
     <>
-      <h1 className="sr-only">{t('Parking Pickup')}</h1>
-      {/* The scene shows the level on the station sign. */}
-      <h2 className="sr-only">{t('Level :level', { level })}</h2>
-      <div className="min-h-0 flex-1">
-        <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} />
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start gap-1.5">
-        <button
-          aria-label={t('Level select')}
-          className="pointer-events-auto -my-1 grid size-11 shrink-0 place-items-center rounded-lg bg-slate-950/80"
-          type="button"
-          onClick={onLeave}
-        >
-          <LayoutGrid aria-hidden="true" className="size-5" />
-        </button>
-        <span className={CHIP}>{t(':count to go', { count: status.left })}</span>
-        <span className={cn(CHIP, 'ml-auto flex items-center gap-1 text-amber-300')}>
-          <Coins aria-hidden="true" className="size-4" />
-          <span aria-hidden="true">{formatNumber(status.coins)}</span>
-          <span className="sr-only">{tn(':count coin|:count coins', status.coins)}</span>
-        </span>
-        <button
-          aria-label={t('Show shapes with the colors')}
-          aria-pressed={marks}
-          className={cn('pointer-events-auto -my-1 grid size-11 shrink-0 place-items-center rounded-lg bg-slate-950/80', marks && 'bg-white text-slate-950')}
-          type="button"
-          onClick={() => {
-            setMarks(!marks)
-            shapesSetting.save(!marks)
-          }}
-        >
-          <Shapes aria-hidden="true" className="size-5" />
-        </button>
-        {sound}
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex flex-col items-center gap-2">
-        <p className="min-h-6 rounded-lg px-2 text-center text-sm leading-6 font-bold text-balance text-white [text-shadow:0_1px_3px_#0009]" role="status">
-          {status.notice && t(NOTICES[status.notice], noticeValues(status.unlockPrice))}
-        </p>
-        <div aria-label={t('Game controls')} className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1.5" role="toolbar">
-          <Control count={status.undos} disabled={!status.canUndo} icon={<Undo2 />} label={t('Undo')} onClick={() => round.undo()} />
-          <Control count={status.tows} disabled={!status.tows || status.ending !== null} icon={<Truck />} label={t('Tow')} pressed={status.towing} onClick={() => round.toggleTow()} />
-          <Control {...(status.unlockPrice === null ? {} : { count: status.unlockPrice })} disabled={status.unlockPrice === null || status.ending !== null} icon={<LockOpen />} label={t('Open space')} onClick={() => round.unlock()} />
-          <Control disabled={false} icon={<RotateCcw />} label={t('Restart')} onClick={() => onStart(level)} />
+      <div
+        className="flex h-full min-h-0 flex-col"
+        inert={status.ending !== null && ready}
+      >
+        <h1 className="sr-only">{t('Parking Pickup')}</h1>
+        <header className="flex shrink-0 items-center justify-between gap-0.5 bg-slate-900 px-1 py-1 text-sm font-bold tabular-nums">
+          <button aria-label={t('Level select')} className="grid size-11 shrink-0 place-items-center rounded-lg bg-white/10" type="button" onClick={onLeave}>
+            <LayoutGrid aria-hidden="true" className="size-5" />
+          </button>
+          <div className="flex flex-col items-center px-1">
+            <h2>{t('Level :level', { level })}</h2>
+            <span className="text-xs text-sky-200">{t(':count to go', { count: status.left })}</span>
+          </div>
+          <span className="flex items-center gap-1 text-amber-300">
+            <Coins aria-hidden="true" className="size-4" />
+            <span aria-hidden="true">{formatNumber(status.coins)}</span>
+            <span className="sr-only">{tn(':count coin|:count coins', status.coins)}</span>
+          </span>
+          <button
+            aria-label={t('Show shapes with the colors')}
+            aria-pressed={marks}
+            className={cn('grid size-11 shrink-0 place-items-center rounded-lg', marks && 'bg-white text-slate-950')}
+            type="button"
+            onClick={() => {
+              setMarks(!marks)
+              if (!visual) shapesSetting.save(!marks)
+            }}
+          >
+            <Shapes aria-hidden="true" className="size-5" />
+          </button>
+          {sound}
+          <FullscreenIconButton />
+        </header>
+        <div className="min-h-0 flex-1">
+          <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} onReady={setReady} showHint={!visual && level === 1} visual={visual} />
+        </div>
+        <div className="flex shrink-0 flex-col items-center gap-1 bg-slate-900 px-2 pt-1 pb-2">
+          <p className="flex min-h-9 items-center text-center text-xs leading-4 font-bold text-balance text-white sm:text-sm" role="status">
+            {status.notice ? t(NOTICES[status.notice], noticeValues(status.unlockPrice)) : tip(level, round)}
+          </p>
+          <div aria-label={t('Game controls')} className="grid w-full max-w-md grid-cols-4 gap-1.5" role="toolbar">
+            <Control count={status.undos} disabled={locked || !status.canUndo} icon={<Undo2 />} label={t('Undo')} onClick={() => round.undo()} />
+            <Control count={status.tows} disabled={locked || !status.tows} icon={<Truck />} label={t('Tow')} pressed={status.towing} onClick={() => round.toggleTow()} />
+            <Control {...(status.unlockPrice === null ? {} : { count: status.unlockPrice })} disabled={locked || status.unlockPrice === null} icon={<LockOpen />} label={t('Open space')} onClick={() => round.unlock()} />
+            <Control disabled={!ready} icon={<RotateCcw />} label={t('Restart')} onClick={() => onStart(level)} />
+          </div>
         </div>
       </div>
-
-      {status.ending === 'won' && (
+      {ready && status.ending === 'won' && (
         <EndCard title={t('Everyone’s on the road')}>
           <StarRow stars={status.stars} />
-          <p>{status.stars === 3 ? t('No extra spaces and no tow. Full marks!') : t('Win with no extra spaces and no tow for three stars.')}</p>
-          <p className="font-bold">
+          <p className="text-slate-900">{status.stars === 3 ? t('No extra spaces and no tow. Full marks!') : t('Win with no extra spaces and no tow for three stars.')}</p>
+          <p className="font-bold text-slate-900">
             {earned > 0 ? tn('You earned :count coin.|You earned :count coins.', earned) : tn('You have :count coin.|You have :count coins.', status.coins)}
           </p>
           {isLast
-            ? <p>{t('That was the last level!')}</p>
+            ? <p className="text-slate-900">{t('That was the last level!')}</p>
             : <EndButton primary onClick={() => onStart(level + 1)}>{t('Next level')}</EndButton>}
           <EndButton onClick={() => onStart(level)}>{t('Play again')}</EndButton>
           <EndButton primary={isLast} onClick={onLeave}>{t('Level select')}</EndButton>
         </EndCard>
       )}
-      {status.ending === 'jammed' && (
+      {ready && status.ending === 'jammed' && (
         <EndCard title={t('Jammed')}>
-          <p>{t('Nobody can board, and no vehicle can move into a space. These rides are needed:')}</p>
+          <p className="text-slate-900">{t('Nobody can board, and no vehicle can move into a space. These rides are needed:')}</p>
           <ul className="flex flex-wrap justify-center gap-2">
             {[...new Set(round.waiting(0).inLoop)].map((rider) => <RideChip key={rider} rider={rider} />)}
           </ul>
@@ -244,6 +268,22 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound }: LevelPlayPr
       )}
     </>
   )
+}
+
+function tip(level: number, round: Round): string {
+  switch (level) {
+    case 1: return t('Tap a car with a clear road to pick up riders of its color.')
+    case 2: return t('Follow the arrows. Move the car in front first.')
+    case 3: return t('A full vehicle leaves and frees its space.')
+    case 9: return t('Send the limo to pick up the VIP on the red carpet.')
+    case 17: return t('A taxi takes whoever has waited longest without a ride.')
+    case 25: return t('Clear the road to reveal the color under a tarp.')
+    case 28: return t('Garages release one vehicle at a time.')
+    case 33: return t('Chained vehicles leave together. Keep two spaces free.')
+  }
+  if (round.level.boarding === 'strict') return t('Only the person at the front can board.')
+  if (round.level.boarding === 'two-lines') return t('The lines take turns joining the loop.')
+  return t('Anyone in the loop can board a matching vehicle.')
 }
 
 interface ControlProps {

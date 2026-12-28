@@ -54,6 +54,7 @@ const GAMES: { path: string, open?: (page: Page) => Promise<void>, startOver: (p
       await pickLevel(page)
     },
   },
+  { path: '/parking-pickup', open: pickLevel, startOver: (page) => tap(page, 'Restart') },
   { path: '/plate-escape', open: pickLevel, startOver: (page) => tap(page, 'Restart') },
   {
     path: '/tower-defense',

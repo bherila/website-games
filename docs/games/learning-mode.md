@@ -25,7 +25,7 @@ the last card, so the callback may unlock sound either way. Wrap the one functio
 - `mountPersistedGame` loads the player's settings. A game that mounts itself has to do the same.
 
 Tower Throwback, Tower 2 and Bingo have no levels to put a break between, and Mandarin Quest is the
-lesson itself. `cars`, the first Parking Pickup, is being retired. The new one is connected.
+lesson itself.
 
 ## When a break is due
 
