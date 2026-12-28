@@ -72,7 +72,7 @@ describe('previewSummary', () => {
         nodesCompleted: 0,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
 
       const storage = new MemoryStorage()
@@ -83,7 +83,7 @@ describe('previewSummary', () => {
         nodesCompleted: 0,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
     })
 
@@ -104,7 +104,7 @@ describe('previewSummary', () => {
         nodesCompleted: 0,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
 
       // Now save preview progress
@@ -120,7 +120,7 @@ describe('previewSummary', () => {
         nodesCompleted: 2,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
     })
   })
@@ -136,7 +136,7 @@ describe('previewSummary', () => {
         nodesCompleted: 0,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
 
       let guestProgress = createInitialProgress(course)
@@ -150,7 +150,7 @@ describe('previewSummary', () => {
         nodesCompleted: 1,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
     })
 
@@ -168,7 +168,7 @@ describe('previewSummary', () => {
         nodesCompleted: 0,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
     })
 
@@ -195,7 +195,7 @@ describe('previewSummary', () => {
         nodesCompleted: 1,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
 
       // Authenticate as user 42
@@ -208,7 +208,7 @@ describe('previewSummary', () => {
         nodesCompleted: 4,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
 
       // Explicit partition override works
@@ -219,7 +219,7 @@ describe('previewSummary', () => {
         nodesCompleted: 1,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
       expect(summarizeMandarinLive(storage, 'user:42')).toEqual({
         started: true,
@@ -228,7 +228,7 @@ describe('previewSummary', () => {
         nodesCompleted: 4,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
     })
 
@@ -268,7 +268,7 @@ describe('previewSummary', () => {
         nodesCompleted: 0,
         totalNodes: 20,
         wordsMet: 0,
-        totalWords: 16,
+        totalWords: 31,
       })
     })
 
