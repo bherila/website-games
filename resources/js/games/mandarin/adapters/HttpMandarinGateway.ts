@@ -8,6 +8,7 @@
  *  - 401 / 419 on writes → every event rejected with `sign_in_required`
  *  - guests never call the authenticated progress endpoint; they get an empty projection
  */
+import { OFFLINE_MANDARIN_COURSE } from '../../pwa/serviceWorkerPolicy'
 import type {
   AppendResult,
   AudioBatchRequest,
@@ -21,6 +22,7 @@ import type {
 import type { Course } from '../domain/courseSchema'
 import { parseCourse } from '../domain/courseSchema'
 import { cardKeysFromProjection, dueTargetIdsFromProjection } from '../domain/scheduler'
+import { resolveMandarinAccountPartitionId } from '../previewSummary'
 
 export const MANDARIN_API = {
   bootstrap: '/api/games/mandarin/bootstrap',
@@ -61,6 +63,7 @@ export class HttpMandarinGateway implements MandarinGateway<Course> {
   private readonly csrf: () => string | null
   private readonly now: () => Date
   private bootstrapCache: Bootstrap<Course> | null = null
+  private usingOfflineCourse = false
   private csrfOverride: string | null = null
 
   constructor(options: HttpGatewayOptions = {}) {
@@ -75,9 +78,29 @@ export class HttpMandarinGateway implements MandarinGateway<Course> {
   }
 
   async bootstrap(signal?: AbortSignal): Promise<Bootstrap<Course>> {
-    const response = await this.request('GET', MANDARIN_API.bootstrap, undefined, signal)
-    if (!response.ok) throw new GatewayHttpError(response.status, `bootstrap failed (${response.status})`)
-    const raw = (await response.json()) as Bootstrap<unknown>
+    if (this.usingOfflineCourse && this.bootstrapCache) return this.bootstrapCache
+    let raw: Bootstrap<unknown>
+    try {
+      const response = await this.request('GET', MANDARIN_API.bootstrap, undefined, signal ?? AbortSignal.timeout(4000))
+      if (!response.ok) throw new GatewayHttpError(response.status, `bootstrap failed (${response.status})`)
+      if (response.redirected || response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Connection unavailable')
+      raw = (await response.json()) as Bootstrap<unknown>
+    } catch (error) {
+      if (signal?.aborted || (error instanceof GatewayHttpError && error.status < 500 && ![408, 429].includes(error.status))) throw error
+      const saved = typeof caches === 'undefined' ? null : await caches.match(OFFLINE_MANDARIN_COURSE).catch(() => null)
+      if (!saved) throw error
+      const course = parseCourse(await saved.json())
+      const accountPartitionId = resolveMandarinAccountPartitionId()
+      const signedIn = accountPartitionId !== null
+      this.usingOfflineCourse = true
+      this.bootstrapCache = {
+        runtime: 'live', course, account: { signedIn, accountPartitionId },
+        capabilities: { canGenerateAudio: false, canSaveToAccount: signedIn, hasDistinctMandarinVoices: false },
+        audio: { courseId: course.courseId, contentVersion: course.contentVersion, results: [] },
+        serverTime: this.now().toISOString(),
+      }
+      return this.bootstrapCache
+    }
     if (typeof raw.course === 'object' && raw.course !== null && 'schemaVersion' in raw.course
       && typeof raw.course.schemaVersion === 'number' && raw.course.schemaVersion > 2) {
       throw new CourseUpdateRequiredError()
@@ -117,6 +140,7 @@ export class HttpMandarinGateway implements MandarinGateway<Course> {
 
   async getProgress(signal?: AbortSignal): Promise<ProgressProjection> {
     const bootstrap = this.bootstrapCache ?? (await this.bootstrap(signal))
+    if (this.usingOfflineCourse) throw new Error('Offline course')
     if (!bootstrap.account.signedIn) {
       return {
         courseId: bootstrap.course.courseId,
@@ -132,7 +156,7 @@ export class HttpMandarinGateway implements MandarinGateway<Course> {
         listeningCards: {},
       }
     }
-    const response = await this.request('GET', MANDARIN_API.progress, undefined, signal)
+    const response = await this.request('GET', MANDARIN_API.progress, undefined, signal ?? AbortSignal.timeout(4000))
     if (!response.ok) throw new GatewayHttpError(response.status, `progress failed (${response.status})`)
     const projection = (await response.json()) as ProgressProjection
     // The server owns grades; the pinned scheduler adapter derives what is due.
