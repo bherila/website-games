@@ -40,7 +40,7 @@ export function PieceTray({ level, remaining, armed, disabled, shakePiece, onArm
         // The insets keep every card clear of the screen edge, where a tablet's edge swipes,
         // case lip and rounded corners swallow touches.
         'flex gap-1.5 overflow-x-auto border-t py-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]',
-        'md:flex-col md:gap-2 md:overflow-x-visible md:overflow-y-auto md:border-r md:border-t-0 md:py-3 md:pl-[max(1.25rem,env(safe-area-inset-left))] md:pr-4',
+        'md:flex-col md:gap-2 md:overflow-x-visible md:overflow-y-auto md:border-r md:border-t-0 md:pb-3 md:pt-[max(0.75rem,env(safe-area-inset-top))] md:pl-[max(1.25rem,env(safe-area-inset-left))] md:pr-4',
         disabled && 'pointer-events-none opacity-45',
         className,
       )}

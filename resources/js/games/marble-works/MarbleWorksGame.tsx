@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { t } from '@/i18n/translate'
 
 import { FullscreenBottomControlButton } from '../_shared/FullscreenButton'
-import { BottomControlButton, GAME_TOOLBAR_PADDING_CLASS, GameBottomToolbar } from '../_shared/GameControlPrimitives'
+import { BottomControlButton, GameBottomToolbar } from '../_shared/GameControlPrimitives'
 import type { LevelStarsProgress } from '../_shared/levelStarsProgress'
 import { TapHint, type TapHintPosition } from '../_shared/TapHint'
 import { PortraitGameShell } from '../PortraitGameShell'
@@ -23,7 +23,7 @@ import {
   remainingCount,
   rotatePlacement,
 } from './board/grid'
-import { type BoardLayout, worldToScreen } from './board/layout'
+import { type BoardLayout, HUD_GAP, type HudArea, measureHudArea, NO_HUD, worldToScreen } from './board/layout'
 import { loadProgress, recordWin, saveProgress } from './gameProgress'
 import { LEVELS } from './levels/levels'
 import type { Cell, LevelDef, PiecePlacement, PlacedPiece } from './levels/levelTypes'
@@ -35,7 +35,7 @@ import { marbleSchedule, type RunResult } from './physics/runWorld'
 import { PIECE_IDS, type PieceId, type Vec2 } from './pieces/pieceCatalog'
 import { GameHud } from './ui/GameHud'
 import { HintBubble, LevelCompleteOverlay, RunFailedToast, type WinSummary } from './ui/Overlays'
-import { PieceActionBar } from './ui/PieceActionBar'
+import { PieceActionBar, TOOLBAR_TOP_LIMIT } from './ui/PieceActionBar'
 import { PieceIcon } from './ui/PieceIcon'
 import { PieceTray } from './ui/PieceTray'
 
@@ -74,6 +74,14 @@ const TRAY_DRAG_THRESHOLD_PX = 6
 const TRAY_CLICK_AFTER_DRAG_MS = 250
 
 const FAIL_RESET_DELAY_MS = 650
+
+/** Pins the shell to the dynamic viewport: the page behind it can be taller when Safari shows its address bar. */
+const GAME_VIEWPORT = 'fixed inset-x-0 top-0'
+/**
+ * Room for the toolbar under the tray. The Go button makes this toolbar taller than the shared
+ * padding allows for, and the toolbar also moves up above a home indicator.
+ */
+const TOOLBAR_PADDING = 'pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+4.75rem)] sm:pb-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)]'
 
 /** Dev jump: `?level=N` opens level N directly without touching saved progress. */
 function resolveDevJumpLevel(): number | null {
@@ -129,6 +137,8 @@ export function MarbleWorksGame(): ReactElement {
   const playRef = useRef<HTMLDivElement | null>(null)
   const trayRef = useRef<HTMLDivElement | null>(null)
   const goButtonRef = useRef<HTMLDivElement | null>(null)
+  const leftPillRef = useRef<HTMLDivElement | null>(null)
+  const rightPillRef = useRef<HTMLDivElement | null>(null)
 
   const level = useMemo<LevelDef | null>(() => LEVELS.find((candidate) => candidate.id === levelId) ?? null, [levelId])
   const editing = phase === 'edit' && graphicsReady
@@ -163,6 +173,14 @@ export function MarbleWorksGame(): ReactElement {
     }
   }, [])
 
+
+  const measureHud = useCallback((): HudArea => {
+    const [section, left, right] = [sectionRef.current, leftPillRef.current, rightPillRef.current]
+
+    return section && left && right
+      ? measureHudArea(section.getBoundingClientRect(), left.getBoundingClientRect(), right.getBoundingClientRect())
+      : NO_HUD
+  }, [])
 
   const updatePlacements = useCallback((next: PlacedPiece[]): void => {
     setPlacements(next)
@@ -643,7 +661,7 @@ export function MarbleWorksGame(): ReactElement {
 
   if (!level) {
     return (
-      <PortraitGameShell>
+      <PortraitGameShell className={`${GAME_VIEWPORT} pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]`}>
         <LevelSelect levels={LEVELS} progress={progress} onSelectLevel={startLevel} />
       </PortraitGameShell>
     )
@@ -673,8 +691,8 @@ export function MarbleWorksGame(): ReactElement {
             : null
 
   return (
-    <PortraitGameShell allowLandscape>
-      <div className={`relative flex min-h-0 flex-1 flex-col md:flex-row ${GAME_TOOLBAR_PADDING_CLASS}`} data-phase={phase} data-testid="marble-works-play" ref={playRef}>
+    <PortraitGameShell allowLandscape className={GAME_VIEWPORT}>
+      <div className={`relative flex min-h-0 flex-1 flex-col md:flex-row ${TOOLBAR_PADDING}`} data-phase={phase} data-testid="marble-works-play" ref={playRef}>
         <section className="relative min-h-0 flex-1 overflow-hidden md:order-2" ref={sectionRef}>
           <MarbleWorksScene
             editing={editing}
@@ -683,6 +701,7 @@ export function MarbleWorksGame(): ReactElement {
             ghostPaths={ghostPaths}
             key={level.id}
             level={level}
+            measureHud={measureHud}
             placements={placements}
             runToken={runToken}
             selected={editing ? selected : null}
@@ -695,7 +714,7 @@ export function MarbleWorksGame(): ReactElement {
             onRunEnd={handleRunEnd}
           />
 
-          <GameHud gemsCollected={liveGems} hintOpen={hintOpen} level={level} piecesUsed={placements.length} onToggleHint={() => setHintOpen((open) => !open)} />
+          <GameHud gemsCollected={liveGems} hintOpen={hintOpen} leftPillRef={leftPillRef} level={level} rightPillRef={rightPillRef} piecesUsed={placements.length} onToggleHint={() => setHintOpen((open) => !open)} />
 
           {hintOpen && level.hint && <HintBubble text={t(level.hint)} onClose={() => setHintOpen(false)} />}
 
@@ -714,13 +733,14 @@ export function MarbleWorksGame(): ReactElement {
               canFlip={canFlip(selected.pieceId)}
               canRotate={canRotate(selected.pieceId)}
               containerHeight={layout?.height ?? 0}
-              containerWidth={layout?.width ?? 0}
+              containerWidth={layout ? layout.width - layout.hud.insetRight : 0}
               flipFits={actionBar.flipFits}
               flipped={selected.flipped}
               pieceBottom={actionBar.pieceBottom}
               pieceId={selected.pieceId}
               pieceTop={actionBar.pieceTop}
               rotateFits={actionBar.rotateFits}
+              topLimit={layout && layout.hud.bottom > 0 ? layout.hud.bottom + HUD_GAP : TOOLBAR_TOP_LIMIT}
               variant={selected.variant}
               x={actionBar.x}
               onFlip={() => replaceSelected(flipPlacement)}

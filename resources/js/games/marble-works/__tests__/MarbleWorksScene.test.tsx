@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 
+import { NO_HUD } from '../board/layout'
 import { LEVELS } from '../levels/levels'
 import { MarbleWorksScene, type MarbleWorksSceneProps } from '../MarbleWorksScene'
 import { MarbleWorksSceneController } from '../scene/sceneController'
 
 jest.mock('../scene/sceneController', () => ({ MarbleWorksSceneController: jest.fn() }))
 const factory = jest.mocked(MarbleWorksSceneController)
-const layout = { width: 600, height: 800, cellSize: 80, left: 0, top: 0 }
+const layout = { width: 600, height: 800, cellSize: 80, left: 0, top: 0, hud: NO_HUD }
 function controller() {
   return {
     resize: jest.fn(() => layout), setPlacements: jest.fn(), setGhost: jest.fn(), setSelection: jest.fn(),
@@ -19,7 +20,7 @@ function props(): MarbleWorksSceneProps {
   return {
     level: LEVELS[0]!, placements: [{ uid: 'kept', pieceId: 'ramp-steep', col: 1, row: 3, variant: 0, flipped: false }],
     ghost: null, selected: null, editing: true, freeCells: [], tutorialCell: null, ghostPaths: null, runToken: null,
-    onReady: jest.fn(), onMenu: jest.fn(), onRunEnd: jest.fn(), onLayout: jest.fn(), onBoardPointer: jest.fn(),
+    measureHud: () => NO_HUD, onReady: jest.fn(), onMenu: jest.fn(), onRunEnd: jest.fn(), onLayout: jest.fn(), onBoardPointer: jest.fn(),
   }
 }
 

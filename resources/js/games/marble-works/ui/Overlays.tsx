@@ -42,7 +42,7 @@ export function LevelCompleteOverlay({ isFinalLevel, summary, onNext, onReplay, 
   const { stars, pieces, parPieces, gemsCollected, gemsTotal } = summary
 
   return (
-    <OverlayDialog aria-label={t('Level complete')} className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]">
+    <OverlayDialog aria-label={t('Level complete')} className="absolute inset-0 z-30 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/40 py-2 pr-[env(safe-area-inset-right)] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-[2px] [&>*]:my-auto">
       <style>{`
         @keyframes marble-works-star-enter {
           from { opacity: 0; transform: scale(0.3) rotate(-25deg); }

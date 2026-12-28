@@ -144,6 +144,35 @@ test.describe('Marble Works', () => {
     expect(overflow).toBeLessThanOrEqual(1)
   })
 
+  test('iPhone safe areas keep the level pills, board, tray and toolbar clear in both orientations', async ({ page }) => {
+    const session = await page.context().newCDPSession(page)
+    await page.setViewportSize({ width: 393, height: 852 })
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
+    await page.goto('/marble-works')
+    await expect(page.getByTestId('level-tile-1')).toBeVisible()
+    expect((await page.getByTestId('level-select-exit').boundingBox())!.y).toBeGreaterThanOrEqual(59)
+
+    await page.goto('/marble-works?level=19')
+    await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeEnabled()
+    for (const pill of ['level-pill', 'par-pill', 'hint-button']) {
+      expect((await page.getByTestId(pill).boundingBox())!.y).toBeGreaterThanOrEqual(59)
+    }
+    // The sky still runs to the top of the screen, behind the status bar.
+    expect((await page.getByTestId('marble-works-canvas').boundingBox())!.y).toBe(0)
+    const tray = await page.getByTestId('piece-tray').boundingBox()
+    const toolbar = await page.getByRole('toolbar', { name: 'Game controls' }).boundingBox()
+    expect(tray!.y + tray!.height).toBeLessThanOrEqual(toolbar!.y)
+    expect(toolbar!.y + toolbar!.height).toBeLessThanOrEqual(852 - 34)
+
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 59, right: 59, bottom: 21 } })
+    await page.setViewportSize({ width: 852, height: 393 })
+    await expect.poll(async () => {
+      const box = await page.getByTestId('hint-button').boundingBox()
+      return box ? box.x + box.width : Infinity
+    }).toBeLessThanOrEqual(852 - 59)
+    expect((await page.getByTestId('piece-tray').getByRole('button').first().boundingBox())!.x).toBeGreaterThanOrEqual(59)
+  })
+
   test.describe('on an iPad', () => {
     test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true })
 

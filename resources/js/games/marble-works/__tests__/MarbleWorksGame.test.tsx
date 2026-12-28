@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useEffect } from 'react'
 
+import { NO_HUD } from '../board/layout'
 import { MARBLE_WORKS_PROGRESS_STORAGE_KEY } from '../gameTypes'
 import { MarbleWorksGame } from '../MarbleWorksGame'
 import type { MarbleWorksSceneProps } from '../MarbleWorksScene'
@@ -10,6 +11,7 @@ function result(status: RunResult['status'], gems: number): RunResult {
   return { status, failedMarble: status === 'won' ? -1 : 0, paths: [[[1, 1], [2, 0]]], pathSteps: [[0, 6]], elapsed: 1, gems, allGems: false, home: 0, firstContacts: new Map() }
 }
 
+const mockHud = NO_HUD
 /** Pointer type the scene stub reports; tests switch it to 'mouse' for desktop flows. */
 let mockGraphicsReady = true
 let mockSceneProps: MarbleWorksSceneProps
@@ -21,7 +23,7 @@ jest.mock('../MarbleWorksScene', () => ({
     const { onLayout, onReady } = props
     useEffect(() => {
       onReady(mockGraphicsReady)
-      onLayout({ width: 600, height: 800, cellSize: 80, left: 0, top: 0 })
+      onLayout({ width: 600, height: 800, cellSize: 80, left: 0, top: 0, hud: mockHud })
     }, [onLayout, onReady])
     const pointer = (type: 'down' | 'up' | 'move', col: number, row: number) => props.onBoardPointer({
       type,

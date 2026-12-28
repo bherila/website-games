@@ -4,7 +4,7 @@ import { t } from '@/i18n/translate'
 
 import { canvasSizeForContainer } from '../_shared/three/viewport'
 import { worldToCell } from './board/grid'
-import { type BoardLayout, screenToWorld } from './board/layout'
+import { type BoardLayout, type HudArea, screenToWorld } from './board/layout'
 import type { Cell, LevelDef, PiecePlacement, PlacedPiece } from './levels/levelTypes'
 import type { RunResult } from './physics/runWorld'
 import type { Vec2 } from './pieces/pieceCatalog'
@@ -33,6 +33,8 @@ export interface MarbleWorksSceneProps {
   ghostPaths: readonly (readonly Vec2[])[] | null
   /** A new number starts a run with the current placements; null resets the marbles. */
   runToken: number | null
+  /** Where the HUD is now, read on every resize so the board can keep clear of it. */
+  measureHud: () => HudArea
   onReady: (ready: boolean) => void
   onMenu: () => void
   onRunEnd: (result: RunResult) => void
@@ -97,7 +99,7 @@ export function MarbleWorksScene(props: MarbleWorksSceneProps): ReactElement {
       if (!active || !controller) return
       try {
         const size = canvasSizeForContainer(container.clientWidth, container.clientHeight)
-        const layout = controller.resize(size.width, size.height)
+        const layout = controller.resize(size.width, size.height, latestRef.current.measureHud())
         layoutRef.current = layout
         latestRef.current.onLayout(layout)
       } catch { fail() }
@@ -235,7 +237,7 @@ export function MarbleWorksScene(props: MarbleWorksSceneProps): ReactElement {
       }}
     >
       {failed && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-sky-50 p-4 dark:bg-slate-950" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-sky-50 p-4 pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] dark:bg-slate-950" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
           <div className="max-w-sm rounded-2xl bg-white p-5 text-center text-slate-900 shadow-lg dark:bg-slate-800 dark:text-white" role="alert">
             <p className="font-bold">{t('The board graphics could not start.')}</p>
             <p className="my-3 text-sm">{t('Your pieces are kept. Try the graphics again to return to building.')}</p>

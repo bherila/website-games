@@ -4,7 +4,7 @@ import { type ConfettiBurst, createConfettiBurst, disposeConfettiBurst, updateCo
 import { advanceFixedSteps, createFixedStepClock, type FixedStepClock } from '../../_shared/three/physicsStep'
 import { clearGroup, disposeObject } from '../../_shared/three/threeUtils'
 import { cellCenter, placementSize, placementWalls } from '../board/grid'
-import { type BoardLayout, computeBoardLayout, orthoFrustum } from '../board/layout'
+import { type BoardLayout, computeBoardLayout, type HudArea, NO_HUD, orthoFrustum } from '../board/layout'
 import type { Cell, LevelDef, PiecePlacement, PlacedPiece } from '../levels/levelTypes'
 import { FIXED_STEP_S, GRAVITY_Y, MAX_STEPS_PER_FRAME } from '../physics/constants'
 import { MARBLE_KINDS } from '../physics/marbles'
@@ -131,7 +131,7 @@ export class MarbleWorksSceneController {
   private environment: THREE.Texture | undefined
   private environmentTarget: THREE.WebGLRenderTarget | undefined
   private readonly onError: () => void
-  private layout: BoardLayout = { width: 1, height: 1, cellSize: 1, left: 0, top: 0 }
+  private layout: BoardLayout = { width: 1, height: 1, cellSize: 1, left: 0, top: 0, hud: NO_HUD }
   private readonly pieces = new Map<string, PlacedMesh>()
   private placementsByIndex: PlacedPiece[] = []
   private readonly fixedMeshes: PieceMesh[] = []
@@ -301,9 +301,9 @@ export class MarbleWorksSceneController {
     this.frame = requestAnimationFrame(this.loop)
   }
 
-  resize(width: number, height: number): BoardLayout {
-    this.layout = computeBoardLayout(this.level, width, height)
-    const frustum = orthoFrustum(this.layout)
+  resize(width: number, height: number, hud: HudArea = NO_HUD): BoardLayout {
+    this.layout = computeBoardLayout(this.level, width, height, hud)
+    const frustum = orthoFrustum(this.level, this.layout)
     this.camera.left = frustum.left
     this.camera.right = frustum.right
     this.camera.top = frustum.top

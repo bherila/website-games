@@ -206,6 +206,11 @@ camera looking head-on at the board.
 - **Board layout:** `board/layout.ts` contain-fits the board with a 0.45-cell frame margin.
   The camera sits over the board centre with a camera-relative frustum, and pointer events
   map to cells with plain arithmetic, so no raycasting is needed.
+- **Safe areas and the HUD:** the canvas runs to the top and right edges of the screen, so the
+  sky fills the space behind a phone's status bar and cutout. The HUD pills add the safe-area
+  insets themselves. On every resize the layout measures where the pills landed (`HudArea`) and
+  centres the board in the safe area; if its frame would run under a pill, the board is fitted
+  below the HUD instead. The space reserved under the tray follows the home indicator.
 - **Piece colours** are set per family in `scene/palette.ts`. Obstacles are slate with bolts,
   and no-build cells are red-hatched.
 - **Glass:** marbles, tubes, glass pieces and gems use `MeshPhysicalMaterial` transmission,
@@ -267,6 +272,8 @@ client). The original campaign's `v1` local key is not read.
 - `tests/e2e/marble-works.spec.ts` (`pnpm run test:e2e:marble-works`): builds and wins the
   tutorial in a real browser, checks the board fits the viewport, and checks at iPad landscape
   size that the tray's cards are large, clear of the screen edge and all fit without scrolling.
+  It checks the level select, pills, tray and toolbar against iPhone safe areas in both
+  orientations; `layout.test.ts` checks that no level's board runs under the pills.
   It also exercises blocked/restored graphics and focused keyboard controls on desktop and
   375-pixel phones, and runs through the gameplay PR gate.
 - `tests/Feature/MarbleWorksGamePageTest.php`, plus the level-24/25 bounds in
