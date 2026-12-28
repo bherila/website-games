@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { readRun, useDeviceRun } from '../_shared/deviceRun'
 import { LEVELS } from './levels/levels'
+import type { LevelDef } from './levels/levelTypes'
 import type { LevelWorld } from './scene/physics/levelWorld'
 
 const coordinate = z.number().min(-1000).max(1000)
@@ -34,21 +35,38 @@ function capture(body: Body) {
   return { position: body.position.toArray(), velocity: body.velocity.toArray(), spin: body.angularVelocity.toArray(), rotation: [x, y, z, w] }
 }
 
-export function saveBlocks(id: number, world: LevelWorld, shots: number, balls: { body: Body, firedAt: number }[], now: number) {
+export function saveBlocks(level: LevelDef, world: LevelWorld, shots: number, balls: { body: Body, firedAt: number }[], now: number) {
   return {
-    id, shots, elapsed: world.elapsed, layout: JSON.stringify(LEVELS[id - 1]),
+    id: level.id, shots, elapsed: world.elapsed, layout: JSON.stringify(level),
     platforms: world.platforms.map(({ body }) => capture(body)),
     blocks: world.blocks.map((block) => world.clearedBlockIds.has(block.id) ? null : capture(block.body)),
     balls: balls.map(({ body, firedAt }) => ({ body: capture(body), age: Math.max(0, now - firedAt) })),
   }
 }
 
+// Only accept layouts we shipped. The arches gained one ball without moving
+// any pieces. Keep the old courtyard floor until retry so a suspended piece
+// resting on a square corner still has a surface under it.
+function checkpointLevel(state: BlockRun): LevelDef | null {
+  const level = LEVELS[state.id - 1]
+  if (!level || state.layout === JSON.stringify(level)) return level ?? null
+  if (level.id === 26 && state.shots <= 9 && state.layout === JSON.stringify({ ...level, balls: 9 })) return level
+  if (level.id === 30) {
+    const square: LevelDef = {
+      ...level,
+      platforms: level.platforms.map((platform) => ({ ...platform, shape: 'square', radius: 2.35 })),
+    }
+    if (state.layout === JSON.stringify(square)) return square
+  }
+  return null
+}
+
 export function restoreBlocks(data: unknown, unlocked: number) {
   const parsed = run.safeParse(data)
   if (!parsed.success) return null
   const state = parsed.data
-  const level = LEVELS[state.id - 1]
-  if (!level || level.id > unlocked || state.layout !== JSON.stringify(level) || state.shots > level.balls
+  const level = checkpointLevel(state)
+  if (!level || level.id > unlocked || state.shots > level.balls
     || state.balls.length > state.shots || state.platforms.length !== level.platforms.length
     || !state.blocks.some(Boolean) || state.blocks.length !== level.platforms.flatMap((p) => p.blocks).length) return null
   return { state, level }

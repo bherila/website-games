@@ -32,7 +32,7 @@ test('a rotating platform, cleared blocks, flight times and remaining budget sur
   world.step(1 / 60)
   world.clearedBlockIds.add(world.blocks[0]!.id)
   const active = [{ body: world.blocks[1]!.body, firedAt: 9.5 }]
-  const data = json(saveBlocks(level.id, world, 1, active, 10))
+  const data = json(saveBlocks(level, world, 1, active, 10))
   expect(restoreBlocks(data, level.id - 1)).toBeNull()
   const { state } = restoreBlocks(data, level.id)!
   expect(state.shots).toBe(1)
@@ -43,6 +43,22 @@ test('a rotating platform, cleared blocks, flight times and remaining budget sur
   expect(restored.platforms[0]?.body.quaternion).toEqual(world.platforms[0]?.body.quaternion)
   expect(restored.blocks[1]?.body.position).toEqual(world.blocks[1]?.body.position)
   expect(restoreBlocks({ ...state, layout: 'obsolete' }, level.id)).toBeNull()
+})
+
+test('the extended campaign preserves shots and the original support under suspended pieces', () => {
+  const arches = { ...BLOCKS[25]!, balls: 9 }
+  const saved = saveBlocks(arches, buildLevelWorld(arches), 3, [], 0)
+  const resumed = restoreBlocks(json(saved), 26)!
+  expect(resumed.level.balls - resumed.state.shots).toBe(7)
+
+  const courtyard = BLOCKS[29]!
+  const square = { ...courtyard, platforms: [{ ...courtyard.platforms[0]!, shape: 'square' as const, radius: 2.35 }] }
+  const first = saveBlocks(square, buildLevelWorld(square), 4, [], 0)
+  const restored = restoreBlocks(json(first), 30)!
+  expect(restored.level).toEqual(square)
+  expect(saveBlocks(restored.level, buildLevelWorld(restored.level), 5, [], 1).layout).toBe(first.layout)
+  expect(restoreBlocks({ ...first, layout: first.layout.replace('2.35', '2.45') }, 30)).toBeNull()
+  expect(courtyard.platforms[0]?.shape).toBe('round')
 })
 
 test('a paused math run keeps gate state, horde counts and the pulse clock', () => {
