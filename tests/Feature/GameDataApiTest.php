@@ -260,11 +260,11 @@ class GameDataApiTest extends TestCase
             'data' => ['version' => 1],
         ])->assertUnprocessable()->assertJsonValidationErrors('slot');
 
-        foreach (['block-blaster', 'parking-pickup'] as $game) {
-            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/30", [
+        foreach (['block-blaster' => 30, 'parking-pickup' => 40] as $game => $last) {
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/{$last}", [
                 'data' => ['version' => 1, 'stars' => 3],
             ])->assertOk();
-            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/31", [
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/".($last + 1), [
                 'data' => ['version' => 1, 'stars' => 3],
             ])->assertUnprocessable()->assertJsonValidationErrors('slot');
         }
@@ -450,6 +450,21 @@ class GameDataApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.game', GameSlug::MarbleWorks->value)
             ->assertJsonPath('data.slot', '24');
+    }
+
+    public function test_a_rebuilt_campaign_replaces_the_inventory_and_lets_coins_go_down(): void
+    {
+        $url = '/api/games/parking-pickup/data/profile/inventory';
+        $this->actingAs(User::factory()->create())
+            ->putJson($url, ['data' => ['version' => 3, 'power_ups' => ['vip' => 2]]])
+            ->assertOk();
+
+        foreach ([120, 20] as $coins) {
+            $this->putJson($url, ['data' => ['version' => 1, 'coins' => $coins, 'campaign_revision' => 2]])
+                ->assertOk()
+                ->assertJsonPath('data.data.coins', $coins)
+                ->assertJsonMissingPath('data.data.power_ups');
+        }
     }
 
     public function test_payload_must_be_an_array_within_the_size_limit(): void
