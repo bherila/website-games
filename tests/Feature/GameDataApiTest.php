@@ -260,11 +260,11 @@ class GameDataApiTest extends TestCase
             'data' => ['version' => 1],
         ])->assertUnprocessable()->assertJsonValidationErrors('slot');
 
-        foreach (['block-blaster', 'parking-pickup'] as $game) {
-            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/30", [
+        foreach (['block-blaster' => 30, 'parking-pickup' => 40] as $game => $last) {
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/{$last}", [
                 'data' => ['version' => 1, 'stars' => 3],
             ])->assertOk();
-            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/31", [
+            $this->actingAs($user)->putJson("/api/games/{$game}/data/level/".($last + 1), [
                 'data' => ['version' => 1, 'stars' => 3],
             ])->assertUnprocessable()->assertJsonValidationErrors('slot');
         }
@@ -333,6 +333,35 @@ class GameDataApiTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('data.slot', 'autosave');
+    }
+
+    public function test_klondike_accepts_its_stats_and_autosave_and_keeps_the_best_of_two_devices(): void
+    {
+        $user = User::factory()->create();
+        $stats = fn (int $played, int $won, int $seconds, int $moves): array => ['data' => [
+            'version' => 1,
+            'draws' => [
+                'draw_1' => ['games_played' => $played, 'games_won' => $won, 'best_seconds' => $seconds, 'best_moves' => $moves],
+                'draw_3' => ['games_played' => 0, 'games_won' => 0],
+            ],
+        ]];
+
+        $this->actingAs($user)->putJson('/api/games/klondike/data/profile/default', $stats(9, 4, 240, 130))
+            ->assertOk()
+            ->assertJsonPath('data.game', GameSlug::Klondike->value);
+        $this->actingAs($user)->putJson('/api/games/klondike/data/profile/default', [...$stats(3, 1, 180, 150), 'revision' => 1])
+            ->assertOk()
+            ->assertJsonPath('data.data.draws.draw_1', ['games_played' => 9, 'games_won' => 4, 'best_seconds' => 180, 'best_moves' => 130]);
+        $this->actingAs($user)->putJson('/api/games/klondike/data/profile/default', $stats(3, -1, 180, 150))
+            ->assertUnprocessable();
+
+        $this->actingAs($user)->putJson('/api/games/klondike/data/save/autosave', [
+            'data' => ['version' => 1, 'draw_count' => 3, 'winnable' => true, 'deck' => 'ABC', 'moves' => 'd w>c3', 'elapsed_seconds' => 12, 'counted' => true],
+        ])->assertOk()->assertJsonPath('data.slot', 'autosave');
+
+        $this->actingAs($user)->putJson('/api/games/klondike/data/level/1', ['data' => ['version' => 1]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('slot');
     }
 
     public function test_tower_2_keeps_one_tower_per_account_in_its_main_save_slot(): void
@@ -421,6 +450,21 @@ class GameDataApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.game', GameSlug::MarbleWorks->value)
             ->assertJsonPath('data.slot', '24');
+    }
+
+    public function test_a_rebuilt_campaign_replaces_the_inventory_and_lets_coins_go_down(): void
+    {
+        $url = '/api/games/parking-pickup/data/profile/inventory';
+        $this->actingAs(User::factory()->create())
+            ->putJson($url, ['data' => ['version' => 3, 'power_ups' => ['vip' => 2]]])
+            ->assertOk();
+
+        foreach ([120, 20] as $coins) {
+            $this->putJson($url, ['data' => ['version' => 1, 'coins' => $coins, 'campaign_revision' => 2]])
+                ->assertOk()
+                ->assertJsonPath('data.data.coins', $coins)
+                ->assertJsonMissingPath('data.data.power_ups');
+        }
     }
 
     public function test_payload_must_be_an_array_within_the_size_limit(): void

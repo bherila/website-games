@@ -21,6 +21,7 @@ enum GameSlug: string
     case MarbleWorks = 'marble-works';
     case Tower2 = 'tower-2';
     case TowerDefense = 'tower-defense';
+    case Klondike = 'klondike';
 
     public function supports(GameDataScope $scope, string $slot): bool
     {
@@ -29,7 +30,7 @@ enum GameSlug: string
             GameDataScope::Level => $this->supportsLevelSlot($slot),
             GameDataScope::Save => $this === self::Tower2
                 ? $slot === self::TOWER_2_SLOT
-                : in_array($this, [self::MarbleSort, self::ParkingPickup, self::TwentyFortyEight, self::TowerDefense], true) && $slot === 'autosave',
+                : in_array($this, [self::MarbleSort, self::ParkingPickup, self::TwentyFortyEight, self::TowerDefense, self::Klondike], true) && $slot === 'autosave',
         };
     }
 
@@ -50,8 +51,8 @@ enum GameSlug: string
             return false;
         }
 
-        // 2048 is score-only: it has board sizes, not a level campaign.
-        if ($this === self::TwentyFortyEight) {
+        // 2048 and Klondike keep only scores and stats: neither has a level campaign.
+        if (in_array($this, [self::TwentyFortyEight, self::Klondike], true)) {
             return false;
         }
 
@@ -66,10 +67,11 @@ enum GameSlug: string
         $level = (int) $slot;
         $maximum = match ($this) {
             self::ChicksChallenge => 45,
+            self::ParkingPickup => 40,
             self::PlateEscape => 30,
             self::MathHorde => 12,
             self::MarbleWorks => 24,
-            self::TowerDefense, self::ParkingPickup, self::BlockBlaster => 30,
+            self::TowerDefense, self::BlockBlaster => 30,
             default => 25,
         };
 

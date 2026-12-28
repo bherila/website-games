@@ -21,6 +21,7 @@ export const GAME_SHELL_ROUTES = [
   '/block-blaster',
   '/chicks-challenge',
   '/hover',
+  '/klondike',
   '/mandarin',
   '/marble-sort',
   '/marble-works',

@@ -1,8 +1,8 @@
 # Parking Pickup rebuild
 
-The replacement for the current Parking Pickup (`parking-pickup.md`, `resources/js/games/cars`). The rules, campaign
-and 3D scene are in `resources/js/games/parking-pickup`. Nothing on the site loads them yet; the current game stays
-live until the new one has level select, saving, sound and translations. This file replaces `parking-pickup.md` then.
+The replacement for the current Parking Pickup (`parking-pickup.md`, `resources/js/games/cars`). It is in
+`resources/js/games/parking-pickup` and complete, but no route loads it yet: the current game stays live until the swap.
+This file replaces `parking-pickup.md` then.
 
 ## Rules
 
@@ -66,6 +66,11 @@ tapping fast queues up movement but never changes a result.
 `__tests__/playback.test.ts` plays every level's solution, tapped all at once and one move at a time, and checks that
 everyone ends up in the vehicle the rules chose.
 
+### Sound
+
+`sound.ts` holds the synthesized sounds and picks one for each `RoundEvent`. The pop for a boarding person rises as the
+vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks it on `pointerup`.
+
 ### Accessibility
 
 - Every vehicle in the lot is also a button named by kind, color, seats and whether it can leave. The lot is one tab
@@ -74,3 +79,29 @@ everyone ends up in the vehicle the rules chose.
 - The shapes button gives each color its own shape, on open seats and on caps.
 - Under reduced motion vehicles and people appear in their new places instead of traveling there. The setting is read
   when a level starts.
+
+## Saving
+
+`progress.ts` defines three pieces, stored in the browser or, when signed in, in the account (`persistence.md`):
+
+| What | Row | Notes |
+| --- | --- | --- |
+| Stars and unlocked levels | `profile/default`, `level/1` to `level/40` | Best result wins |
+| Coins | `profile/inventory` | Replaced, not merged, because coins go down too |
+| The unfinished level | `save/autosave` | Its moves, starting coins and undos left |
+
+- **Everyone starts afresh.** Rows carry `campaign_revision: 2`. The server replaces the first game's rows with them, and
+  each game ignores the other's rows.
+- **An unfinished level is saved as its moves**, because the rules always play them the same way. `Round.resume` plays them
+  again, which also brings back undo. A save that no longer fits its level is ignored. Raise `CAMPAIGN_REVISION` only for a
+  new campaign, since that resets stars as well.
+- **A win counts from the winning tap**, before the last people are seated on screen. From then on the level cannot change.
+- Coins earned or spent in a level only count once it is won. Restarting gives back what was spent.
+- Sound and shapes are settings of the device and stay in the browser.
+
+## Still to do for the swap
+
+- Point the `/parking-pickup` route, its Blade view and `vite.config.ts` at `parking-pickup/index.tsx`.
+- Replace `CARS_GAME_DATA` and `CARS_CATALOG_GAME_DATA` in `_shared/databaseGameData.ts`.
+- Move the Playwright specs and `scripts/select-gameplay-tests.mjs` over, then remove `resources/js/games/cars`.
+- Bring over the daily challenge, which the current game has on its level select (`_shared/DailyChallenge.tsx`).

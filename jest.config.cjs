@@ -15,11 +15,13 @@ const shared = {
   moduleNameMapper: {
     '\\.webp$': '<rootDir>/resources/js/__mocks__/fileMock.ts',
     '^@/(.*)$': '<rootDir>/resources/js/$1',
+    // The package only has an ES module entry, which Jest doesn't resolve.
+    '^@letele/playing-cards$': '<rootDir>/node_modules/@letele/playing-cards/dist/index.esm.js',
     '^@toon-format/toon$': '<rootDir>/resources/js/__mocks__/toon.ts',
     '\\.(css|less|scss|sass)$': '<rootDir>/resources/js/__mocks__/styleMock.ts',
   },
   transformIgnorePatterns: [
-    '/node_modules/(?!.*(?:dayjs|three)[@/]).+\\.js$',
+    '/node_modules/(?!.*(?:dayjs|three|playing-cards)[@/]).+\\.js$',
   ],
   transform: {
     '^.+\\.(ts|tsx)$': ['@swc/jest', {

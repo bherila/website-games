@@ -31,7 +31,8 @@ export interface PersonView extends Point {
 }
 
 export type PlaybackEvent =
-  | { type: 'left-lot' | 'parked', vehicle: number }
+  | { type: 'left-lot', vehicle: number, towed: boolean }
+  | { type: 'parked', vehicle: number }
   | { type: 'boarded', vehicle: number, seat: number }
   | { type: 'paid', vehicle: number, coins: number }
   | { type: 'honked', vehicle: number }
@@ -262,7 +263,7 @@ export class Playback {
       view.stage = 'moving'
       view.space = space
       view.lift = 0
-      this.emit({ type: 'left-lot', vehicle })
+      this.emit({ type: 'left-lot', vehicle, towed: trip.towed })
       this.journeys.push({ vehicle, motion, done: () => {
         view.stage = 'parked'
         this.emit({ type: 'parked', vehicle })

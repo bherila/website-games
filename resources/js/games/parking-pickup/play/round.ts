@@ -1,4 +1,4 @@
-import { canSend, convoyOf, copyState, hasRoom, outcome, pathIsClear, send, settle, starsFor, startLevel, tow, unlockPrice, unlockSpace } from '../engine/rules'
+import { canSend, convoyOf, copyState, hasRoom, outcome, pathIsClear, peopleLeft, send, settle, starsFor, startLevel, tow, unlockPrice, unlockSpace } from '../engine/rules'
 import { type GameState, type Level, type Rider, STARTING_SPACES } from '../engine/types'
 import { type Move, Playback, type PlaybackEvent } from './playback'
 
@@ -25,6 +25,41 @@ export interface RoundStatus {
   moves: number
 }
 
+/** What a round tells its listeners: everything the playback shows, and what the controls did. */
+export type RoundEvent = PlaybackEvent | { type: 'undone' | 'opened' | 'refused' }
+
+/**
+ * A level in progress, small enough to save after every move. The rules always play the same moves
+ * the same way, so the moves alone bring back the lot, the line and what can be undone.
+ */
+export interface SavedRound {
+  /** Coins at the start of the level. */
+  coins: number
+  /** Undos left. */
+  undos: number
+  /** `5` sends vehicle 5, `tow 5` tows it, and `open` opens the next space. */
+  moves: string[]
+}
+
+const OPEN = 'open'
+const TOW = 'tow '
+
+/** Makes one move in the rules. Returns what the playback has to show, or null when the move is not possible. */
+function apply(state: GameState, move: string): Move | null {
+  if (move === OPEN) return unlockSpace(state) ? { arrivals: [], rides: [], towed: false } : null
+  const towed = move.startsWith(TOW)
+  const number = towed ? move.slice(TOW.length) : move
+  const id = Number(number)
+  if (!/^\d+$/.test(number) || !state.vehicles[id]) return null
+  const convoy = towed ? [id] : convoyOf(state, id)
+  if (!(towed ? tow(state, id) : send(state, id))) return null
+  // Read before anyone boards, because a vehicle that fills up gives its space away.
+  const arrivals = convoy.map((vehicle) => ({ vehicle, space: state.vehicles[vehicle]!.space! }))
+  const rides: Move['rides'] = []
+  settle(state, undefined, (person, vehicle) => rides.push({ person, vehicle }))
+  return { arrivals, rides, towed }
+}
+
 /** One play of a level: the rules, the undo history, and the playback that shows it all. */
 export class Round {
   state: GameState
@@ -35,14 +70,34 @@ export class Round {
   private towing = false
   private notice: Notice | null = null
   private ending: RoundStatus['ending'] = null
-  private readonly history: GameState[] = []
+  /** Every move so far, with the game before it. */
+  private readonly history: { move: string, before: GameState }[] = []
   private readonly watchers = new Set<() => void>()
-  private readonly listeners = new Set<(event: PlaybackEvent) => void>()
+  private readonly listeners = new Set<(event: RoundEvent) => void>()
 
-  constructor(readonly level: Level, coins: number, private readonly calm: boolean) {
-    this.state = startLevel(level, coins)
+  constructor(readonly level: Level, readonly startCoins: number, private readonly calm: boolean, saved?: SavedRound) {
+    this.state = startLevel(level, startCoins)
+    if (saved) this.replay(saved)
     this.playback = this.show()
     this.status = this.read()
+  }
+
+  /** Picks a saved level up where it was left, or returns null when the save does not fit the level. */
+  static resume(level: Level, saved: SavedRound, calm: boolean): Round | null {
+    try {
+      return new Round(level, saved.coins, calm, saved)
+    } catch {
+      return null
+    }
+  }
+
+  save(): SavedRound {
+    return { coins: this.startCoins, undos: this.undos, moves: this.history.map(({ move }) => move) }
+  }
+
+  /** True from the winning tap on, while the last people are still on their way. */
+  get isWon(): boolean {
+    return peopleLeft(this.state) === 0
   }
 
   /** For `useSyncExternalStore`: calls back when `status` changes. */
@@ -51,7 +106,7 @@ export class Round {
     return () => { this.watchers.delete(callback) }
   }
 
-  listen(listener: (event: PlaybackEvent) => void): () => void {
+  listen(listener: (event: RoundEvent) => void): () => void {
     this.listeners.add(listener)
     return () => { this.listeners.delete(listener) }
   }
@@ -63,7 +118,7 @@ export class Round {
 
   /** Sends a vehicle out, or tows it when the tow truck is ready. */
   tap(id: number): void {
-    if (this.ending || this.state.vehicles[id]?.status !== 'lot') return
+    if (this.ending || this.isWon || this.state.vehicles[id]?.status !== 'lot') return
     if (this.towing) this.move(id, true)
     else if (canSend(this.state, id)) this.move(id, false)
     else if (!pathIsClear(this.state, id)) {
@@ -74,7 +129,7 @@ export class Round {
   }
 
   toggleTow(): void {
-    if (this.ending || this.state.tows < 1) return
+    if (this.ending || this.isWon || this.state.tows < 1) return
     this.towing = !this.towing
     this.notice = this.towing ? 'tow-ready' : null
     this.refresh()
@@ -83,32 +138,36 @@ export class Round {
   /** Opens the next locked space. `space` is the one that was tapped, if any. */
   unlock(space?: number): void {
     const price = unlockPrice(this.state)
-    if (price === null || this.ending === 'won') return
+    if (price === null || this.isWon) return
     if (space !== undefined && this.state.spaces[space]?.open !== false) return
-    if (space !== undefined && space !== 1 + STARTING_SPACES + this.state.unlocked) this.notice = 'open-in-order'
-    else if (this.state.coins < price) this.notice = 'cannot-afford'
-    else {
-      this.history.push(copyState(this.state))
-      unlockSpace(this.state)
+    const inOrder = space === undefined || space === 1 + STARTING_SPACES + this.state.unlocked
+    if (!inOrder || this.state.coins < price) {
+      this.notice = inOrder ? 'cannot-afford' : 'open-in-order'
+      this.tell({ type: 'refused' })
+    } else {
+      this.history.push({ move: OPEN, before: copyState(this.state) })
+      apply(this.state, OPEN)
       this.playback.coins -= price
       this.playback.expect(outcome(this.state))
       this.ending = null
       this.notice = 'opened'
       this.moves++
+      this.tell({ type: 'opened' })
     }
     this.refresh()
   }
 
   undo(): void {
-    const before = this.undos > 0 && this.ending !== 'won' ? this.history.pop() : undefined
-    if (!before) return
+    const last = this.undos > 0 && !this.isWon ? this.history.pop() : undefined
+    if (!last) return
     this.undos--
-    this.state = before
+    this.state = last.before
     this.towing = false
     this.ending = null
     this.notice = 'undone'
     this.playback = this.show()
     this.moves++
+    this.tell({ type: 'undone' })
     this.refresh()
   }
 
@@ -120,20 +179,31 @@ export class Round {
 
   private move(id: number, towed: boolean): void {
     const before = copyState(this.state)
-    const convoy = towed ? [id] : convoyOf(this.state, id)
-    if (!(towed ? tow(this.state, id) : send(this.state, id))) {
+    const move = `${towed ? TOW : ''}${id}`
+    const shown = apply(this.state, move)
+    if (!shown) {
       this.refuse(id)
       return
     }
-    this.history.push(before)
+    this.history.push({ move, before })
     this.towing = false
-    const arrivals = convoy.map((vehicle) => ({ vehicle, space: this.state.vehicles[vehicle]!.space! }))
-    const rides: Move['rides'] = []
-    settle(this.state, undefined, (person, vehicle) => rides.push({ person, vehicle }))
-    this.playback.play({ arrivals, rides, towed }, outcome(this.state))
+    this.playback.play(shown, outcome(this.state))
     const { kind } = this.state.vehicles[id]!
     this.notice = kind === 'taxi' || kind === 'limo' ? kind : null
     this.moves++
+  }
+
+  private replay({ moves, undos }: SavedRound): void {
+    for (const move of moves) {
+      const before = copyState(this.state)
+      if (!apply(this.state, move)) throw new Error(`The saved move "${move}" is not possible.`)
+      this.history.push({ move, before })
+    }
+    this.undos = Math.min(UNDOS_PER_LEVEL, undos)
+  }
+
+  private tell(event: RoundEvent): void {
+    for (const listener of this.listeners) listener(event)
   }
 
   private refuse(id: number): void {
@@ -147,7 +217,7 @@ export class Round {
   private show(): Playback {
     const playback = new Playback(this.level, this.state, this.calm, (event) => {
       if (event.type === 'finished') this.ending = event.outcome
-      for (const listener of this.listeners) listener(event)
+      this.tell(event)
     })
     playback.expect(outcome(this.state))
     return playback
@@ -158,7 +228,7 @@ export class Round {
       left: this.playback.left,
       coins: this.playback.coins,
       undos: this.undos,
-      canUndo: this.undos > 0 && this.history.length > 0 && this.ending !== 'won',
+      canUndo: this.undos > 0 && this.history.length > 0 && !this.isWon,
       tows: this.state.tows,
       towing: this.towing,
       unlockPrice: unlockPrice(this.state),
