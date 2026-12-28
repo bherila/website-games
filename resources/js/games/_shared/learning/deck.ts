@@ -13,6 +13,6 @@ export interface DeckItem {
   id: string
   term: CardText
   /** How the term is said, written down. */
-  reading: CardText
+  reading?: CardText
   meaning: CardText
 }

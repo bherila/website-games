@@ -108,8 +108,12 @@ function CardFace({ card, children }: { card: LearningCard, children: ReactNode 
     saveAnswer(item, answer)
   }, [answer, item])
 
-  const status = answer === null ? (showTerm ? t('What does it mean?') : t('Which one means this?'))
-    : { seen: t('New word'), correct: t('Right'), wrong: t('Not quite'), unknown: t('Now you know') }[answer]
+  const subject = item.id.split(':')[0]
+  const question = subject === 'math' ? t('What is the result?')
+    : subject === 'geography' ? (showTerm ? t('Which capital?') : t('Which country?'))
+      : showTerm ? t('What does it mean?') : t('Which one means this?')
+  const status = answer === null ? question
+    : { seen: subject === 'math' || subject === 'geography' ? t('New card') : t('New word'), correct: t('Right'), wrong: t('Not quite'), unknown: t('Now you know') }[answer]
 
   return (
     // Side by side on a phone held sideways, where height runs out.
@@ -118,10 +122,10 @@ function CardFace({ card, children }: { card: LearningCard, children: ReactNode 
         <p ref={statusRef} className="text-center text-base font-semibold text-[#5b6470] outline-none" id="learning-card-status" tabIndex={-1}>{status}</p>
 
         <div className="flex min-h-44 flex-col items-center justify-center gap-1 py-3 text-center">
-          {showTerm && <Text className={cn('font-medium leading-tight', item.term.text.length > 4 ? 'text-5xl' : 'text-7xl')} value={item.term} />}
-          {showTerm && (answer !== null || pinyin === 'always') && <Text className="text-xl text-[#5b6470]" value={item.reading} />}
+          {showTerm && <Text className={cn('font-medium leading-tight', item.term.text.length > 7 ? 'text-3xl break-words' : item.term.text.length > 4 ? 'text-4xl' : 'text-7xl')} value={item.term} />}
+          {showTerm && item.reading && (answer !== null || pinyin === 'always') && <Text className="text-xl text-[#5b6470]" value={item.reading} />}
           {showMeaning && <Text className={answer === null ? 'text-4xl font-semibold' : 'text-xl font-semibold'} value={item.meaning} />}
-          {answer !== null && <HearIt text={item.term} />}
+          {answer !== null && subject !== 'math' && <HearIt text={item.term} />}
         </div>
       </div>
       <div>

@@ -48,7 +48,7 @@ function shuffled<Item>(items: readonly Item[], random: () => number): Item[] {
 
 function choiceCard(deck: readonly DeckItem[], item: DeckItem, box: number, random: () => number): ChoiceCard {
   // The first check is always the easier way round.
-  const ask = box === 0 || random() < 0.5 ? 'meaning' : 'term'
+  const ask = item.id.startsWith('math:') || box === 0 || random() < 0.5 ? 'meaning' : 'term'
   const at = deck.indexOf(item)
   const overlaps = (a: string, b: string): boolean => a.includes(b) || b.includes(a)
   // Words taught close together make fair wrong answers, unless one is part of the other.
