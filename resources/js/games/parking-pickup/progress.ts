@@ -70,10 +70,9 @@ const ROUND_DATA = defineGameData<Record<string, unknown>>({
   clearSlots: [{ scope: 'save', slot: 'autosave' }],
 })
 
+// The catalog only loads stars. Promote guest progress when the game can also migrate the wallet and round.
+export const PARKING_PICKUP_CATALOG_DATA: GameDataDefinition = { ...stars.gameData, promoteLocal: false }
 export const PARKING_PICKUP_GAME_DATA = [stars.gameData, COINS_DATA, ROUND_DATA] as const
-
-/** For Game Select, which reads no coins. Saving only the stars to an account would leave the coins behind. */
-export const PARKING_PICKUP_CATALOG_GAME_DATA: GameDataDefinition = { ...stars.gameData, promoteLocal: false }
 
 export interface Campaign extends LevelStarsProgress { coins: number }
 

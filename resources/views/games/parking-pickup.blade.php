@@ -2,8 +2,7 @@
 
 @section('title', __('Parking Pickup'))
 
-{{-- The game pads itself with env(safe-area-inset-*), so its background can extend under a
-     notch and the home indicator. --}}
+{{-- The portrait shell keeps controls inside all four safe-area insets. --}}
 @section('viewport-content', 'width=device-width, initial-scale=1, viewport-fit=cover')
 
 @section('content')

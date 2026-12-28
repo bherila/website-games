@@ -24,6 +24,7 @@ test('multiple affected games run everything; one game’s files stay focused', 
 })
 
 test('registered specs and Blade shells select the right game', () => {
+  assert.deepEqual(select('resources/views/games/parking-pickup.blade.php'), select('tests/e2e/parking-pickup.spec.ts'))
   for (const entry of GAMEPLAY_GAMES) {
     for (const file of [...entry.ui.map((name) => `resources/js/games/${entry.game}/${name}`),
       `resources/js/games/${entry.game}/index.tsx`, `resources/views/games/${entry.game}.blade.php`,

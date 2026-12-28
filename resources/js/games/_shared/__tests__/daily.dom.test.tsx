@@ -5,12 +5,23 @@ import { DailyChallenge, readDaily, recordDaily, today } from '../DailyChallenge
 describe('offline daily replays', () => {
   beforeEach(() => localStorage.clear())
 
-  it('visits each unlocked level before repeating, however many are unlocked', () => {
-    for (let unlocked = 1; unlocked <= 40; unlocked += 1) {
-      const days = Array.from({ length: unlocked }, (_, i) => readDaily('parking-pickup', unlocked, today() + i).level)
-      expect(new Set(days).size).toBe(unlocked)
+  it('visits each unlocked level before repeating, even after the campaign ends', () => {
+    const days = Array.from({ length: 30 }, (_, i) => readDaily('block-blaster', 30, today() + i).level)
+    expect(new Set(days).size).toBe(30)
+    for (let count = 1; count <= 40; count++) {
+      const rotation = Array.from({ length: count }, (_, i) => readDaily('parking-pickup', count, today() + i).level)
+      expect(new Set(rotation).size).toBe(count)
     }
-    expect(readDaily('parking-pickup', 1).level).toBe(1)
+  })
+
+  it('leaves the daily result for the old Parking Pickup campaign separate', () => {
+    const previousKey = 'bwh.daily.v1.parking-pickup.guest'
+    const previous = JSON.stringify({ day: today(), level: 1, stars: 3 })
+    localStorage.setItem(previousKey, previous)
+    expect(readDaily('parking-pickup', 1).stars).toBe(0)
+    recordDaily('parking-pickup', 1, 2, 1)
+    expect(readDaily('parking-pickup', 1).stars).toBe(2)
+    expect(localStorage.getItem(previousKey)).toBe(previous)
   })
 
   it('pins the same choice as levels unlock, keeps the best daily result and rotates at midnight', () => {

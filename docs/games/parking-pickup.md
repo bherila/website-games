@@ -1,8 +1,7 @@
 # Parking Pickup
 
-A car-jam puzzle at `/parking-pickup`: send vehicles out of a packed lot so everyone can board a ride of their color.
-The code is in `resources/js/games/parking-pickup`, and the page is `resources/views/games/parking-pickup.blade.php`.
-It replaced an earlier game of the same name in December 2026. Nothing of that game remains except old save rows.
+The public URL is `/parking-pickup`. Its Blade page loads `resources/js/games/parking-pickup/index.tsx`
+into `#parking-pickup-root`. The game's catalog card uses the same campaign and displays up to 40 levels and 120 stars.
 
 ## Rules
 
@@ -26,7 +25,7 @@ All three are one mechanism: a strict line is a loop with one place. Two lines t
 as one merged line, so what sets those levels apart is their runs of color. Each line has long runs, which together
 ask for two vehicles at once.
 
-Fewer places make a harder level. With 18 or more, random tapping nearly always wins.
+Fewer places make a harder level. The previous game used 18 to 34, where random tapping nearly always wins.
 
 ### Vehicles and spaces
 
@@ -66,6 +65,16 @@ tapping fast queues up movement but never changes a result.
 `__tests__/playback.test.ts` plays every level's solution, tapped all at once and one move at a time, and checks that
 everyone ends up in the vehicle the rules chose.
 
+### Controls and daily challenge
+
+The header and toolbar sit outside the canvas and the phone's safe insets. The first car has a tap hint, and the
+toolbar explains new rules as they appear. When graphics are unavailable, the player can retry or leave the level
+without accidentally spending coins or a tow.
+
+The daily challenge uses the same unlocked levels and unfinished round as level select. It tracks today's best stars
+on the device, separately for each account and guests. Its target stays fixed as the player unlocks new boards.
+The daily rotation visits every available board once before repeating, including at 31 to 40 unlocked levels.
+
 ### Sound
 
 `sound.ts` holds the synthesized sounds and picks one for each `RoundEvent`. The pop for a boarding person rises as the
@@ -91,22 +100,23 @@ vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks
 | The unfinished level | `save/autosave` | Its moves, starting coins and undos left |
 
 - **Everyone starts afresh.** Rows carry `campaign_revision: 2`. The server replaces the first game's rows with them, and
-  the game ignores rows without it.
+  each game ignores the other's rows.
 - **An unfinished level is saved as its moves**, because the rules always play them the same way. `Round.resume` plays them
   again, which also brings back undo. A save that no longer fits its level is ignored. Raise `CAMPAIGN_REVISION` only for a
   new campaign, since that resets stars as well.
 - **A win counts from the winning tap**, before the last people are seated on screen. From then on the level cannot change.
-- **Game Select reads only the stars**, and never moves a browser save into an account. Doing that for the stars alone
-  would leave the coins behind.
 - Coins earned or spent in a level only count once it is won. Restarting gives back what was spent.
 - Sound and shapes are settings of the device and stay in the browser.
 
-## Daily challenge
+The previous campaign used different boards and rules. Its local `bwh.cars-game.*.v3` keys stay untouched.
+The new game uses `bwh.parking-pickup.progress.v1`, `bwh.parking-pickup.coins.v1` and
+`bwh.parking-pickup.round.v1`. A separate daily challenge key keeps old daily stars out of the new campaign.
 
-The level select offers one unlocked level a day through `_shared/DailyChallenge.tsx`, with Block Blaster. It plays the
-normal level, and the day's best stars stay on the device.
+When signed in, the catalog reads only the level and profile summary. Opening the game hydrates the full
+inventory and round together through the shared account store. Its local account cache keeps moves and
+undo history playable across an offline reload. The catalog never migrates a guest's wallet or active round.
 
 ## Browser checks
 
-`tests/e2e/parking-pickup.spec.ts` wins a level by touching the picture, reloads in the middle of one, loses and regains
-WebGL, and checks phone cutouts. See `parking-pickup-playwright.md` for running it.
+See [Parking Pickup Playwright checks](parking-pickup-playwright.md) and the
+[visual harness](parking-pickup-visual-harness.md). The signed-in offline test is in `tests/e2e/games-pwa.spec.ts`.

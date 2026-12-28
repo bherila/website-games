@@ -17,7 +17,7 @@ import { loadProgress as loadMarbleWorksProgress } from '../marble-works/gamePro
 import { TOTAL_LEVELS as MARBLE_WORKS_TOTAL_LEVELS } from '../marble-works/gameTypes'
 import { loadProgress as loadMathHordeProgress } from '../math-horde/gameProgress'
 import { TOTAL_LEVELS as MATH_HORDE_TOTAL_LEVELS } from '../math-horde/gameTypes'
-import { loadCampaign as loadParkingPickupProgress, TOTAL_LEVELS as PARKING_PICKUP_TOTAL_LEVELS } from '../parking-pickup/progress'
+import { loadCampaign as loadParkingProgress, TOTAL_LEVELS as PARKING_TOTAL_LEVELS } from '../parking-pickup/progress'
 import { loadProgress as loadPlateEscapeProgress } from '../plate-escape/gameProgress'
 import { LEVELS as PLATE_ESCAPE_LEVELS } from '../plate-escape/level'
 import { loadProgress as loadTowerDefenseProgress } from '../tower-defense/gameProgress'
@@ -105,11 +105,11 @@ const CATALOG: GameCatalogEntry[] = [
     kind: 'levels',
     slug: 'parking-pickup',
     title: msg('Parking Pickup'),
-    emoji: '🚕',
-    description: msg('Send vehicles out of a packed parking lot so everyone can board a ride of their color.'),
+    emoji: '🚗',
+    description: msg('Park color-matched cars and board the passenger queue before the lot overflows.'),
     href: '/parking-pickup',
-    totalLevels: PARKING_PICKUP_TOTAL_LEVELS,
-    loadProgress: () => loadParkingPickupProgress(),
+    totalLevels: PARKING_TOTAL_LEVELS,
+    loadProgress: () => loadParkingProgress(),
   },
   {
     kind: 'levels',

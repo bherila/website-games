@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 
 const ALL_GAMES = [
@@ -51,6 +53,24 @@ test.describe('BWH Games PWA offline reload', () => {
     await expect(page.getByLabel('0 of 16 moves')).toBeVisible()
   })
 
+  test('resumes an account Parking Pickup move and its undo history offline', async ({ context, page }) => {
+    await signInLocally(page)
+    await seedPwa(page)
+    await waitForCachedShell(page, '/parking-pickup')
+    await context.setOffline(true)
+    await page.goto('/parking-pickup', { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('level-tile-1').click()
+    await page.locator('[data-vehicle="1"]').press('Enter')
+    await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+    await expect(page.locator('[data-vehicle="1"]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Undo, 3' }).click()
+    await expect(page.locator('[data-vehicle="1"]')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Undo, 2' })).toBeDisabled()
+    expect(await page.evaluate(() => localStorage.getItem('bwh.parking-pickup.round.v1'))).toBeNull()
+  })
+
   test('serves the mascot, icons and unvisited game artwork offline', async ({ context, page }) => {
     await seedPwa(page)
     await context.setOffline(true)
@@ -94,6 +114,56 @@ test.describe('BWH Games PWA offline reload', () => {
       await expect(page.getByText('Saved game data could not be loaded.')).toHaveCount(0)
     }
     await context.setOffline(false)
+  })
+
+  test('starts Mandarin lessons offline without saving account or session data in the course', async ({ context, page }) => {
+    const publicCourse: unknown = JSON.parse(readFileSync('resources/data/mandarin/foundations.v1.json', 'utf8'))
+    await context.route('**/api/games/mandarin/bootstrap', (route) => route.fulfill({
+      json: { runtime: 'live', course: publicCourse, account: { accountPartitionId: 'private-id' } },
+      headers: { 'X-CSRF-TOKEN': 'private-token' },
+    }))
+    await seedPwa(page)
+    await expect(page.getByTestId('game-card-mandarin')).toContainText('Available offline')
+    await expect(page.getByRole('button', { name: 'Refresh downloads' })).toBeVisible()
+    const saved = await page.evaluate(async () => {
+      const response = await caches.match('/offline/mandarin-course.json')
+      return [response?.headers.get('X-CSRF-TOKEN'), await response?.json()]
+    })
+    expect(saved).toEqual([null, publicCourse])
+    await context.unroute('**/api/games/mandarin/bootstrap')
+    await context.setOffline(true)
+    await page.goto('/mandarin')
+    await page.getByTestId('onboarding-skip').click()
+    await expect(page.getByTestId('teaching-screen')).toHaveAttribute('data-node-id', 's1n1')
+  })
+
+  test('detects and repairs a missing game, then survives a Wi-Fi portal and a stalled request', async ({ context, page }) => {
+    await seedPwa(page)
+    const card = page.getByTestId('game-card-block-blaster')
+    await expect(card).toContainText('Available offline')
+    await page.evaluate(async () => {
+      const name = (await caches.keys()).find((key) => key.startsWith('bwh-games-shells-'))
+      if (!name) throw new Error('Missing games cache')
+      await (await caches.open(name)).delete('/block-blaster')
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await expect(card).toContainText('Download needed')
+    await expect(page.getByTestId('game-card-parking-pickup')).toContainText('Available offline')
+    await page.getByRole('button', { name: 'Download all games' }).click()
+    await expect(card).toContainText('Available offline')
+    await context.route('**/block-blaster', (route) => route.fulfill({ contentType: 'text/html', body: '<html>Buy Wi-Fi</html>' }))
+    await page.goto('/block-blaster')
+    await expect(page.locator('#block-blaster-root > *').first()).toBeAttached()
+    expect(await page.evaluate(() => navigator.onLine)).toBe(true)
+    await context.route('**/parking-pickup', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      await route.abort().catch(() => undefined)
+    })
+    await page.goto('/parking-pickup', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('#parking-pickup-root > *').first()).toBeAttached()
+    await context.setOffline(true)
+    await page.goto('/block-blaster')
+    await expect(page.locator('#block-blaster-root > *').first()).toBeAttached()
   })
 
   test('generates printable Bingo cards offline and clears stale results on edits', async ({ context, page }) => {

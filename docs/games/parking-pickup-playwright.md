@@ -20,7 +20,9 @@ Use `PLAYWRIGHT_BASE_URL` to point at a different server:
 PLAYWRIGHT_BASE_URL=http://127.0.0.1:8000 pnpm run test:e2e:parking-pickup
 ```
 
-The tests play at desktop and phone sizes and attach a picture of the first level.
+The tests cover the 40-level grid, the first tap hint, mobile safe areas, keyboard controls, jam recovery,
+graphics retry and a daily win after a reload. They attach screenshots and compare the framing of the
+parking spaces, curb, and lot before and after the win.
 
 ## GitHub Actions
 

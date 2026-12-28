@@ -1,3 +1,5 @@
+// Synthetic cache key. Never cache the session-bound bootstrap response itself.
+export const OFFLINE_MANDARIN_COURSE = '/offline/mandarin-course.json'
 export const GAME_CACHE_PREFIX = 'bwh-games-'
 export const LAST_AUTHENTICATED_USER_KEY = 'bwh.games.last-authenticated-user.v1'
 
@@ -30,7 +32,7 @@ export const GAME_SHELL_ROUTES = [
   '/tower-throwback',
 ] as const
 
-interface ViteManifestChunk {
+export interface ViteManifestChunk {
   file: string
   css?: string[]
   /** Files a chunk emits alongside it: fonts, sprite sheets, SVG icons. */
@@ -45,7 +47,7 @@ interface ViteManifestChunk {
  * imports, their styles and the files they emit (fonts, sprite sheets, icons), plus the site
  * stylesheet and the translations, which load on demand. The operator panel is left out.
  */
-export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): string[] {
+export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>, route?: string): string[] {
   const files = new Set<string>()
   const visit = (key: string, seen: Set<string>): void => {
     const chunk = manifest[key]
@@ -58,12 +60,18 @@ export function gameBuildAssets(manifest: Record<string, ViteManifestChunk>): st
     for (const asset of chunk.assets ?? []) files.add(asset)
     for (const imported of chunk.imports ?? []) visit(imported, seen)
     for (const imported of chunk.dynamicImports ?? []) {
-      if (/\/lang\/[^/]+\.json$/.test(imported)) visit(imported, seen)
+      if (/\/lang\/[^/]+\.json$/.test(imported) || imported === 'resources/js/games/mandarin/scene/dioramaRenderer.ts') visit(imported, seen)
     }
   }
+  const folder = route === '/' ? 'game-select' : route?.slice(1)
+  const base = `resources/js/games/${folder}/index.ts`
+  const entry = manifest[base]?.isEntry ? base : `${base}x`
+  if (folder && !manifest[entry]?.isEntry) return []
   const seen = new Set<string>()
   for (const [key, chunk] of Object.entries(manifest)) {
-    if (chunk.isEntry && (key.startsWith('resources/js/games/') || key.startsWith('resources/css/'))) visit(key, seen)
+    if (!chunk.isEntry) continue
+    if (key.startsWith('resources/css/') || key === 'resources/js/games/pwa/register.ts'
+      || (folder ? key === entry : key.startsWith('resources/js/games/'))) visit(key, seen)
   }
 
   return [...files].sort().map((file) => `/build/${file}`)

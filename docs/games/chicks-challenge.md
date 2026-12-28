@@ -18,7 +18,7 @@ Chick's Challenge is the fifth game in this repo and must mirror the existing fo
 
 - **Reference implementations:** `resources/js/games/hover/` for the pure-`engine/` + `scene/` +
   React-HUD layering and the input abstraction (`hover/input/inputState.ts`, `touchInput.ts`);
-  `resources/js/games/block-blaster/` for level select, overlays, and progress patterns.
+  `resources/js/games/block-blaster/` and `cars/` for level select, overlays, and progress patterns.
 - **Shell:** `games/PortraitGameShell.tsx` with `allowLandscape` — portrait framing is unchanged, but the
   shell measures with `100dvh` and drops the 4:3 width lock in landscape (opt-in; the other games keep
   the strict portrait lock).

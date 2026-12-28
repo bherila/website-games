@@ -14,7 +14,8 @@ future games. Sections are normative unless marked "tuning" or "future".
 ## House conventions (must follow)
 
 - **Reference implementations:** `resources/js/games/hover/` is now itself the reference for
-  fullscreen/first-person games.
+  fullscreen/first-person games; `resources/js/games/cars/` remains the reference for the
+  scene-host lifecycle it was derived from.
 - **Stack:** `three` only — **no cannon-es**; Hover uses custom deterministic 2D physics (see below).
   React 19, TypeScript strict (`noUncheckedIndexedAccess` — index access returns `T | undefined`),
   Tailwind for HUD/overlays.

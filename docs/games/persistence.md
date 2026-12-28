@@ -95,3 +95,9 @@ Two things about an installed iOS app are worth knowing before promising anythin
 
 Installed apps are exempt from Safari's 7-day eviction of unused site data, which matters for
 a player whose progress is waiting in an outbox.
+
+### Checking downloads
+
+Game Select asks the controlling service worker to check each route's sanitized HTML, linked build files, entry, shared imports, styles and translations. A missing game can be downloaded again from the catalog. The size shown is the cached app assets measured at installation or refresh. Spoken Mandarin clips are cached separately as they are played. A replacement worker will not take over with missing game pages or build dependencies. Refreshing downloads never resets player saves.
+
+Mandarin Quest requires the published course for an offline start. The worker requests it without credentials and keeps only the public course payload. An offline launch reads the player’s existing account or guest partition and cannot request generation privileges from the cache. Speech still depends on the audio already saved and on available device voices.

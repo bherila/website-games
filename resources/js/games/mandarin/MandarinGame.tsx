@@ -103,6 +103,7 @@ function GameProvider({ runtime }: { runtime: MandarinRuntime }): ReactElement {
         let projection: ProgressProjection | null = null
         try {
           projection = await gateway.getProgress()
+          if (!cancelled && bootstrap.runtime === 'live' && !bootstrap.account.signedIn) setSaveState('guest_local')
         } catch {
           projection = null
           setSaveState('offline')

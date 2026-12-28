@@ -15,6 +15,26 @@ import {
 describe('games service worker policy', () => {
   const origin = 'https://games.example.test'
 
+  it('recognizes the TypeScript-only Bingo entry when checking for a complete offline update', () => {
+    const manifest = { 'resources/js/games/bingo/index.ts': { file: 'assets/bingo.js', isEntry: true } }
+    expect(gameBuildAssets(manifest, '/bingo')).toEqual(['/build/assets/bingo.js'])
+    expect(gameBuildAssets(manifest, '/unknown')).toEqual([])
+  })
+
+  it('checks only the selected game, shared worker registration, dependencies and styles', () => {
+    const manifest = {
+      'resources/css/app.css': { file: 'assets/app.css', isEntry: true },
+      'resources/js/games/pwa/register.ts': { file: 'assets/register.js', isEntry: true },
+      'resources/js/games/parking-pickup/index.tsx': { file: 'assets/cars.js', isEntry: true, imports: ['_engine'] },
+      'resources/js/games/2048/index.tsx': { file: 'assets/2048.js', isEntry: true },
+      '_engine': { file: 'assets/engine.js' },
+    }
+    expect(gameBuildAssets(manifest, '/parking-pickup')).toEqual([
+      '/build/assets/app.css', '/build/assets/cars.js', '/build/assets/engine.js', '/build/assets/register.js',
+    ])
+    expect(gameBuildAssets(manifest, '/tower-defense')).toEqual([])
+  })
+
   it('precaches every game entry with the chunks, styles and emitted files it needs, but not the operator panel', () => {
     expect(gameBuildAssets({
       'resources/css/app.css': { file: 'assets/app-1.css', isEntry: true, assets: ['assets/font-11.woff2'] },
@@ -66,7 +86,7 @@ describe('games service worker policy', () => {
   })
 
   it('version-caches non-hashed game audio separately', () => {
-    expect(isVersionedGameAudio(new URL('/audio/games/example/sound.mp3', origin), origin)).toBe(true)
+    expect(isVersionedGameAudio(new URL('/audio/games/cars/car-blocked.mp3', origin), origin)).toBe(true)
     expect(isVersionedGameAudio(new URL('/audio/site-notification.mp3', origin), origin)).toBe(false)
   })
 

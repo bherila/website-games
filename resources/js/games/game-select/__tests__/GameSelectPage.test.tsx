@@ -72,6 +72,15 @@ describe('GameSelectPage', () => {
     expect(screen.getByTestId('game-card-marble-sort')).toHaveTextContent(`${MARBLE_SORT_TOTAL_LEVELS} levels · not played yet`)
   })
 
+  it('counts the 40 new Parking Pickup levels independently of the previous campaign', () => {
+    localStorage.setItem('bwh.cars-game.progress.v3', JSON.stringify({ version: 3, unlockedLevel: 31, stars: { 1: 3 } }))
+    localStorage.setItem('bwh.parking-pickup.progress.v1', JSON.stringify({ version: 1, unlockedLevel: 2, stars: { 1: 2 } }))
+    render(<GameSelectPage />)
+    const card = screen.getByTestId('game-card-parking-pickup')
+    expect(card).toHaveTextContent('1 / 40 levels')
+    expect(card).toHaveTextContent('2 / 120')
+  })
+
   it('summarizes a score-only game with its stats instead of levels and stars', () => {
     let progress = recordGameEnd(createInitialProgress(), 4, 12480, 2048)
     for (let game = 0; game < 46; game += 1) {
