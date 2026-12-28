@@ -395,7 +395,7 @@ export function BlockBlasterScene({
       }
       if (writer) {
         writer.current = () => shotsFired.value && !endState.value
-          ? saveBlocks(level.id, levelWorld, shotsFired.value, activeBalls, performance.now() / 1000) : null
+          ? saveBlocks(level, levelWorld, shotsFired.value, activeBalls, performance.now() / 1000) : null
         cleanups.push(() => { writer.current = null })
       }
 
