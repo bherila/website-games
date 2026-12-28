@@ -227,7 +227,7 @@ start_server() {
 }
 
 preflight() {
-    DEPLOY_SITE_URL="http://127.0.0.1:$port" DEPLOY_VERIFY_ALLOW_HTTP=true \
+    DEPLOY_PREFLIGHT_DELAY=0 DEPLOY_SITE_URL="http://127.0.0.1:$port" DEPLOY_VERIFY_ALLOW_HTTP=true \
         bash "$repository/scripts/deploy/preflight-identity.sh"
 }
 
@@ -245,6 +245,10 @@ start_server success
 # The old release is expected before maintenance. Never require the candidate here.
 start_server stale_deployment
 preflight >/dev/null || fail 'preflight required the upcoming commit'
+start_server transient_html:/deployment-identity.json
+preflight >"$temporary/preflight.out" 2>"$temporary/preflight.err" || fail 'did not recover from temporary preflight HTML'
+grep -q 'attempt 3' "$temporary/preflight.out" || fail 'did not require a valid JSON response'
+grep -q 'HTTP 200, text/html' "$temporary/preflight.err" || fail 'preflight did not identify the response type'
 for scenario in html_identity malformed_identity http_redirect:/deployment-identity.json; do
     start_server "$scenario"
     if preflight >/dev/null 2>&1; then

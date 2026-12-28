@@ -87,7 +87,10 @@ about 55 seconds after the page checks passed. The same release verified during
 recovery four minutes later. The logs did not identify the source of the HTML.
 
 The deployment runner now requests the existing identity before calling the
-deployment action. It expects one JSON object with a full commit ID. A failure
+deployment action. It expects one JSON object with a full commit ID. Temporary HTML,
+network errors, HTTP 408, 429 and server failures get up to five attempts 15 seconds
+apart. The log includes the status and response type. Redirects and malformed JSON
+fail immediately. A failure
 here leaves the existing site alone. Check the public endpoint and retry the
 deployment after it recovers. Do not run the maintenance recovery for this case.
 
