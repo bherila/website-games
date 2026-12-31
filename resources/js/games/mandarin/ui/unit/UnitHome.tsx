@@ -1,5 +1,5 @@
 import { Check, Lock, Play } from 'lucide-react'
-import type { ReactElement } from 'react'
+import { type ReactElement, useLayoutEffect } from 'react'
 
 import { currentLocale } from '@/i18n/locale'
 import { tRich } from '@/i18n/rich'
@@ -14,14 +14,20 @@ import { CourseText, Eyebrow, GameButton, MUTED, Panel, SectionTitle } from '../
 import { useRuntime } from '../RuntimeContext'
 import { usePlay } from '../useAudioSource'
 import { unitSource, useCanHear } from './HearButton'
+import { TrickCollection, unlockedTricks } from './SoundTrick'
 import { UnitStage } from './UnitStage'
 import { WatchGoalCard } from './WatchGoalCard'
 
 export function UnitHome(): ReactElement {
   const { bootstrap, navigate, unitProgress } = useGame()
-  const { scenario, store } = useRuntime()
+  const { audio, scenario, store } = useRuntime()
   const { lessons, words } = unitProgress
   const met = Object.keys(words)
+  // Before any word asks for its own sound, so that they go out together.
+  useLayoutEffect(() => {
+    audio.ensure([...Object.keys(words), ...unlockedTricks(lessons)].map(unitSource))
+  }, [audio, lessons, words])
+
   const saved = parseRun(store.loadUnitRun())
   const resume = saved && saved.at > 0 ? saved.lessonId : null
   const next = UNIT_LESSONS.find((lesson) => !lessons[lesson.id])
@@ -85,6 +91,7 @@ export function UnitHome(): ReactElement {
       </div>
       <div className="flex flex-col gap-3">
         {met.length > 0 && <MetWords />}
+        {met.length > 0 && <TrickCollection />}
         <h2 className="text-lg font-bold">{t('Try watching')}</h2>
         {WATCH_GOALS.map((goal) => <WatchGoalCard key={goal.id} goal={goal} />)}
       </div>
@@ -150,6 +157,7 @@ function MetWord({ id, strength }: { id: string; strength: number }): ReactEleme
       <span lang="zh-Hans" className="text-3xl font-bold">{word.zh}</span>
       <span lang="zh-Latn-pinyin" className={cn('text-sm', MUTED)}>{word.pinyin}</span>
       <span lang="en" className="text-sm">{word.en}</span>
+      {word.sound && <span className="text-sm italic text-[#7a5a14]">{tRich('like “:sound”', { sound: <CourseText>{word.sound.like}</CourseText> })}</span>}
       <span role="img" aria-label={t('Strength :level of :total', { level: strength, total: 3 })} className="mt-1 flex gap-1">
         {[1, 2, 3].map((level) => <span key={level} className={cn('h-1.5 w-5 rounded-full', level <= strength ? 'bg-[#4f7a62]' : 'bg-[#dfe4df]')} />)}
       </span>

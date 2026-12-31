@@ -14,6 +14,7 @@ import { type UnitLine, unitLine, type UnitStep, unitWord, wordsInLine } from '.
 import { useGame } from '../GameContext'
 import { CourseText, GameButton, MUTED } from '../primitives'
 import { HearButton } from './HearButton'
+import { SoundsLike, SoundTrick } from './SoundTrick'
 
 const AUTO_NEXT_MS = 1300
 const SLOWER = 2.5
@@ -143,6 +144,7 @@ function Choices({ step, run, progress, explain, sourceId, words, chinese = fals
             <p className="font-bold">{picked.correct ? wait ? t('Yes, and nobody told you.') : t('Yes.') : t('Close, but not that one. It will come back in a moment.')}</p>
             <p>{explain}</p>
           </Note>
+          {!picked.correct && 'word' in step && <WordTrick id={step.word} />}
           {(wait || !picked.correct || reducedMotion) && <NextButton onClick={props.onNext}>{picked.correct ? t('Next') : t('Got it')}</NextButton>}
         </>
       )}
@@ -161,14 +163,17 @@ function Meet({ step, show, speak, onNext, onSkip }: StepProps & { step: Step<'m
   return (
     <>
       <Ask>{word.zh.length > 1 ? t('New word') : t('New character')}</Ask>
-      <Character zh={word.zh} pinyin={word.pinyin} />
-      <p lang="en" className="text-center text-2xl font-bold">{word.en}</p>
-      <p lang="en" className={cn('text-center', MUTED)}>{word.tip}</p>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div>
+        <Character zh={word.zh} pinyin={word.pinyin} />
+        <p lang="en" className="text-center text-2xl font-bold">{word.en}</p>
+      </div>
+      {word.sound && <SoundTrick sound={word.sound} />}
+      <p lang="en" className={cn('text-center text-[15px]', MUTED)}>{word.tip}</p>
+      <div className="flex flex-wrap items-stretch justify-center gap-2">
         <HearButton sourceId={word.id} />
         <GameButton onClick={onSkip} data-testid="unit-skip">{t('I know this one')}</GameButton>
+        <GameButton variant="primary" size="lg" className="flex-1 basis-32" onClick={onNext} data-testid="unit-next">{t('Got it')}</GameButton>
       </div>
-      <GameButton variant="primary" size="lg" block onClick={onNext} data-testid="unit-next">{t('Got it')}</GameButton>
     </>
   )
 }
@@ -196,6 +201,13 @@ function Guess({ step, ...props }: StepProps & { step: Step<'guess'> }): ReactEl
   )
 }
 
+/** A word's sound-alike, or its parts' when the word itself has none. */
+function WordTrick({ id }: { id: string }): ReactElement {
+  const word = unitWord(id)
+  const sounds = word.sound ? [word.sound] : (word.parts ?? []).flatMap((part) => unitWord(part).sound ?? [])
+  return <>{sounds.map((sound) => <SoundTrick key={sound.like} sound={sound} />)}</>
+}
+
 function WordExplained({ id, tip = false }: { id: string; tip?: boolean }): ReactElement {
   const word = unitWord(id)
   return (
@@ -212,6 +224,8 @@ function LineExplained({ line }: { line: UnitLine }): ReactElement {
 function Meaning({ step, ...props }: StepProps & { step: Step<'meaning'> }): ReactElement {
   const word = unitWord(step.word)
   const { show, speak } = props
+  const [hint, setHint] = useState(false)
+  const [answered, setAnswered] = useState(false)
   useEffect(() => {
     show(null)
     speak(word.id)
@@ -221,7 +235,10 @@ function Meaning({ step, ...props }: StepProps & { step: Step<'meaning'> }): Rea
     <>
       <Character zh={word.zh} pinyin={word.pinyin} />
       <Ask>{t('What does it mean?')}</Ask>
-      <Choices {...props} step={step} sourceId={word.id} words={[word.id]} explain={<WordExplained id={word.id} />} />
+      <Choices {...props} step={step} sourceId={word.id} words={[word.id]} onAnswered={() => setAnswered(true)} explain={<WordExplained id={word.id} />} />
+      {word.sound && !answered && (hint
+        ? <p className="text-center font-semibold" role="status" data-testid="unit-hint"><SoundsLike sound={word.sound} /></p>
+        : <GameButton variant="quiet" className="self-center" onClick={() => setHint(true)} data-testid="unit-hint-button">{t('Remind me what it sounds like')}</GameButton>)}
     </>
   )
 }

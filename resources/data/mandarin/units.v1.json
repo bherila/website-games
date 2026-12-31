@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
   "words": [
-    {"id": "you", "zh": "你", "pinyin": "nǐ", "en": "you", "tip": "The left side, 亻, is a person. Watch for it in other characters."},
-    {"id": "good", "zh": "好", "pinyin": "hǎo", "en": "good", "tip": "On its own it also means “okay”."},
-    {"id": "hello", "zh": "你好", "pinyin": "nǐ hǎo", "en": "hello", "tip": "You + good. That is how you say hello.", "parts": ["you", "good"]},
-    {"id": "i", "zh": "我", "pinyin": "wǒ", "en": "I, me", "tip": "One character does both jobs: I and me."},
-    {"id": "group", "zh": "们", "pinyin": "men", "en": "more than one person", "tip": "It never stands alone. It clicks onto a person to make a group. There is 亻 again."},
+    {"id": "you", "zh": "你", "pinyin": "nǐ", "en": "you", "tip": "The left side, 亻, is a person. Watch for it in other characters.", "sound": {"like": "knee", "trick": "Point at a friend and tap their knee: you."}},
+    {"id": "good", "zh": "好", "pinyin": "hǎo", "en": "good", "tip": "On its own it also means “okay”.", "sound": {"like": "how", "trick": "“How are you?” “Good.”"}},
+    {"id": "hello", "zh": "你好", "pinyin": "nǐ hǎo", "en": "hello", "tip": "You + good. That is how you say hello.", "sound": {"like": "knee how", "trick": "Forget the handshake. Shake a knee: hello!"}, "parts": ["you", "good"]},
+    {"id": "i", "zh": "我", "pinyin": "wǒ", "en": "I, me", "tip": "One character does both jobs: I and me.", "sound": {"like": "whoa", "trick": "“Whoa, that’s me!”"}},
+    {"id": "group", "zh": "们", "pinyin": "men", "en": "more than one person", "tip": "It never stands alone. It clicks onto a person to make a group. There is 亻 again.", "sound": {"like": "men", "trick": "One man, many men: now it is a group."}},
     {"id": "we", "zh": "我们", "pinyin": "wǒmen", "en": "we, us", "tip": "Me + more people.", "parts": ["i", "group"]},
     {"id": "you-all", "zh": "你们", "pinyin": "nǐmen", "en": "you all", "tip": "You + more people.", "parts": ["you", "group"]},
-    {"id": "be", "zh": "是", "pinyin": "shì", "en": "am, is, are", "tip": "It never changes, whoever you talk about."},
-    {"id": "who", "zh": "谁", "pinyin": "shéi", "en": "who", "tip": "You will see it a lot in shows. Somebody is always hiding something."},
-    {"id": "not", "zh": "不", "pinyin": "bù", "en": "not, no", "tip": "Put it in front of a word to flip the meaning."},
+    {"id": "be", "zh": "是", "pinyin": "shì", "en": "am, is, are", "tip": "It never changes, whoever you talk about.", "sound": {"like": "sure", "trick": "“Are you Bo?” “Sure I am.”"}},
+    {"id": "who", "zh": "谁", "pinyin": "shéi", "en": "who", "tip": "You will see it a lot in shows. Somebody is always hiding something.", "sound": {"like": "shade", "trick": "Someone is standing in the shade. Who?"}},
+    {"id": "not", "zh": "不", "pinyin": "bù", "en": "not, no", "tip": "Put it in front of a word to flip the meaning.", "sound": {"like": "boo", "trick": "The crowd shouts “Boo!” They do not like it."}},
     {"id": "is-not", "zh": "不是", "pinyin": "bú shì", "en": "is not", "tip": "Not + is. Before 是, the 不 is said with a rising tone: bú.", "parts": ["not", "be"]},
-    {"id": "say", "zh": "说", "pinyin": "shuō", "en": "say, speak", "tip": "The left side, 讠, means speech. It is in 谁 too."},
-    {"id": "can", "zh": "能", "pinyin": "néng", "en": "can", "tip": "Able to do something."},
+    {"id": "say", "zh": "说", "pinyin": "shuō", "en": "say, speak", "tip": "The left side, 讠, means speech. It is in 谁 too.", "sound": {"like": "swore", "trick": "To swear is to say it out loud."}},
+    {"id": "can", "zh": "能", "pinyin": "néng", "en": "can", "tip": "Able to do something.", "sound": {"like": "nun", "trick": "A nun on a skateboard? Yes, she can."}},
     {"id": "cannot", "zh": "不能", "pinyin": "bù néng", "en": "cannot", "tip": "Not + can.", "parts": ["not", "can"]},
-    {"id": "know", "zh": "知道", "pinyin": "zhīdào", "en": "know", "tip": "Two characters that nearly always travel together, so learn them as one piece."},
-    {"id": "dont-know", "zh": "不知道", "pinyin": "bù zhīdào", "en": "do not know", "tip": "Not + know. You will hear this in almost any show.", "parts": ["not", "know"]},
-    {"id": "want", "zh": "想", "pinyin": "xiǎng", "en": "would like to", "tip": "Before an action, 想 tells you what someone would like to do."},
-    {"id": "drink", "zh": "喝", "pinyin": "hē", "en": "drink", "tip": "The little square on the left is a mouth."},
-    {"id": "water", "zh": "水", "pinyin": "shuǐ", "en": "water", "tip": "Look for a stream down the middle with drops on both sides."},
-    {"id": "tea", "zh": "茶", "pinyin": "chá", "en": "tea", "tip": "The top looks like grass. Tea comes from leaves."},
-    {"id": "question", "zh": "吗", "pinyin": "ma", "en": "yes or no?", "tip": "Put this little word at the end to turn a statement into a question."},
-    {"id": "eat", "zh": "吃", "pinyin": "chī", "en": "eat", "tip": "The same mouth you saw in 喝 is on the left."},
-    {"id": "egg", "zh": "蛋", "pinyin": "dàn", "en": "egg", "tip": "You will also see this character in the name of a dessert."},
-    {"id": "pastry", "zh": "糕", "pinyin": "gāo", "en": "pastry", "tip": "The left half is 米, rice. Some Chinese cakes are made with rice."},
-    {"id": "cake", "zh": "蛋糕", "pinyin": "dàngāo", "en": "cake", "tip": "Egg + pastry. This is the word for a birthday cake.", "parts": ["egg", "pastry"]},
+    {"id": "know", "zh": "知道", "pinyin": "zhīdào", "en": "know", "tip": "Two characters that nearly always travel together, so learn them as one piece.", "sound": {"like": "Judge Dow", "trick": "Ask Judge Dow. Judges know everything."}},
+    {"id": "dont-know", "zh": "不知道", "pinyin": "bù zhīdào", "en": "do not know", "tip": "Not + know. You will hear this in almost any show.", "sound": {"like": "boo, Judge Dow", "trick": "“Boo, Judge Dow! You do not know!”"}, "parts": ["not", "know"]},
+    {"id": "want", "zh": "想", "pinyin": "xiǎng", "en": "would like to", "tip": "Before an action, 想 tells you what someone would like to do.", "sound": {"like": "she, young", "trick": "She would like to stay young."}},
+    {"id": "drink", "zh": "喝", "pinyin": "hē", "en": "drink", "tip": "The little square on the left is a mouth.", "sound": {"like": "huh", "trick": "“Huh? What did I just drink?”"}},
+    {"id": "water", "zh": "水", "pinyin": "shuǐ", "en": "water", "tip": "Look for a stream down the middle with drops on both sides.", "sound": {"like": "sway", "trick": "Water sways when you carry the glass."}},
+    {"id": "tea", "zh": "茶", "pinyin": "chá", "en": "tea", "tip": "The top looks like grass. Tea comes from leaves.", "sound": {"like": "chai", "trick": "Chai is tea, and the two words share the same root."}},
+    {"id": "question", "zh": "吗", "pinyin": "ma", "en": "yes or no?", "tip": "Put this little word at the end to turn a statement into a question.", "sound": {"like": "ma", "trick": "“Ma? Are you home?” You are asking a question."}},
+    {"id": "eat", "zh": "吃", "pinyin": "chī", "en": "eat", "tip": "The same mouth you saw in 喝 is on the left.", "sound": {"like": "chirp", "trick": "The baby bird chirps: it wants to eat."}},
+    {"id": "egg", "zh": "蛋", "pinyin": "dàn", "en": "egg", "tip": "You will also see this character in the name of a dessert.", "sound": {"like": "dawn", "trick": "Eggs at dawn: that is breakfast."}},
+    {"id": "pastry", "zh": "糕", "pinyin": "gāo", "en": "pastry", "tip": "The left half is 米, rice. Some Chinese cakes are made with rice.", "sound": {"like": "gown", "trick": "A pastry wearing a gown of icing."}},
+    {"id": "cake", "zh": "蛋糕", "pinyin": "dàngāo", "en": "cake", "tip": "Egg + pastry. This is the word for a birthday cake.", "sound": {"like": "dawn gown", "trick": "Up at dawn, still in a gown, eating cake."}, "parts": ["egg", "pastry"]},
     {"id": "tasty", "zh": "好吃", "pinyin": "hǎochī", "en": "tasty", "tip": "Good + eat. Say this when you like the food.", "parts": ["good", "eat"]},
-    {"id": "also", "zh": "也", "pinyin": "yě", "en": "also", "tip": "Put 也 before the action to say you feel the same way."},
-    {"id": "all", "zh": "都", "pinyin": "dōu", "en": "all, both", "tip": "It follows the group and comes before the action."},
-    {"id": "together", "zh": "一起", "pinyin": "yìqǐ", "en": "together", "tip": "Read these two characters as a pair before an action."},
-    {"id": "suggest", "zh": "吧", "pinyin": "ba", "en": "let’s", "tip": "Put 吧 at the end to make a friendly suggestion."},
+    {"id": "also", "zh": "也", "pinyin": "yě", "en": "also", "tip": "Put 也 before the action to say you feel the same way.", "sound": {"like": "yeah", "trick": "“Yeah, me too.”"}},
+    {"id": "all", "zh": "都", "pinyin": "dōu", "en": "all, both", "tip": "It follows the group and comes before the action.", "sound": {"like": "dough", "trick": "Share the dough so that all of us can eat."}},
+    {"id": "together", "zh": "一起", "pinyin": "yìqǐ", "en": "together", "tip": "Read these two characters as a pair before an action.", "sound": {"like": "itchy", "trick": "We rolled in the grass together. Now we are itchy together."}},
+    {"id": "suggest", "zh": "吧", "pinyin": "ba", "en": "let’s", "tip": "Put 吧 at the end to make a friendly suggestion.", "sound": {"like": "baa", "trick": "“Baa,” says the sheep. “Let’s go.”"}},
     {"id": "delicious-drink", "zh": "好喝", "pinyin": "hǎohē", "en": "good to drink", "tip": "Good + drink. Use it for a drink you like.", "parts": ["good", "drink"]}
   ],
   "lines": [
@@ -60,7 +60,23 @@
     {"id": "line-both", "zh": "我们都想喝茶。", "pinyin": "Wǒmen dōu xiǎng hē chá.", "en": "We all want tea.", "wrong": ["We all want water.", "Who wants tea?"], "tiles": ["我们", "都", "想", "喝", "茶"]},
     {"id": "line-share", "zh": "我们一起吃吧！", "pinyin": "Wǒmen yìqǐ chī ba!", "en": "Let’s eat together!", "wrong": ["Let’s drink together!", "Do you want to eat?"], "tiles": ["我们", "一起", "吃", "吧"]},
     {"id": "line-good-tea", "zh": "茶好喝吗？", "pinyin": "Chá hǎohē ma?", "en": "Does the tea taste good?", "wrong": ["Is the cake tasty?", "Would you like tea?"]},
-    {"id": "line-tea-yes", "zh": "好喝！", "pinyin": "Hǎohē!", "en": "It tastes great!", "wrong": ["I don’t want a drink.", "Is it good?"]}
+    {"id": "line-tea-yes", "zh": "好喝！", "pinyin": "Hǎohē!", "en": "It tastes great!", "wrong": ["I don’t want a drink.", "Is it good?"]},
+    {"id": "trick-watermelon", "zh": "我的美人", "pinyin": "wǒ de měirén", "en": "my beauty", "sound": {"like": "watermelon", "trick": "Give your beauty a watermelon."}, "note": "It only sounds like the fruit. A real watermelon is 西瓜, xīguā."},
+    {"id": "trick-buy", "zh": "买", "pinyin": "mǎi", "en": "buy", "sound": {"like": "my", "trick": "Buy it, and it is my thing."}, "note": "Said with a falling voice, 卖 mài, it means sell."},
+    {"id": "trick-love", "zh": "爱", "pinyin": "ài", "en": "love", "sound": {"like": "eye", "trick": "Heart eyes: that is love."}},
+    {"id": "trick-i-love-you", "zh": "我爱你", "pinyin": "wǒ ài nǐ", "en": "I love you", "sound": {"like": "whoa, eye, knee", "trick": "Whoa! Your eyes meet, and down on one knee you go."}},
+    {"id": "trick-dog", "zh": "狗", "pinyin": "gǒu", "en": "dog", "sound": {"like": "go", "trick": "“Go, dog, go!”"}},
+    {"id": "trick-hand", "zh": "手", "pinyin": "shǒu", "en": "hand", "sound": {"like": "show", "trick": "Let’s have a show of hands."}},
+    {"id": "trick-tired", "zh": "累", "pinyin": "lèi", "en": "tired", "sound": {"like": "lay", "trick": "So tired that you lay down on the floor."}},
+    {"id": "trick-slow", "zh": "慢", "pinyin": "màn", "en": "slow", "sound": {"like": "man", "trick": "“Slow down, man!”"}},
+    {"id": "trick-book", "zh": "书", "pinyin": "shū", "en": "book", "sound": {"like": "shoo", "trick": "“Shoo! I’m reading my book.”"}},
+    {"id": "trick-coffee", "zh": "咖啡", "pinyin": "kāfēi", "en": "coffee", "sound": {"like": "café", "trick": "You already know it. Chinese borrowed this word by its sound."}},
+    {"id": "trick-ice", "zh": "冰", "pinyin": "bīng", "en": "ice", "sound": {"like": "bing", "trick": "Bing! The ice drops into the glass."}},
+    {"id": "trick-cold", "zh": "冷", "pinyin": "lěng", "en": "cold", "sound": {"like": "lung", "trick": "Icy air fills your lungs."}},
+    {"id": "trick-chocolate", "zh": "巧克力", "pinyin": "qiǎokèlì", "en": "chocolate", "sound": {"like": "chocolate, in three beats", "trick": "Chow, kuh, lee. Another word borrowed by its sound."}},
+    {"id": "trick-rice", "zh": "米", "pinyin": "mǐ", "en": "uncooked rice", "sound": {"like": "me", "trick": "“Is that rice for me?”"}, "note": "You have seen it before, on the left of 糕."},
+    {"id": "trick-thanks", "zh": "谢谢", "pinyin": "xièxie", "en": "thank you", "sound": {"like": "share, share", "trick": "Someone shares, so you say thank you."}},
+    {"id": "trick-bye", "zh": "拜拜", "pinyin": "báibái", "en": "bye-bye", "sound": {"like": "bye-bye", "trick": "No trick needed. Chinese borrowed it from English."}}
   ],
   "units": [
     {
@@ -102,6 +118,7 @@
             {"speaker": "Bo", "line": "line-hello"},
             {"speaker": "Mei, to the whole room", "line": "line-hello-all"}
           ],
+          "tricks": ["trick-watermelon", "trick-buy", "trick-hand"],
           "ending": "There is a cake on the table. Remember the cake."
         },
         {
@@ -137,6 +154,7 @@
             {"speaker": "Mei", "line": "line-who-are-you"},
             {"speaker": "Bo", "line": "line-its-us"}
           ],
+          "tricks": ["trick-love", "trick-i-love-you", "trick-dog"],
           "ending": "Everybody comes in. The plate is empty. Someone has eaten the cake."
         },
         {
@@ -175,6 +193,7 @@
             {"speaker": "Bo", "line": "line-you-say"},
             {"speaker": "Mei", "line": "line-cannot-say"}
           ],
+          "tricks": ["trick-tired", "trick-slow", "trick-book"],
           "ending": "Bo has cream on their nose."
         }
       ]
@@ -222,6 +241,7 @@
             {"speaker": "Mei", "line": "line-water"},
             {"speaker": "Bo", "line": "line-want-tea"}
           ],
+          "tricks": ["trick-coffee", "trick-ice", "trick-cold"],
           "ending": "Mei comes back with one glass and one teacup."
         },
         {
@@ -262,6 +282,7 @@
             {"speaker": "Mei", "line": "line-is-tasty"},
             {"speaker": "Bo", "line": "line-tasty"}
           ],
+          "tricks": ["trick-chocolate", "trick-rice"],
           "ending": "Bo takes a second bite before Mei can cut her own slice."
         },
         {
@@ -304,6 +325,7 @@
             {"speaker": "Bo", "line": "line-me-too"},
             {"speaker": "Mei", "line": "line-share"}
           ],
+          "tricks": ["trick-thanks", "trick-bye"],
           "ending": "Two forks meet in the middle of the last slice."
         }
       ]

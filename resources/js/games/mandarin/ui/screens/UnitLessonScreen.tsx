@@ -12,6 +12,7 @@ import { useGame } from '../GameContext'
 import { CourseText, GameButton, MUTED, Panel, SectionTitle } from '../primitives'
 import { useRuntime } from '../RuntimeContext'
 import { HearButton, unitSource, useCanHear } from '../unit/HearButton'
+import { TrickList } from '../unit/SoundTrick'
 import { UnitStage } from '../unit/UnitStage'
 import { UnitStepView } from '../unit/UnitSteps'
 import { WatchGoalCard } from '../unit/WatchGoalCard'
@@ -200,6 +201,10 @@ function LessonStory({ lesson, show, speak, onFinish }: EndProps & { lesson: Uni
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           {lesson.words.map((id) => <li key={id}><span lang="zh-Hans" className="font-bold">{unitWord(id).zh}</span> <CourseText>{unitWord(id).en}</CourseText></li>)}
         </ul>
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="font-semibold">{t('Extras to remember by sound')}</p>
+        <TrickList ids={lesson.tricks} />
       </div>
       {goal && <WatchGoalCard goal={goal} />}
       {next && (
