@@ -9,10 +9,14 @@ import unitsJson from '../../../../data/mandarin/units.v1.json'
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)
 
+/** English that sounds close to it, and a picture that ties that sound to the meaning. */
+const soundSchema = z.object({ like: z.string(), trick: z.string() }).strict()
+
 const wordSchema = z.object({
   id, zh: z.string(), pinyin: z.string(), en: z.string(), tip: z.string(),
   /** The words this one is assembled from, in order. */
   parts: z.array(id).min(2).optional(),
+  sound: soundSchema.optional(),
 }).strict()
 
 const lineSchema = z.object({
@@ -22,6 +26,7 @@ const lineSchema = z.object({
   note: z.string().optional(),
   /** The line cut into pieces, in order, for putting back together. */
   tiles: z.array(z.string()).min(2).optional(),
+  sound: soundSchema.optional(),
 }).strict()
 
 export const unitStepSchema = z.discriminatedUnion('kind', [
@@ -42,6 +47,8 @@ const lessonSchema = z.object({
   words: z.array(id),
   steps: z.array(unitStepSchema),
   story: z.array(z.object({ speaker: z.string(), line: id }).strict()),
+  /** Extra words and phrases the lesson gives away for how they sound. They are never asked. */
+  tricks: z.array(id),
   ending: z.string(),
 }).strict()
 
@@ -57,6 +64,7 @@ const unitsSchema = z.object({
   }).strict()),
 }).strict()
 
+export type SoundAlike = z.infer<typeof soundSchema>
 export type UnitWord = z.infer<typeof wordSchema>
 export type UnitLine = z.infer<typeof lineSchema>
 export type UnitStep = z.infer<typeof unitStepSchema>

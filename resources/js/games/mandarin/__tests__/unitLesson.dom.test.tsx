@@ -66,12 +66,14 @@ describe('a unit lesson', () => {
       }
       const done = screen.getByTestId('unit-lesson-done')
       expect(done).toHaveTextContent(lesson.ending)
+      expect(within(done).getAllByTestId('unit-trick')).toHaveLength(lesson.tricks.length)
       if (lesson.id === 'u1-l3') expect(within(done).getByRole('link', { name: /Watch on YouTube/ })).toHaveAttribute('rel', 'noopener noreferrer')
       if (index < UNIT_LESSONS.length - 1) tap('unit-next-lesson')
     }
     tap('unit-back-home')
     expect(screen.getByTestId('unit-main')).toHaveTextContent('Warm up your words')
     expect(screen.getAllByTestId('unit-word')).toHaveLength(31)
+    expect(screen.getByTestId('unit-tricks')).toHaveTextContent('16 of 16 collected')
     expect(screen.getByTestId('unit-week').querySelectorAll('[data-lit="true"]')).toHaveLength(1)
     // One long day of right answers is learning, not yet strong.
     expect(screen.getAllByTestId('unit-word').every((word) => word.dataset.strength !== '3')).toBe(true)
@@ -86,9 +88,14 @@ describe('a unit lesson', () => {
     const store = createMemoryPreviewStore()
     let close = await open(store)
     tap('unit-main')
+    expect(screen.getByTestId('unit-sound-trick')).toHaveTextContent('Sounds a little like “knee”')
     await answerStep(store)
+    // The reminder gives the sound and leaves the meaning to the player.
+    tap('unit-hint-button')
+    expect(screen.getByTestId('unit-hint')).toHaveTextContent(/^Sounds a little like “knee”$/)
     fireEvent.click(screen.getAllByTestId('unit-option').find((option) => option.dataset.correct === 'false')!)
     expect(screen.getByTestId('unit-feedback')).toHaveTextContent('It will come back in a moment.')
+    expect(screen.getByTestId('unit-sound-trick')).toHaveTextContent('tap their knee: you')
     // A miss waits for the player.
     await wait(5000)
     tap('unit-next')

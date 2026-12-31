@@ -68,6 +68,18 @@ describe('unit lessons', () => {
     expect(wordsInLine('我知道是谁。').sort()).toEqual(['be', 'i', 'know', 'who'])
   })
 
+  it('gives every new character a sound-alike, and never a sound-alike without its meaning', () => {
+    for (const word of UNIT_WORDS) if (!word.parts) expect(word.sound).toBeDefined()
+    const extras = UNIT_LESSONS.flatMap((lesson) => lesson.tricks)
+    expect(new Set(extras).size).toBe(extras.length)
+    for (const id of extras) {
+      expect(unitLine(id).en).not.toBe('')
+      expect(unitLine(id).sound).toBeDefined()
+    }
+    // The fruit is a different word, and the card has to say so.
+    expect(unitLine('trick-watermelon')).toMatchObject({ zh: '我的美人', en: 'my beauty', note: expect.stringContaining('西瓜') })
+  })
+
   it('links only to secure pages, and only asks for words that are taught', () => {
     for (const goal of WATCH_GOALS) {
       if (goal.url) expect(goal.url).toMatch(/^https:/)

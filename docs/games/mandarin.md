@@ -40,6 +40,16 @@ units a "Try watching" goal links something real to watch, with the words to lis
   row for each unit and a `profile` row for the days played and the words caught while watching
   (`domain/unitProgress.ts`). A word becomes strong with four right answers over two different
   days. Unit answers are not practice events, so the scheduler never sees them.
+- **Sound-alikes** tie a word to English: `sound.like` is what it sounds close to, and `sound.trick`
+  is a picture that leads from that sound to the meaning. Every word that is not built from others
+  has one. It is shown when the word is met and after a miss, and a question about the word offers
+  the sound alone as a reminder. They are approximate and cannot carry the tone, so the pinyin or
+  the meaning is always beside them, and the wording is "sounds a little like". When two words
+  would share a sound (买 and 卖, 能 and 冷), say so in `note` or pick another sound.
+- **Extras** (`tricks` on a lesson) are lines given away for their sound-alike when the lesson
+  ends, such as 我的美人 for "watermelon". They are never asked, and are collected on the home
+  screen. Most are common words, so teach them properly when a later unit has room: 爱, 买, 手, 狗,
+  累, 慢, 书, 冷 and 谢谢 come first.
 - **A miss costs nothing.** The question returns a few steps later (`domain/unitRun.ts`), and a
   lesson left half way resumes on the same device.
 
