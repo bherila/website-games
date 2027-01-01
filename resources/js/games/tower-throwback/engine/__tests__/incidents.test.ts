@@ -559,6 +559,19 @@ describe('tenant requests', () => {
     expect(state.activeRequest).toMatchObject({ wantsKind: 'restroom', nearFloor: 0 })
   })
 
+  it('matches the inclusive five-floor request radius shown on the card', () => {
+    const state = makeTestState()
+    placeSlabRow(state, 0, 0, 60)
+    occupiedOffice(state, 0, 10)
+    generateRequest(state, [])
+    injectUnit(state, { kind: 'fastfood', floor: 6, x: 30, width: 12, storeys: 1 })
+    stepIncidentMinute(state, 501, [])
+    expect(state.activeRequest?.wantsKind).toBe('fastfood')
+    injectUnit(state, { kind: 'fastfood', floor: 5, x: 30, width: 12, storeys: 1 })
+    stepIncidentMinute(state, 502, [])
+    expect(state.activeRequest).toBeNull()
+  })
+
   it('fulfillment pays the reward and applies the timed tower-wide bonus', () => {
     const state = makeTestState()
     placeSlabRow(state, 0, 0, 60)

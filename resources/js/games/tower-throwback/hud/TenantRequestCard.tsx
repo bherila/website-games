@@ -1,10 +1,13 @@
+import currency from 'currency.js'
 import type { ReactElement } from 'react'
 
 import { t } from '@/i18n/translate'
 
 import { ITEM_DEFS, SHAFT_DEFS } from '../engine/catalog'
+import { INCIDENT_CHECK_MINUTE, REQUEST_NEAR_FLOORS } from '../engine/incidents'
 import { floorLabel } from '../floorLabels'
-import type { ItemKind, ShaftKind, TenantRequest } from '../gameTypes'
+import { type ItemKind, type ShaftKind, type TenantRequest, TUNING } from '../gameTypes'
+import { clockTimeLabel } from './clockLabel'
 
 interface TenantRequestCardProps {
   request: TenantRequest
@@ -20,6 +23,7 @@ function requestedKindName(request: TenantRequest): string {
 }
 
 export function TenantRequestCard({ request, onViewFloor }: TenantRequestCardProps): ReactElement {
+  const target = { radius: REQUEST_NEAR_FLOORS, floor: floorLabel(request.nearFloor) }
   return (
     <section
       className="pointer-events-auto w-full max-w-xl shrink-0 rounded-xl border border-sky-400/60 bg-slate-950/90 px-4 py-3 text-sm shadow-2xl backdrop-blur-sm"
@@ -39,11 +43,21 @@ export function TenantRequestCard({ request, onViewFloor }: TenantRequestCardPro
             </div>
             <div>
               <dt className="sr-only">{t('Near floor')}</dt>
-              <dd data-testid="tenant-request-floor">{t('Near floor :floor', { floor: floorLabel(request.nearFloor) })}</dd>
+              <dd data-testid="tenant-request-floor">
+                {request.wantsKind === 'express'
+                  ? t('New shaft must reach within :radius floors of :floor', target)
+                  : t('Build within :radius floors of :floor', target)}
+              </dd>
             </div>
             <div>
               <dt className="sr-only">{t('Expires')}</dt>
-              <dd data-testid="tenant-request-expiry">{t('Expires Day :day', { day: request.expiresDay })}</dd>
+              <dd data-testid="tenant-request-expiry">
+                {t('Expires Day :day at :time', { day: request.expiresDay, time: clockTimeLabel(INCIDENT_CHECK_MINUTE) })}
+              </dd>
+            </div>
+            <div className="flex gap-1 font-semibold text-emerald-200">
+              <dt>{t('Reward')}</dt>
+              <dd>{currency(TUNING.incidents.requestReward, { precision: 0 }).format()}</dd>
             </div>
           </dl>
         </div>

@@ -46,7 +46,7 @@ export const REQUEST_GENERATION_MINUTE = 8 * 60
 export const INCIDENT_CHECK_MINUTE = 9 * 60
 const REQUEST_FOOD_RANGE_TILES = 12
 const REQUEST_FOOD_RANGE_FLOORS = 2
-const REQUEST_NEAR_FLOORS = 5
+export const REQUEST_NEAR_FLOORS = 5
 const REQUEST_EXPRESS_POP = 600
 
 const FOOD_KINDS: ReadonlySet<ItemKind> = new Set<ItemKind>(['fastfood', 'foodCourt', 'restaurant', 'fancyRestaurant'])
