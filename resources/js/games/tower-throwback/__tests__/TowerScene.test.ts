@@ -3,7 +3,7 @@ import { stepEngine } from '../engine/engine'
 import { geometryFor, oneDimensionalGeometry, setTowerGeometry } from '../engine/towerGeometry'
 import {
   beginPlacementDrag,
-  bulkGhostsForCommands,
+  bulkPlacementPreview,
   hoverPreviewRequiresClear,
   keyboardActionForKey,
   keyboardPlacementCommand,
@@ -11,7 +11,7 @@ import {
   towerSceneKeyboardBlocked,
 } from '../TowerScene'
 
-describe('bulkGhostsForCommands', () => {
+describe('bulkPlacementPreview', () => {
   it('leaves elevator landings and the entire live state unchanged until a drag is committed', () => {
     const state = makeTestState()
     placeSlabRow(state, 0, 0, 30)
@@ -25,9 +25,11 @@ describe('bulkGhostsForCommands', () => {
 
     // Moving over valid and invalid cells, then cancelling the preview, must
     // not paint a real floor or add an unsupported saved elevator landing.
-    expect(bulkGhostsForCommands(state, [command]).map((ghost) => ghost.valid)).toEqual([true])
-    expect(bulkGhostsForCommands(state, [command, command]).map((ghost) => ghost.valid)).toEqual([true, false])
-    expect(bulkGhostsForCommands(state, [])).toEqual([])
+    expect(bulkPlacementPreview(state, [command]).ghosts.map((ghost) => ghost.valid)).toEqual([true])
+    const mixed = bulkPlacementPreview(state, [command, command])
+    expect(mixed.ghosts.map((ghost) => ghost.valid)).toEqual([true, false])
+    expect(mixed.quote).toEqual({ amount: 100, blockedCells: 1, reason: expect.any(String) })
+    expect(bulkPlacementPreview(state, []).ghosts).toEqual([])
 
     expect({ ...state, rng: state.rng.state() }).toEqual(before)
     expect(state.shafts[0]).toBe(shaft)
@@ -44,16 +46,24 @@ describe('bulkGhostsForCommands', () => {
 
   it('simulates bottom-to-top slab commands without mutating the live state', () => {
     const state = makeTestState()
-    const ghosts = bulkGhostsForCommands(state, [
+    const { ghosts, quote } = bulkPlacementPreview(state, [
       { type: 'place', kind: 'slab', floor: 0, x: 0, widthTiles: 10 },
       { type: 'place', kind: 'slab', floor: 1, x: 0, widthTiles: 10 },
       { type: 'place', kind: 'slab', floor: 2, x: 0, widthTiles: 10 },
     ])
 
+    expect(quote).toEqual({ amount: 1500, blockedCells: 0, reason: null })
     expect(ghosts.map((ghost) => ghost.valid)).toEqual([true, true, true])
     expect(state.units).toEqual([])
     expect(state.structureVersion).toBe(0)
     expect(state.grid.slab.some((cell) => cell !== 0)).toBe(false)
+  })
+
+  it('uses the validator prices for excavations and tall lobbies', () => {
+    const state = makeTestState({ star: 3, maxStarReached: 3, lobbyHeight: 3 })
+    placeSlabRow(state, 0, 0, 4)
+    expect(bulkPlacementPreview(state, [{ type: 'place', kind: 'slab', floor: -1, x: 0, widthTiles: 5 }]).quote.amount).toBe(2500)
+    expect(bulkPlacementPreview(state, [{ type: 'place', kind: 'lobby', floor: 0, x: 12, widthTiles: 20 }]).quote.amount).toBe(18_000)
   })
 
   it('validates on a scratch copy that keeps the live state’s geometry', () => {
@@ -67,7 +77,7 @@ describe('bulkGhostsForCommands', () => {
     const segments = jest.fn(oneDimensionalGeometry.segments)
     const custom = { ...oneDimensionalGeometry, segments }
     setTowerGeometry(state, custom)
-    bulkGhostsForCommands(state, [{ type: 'place', kind: 'slab', floor: 1, x: 20, widthTiles: 2 }])
+    bulkPlacementPreview(state, [{ type: 'place', kind: 'slab', floor: 1, x: 20, widthTiles: 2 }])
     const copies = segments.mock.calls.map(([queried]) => queried).filter((queried) => queried !== state)
     expect(copies.length).toBeGreaterThan(0)
     for (const copy of copies) expect(geometryFor(copy)).toBe(custom)

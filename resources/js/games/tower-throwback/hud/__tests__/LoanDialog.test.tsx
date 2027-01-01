@@ -6,12 +6,13 @@ describe('LoanDialog', () => {
   it('steps the amount in $100k increments between the suggestion and the 2× cap', () => {
     const onAccept = jest.fn()
     render(
-      <LoanDialog prompt={{ shortfall: 249_900, suggested: 300_000 }} hasLoans={false} onAccept={onAccept} onDecline={jest.fn()} />,
+      <LoanDialog queuedBuilds={0} prompt={{ shortfall: 249_900, suggested: 300_000 }} hasLoans={false} onAccept={onAccept} onDecline={jest.fn()} />,
     )
 
     expect(screen.getByTestId('shortfall')).toHaveTextContent('$249,900')
     expect(screen.getByTestId('amount')).toHaveTextContent('$300,000')
     expect(screen.getByText('Loan offer')).toBeInTheDocument()
+    expect(screen.getByText('No construction is queued. Retry any rejected action after accepting.')).toBeVisible()
 
     // Can't go below the suggested amount.
     expect(screen.getByTestId('amount-down')).toBeDisabled()
@@ -27,10 +28,15 @@ describe('LoanDialog', () => {
     expect(onAccept).toHaveBeenCalledWith(600_000)
   })
 
+  it('explains that one queued resize will retry on acceptance', () => {
+    render(<LoanDialog queuedBuilds={1} prompt={{ shortfall: 50, suggested: 100_000 }} hasLoans onAccept={jest.fn()} onDecline={jest.fn()} />)
+    expect(screen.getByText('Accept to retry 1 queued build. Decline to cancel it.')).toBeVisible()
+  })
+
   it('uses the same cap for refinancing and declines', () => {
     const onDecline = jest.fn()
     render(
-      <LoanDialog prompt={{ shortfall: 1000, suggested: 100_000 }} hasLoans={true} onAccept={jest.fn()} onDecline={onDecline} />,
+      <LoanDialog queuedBuilds={0} prompt={{ shortfall: 1000, suggested: 100_000 }} hasLoans={true} onAccept={jest.fn()} onDecline={onDecline} />,
     )
     expect(screen.getByText('Refinance offer')).toBeInTheDocument()
     fireEvent.click(screen.getByTestId('amount-up'))
@@ -42,11 +48,11 @@ describe('LoanDialog', () => {
 
   it('raises the selected amount when an active offer gains another shortfall', () => {
     const { rerender } = render(
-      <LoanDialog prompt={{ shortfall: 90_000, suggested: 100_000 }} hasLoans={false} onAccept={jest.fn()} onDecline={jest.fn()} />,
+      <LoanDialog queuedBuilds={0} prompt={{ shortfall: 90_000, suggested: 100_000 }} hasLoans={false} onAccept={jest.fn()} onDecline={jest.fn()} />,
     )
 
     rerender(
-      <LoanDialog prompt={{ shortfall: 110_000, suggested: 200_000 }} hasLoans={false} onAccept={jest.fn()} onDecline={jest.fn()} />,
+      <LoanDialog queuedBuilds={0} prompt={{ shortfall: 110_000, suggested: 200_000 }} hasLoans={false} onAccept={jest.fn()} onDecline={jest.fn()} />,
     )
 
     expect(screen.getByTestId('shortfall')).toHaveTextContent('$110,000')
@@ -59,7 +65,7 @@ describe('LoanDialog', () => {
     const underlyingKeyDown = jest.fn()
     render(
       <div onKeyDown={underlyingKeyDown}>
-        <LoanDialog prompt={{ shortfall: 1000, suggested: 100_000 }} hasLoans={false} onAccept={jest.fn()} onDecline={onDecline} />
+        <LoanDialog queuedBuilds={0} prompt={{ shortfall: 1000, suggested: 100_000 }} hasLoans={false} onAccept={jest.fn()} onDecline={onDecline} />
       </div>,
     )
 
