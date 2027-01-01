@@ -55,12 +55,39 @@ units a "Try watching" goal links something real to watch, with the words to lis
 
 The Chinese has not been checked by a fluent speaker yet (#57).
 
-## Prepare a review of course 1.2.0
+## Prepare a review of the units and story course 1.2.0
 
 Run `node scripts/mandarin-review.mjs` from the checkout root. Each run creates a
 fresh directory under `~/mandarin-review` and prints its path. Keep completed files
 private and outside Git. The worksheets contain IDs and blank fields only, with
 manifest coverage for audio sources. A mapping does not establish playback or quality.
+
+### Start with the current home screen
+
+Use the unit worksheets for new players starting with **Who is it?** and **Tea for two**.
+These lessons do not send events to the story scheduler. Keep the results separate
+from the ten-scene trial, even if the same person plays both.
+
+1. Open `unit-review.csv` alongside `resources/data/mandarin/units.v1.json`.
+   The revision identifies this exact set of lessons. Copy it into each observation.
+   The lesson column identifies the first lesson that uses an item. For each lesson,
+   check question order, wrong choices, story continuity and the reading time allowed.
+   Have a fluent speaker check each gloss and normal-speed pronunciation. Record
+   whether the sound came from a recording, device speech or was unavailable.
+   Flag cues that imply the wrong sound, tone or meaning. Check the bonus lines
+   separately because collecting one does not test comprehension.
+2. Use `unit-observations.csv` privately with a study label. Let a new player start
+   without coaching. Record their first attempt before they tap a sound hint or hear
+   a replay. Note whether they can assemble a word, read a timed subtitle and
+   explain a new line. Record silence and the subtitle duration. A correct silent
+   answer only gives evidence about reading. Check that a missed item comes back
+   and the player can leave and resume.
+3. Ask about an unprompted return and check recall after roughly one and seven
+   days from practice. Record exposure to the same words elsewhere, including
+   the optional viewing goal. Decide which cues or timings to revise before
+   adding units. A single session cannot establish delayed recall.
+
+### Review the earlier story separately
 
 - For #57, open the item IDs in `resources/data/mandarin/foundations.v2.json`.
   Check scene continuity, naturalness, glosses, distractors, construction and recall
