@@ -297,7 +297,7 @@ function ConstructionReadout({ quote, funds }: { quote: ConstructionQuote; funds
       data-testid={resize ? 'shaft-resize-readout' : 'placement-readout'}
     >
       {amount !== null && (
-        <p>{amount > 0 || !resize ? t(':amount cost', { amount: money(amount) }) : t(':amount refund', { amount: money(-amount) })}</p>
+        <p className="text-inherit">{amount > 0 || !resize ? t(':amount cost', { amount: money(amount) }) : t(':amount refund', { amount: money(-amount) })}</p>
       )}
       {amount !== null && amount > funds && (
         <p className="text-amber-200">{t('Short by :amount', { amount: money(currency(amount).subtract(funds).value) })}</p>
@@ -308,8 +308,8 @@ function ConstructionReadout({ quote, funds }: { quote: ConstructionQuote; funds
           {t('Tenants who lose access to the lobby may move out.')}
         </p>
       )}
-      {blockedCells > 0 && <p>{tn(':count blocked cell|:count blocked cells', blockedCells)}</p>}
-      {reason && <p>{reason}</p>}
+      {blockedCells > 0 && <p className="text-inherit">{tn(':count blocked cell|:count blocked cells', blockedCells)}</p>}
+      {reason && <p className="text-inherit">{reason}</p>}
     </div>
   )
 }
