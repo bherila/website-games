@@ -891,6 +891,22 @@ export function TowerGame(): ReactElement {
     ...(engineState.activeFire ? [{ floor: engineState.activeFire.floor, kind: 'fire' as const }] : []),
   ]
 
+  // Issue and inventory jumps identify an object, not the previously sampled tile.
+  const inspectUnit = (unitId: number): void => {
+    const unit = engineState.units.find((candidate) => candidate.id === unitId)
+    if (unit) {
+      setSelection({ type: 'unit', unit })
+      setOverlaySample(null)
+    }
+  }
+  const inspectShaft = (shaftId: number): void => {
+    const shaft = engineState.shafts.find((candidate) => candidate.id === shaftId)
+    if (shaft) {
+      setSelection({ type: 'shaft', shaft })
+      setOverlaySample(null)
+    }
+  }
+
   const secondaryActions = (close: () => void): ReactElement => (
     <>
       <button
@@ -1103,18 +1119,8 @@ export function TowerGame(): ReactElement {
             <TowerIssuesNavigator
               units={engineState.units}
               shafts={engineState.shafts}
-              onSelectUnit={(unitId) => {
-                const unit = engineState.units.find((candidate) => candidate.id === unitId)
-                if (unit) {
-                  setSelection({ type: 'unit', unit })
-                }
-              }}
-              onSelectShaft={(shaftId) => {
-                const shaft = engineState.shafts.find((candidate) => candidate.id === shaftId)
-                if (shaft) {
-                  setSelection({ type: 'shaft', shaft })
-                }
-              }}
+              onSelectUnit={inspectUnit}
+              onSelectShaft={inspectShaft}
               onViewFloor={goToFloor}
             />
           </div>
@@ -1221,20 +1227,8 @@ export function TowerGame(): ReactElement {
           units={engineState.units}
           shafts={engineState.shafts}
           onClose={() => setShowInventory(false)}
-          onSelectUnit={(unitId) => {
-            const unit = engineStateRef.current?.units.find((candidate) => candidate.id === unitId)
-            if (unit) {
-              setSelection({ type: 'unit', unit })
-              setOverlaySample(null)
-            }
-          }}
-          onSelectShaft={(shaftId) => {
-            const shaft = engineStateRef.current?.shafts.find((candidate) => candidate.id === shaftId)
-            if (shaft) {
-              setSelection({ type: 'shaft', shaft })
-              setOverlaySample(null)
-            }
-          }}
+          onSelectUnit={inspectUnit}
+          onSelectShaft={inspectShaft}
           onViewFloor={goToFloor}
           onFocusInspector={() => requestAnimationFrame(() => inspectorPanelRef.current?.focus())}
           onRestoreFocus={() => (narrowHud ? moreButtonRef.current : inventoryButtonRef.current)?.focus()}

@@ -607,6 +607,7 @@ export function TowerScene({
         }
         const tool = buildToolRef.current
         if (!tool) {
+          reportOverlaySample(tile)
           onSelectTileRef.current?.(tile)
         } else {
           onPlaceCommandRef.current?.(keyboardPlacementCommand(tool, tile))

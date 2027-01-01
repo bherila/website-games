@@ -324,3 +324,32 @@ describe('construction quotes', () => {
     expect(screen.queryByTestId('placement-readout')).toBeNull()
   })
 })
+
+describe('keyboard heatmap inspection', () => {
+  it.each(['noise', 'congestion', null] as const)('samples %s at the center without toggling a stop', (overlay) => {
+    jest.useFakeTimers()
+    try {
+      const { props, rerender, canvas, onToggleStop, onSelectTile, tile } = setup(null)
+      const onOverlaySample = jest.fn()
+      rerender(<TowerScene {...props} overlay={overlay} onOverlaySample={onOverlaySample} />)
+      act(() => jest.advanceTimersByTime(20))
+      fireEvent.keyDown(canvas, { key: 'Enter' })
+      fireEvent.keyDown(canvas, { key: 'Enter', repeat: true })
+      expect(onOverlaySample).toHaveBeenCalledTimes(1)
+      expect(onOverlaySample).toHaveBeenCalledWith(overlay ? expect.objectContaining({ ...tile, kind: overlay }) : null)
+      expect(onSelectTile).toHaveBeenCalledWith(tile)
+      expect(onToggleStop).not.toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('keeps building separate from heatmap inspection', () => {
+    const { props, rerender, canvas, onPlaceCommand } = setup()
+    const onOverlaySample = jest.fn()
+    rerender(<TowerScene {...props} overlay="noise" onOverlaySample={onOverlaySample} />)
+    fireEvent.keyDown(canvas, { key: 'Enter' })
+    expect(onPlaceCommand).toHaveBeenCalledTimes(1)
+    expect(onOverlaySample).not.toHaveBeenCalled()
+  })
+})
