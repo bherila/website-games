@@ -36,11 +36,10 @@ function stubController() {
 }
 
 
-function setup(tool: SelectedTool | null = { kind: 'officeS', isShaft: false }) {
+function setup(tool: SelectedTool | null = { kind: 'officeS', isShaft: false }, shaftTop = 1) {
   const state = makeTestState()
-  placeSlabRow(state, 0, 0, 40)
-  placeSlabRow(state, 1, 0, 40)
-  placeShaft(state, 'standard', 10, 0, 1)
+  for (let floor = 0; floor <= shaftTop; floor += 1) placeSlabRow(state, floor, 0, 40)
+  placeShaft(state, 'standard', 10, 0, shaftTop)
   const controller = stubController()
   const tile = { floor: 1, x: 10 }
   controller.screenToTile.mockImplementation(() => tile as never)
@@ -64,7 +63,7 @@ function setup(tool: SelectedTool | null = { kind: 'officeS', isShaft: false }) 
 }
 
 function pointer(canvas: HTMLElement, type: string, pointerType = 'mouse', pointerId = 1): void {
-  const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: 20, clientY: 20 })
+  const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: 20, clientY: type === 'pointermove' ? 40 : 20 })
   Object.defineProperties(event, { pointerId: { value: pointerId }, pointerType: { value: pointerType } })
   fireEvent(canvas, event)
 }
@@ -206,5 +205,58 @@ describe('deliberate placement', () => {
     fireEvent.blur(canvas)
     expect(controller.setGhost).toHaveBeenLastCalledWith(null)
     expect(canvas.dataset.towerTargetX).toBeUndefined()
+  })
+})
+
+describe('shaft resize preview', () => {
+  function startResize() {
+    const scene = setup(null, 5)
+    scene.tile.floor = 6
+    pointer(scene.canvas, 'pointerdown')
+    scene.tile.floor = 4
+    pointer(scene.canvas, 'pointermove')
+    return scene
+  }
+
+  it('warns before losing stops and clears the warning on extension, invalid targets and Escape', () => {
+    const { canvas, tile, onPlaceCommand } = startResize()
+    const readout = screen.getByTestId('shaft-resize-readout')
+    expect(readout).toHaveTextContent('refund')
+    expect(readout).toHaveTextContent('Removes 2 stops. Tenants who lose access to the lobby may move out.')
+    tile.floor = 5
+    pointer(canvas, 'pointermove')
+    expect(readout).toHaveTextContent('Removes 1 stop.')
+    tile.floor = 7
+    pointer(canvas, 'pointermove')
+    expect(readout).toHaveTextContent('cost')
+    expect(readout).not.toHaveTextContent('Tenants')
+    tile.floor = 0
+    pointer(canvas, 'pointermove')
+    expect(readout).not.toHaveTextContent(/Tenants|refund|cost/)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('shaft-resize-readout')).toBeNull()
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('clears an off-map quote without dropping capture (return inside %s)', (returns) => {
+    const { canvas, controller, tile, onPlaceCommand } = startResize()
+    expect(screen.getByTestId('shaft-resize-readout')).toHaveTextContent('refund')
+    controller.screenToTile.mockReturnValueOnce(null)
+    pointer(canvas, 'pointermove')
+    expect(screen.queryByTestId('shaft-resize-readout')).toBeNull()
+    expect(controller.setGhost).toHaveBeenLastCalledWith(null)
+    expect(controller.setPlacementRange).toHaveBeenLastCalledWith([])
+    if (returns) {
+      tile.floor = 5
+      pointer(canvas, 'pointermove')
+      expect(screen.getByTestId('shaft-resize-readout')).toHaveTextContent('Removes 1 stop.')
+    } else {
+      controller.screenToTile.mockReturnValueOnce(null)
+    }
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).toHaveBeenCalledTimes(returns ? 1 : 0)
+    if (returns) expect(onPlaceCommand).toHaveBeenCalledWith(expect.objectContaining({ type: 'resizeShaft', topFloor: 4 }))
+    expect(screen.queryByTestId('shaft-resize-readout')).toBeNull()
   })
 })

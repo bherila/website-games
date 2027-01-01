@@ -8,7 +8,7 @@
 import currency from 'currency.js'
 import { type ReactElement, useEffect, useRef, useState } from 'react'
 
-import { t } from '@/i18n/translate'
+import { t, tn } from '@/i18n/translate'
 
 import {
   normalizeWheelPx,
@@ -290,7 +290,7 @@ export function TowerScene({
   catchmentField = null,
 }: TowerSceneProps): ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [resizeReadout, setResizeReadout] = useState<{ cost: number; refund: number; reason: string | null } | null>(null)
+  const [resizeReadout, setResizeReadout] = useState<{ cost: number; refund: number; removedStops: number; reason: string | null } | null>(null)
   const [contextRecovering, setContextRecovering] = useState(false)
   // Read inside the rAF loop, which is created once and must not be torn down
   // and rebuilt every time a modal opens.
@@ -629,7 +629,9 @@ export function TowerScene({
       })
       controller.setPlacementRange([])
       ghostVisible = true
-      setResizeReadout(verdict.ok ? { cost: verdict.cost, refund: verdict.refund, reason: null } : { cost: 0, refund: 0, reason: verdict.reason })
+      setResizeReadout(verdict.ok
+        ? { cost: verdict.cost, refund: verdict.refund, removedStops: verdict.removedStops.length, reason: null }
+        : { cost: 0, refund: 0, removedStops: 0, reason: verdict.reason })
     }
 
     let panning = false
@@ -803,6 +805,9 @@ export function TowerScene({
         const tile = tileAt(e)
         if (moved && tile) {
           updateResizeGhost(resizeDrag, tile)
+        } else if (!tile) {
+          clearPreview()
+          setResizeReadout(null)
         }
         return
       }
@@ -1030,17 +1035,24 @@ export function TowerScene({
       )}
       {resizeReadout && (
         <div
-          className={`pointer-events-none absolute bottom-4 left-1/2 max-w-72 -translate-x-1/2 rounded-md border px-3 py-1.5 text-sm font-bold shadow-lg ${
+          className={`pointer-events-none absolute bottom-4 left-2 right-16 z-20 mx-auto max-w-80 rounded-md border px-3 py-1.5 text-sm font-bold shadow-lg sm:left-1/2 sm:right-auto sm:-translate-x-1/2 ${
             resizeReadout.reason === null
               ? 'border-emerald-400/60 bg-slate-950/90 text-emerald-100'
               : 'border-red-400/60 bg-red-950/90 text-red-100'
           }`}
+          role="status"
           data-testid="shaft-resize-readout"
         >
           {resizeReadout.reason ??
             (resizeReadout.cost > resizeReadout.refund
               ? t(':amount cost', { amount: currency(currency(resizeReadout.cost).subtract(resizeReadout.refund).value, { precision: 0 }).format() })
               : t(':amount refund', { amount: currency(currency(resizeReadout.refund).subtract(resizeReadout.cost).value, { precision: 0 }).format() }))}
+          {resizeReadout.removedStops > 0 && (
+            <p className="text-sm text-amber-200">
+              {tn('Removes :count stop.|Removes :count stops.', resizeReadout.removedStops)}{' '}
+              {t('Tenants who lose access to the lobby may move out.')}
+            </p>
+          )}
         </div>
       )}
     </>
