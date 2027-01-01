@@ -26,7 +26,7 @@ import type { EngineCommand, EngineEvent, EngineState, HudSnapshot, ItemKind, Sh
 import { TUNING } from './gameTypes'
 import type { SelectedTool } from './hud/BuildPalette'
 import { RendererUnavailable } from './overlays/RendererUnavailable'
-import { bulkPlacementCells } from './scene/bulkPlacement'
+import { bulkPlacementGrid } from './scene/bulkPlacement'
 import type { CameraViewport } from './scene/camera'
 import { clearCanvasPlacementTarget, setCanvasPlacementTarget } from './scene/canvasPlacementTarget'
 import { stopToggleCommandForClick } from './scene/elevatorStops'
@@ -214,21 +214,16 @@ export function hoverPreviewRequiresClear(
   return !placementDragActive && previewToolIdentity !== toolIdentity(selectedTool)
 }
 
-function bulkPlaceCommands(tool: SelectedTool, anchor: Tile, current: Tile, state: EngineState): PlaceItemCmd[] {
+function bulkPlaceCommands(tool: SelectedTool, anchor: Tile, current: Tile, state: EngineState): { commands: PlaceItemCmd[]; truncated: boolean } {
   const kind = tool.kind as ItemKind
   const def = itemDef(kind)
-  if (def.perTile) {
-    const x = Math.min(anchor.x, current.x)
-    const widthTiles = Math.abs(current.x - anchor.x) + 1
-    return bulkPlacementCells(widthTiles, 1, anchor, current).map((cell) => ({ type: 'place', kind, floor: cell.floor, x, widthTiles }))
-  }
-
-  return bulkPlacementCells(def.width, itemStoreys(kind, state), anchor, current).map((cell) => ({
-    type: 'place',
-    kind,
-    floor: cell.floor,
-    x: cell.x,
-  }))
+  const width = def.perTile ? Math.abs(current.x - anchor.x) + 1 : def.width
+  const storeys = def.perTile ? 1 : itemStoreys(kind, state)
+  const { cells, truncated } = bulkPlacementGrid(width, storeys, anchor, current)
+  const commands = cells.map(({ floor, x }): PlaceItemCmd => def.perTile
+    ? { type: 'place', kind, floor, x, widthTiles: width }
+    : { type: 'place', kind, floor, x })
+  return { commands, truncated }
 }
 
 function ghostForCommand(cmd: PlacementCmd, state: EngineState, valid: boolean): PlacementGhost {
@@ -255,6 +250,7 @@ function ghostForCommand(cmd: PlacementCmd, state: EngineState, valid: boolean):
 interface ConstructionQuote {
   amount: number | null
   reason: string | null
+  cellLimit?: number
   blockedCells?: number
   removedStops?: number
 }
@@ -308,6 +304,7 @@ function ConstructionReadout({ quote, funds }: { quote: ConstructionQuote; funds
           {t('Tenants who lose access to the lobby may move out.')}
         </p>
       )}
+      {quote.cellLimit && <p className="text-amber-200">{t('Grid limited to :count cells', { count: quote.cellLimit })}</p>}
       {blockedCells > 0 && <p className="text-inherit">{tn(':count blocked cell|:count blocked cells', blockedCells)}</p>}
       {reason && <p className="text-inherit">{reason}</p>}
     </div>
@@ -641,6 +638,7 @@ export function TowerScene({
     const showQuote = (next: ConstructionQuote): void => {
       setQuote((previous) =>
         previous?.amount === next.amount && previous.reason === next.reason
+        && previous.cellLimit === next.cellLimit
         && previous.blockedCells === next.blockedCells && previous.removedStops === next.removedStops
           ? previous
           : next)
@@ -650,10 +648,10 @@ export function TowerScene({
       ghostVisible = true
       if (bulkMode && !tool.isShaft) {
         const state = stateRef.current
-        const commands = bulkPlaceCommands(tool, anchor, current, state)
+        const { commands, truncated } = bulkPlaceCommands(tool, anchor, current, state)
         const preview = bulkPlacementPreview(state, commands)
         controller.setGhost(preview.ghosts)
-        showQuote(preview.quote)
+        showQuote(truncated ? { ...preview.quote, cellLimit: commands.length } : preview.quote)
         controller.setPlacementRange(placementRangeTiles(state, commands))
         return
       }
@@ -939,7 +937,7 @@ export function TowerScene({
           return
         }
         const commands = finishedDrag.bulkMode
-          ? bulkPlaceCommands(finishedDrag.tool, finishedDrag.anchor, tile, stateRef.current)
+          ? bulkPlaceCommands(finishedDrag.tool, finishedDrag.anchor, tile, stateRef.current).commands
           : [buildToolCommand(finishedDrag.tool, finishedDrag.anchor, tile)]
         for (const command of commands) {
           onPlaceCommandRef.current?.(command)
