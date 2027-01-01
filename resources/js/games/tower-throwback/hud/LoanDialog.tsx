@@ -2,7 +2,7 @@ import currency from 'currency.js'
 import { type ReactElement, useRef, useState } from 'react'
 
 import { tRich } from '@/i18n/rich'
-import { t } from '@/i18n/translate'
+import { t, tn } from '@/i18n/translate'
 
 import { maximumLoanOffer } from '../engine/economy'
 import { TUNING } from '../gameTypes'
@@ -12,6 +12,7 @@ interface LoanDialogProps {
   prompt: { shortfall: number; suggested: number }
   /** Loans already outstanding → this offer reads as a refinance. */
   hasLoans: boolean
+  queuedBuilds: number
   onAccept: (amount: number) => void
   onDecline: () => void
 }
@@ -21,7 +22,7 @@ function money(value: number): string {
 }
 
 /** Modal shown while pendingLoanPrompt is set; the sim never overdrafts. */
-export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialogProps): ReactElement {
+export function LoanDialog({ prompt, hasLoans, queuedBuilds, onAccept, onDecline }: LoanDialogProps): ReactElement {
   const dialogRef = useRef<HTMLElement | null>(null)
   const declineButtonRef = useRef<HTMLButtonElement | null>(null)
   const { onDialogKeyDown } = useDialogFocus({
@@ -43,7 +44,7 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
         aria-modal="true"
         aria-labelledby="loan-offer-title"
         onKeyDown={onDialogKeyDown}
-        className="w-80 rounded-xl bg-slate-900 p-4 text-sm shadow-2xl"
+        className="max-h-[90dvh] w-80 max-w-[95vw] overflow-y-auto rounded-xl bg-slate-900 p-4 text-sm shadow-2xl"
       >
         <h3 id="loan-offer-title" className="font-bold">{hasLoans ? t('Refinance offer') : t('Loan offer')}</h3>
         <p className="mt-1 text-white/70">
@@ -52,6 +53,11 @@ export function LoanDialog({ prompt, hasLoans, onAccept, onDecline }: LoanDialog
           })}
         </p>
 
+        <p className="mt-2 text-sky-100">
+          {queuedBuilds > 0
+            ? tn('Accept to retry :count queued build. Decline to cancel it.|Accept to retry :count queued builds. Decline to cancel them.', queuedBuilds)
+            : t('No construction is queued. Retry any rejected action after accepting.')}
+        </p>
         <div className="mt-3 flex items-center justify-center gap-2">
           <button
             type="button"

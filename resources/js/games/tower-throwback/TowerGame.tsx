@@ -1210,7 +1210,11 @@ export function TowerGame(): ReactElement {
         </div>
       )}
 
-      {showToastHistory && <ToastHistoryDrawer history={toastHistory} onClose={() => setShowToastHistory(false)} />}
+      {showToastHistory && (
+        <div hidden={blockingModalOpen}>
+          <ToastHistoryDrawer history={toastHistory} onClose={() => setShowToastHistory(false)} />
+        </div>
+      )}
 
       {showInventory && (
         <TowerInventory
@@ -1272,6 +1276,7 @@ export function TowerGame(): ReactElement {
       {snapshot?.pendingLoanPrompt && (
         <LoanDialog
           prompt={snapshot.pendingLoanPrompt}
+          queuedBuilds={engineState.pendingLoanCommands.length}
           hasLoans={engineState.loans.length > 0}
           onAccept={(amount) => enqueue({ type: 'acceptLoan', amount })}
           onDecline={() => enqueue({ type: 'declineLoan' })}
