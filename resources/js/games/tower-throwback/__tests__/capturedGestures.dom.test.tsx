@@ -310,6 +310,26 @@ describe('construction quotes', () => {
     expect(screen.queryByTestId('placement-readout')).toBeNull()
   })
 
+  it('warns only when more than 400 full cells fit and submits the same ordered prefix', () => {
+    const { tile, canvas, onPlaceCommand } = setup({ kind: 'officeS', isShaft: false })
+    tile.floor = 1
+    tile.x = 0
+    fireEvent.keyDown(window, { key: 'Shift' })
+    pointer(canvas, 'pointerdown')
+    tile.floor = 20
+    tile.x = 119
+    pointer(canvas, 'pointermove')
+    const quote = screen.getByTestId('placement-readout')
+    expect(quote).not.toHaveTextContent('Grid limited')
+    tile.floor = 21
+    pointer(canvas, 'pointermove')
+    expect(quote).toHaveTextContent('Grid limited to 400 cells')
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).toHaveBeenCalledTimes(400)
+    expect(onPlaceCommand).toHaveBeenLastCalledWith({ type: 'place', kind: 'officeS', floor: 20, x: 114 })
+    expect(screen.queryByTestId('placement-readout')).toBeNull()
+  })
+
   it('quotes only valid bulk rows, counts blocked cells and preserves the submitted batch', () => {
     const { tile, canvas, onPlaceCommand } = setup({ kind: 'slab', isShaft: false })
     fireEvent.keyDown(window, { key: 'Shift' })
@@ -322,5 +342,34 @@ describe('construction quotes', () => {
     pointer(canvas, 'pointerup')
     expect(onPlaceCommand).toHaveBeenCalledTimes(3)
     expect(screen.queryByTestId('placement-readout')).toBeNull()
+  })
+})
+
+describe('keyboard heatmap inspection', () => {
+  it.each(['noise', 'congestion', null] as const)('samples %s at the center without toggling a stop', (overlay) => {
+    jest.useFakeTimers()
+    try {
+      const { props, rerender, canvas, onToggleStop, onSelectTile, tile } = setup(null)
+      const onOverlaySample = jest.fn()
+      rerender(<TowerScene {...props} overlay={overlay} onOverlaySample={onOverlaySample} />)
+      act(() => jest.advanceTimersByTime(20))
+      fireEvent.keyDown(canvas, { key: 'Enter' })
+      fireEvent.keyDown(canvas, { key: 'Enter', repeat: true })
+      expect(onOverlaySample).toHaveBeenCalledTimes(1)
+      expect(onOverlaySample).toHaveBeenCalledWith(overlay ? expect.objectContaining({ ...tile, kind: overlay }) : null)
+      expect(onSelectTile).toHaveBeenCalledWith(tile)
+      expect(onToggleStop).not.toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('keeps building separate from heatmap inspection', () => {
+    const { props, rerender, canvas, onPlaceCommand } = setup()
+    const onOverlaySample = jest.fn()
+    rerender(<TowerScene {...props} overlay="noise" onOverlaySample={onOverlaySample} />)
+    fireEvent.keyDown(canvas, { key: 'Enter' })
+    expect(onPlaceCommand).toHaveBeenCalledTimes(1)
+    expect(onOverlaySample).not.toHaveBeenCalled()
   })
 })

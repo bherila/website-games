@@ -16,11 +16,7 @@ const BULK_CELL_CAP = 400
  * Per-tile items return one cell per floor when the caller passes the row width.
  * Degenerate drags return the single anchor cell. Hard-capped at 400 cells.
  */
-export function bulkPlacementCells(itemWidth: number, itemStoreys: number, anchor: Tile, current: Tile): BulkCell[] {
-  if (anchor.floor === current.floor && anchor.x === current.x) {
-    return [{ floor: anchor.floor, x: anchor.x }]
-  }
-
+export function bulkPlacementGrid(itemWidth: number, itemStoreys: number, anchor: Tile, current: Tile): { cells: BulkCell[]; truncated: boolean } {
   const width = Math.max(1, Math.trunc(itemWidth))
   const storeys = Math.max(1, Math.trunc(itemStoreys))
   const minFloor = Math.min(anchor.floor, current.floor)
@@ -29,11 +25,13 @@ export function bulkPlacementCells(itemWidth: number, itemStoreys: number, ancho
   const maxX = Math.max(anchor.x, current.x)
   const cells: BulkCell[] = []
 
-  for (let floor = minFloor; floor + storeys - 1 <= maxFloor && cells.length < BULK_CELL_CAP; floor += storeys) {
-    for (let x = minX; x + width - 1 <= maxX && cells.length < BULK_CELL_CAP; x += width) {
+  for (let floor = minFloor; floor + storeys - 1 <= maxFloor; floor += storeys) {
+    for (let x = minX; x + width - 1 <= maxX; x += width) {
+      // The next complete footprint proves the drag requested more than the cap.
+      if (cells.length === BULK_CELL_CAP) return { cells, truncated: true }
       cells.push({ floor, x })
     }
   }
 
-  return cells.length > 0 ? cells : [{ floor: anchor.floor, x: anchor.x }]
+  return { cells: cells.length > 0 ? cells : [{ ...anchor }], truncated: false }
 }

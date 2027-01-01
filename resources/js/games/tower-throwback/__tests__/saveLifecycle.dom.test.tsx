@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { type ComponentProps, useEffect } from 'react'
 
 import type { CloudSlotView } from '../cloudSync'
+import { injectUnit, placeShaft, placeSlabRow } from '../engine/__tests__/testState'
 import { buildHudSnapshot, createEngineState, stepEngine } from '../engine/engine'
 import {
   claimSandboxSlot,
@@ -785,4 +786,27 @@ it('keeps a bulk loan decision above recent events and restores the log on decli
   expect(runningScene().paused).toBe(false)
   expect(history).toBeVisible()
   expect(history).toHaveTextContent('A tenant request expired')
+})
+
+it.each(['unit', 'shaft'])('drops the old heatmap sample on a %s issue jump while keeping the overlay', (type) => {
+  seedSlot('autosave', 4242)
+  render(<TowerGame />)
+  resume()
+  const { engineState, onViewportChange, onOverlaySample } = runningScene()
+  placeSlabRow(engineState, 0, 0, 40)
+  const shaftId = placeShaft(engineState, 'standard', 10, 0, 2)
+  const unit = injectUnit(engineState, { kind: 'officeS', floor: 0, x: 20, width: 6, storeys: 1, infested: true })
+  fireEvent.click(screen.getByTestId('overlay-noise'))
+  act(() => {
+    onViewportChange?.({ centerFloor: 0, minFloor: -2, maxFloor: 2 })
+    onOverlaySample?.({ floor: -2, x: 19, kind: 'noise', value: 5 })
+  })
+  expect(screen.getByTestId('overlay-tile-sample')).toHaveTextContent('B2')
+  fireEvent.click(screen.getByTestId('tower-issues-summary'))
+  fireEvent.click(screen.getByTestId(`tower-issue-${type}-${type === 'unit' ? unit.id : shaftId}`))
+  expect(screen.queryByTestId('overlay-tile-sample')).toBeNull()
+  expect(screen.getByLabelText('Item inspector')).toBeVisible()
+  expect(screen.getByTestId('overlay-noise')).toHaveAttribute('aria-pressed', 'true')
+  act(() => onOverlaySample?.({ floor: 0, x: 21, kind: 'noise', value: 3 }))
+  expect(screen.getByTestId('overlay-tile-sample')).toHaveTextContent('tile 21')
 })
