@@ -42,7 +42,7 @@ function setup(tool: SelectedTool | null = { kind: 'officeS', isShaft: false }, 
   placeShaft(state, 'standard', 10, 0, shaftTop)
   const controller = stubController()
   const tile = { floor: 1, x: 10 }
-  controller.screenToTile.mockImplementation(() => tile as never)
+  controller.screenToTile.mockImplementation(() => ({ ...tile }) as never)
   createSceneController.mockReturnValue(controller)
   const onPlaceCommand = jest.fn()
   const onSelectTile = jest.fn()
@@ -258,5 +258,69 @@ describe('shaft resize preview', () => {
     expect(onPlaceCommand).toHaveBeenCalledTimes(returns ? 1 : 0)
     if (returns) expect(onPlaceCommand).toHaveBeenCalledWith(expect.objectContaining({ type: 'resizeShaft', topFloor: 4 }))
     expect(screen.queryByTestId('shaft-resize-readout')).toBeNull()
+  })
+})
+
+describe('construction quotes', () => {
+  it('clears the hover quote when moving back to the palette but keeps a captured drag', () => {
+    const { canvas, controller } = setup({ kind: 'slab', isShaft: false })
+    pointer(canvas, 'pointermove')
+    pointer(canvas, 'pointermove')
+    expect(screen.getByTestId('placement-readout')).toHaveTextContent('Overlaps an existing floor')
+    pointer(canvas, 'pointerleave')
+    expect(screen.queryByTestId('placement-readout')).toBeNull()
+    expect(controller.setGhost).toHaveBeenLastCalledWith(null)
+    pointer(canvas, 'pointerdown')
+    pointer(canvas, 'pointerleave')
+    expect(screen.getByTestId('placement-readout')).toBeVisible()
+    pointer(canvas, 'pointercancel')
+    expect(screen.queryByTestId('placement-readout')).toBeNull()
+  })
+
+  it('quotes a shaft span, updates the shortfall and clears after release', () => {
+    const { props, tile, canvas, rerender, onPlaceCommand } = setup({ kind: 'standard', isShaft: true })
+    tile.x = 20
+    tile.floor = 0
+    pointer(canvas, 'pointerdown')
+    tile.floor = 4
+    pointer(canvas, 'pointermove')
+    const quote = screen.getByTestId('placement-readout')
+    expect(quote).toHaveTextContent('$70,000 cost')
+    expect(quote).not.toHaveTextContent('Short by')
+    props.engineState.funds = 60_000
+    rerender(<TowerScene {...props} />)
+    expect(quote).toHaveTextContent('Short by $10,000')
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('placement-readout')).toBeNull()
+  })
+
+  it('shows the validator reason before keyboard activation and updates it when panning', () => {
+    const { tile, canvas, onPlaceCommand } = setup({ kind: 'slab', isShaft: false })
+    tile.floor = 3
+    fireEvent.focus(canvas)
+    const quote = screen.getByTestId('placement-readout')
+    expect(quote).toHaveTextContent(/below/)
+    expect(onPlaceCommand).not.toHaveBeenCalled()
+    tile.floor = 2
+    fireEvent.keyDown(canvas, { key: 'ArrowDown' })
+    expect(quote).toHaveTextContent('$50 cost')
+    expect(quote).not.toHaveTextContent(/below/)
+    fireEvent.blur(canvas)
+    expect(screen.queryByTestId('placement-readout')).toBeNull()
+  })
+
+  it('quotes only valid bulk rows, counts blocked cells and preserves the submitted batch', () => {
+    const { tile, canvas, onPlaceCommand } = setup({ kind: 'slab', isShaft: false })
+    fireEvent.keyDown(window, { key: 'Shift' })
+    pointer(canvas, 'pointerdown')
+    tile.floor = 3
+    pointer(canvas, 'pointermove')
+    const quote = screen.getByTestId('placement-readout')
+    expect(quote).toHaveTextContent('$100 cost')
+    expect(quote).toHaveTextContent('1 blocked cell')
+    pointer(canvas, 'pointerup')
+    expect(onPlaceCommand).toHaveBeenCalledTimes(3)
+    expect(screen.queryByTestId('placement-readout')).toBeNull()
   })
 })

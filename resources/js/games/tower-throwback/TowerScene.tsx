@@ -252,22 +252,66 @@ function ghostForCommand(cmd: PlacementCmd, state: EngineState, valid: boolean):
   }
 }
 
-/**
- * Validate a bulk preview against the same bottom-to-top sequence that will
- * run when the drag is released. Accepted cells are applied only to a scratch
- * state, allowing each stacked slab to support the next preview cell.
- */
-export function bulkGhostsForCommands(state: EngineState, commands: PlaceItemCmd[]): PlacementGhost[] {
-  const scratchState = clonePlacementState(state)
+interface ConstructionQuote {
+  amount: number | null
+  reason: string | null
+  blockedCells?: number
+  removedStops?: number
+}
 
-  return commands.map((cmd) => {
+/** Price valid cells in the same scratch pass that determines support and ghost colors. */
+export function bulkPlacementPreview(state: EngineState, commands: PlaceItemCmd[]): { ghosts: PlacementGhost[]; quote: ConstructionQuote } {
+  const scratchState = clonePlacementState(state)
+  let amount = 0
+  let blockedCells = 0
+  let reason: string | null = null
+  const ghosts = commands.map((cmd) => {
     const verdict = validatePlacement(scratchState, cmd)
     if (verdict.ok) {
+      amount += verdict.cost
       applyPlacement(scratchState, cmd)
+    } else {
+      blockedCells += 1
+      reason ??= verdict.reason
     }
-
     return ghostForCommand(cmd, state, verdict.ok)
   })
+  return { ghosts, quote: { amount: blockedCells === commands.length ? null : amount, blockedCells, reason } }
+}
+
+function money(value: number): string {
+  return currency(value, { precision: 0 }).format()
+}
+
+function ConstructionReadout({ quote, funds }: { quote: ConstructionQuote; funds: number }): ReactElement {
+  const { amount, reason, blockedCells = 0, removedStops = 0 } = quote
+  const resize = quote.removedStops !== undefined
+  return (
+    <div
+      className={`pointer-events-none absolute bottom-4 left-2 right-16 z-20 mx-auto max-w-80 rounded-md border px-3 py-1.5 text-sm font-bold shadow-lg sm:left-1/2 sm:right-auto sm:-translate-x-1/2 ${
+        reason === null
+          ? 'border-emerald-400/60 bg-slate-950/90 text-emerald-100'
+          : 'border-red-400/60 bg-red-950/90 text-red-100'
+      }`}
+      role="status"
+      data-testid={resize ? 'shaft-resize-readout' : 'placement-readout'}
+    >
+      {amount !== null && (
+        <p>{amount > 0 || !resize ? t(':amount cost', { amount: money(amount) }) : t(':amount refund', { amount: money(-amount) })}</p>
+      )}
+      {amount !== null && amount > funds && (
+        <p className="text-amber-200">{t('Short by :amount', { amount: money(currency(amount).subtract(funds).value) })}</p>
+      )}
+      {removedStops > 0 && (
+        <p className="text-amber-200">
+          {tn('Removes :count stop.|Removes :count stops.', removedStops)}{' '}
+          {t('Tenants who lose access to the lobby may move out.')}
+        </p>
+      )}
+      {blockedCells > 0 && <p>{tn(':count blocked cell|:count blocked cells', blockedCells)}</p>}
+      {reason && <p>{reason}</p>}
+    </div>
+  )
 }
 
 export function TowerScene({
@@ -290,7 +334,7 @@ export function TowerScene({
   catchmentField = null,
 }: TowerSceneProps): ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [resizeReadout, setResizeReadout] = useState<{ cost: number; refund: number; removedStops: number; reason: string | null } | null>(null)
+  const [quote, setQuote] = useState<ConstructionQuote | null>(null)
   const [contextRecovering, setContextRecovering] = useState(false)
   // Read inside the rAF loop, which is created once and must not be torn down
   // and rebuilt every time a modal opens.
@@ -479,10 +523,7 @@ export function TowerScene({
           visualResizeShown = true
         }
       } else if (ghostVisible && hoverPreviewRequiresClear(placementDrag !== null, hoverPreviewToolIdentity, buildToolRef.current)) {
-        controller.setGhost(null)
-        controller.setPlacementRange([])
-        hoverPreviewToolIdentity = null
-        ghostVisible = false
+        clearPreview()
       }
       if (keyboardPreview) refreshKeyboardPreview()
       // Presentation glides share the pause: interpolating toward positions the
@@ -595,19 +636,32 @@ export function TowerScene({
       )
     }
 
+    // Moving across cells with the same price or reason should not redraw the HUD.
+    const showQuote = (next: ConstructionQuote): void => {
+      setQuote((previous) =>
+        previous?.amount === next.amount && previous.reason === next.reason
+        && previous.blockedCells === next.blockedCells && previous.removedStops === next.removedStops
+          ? previous
+          : next)
+    }
+
     const updateGhost = (tool: SelectedTool, anchor: Tile, current: Tile, bulkMode: boolean): void => {
       ghostVisible = true
       if (bulkMode && !tool.isShaft) {
         const state = stateRef.current
         const commands = bulkPlaceCommands(tool, anchor, current, state)
-        controller.setGhost(bulkGhostsForCommands(state, commands))
+        const preview = bulkPlacementPreview(state, commands)
+        controller.setGhost(preview.ghosts)
+        showQuote(preview.quote)
         controller.setPlacementRange(placementRangeTiles(state, commands))
         return
       }
 
       const state = stateRef.current
       const cmd = buildToolCommand(tool, anchor, current)
-      controller.setGhost(ghostForCommand(cmd, state, validatePlacement(state, cmd).ok))
+      const verdict = validatePlacement(state, cmd)
+      controller.setGhost(ghostForCommand(cmd, state, verdict.ok))
+      showQuote(verdict.ok ? { amount: verdict.cost, reason: null } : { amount: null, reason: verdict.reason })
       controller.setPlacementRange(cmd.type === 'place' ? placementRangeTiles(state, [cmd]) : [])
     }
 
@@ -629,9 +683,9 @@ export function TowerScene({
       })
       controller.setPlacementRange([])
       ghostVisible = true
-      setResizeReadout(verdict.ok
-        ? { cost: verdict.cost, refund: verdict.refund, removedStops: verdict.removedStops.length, reason: null }
-        : { cost: 0, refund: 0, removedStops: 0, reason: verdict.reason })
+      showQuote(verdict.ok
+        ? { amount: currency(verdict.cost).subtract(verdict.refund).value, removedStops: verdict.removedStops.length, reason: null }
+        : { amount: null, removedStops: 0, reason: verdict.reason })
     }
 
     let panning = false
@@ -662,6 +716,7 @@ export function TowerScene({
     const clearPreview = (): void => {
       hoverPreviewToolIdentity = null
       if (ghostVisible) {
+        setQuote(null)
         controller.setGhost(null)
         controller.setPlacementRange([])
         ghostVisible = false
@@ -709,7 +764,6 @@ export function TowerScene({
       panning = false
       placementDrag = null
       resizeDrag = null
-      setResizeReadout(null)
       endKeyboardPreview()
       clearPreview()
     }
@@ -807,7 +861,6 @@ export function TowerScene({
           updateResizeGhost(resizeDrag, tile)
         } else if (!tile) {
           clearPreview()
-          setResizeReadout(null)
         }
         return
       }
@@ -873,10 +926,7 @@ export function TowerScene({
           onSelectTileRef.current?.(tile) // plain click on an empty machinery tile — normal tile click (deselect)
         }
         resizeDrag = null
-        controller.setGhost(null)
-        controller.setPlacementRange([])
-        ghostVisible = false
-        setResizeReadout(null)
+        clearPreview()
         panning = false
         return
       }
@@ -894,10 +944,7 @@ export function TowerScene({
           onPlaceCommandRef.current?.(command)
         }
         placementDrag = null
-        hoverPreviewToolIdentity = null
-        controller.setGhost(null)
-        controller.setPlacementRange([])
-        ghostVisible = false
+        clearPreview()
       } else if (panning && !moved) {
         const tile = tileAt(e)
         if (tile) {
@@ -910,6 +957,11 @@ export function TowerScene({
         }
       }
       panning = false
+    }
+    const onPointerLeave = (): void => {
+      if (capturedPointers.size > 0 || keyboardPreview) return
+      clearPreview()
+      clearCanvasPlacementTarget(canvas)
     }
     const onPointerCancel = (): void => { cancelInput() }
     const onLostPointerCapture = (e: PointerEvent): void => {
@@ -957,6 +1009,7 @@ export function TowerScene({
     canvas.addEventListener('pointerdown', onPointerDown)
     canvas.addEventListener('pointermove', onPointerMove)
     canvas.addEventListener('pointerup', onPointerUp)
+    canvas.addEventListener('pointerleave', onPointerLeave)
     canvas.addEventListener('pointercancel', onPointerCancel)
     canvas.addEventListener('lostpointercapture', onLostPointerCapture)
     canvas.addEventListener('contextmenu', onContextMenu)
@@ -994,6 +1047,7 @@ export function TowerScene({
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointerup', onPointerUp)
+      canvas.removeEventListener('pointerleave', onPointerLeave)
       canvas.removeEventListener('pointercancel', onPointerCancel)
       canvas.removeEventListener('lostpointercapture', onLostPointerCapture)
       canvas.removeEventListener('contextmenu', onContextMenu)
@@ -1033,28 +1087,7 @@ export function TowerScene({
           {t('Renderer recovering…')}
         </div>
       )}
-      {resizeReadout && (
-        <div
-          className={`pointer-events-none absolute bottom-4 left-2 right-16 z-20 mx-auto max-w-80 rounded-md border px-3 py-1.5 text-sm font-bold shadow-lg sm:left-1/2 sm:right-auto sm:-translate-x-1/2 ${
-            resizeReadout.reason === null
-              ? 'border-emerald-400/60 bg-slate-950/90 text-emerald-100'
-              : 'border-red-400/60 bg-red-950/90 text-red-100'
-          }`}
-          role="status"
-          data-testid="shaft-resize-readout"
-        >
-          {resizeReadout.reason ??
-            (resizeReadout.cost > resizeReadout.refund
-              ? t(':amount cost', { amount: currency(currency(resizeReadout.cost).subtract(resizeReadout.refund).value, { precision: 0 }).format() })
-              : t(':amount refund', { amount: currency(currency(resizeReadout.refund).subtract(resizeReadout.cost).value, { precision: 0 }).format() }))}
-          {resizeReadout.removedStops > 0 && (
-            <p className="text-sm text-amber-200">
-              {tn('Removes :count stop.|Removes :count stops.', resizeReadout.removedStops)}{' '}
-              {t('Tenants who lose access to the lobby may move out.')}
-            </p>
-          )}
-        </div>
-      )}
+      {quote && <ConstructionReadout quote={quote} funds={engineState.funds} />}
     </>
   )
 }
