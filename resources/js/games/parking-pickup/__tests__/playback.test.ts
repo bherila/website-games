@@ -18,7 +18,8 @@ function watch(round: Round, onStep: () => void = () => {}): Showing {
     onStep()
     round.step(STEP)
     steps++
-    const shown = round.playback.vehicles.filter(({ stage, lift, emerged }) => stage !== 'garage' && stage !== 'gone' && lift === 0 && emerged === 1)
+    // Repair trucks wait out of sight, one behind another, until they are needed.
+    const shown = round.playback.vehicles.filter(({ kind, stage, lift, emerged }) => !(kind === 'truck' && stage === 'queued') && stage !== 'garage' && stage !== 'gone' && lift === 0 && emerged === 1)
     const boxes = shown.map((view) => boxFor(view.kind, view))
     shown.forEach((view, index) => {
       // Bodies are drawn with rounded corners, so allow a little more than the traffic check does.
@@ -40,6 +41,7 @@ function expectEveryoneSeated(round: Round, level: Level): void {
   expect(new Set(seated).size).toBe(people)
   expect(seated).toHaveLength(people)
   for (const view of round.playback.vehicles) {
+    if (view.kind === 'truck') continue
     expect(view.seated.length).toBeLessThanOrEqual(VEHICLES[view.kind].seats)
     // Whoever sits in each vehicle on screen is whoever the rules put there.
     const aboard = view.seated.map(({ person }) => round.state.people[person]!)

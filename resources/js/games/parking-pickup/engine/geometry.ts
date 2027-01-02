@@ -1,4 +1,4 @@
-import { type LevelVehicle, LOT, type Pose, VEHICLES } from './types'
+import { type DriverKind, LOT, type Pose, SIZES } from './types'
 
 export interface Box extends Pose { length: number, width: number }
 
@@ -18,20 +18,20 @@ export function advance(pose: Pose, distance: number): Pose {
   return { x: pose.x + x * distance, z: pose.z + z * distance, angle: pose.angle }
 }
 
-export function footprint(vehicle: Pick<LevelVehicle, 'kind' | keyof Pose>, margin = 0): Box {
-  const { length, width } = VEHICLES[vehicle.kind]
+export function footprint(vehicle: Pose & { kind: DriverKind }, margin = 0): Box {
+  const { length, width } = SIZES[vehicle.kind]
   return { x: vehicle.x, z: vehicle.z, angle: vehicle.angle, length: length + margin * 2, width: width + margin * 2 }
 }
 
 /** The strip a vehicle covers on its way straight out of the lot. */
-export function wayOut(vehicle: Pick<LevelVehicle, 'kind' | keyof Pose>): Box {
-  const { length, width } = VEHICLES[vehicle.kind]
+export function wayOut(vehicle: Pose & { kind: DriverKind }): Box {
+  const { length, width } = SIZES[vehicle.kind]
   return { ...advance(vehicle, WAY_OUT / 2), length: length + WAY_OUT, width: width - PATH_TRIM }
 }
 
 /** A garage wraps the tail of the vehicle standing in its doorway. */
-export function garageBox(front: Pick<LevelVehicle, 'kind' | keyof Pose>): Box {
-  const { length, width } = VEHICLES[front.kind]
+export function garageBox(front: Pose & { kind: DriverKind }): Box {
+  const { length, width } = SIZES[front.kind]
   return { ...advance(front, GARAGE_LENGTH / 2 - 0.2 - length / 2), length: GARAGE_LENGTH, width: width + 0.24 }
 }
 

@@ -1,9 +1,9 @@
 import { createMuteStorage } from '../_shared/audio/muteStorage'
 import { clampIntensity, createSynthSfx, type SynthRecipe, type SynthSfx } from '../_shared/audio/synthSfx'
-import { VEHICLES } from './engine/types'
+import { type Vehicle, VEHICLES } from './engine/types'
 import type { Round, RoundEvent } from './play/round'
 
-export type ParkingSound = 'chosen' | 'drive' | 'tow' | 'park' | 'board' | 'paid' | 'vip' | 'honk' | 'bigHonk' | 'open' | 'undo' | 'refuse' | 'win' | 'jam'
+export type ParkingSound = 'chosen' | 'drive' | 'tow' | 'park' | 'board' | 'paid' | 'vip' | 'honk' | 'bigHonk' | 'open' | 'undo' | 'refuse' | 'breakdown' | 'repair' | 'win' | 'jam'
 
 /** Toy-town sounds: soft motors, two-note horns, and a pop for every seat that fills. */
 export const PARKING_SOUNDS: Record<ParkingSound, SynthRecipe> = {
@@ -58,6 +58,16 @@ export const PARKING_SOUNDS: Record<ParkingSound, SynthRecipe> = {
     tone(260, 240, 0.09, 'triangle', 0.13)
     tone(196, 180, 0.14, 'triangle', 0.13, 0.1)
   },
+  // The motor coughs twice and gives up.
+  breakdown: ({ tone, noise }) => {
+    for (const delay of [0, 0.16]) tone(130, 70, 0.11, 'sawtooth', 0.06, delay)
+    noise(0.5, 0.05, 1800, { filter: 'bandpass', delay: 0.3, sweepTo: 600, attack: 0.05 })
+  },
+  // Two turns of a ratchet, then it runs again.
+  repair: ({ tone }) => {
+    for (let index = 0; index < 6; index++) tone(1500, 1300, 0.02, 'square', 0.03, index * 0.04 + (index > 2 ? 0.08 : 0))
+    tone(440, 880, 0.2, 'triangle', 0.1, 0.36)
+  },
   win: ({ tone }) => {
     for (const [index, pitch] of [523, 659, 784, 1047].entries()) tone(pitch, pitch, 0.2, 'triangle', 0.13, index * 0.1)
     tone(784, 784, 0.55, 'sine', 0.07, 0.42)
@@ -78,14 +88,18 @@ export function createParkingSfx(muted: boolean): SynthSfx<ParkingSound> {
 
 /** The sound for something that happened in a round, and how strong it is. */
 export function soundFor(round: Round, event: RoundEvent): [sound: ParkingSound, intensity?: number] {
+  // A repair truck has no entry in the rules.
+  const vehicle = (id: number): Vehicle | undefined => round.state.vehicles[id]
   switch (event.type) {
     case 'chosen': return ['chosen']
     case 'left-lot': return [event.towed ? 'tow' : 'drive']
     case 'parked': return ['park']
-    case 'boarded': return ['board', (event.seat + 1) / VEHICLES[round.state.vehicles[event.vehicle]!.kind].seats]
-    case 'paid': return [round.state.vehicles[event.vehicle]!.kind === 'limo' ? 'vip' : 'paid']
-    case 'honked': return [['bus', 'limo'].includes(round.state.vehicles[event.vehicle]!.kind) ? 'bigHonk' : 'honk']
+    case 'boarded': return ['board', (event.seat + 1) / VEHICLES[vehicle(event.vehicle)!.kind].seats]
+    case 'paid': return [vehicle(event.vehicle)?.kind === 'limo' ? 'vip' : 'paid']
+    case 'honked': return [['bus', 'limo'].includes(vehicle(event.vehicle)?.kind ?? '') ? 'bigHonk' : 'honk']
     case 'finished': return [event.outcome === 'won' ? 'win' : 'jam']
+    case 'broke-down': return ['breakdown']
+    case 'repaired': return ['repair']
     case 'opened': return ['open']
     case 'undone': return ['undo']
     case 'refused': return ['refuse']

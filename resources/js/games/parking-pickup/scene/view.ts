@@ -3,11 +3,12 @@ import * as THREE from 'three'
 import { clearGroup, disposeObject } from '../../_shared/three/threeUtils'
 import { canvasSizeForContainer } from '../../_shared/three/viewport'
 import { footprint, garageBox, heading } from '../engine/geometry'
-import { COLORS, LOT, type RideColor, STARTING_SPACES, UNLOCK_PRICES, VEHICLES, VIP_SPACE } from '../engine/types'
+import { isBroken, repairOf } from '../engine/rules'
+import { COLORS, type GameState, LOT, type RideColor, SIZES, STARTING_SPACES, UNLOCK_PRICES, VIP_SPACE } from '../engine/types'
 import { DEPARTURE_LANE, type Point, SIDEWALK, SPACE_Z, spaceX, type Track } from '../play/layout'
 import type { Playback, VehicleView } from '../play/playback'
 import type { Round } from '../play/round'
-import { capMark, chainGeometry, crownGeometry, garageGeometry, PAINT, personGeometries, roundedShape, SKIN, stationGeometry, treeGeometry, vehicleGeometry } from './models'
+import { capMark, chainGeometry, crownGeometry, garageGeometry, PAINT, personGeometries, repairTruckGeometry, roundedShape, SKIN, smokeGeometry, stationGeometry, treeGeometry, vehicleGeometry } from './models'
 
 export type Picked = { type: 'vehicle' | 'space', id: number }
 
@@ -123,6 +124,41 @@ function drawSpace(context: CanvasRenderingContext2D, width: number, height: num
     context.fill()
     fitText(context, price, 0.44, width - 0.4, width / 2, 2.2)
   }
+}
+
+/** What a vehicle with a breakdown says about itself, or null when it runs fine. */
+type Trouble = { state: 'warned' | 'broken' | 'repair', moves: number }
+
+function troubleOf(state: GameState, id: number): Trouble | null {
+  const vehicle = state.vehicles[id]
+  if (vehicle?.status !== 'lot' || vehicle.breakdown === undefined) return null
+  const repair = repairOf(state, id)
+  if (repair) return { state: 'repair', moves: repair.left }
+  return { state: isBroken(vehicle) ? 'broken' : 'warned', moves: vehicle.breakdown }
+}
+
+/** A warning shows its countdown, a breakdown an exclamation mark, and a repair its countdown on blue. */
+function drawTrouble(context: CanvasRenderingContext2D, size: number, { moves, state }: Trouble): void {
+  const middle = size / 2
+  context.lineJoin = 'round'
+  context.lineWidth = 0.09
+  context.strokeStyle = '#1d2230'
+  context.fillStyle = state === 'repair' ? '#1557c8' : state === 'broken' ? '#e0202e' : '#ffcb2e'
+  context.beginPath()
+  if (state === 'repair') {
+    context.arc(middle, middle, size * 0.42, 0, Math.PI * 2)
+    context.strokeStyle = '#fff'
+  } else {
+    context.moveTo(middle, size * 0.08)
+    context.lineTo(size * 0.95, size * 0.88)
+    context.lineTo(size * 0.05, size * 0.88)
+    context.closePath()
+  }
+  if (state === 'broken') context.strokeStyle = '#fff'
+  context.fill()
+  context.stroke()
+  context.fillStyle = state === 'warned' ? '#1d2230' : '#fff'
+  fitText(context, state === 'broken' ? '!' : String(moves), size * (state === 'repair' ? 0.6 : 0.52), size, middle, size * (state === 'repair' ? 0.54 : 0.63))
 }
 
 /** A small sky, baked once, so the paint picks up soft highlights. */
@@ -270,7 +306,8 @@ export function createParkingView(): ParkingView {
   const lot = new THREE.Group()
   const crowd = new THREE.Group()
   const trackGroup = new THREE.Group()
-  scene.add(signs, spaces, lot, crowd, trackGroup)
+  const troubles = new THREE.Group()
+  scene.add(signs, spaces, lot, crowd, trackGroup, troubles)
 
   const ringNext = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.38, 32), new THREE.MeshBasicMaterial({ color: 0x1557c8 }))
   ringNext.rotation.x = -Math.PI / 2
@@ -301,6 +338,7 @@ export function createParkingView(): ParkingView {
     capMarks: Map<RideColor, THREE.InstancedMesh>
   }
   let cast: Cast | null = null
+  const badges = new Map<number, { text: string, mesh: THREE.Mesh, smoke: THREE.Mesh[] }>()
   let spacesShown = ''
   let signShown = ''
   let ring: { id: number, group: THREE.Group } | null = null
@@ -323,20 +361,62 @@ export function createParkingView(): ParkingView {
     ring?.group.removeFromParent()
     ring = null
     clearGroup(trackGroup)
+    for (const id of [...badges.keys()]) dropBadge(id)
     cast = null
+  }
+
+  function addVehicle({ id }: VehicleView): THREE.Mesh {
+    const mesh = new THREE.Mesh(undefined, paint)
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    mesh.userData.vehicle = id
+    lot.add(mesh)
+    return mesh
+  }
+
+  function dropBadge(id: number): void {
+    const badge = badges.get(id)
+    if (!badge) return
+    disposeObject(badge.mesh)
+    for (const mesh of [badge.mesh, ...badge.smoke]) mesh.removeFromParent()
+    badges.delete(id)
+  }
+
+  /** Floats a sign over every vehicle with a breakdown, and smoke over those that stand still. */
+  function drawTroubles({ playback, state }: Round): void {
+    for (const view of playback.vehicles) {
+      const trouble = troubleOf(state, view.id)
+      const text = trouble ? `${trouble.state} ${trouble.moves}` : ''
+      let badge = badges.get(view.id)
+      if (badge && badge.text !== text) {
+        dropBadge(view.id)
+        badge = undefined
+      }
+      if (!trouble) continue
+      if (!badge) {
+        const mesh = decal(1.15, 1.15, (context, width) => { drawTrouble(context, width, trouble) })
+        mesh.renderOrder = 3
+        const smoke = trouble.state === 'broken' ? [0, 1, 2].map(() => new THREE.Mesh(modelFor('smoke', smokeGeometry), haze)) : []
+        troubles.add(mesh, ...smoke)
+        badge = { text, mesh, smoke }
+        badges.set(view.id, badge)
+      }
+      const { x, z } = heading(view.angle)
+      const nose = SIZES[view.kind].length / 2 - 0.3
+      badge.mesh.position.set(view.x - x * 0.1, 1.5 + view.lift, view.z - z * 0.1)
+      // Each puff rises from the nose, grows, and starts over.
+      badge.smoke.forEach((puff, index) => {
+        const rise = (playback.clock * 0.55 + index / 3) % 1
+        puff.position.set(view.x + x * nose + rise * 0.3, 0.7 + rise * 1.1, view.z + z * nose - rise * 0.2)
+        puff.scale.setScalar((0.5 + rise * 0.9) * Math.min(1, (1 - rise) * 3))
+      })
+    }
   }
 
   function setCast(round: Round, marks: boolean): Cast {
     clearCast()
     const { playback, state } = round
-    const vehicles = playback.vehicles.map(({ id }) => {
-      const mesh = new THREE.Mesh(undefined, paint)
-      mesh.castShadow = true
-      mesh.receiveShadow = true
-      mesh.userData.vehicle = id
-      lot.add(mesh)
-      return mesh
-    })
+    const vehicles = playback.vehicles.map(addVehicle)
     const chains = state.vehicles.flatMap(({ trailer }, leader) => {
       if (trailer === undefined) return []
       const mesh = new THREE.Mesh(modelFor('chain', chainGeometry), paint)
@@ -363,19 +443,22 @@ export function createParkingView(): ParkingView {
     return cast
   }
   const skin = matte(0xffffff)
+  const haze = new THREE.MeshStandardMaterial({ color: 0x4c5261, roughness: 1, transparent: true, opacity: 0.55, depthWrite: false })
 
   function drawVehicles({ chains, marks, vehicles }: Cast, round: Round): void {
     const { playback, state } = round
     for (const view of playback.vehicles) {
-      const mesh = vehicles[view.id]!
-      const { color, tarp = false } = state.vehicles[view.id]!
-      mesh.visible = view.stage !== 'gone' && view.emerged > 0
+      // A repair truck joins after the level has started.
+      const mesh = vehicles[view.id] ??= addVehicle(view)
+      mesh.visible = view.stage !== 'gone' && view.emerged > 0 && !(view.kind === 'truck' && view.stage === 'queued')
       if (!mesh.visible) continue
-      mesh.geometry = modelFor(`${view.kind} ${tarp ? 'tarp' : color} ${marks}`, () => vehicleGeometry(view.kind, color, { tarp, marks }))
+      const { kind } = view
+      const { color = null, tarp = false } = state.vehicles[view.id] ?? {}
+      mesh.geometry = kind === 'truck' ? modelFor('truck', repairTruckGeometry) : modelFor(`${view.kind} ${tarp ? 'tarp' : color} ${marks}`, () => vehicleGeometry(kind, color, { tarp, marks }))
       // A vehicle rolls out of its garage nose first, while its tail stays inside.
       const shown = 0.45 + view.emerged * 0.55
       const { x, z } = heading(view.angle)
-      const back = VEHICLES[view.kind].length * (1 - shown) / 2
+      const back = SIZES[view.kind].length * (1 - shown) / 2
       mesh.scale.x = shown
       mesh.position.set(view.x - x * back, view.lift, view.z - z * back)
       mesh.rotation.set(view.lean * RADIANS, -view.angle * RADIANS, 0, 'YXZ')
@@ -387,7 +470,7 @@ export function createParkingView(): ParkingView {
       mesh.visible = hooked
       if (!hooked) continue
       const { x, z } = heading(front.angle)
-      const back = VEHICLES[front.kind].length / 2 + 0.08
+      const back = SIZES[front.kind].length / 2 + 0.08
       mesh.position.set(front.x - x * back, 0, front.z - z * back)
       mesh.rotation.y = -front.angle * RADIANS
     }
@@ -550,6 +633,7 @@ export function createParkingView(): ParkingView {
       drawSign(look.sign)
       drawVehicles(current, round)
       drawGarages(current, playback)
+      drawTroubles(round)
       drawPeople(current, playback)
       drawRing(look.focused === null ? undefined : playback.vehicles[look.focused])
       renderer.render(scene, camera)
@@ -572,7 +656,7 @@ export function createParkingView(): ParkingView {
         .filter(({ stage }) => stage === 'lot')
         .map((view) => {
           const { x: along, z: across } = heading(view.angle)
-          const { length, width } = VEHICLES[view.kind]
+          const { length, width } = SIZES[view.kind]
           const dx = ground.x - view.x
           const dz = ground.z - view.z
           return { id: view.id, distance: Math.hypot(Math.max(0, Math.abs(dx * along + dz * across) - length / 2), Math.max(0, Math.abs(dz * along - dx * across) - width / 2)) }
@@ -590,7 +674,7 @@ export function createParkingView(): ParkingView {
       clearCast()
       disposeObject(scene)
       for (const model of models.values()) model.dispose()
-      for (const material of [paint, cloth, skin]) material.dispose()
+      for (const material of [paint, cloth, skin, haze]) material.dispose()
       sky.dispose()
       renderer.dispose()
       renderer.forceContextLoss()

@@ -1,11 +1,11 @@
-import { ArrowRight, EyeOff, Lock, UserRound } from 'lucide-react'
+import { ArrowRight, EyeOff, Lock, TriangleAlert, UserRound, Wrench } from 'lucide-react'
 import { type KeyboardEvent, type ReactElement, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { formatNumber, t, tn } from '@/i18n/translate'
 
 import { TapHint } from '../_shared/TapHint'
 import { attachContextLossHandlers } from '../_shared/three/contextLoss'
-import { pathIsClear } from './engine/rules'
+import { isBroken, pathIsClear, repairOf } from './engine/rules'
 import { type Vehicle, VEHICLES } from './engine/types'
 import { COLOR_NAMES, KIND_NAMES, RIDER_NAMES } from './names'
 import type { Round } from './play/round'
@@ -50,6 +50,14 @@ function neighbor(from: Vehicle, vehicles: readonly { id: number, vehicle: Vehic
   return options.sort((a, b) => a.cost - b.cost)[0]?.id ?? null
 }
 
+function trouble(round: Round, id: number): string[] {
+  const vehicle = round.state.vehicles[id]!
+  const repair = repairOf(round.state, id)
+  if (repair) return [tn('Repaired in :count move|Repaired in :count moves', repair.left)]
+  if (isBroken(vehicle)) return [t('Broken down. Choose it to call the repair truck')]
+  return vehicle.breakdown === undefined ? [] : [tn('Breaks down in :count move|Breaks down in :count moves', vehicle.breakdown)]
+}
+
 function describe(round: Round, id: number, clear: boolean): string {
   const vehicle = round.state.vehicles[id]!
   const inGarage = round.state.vehicles.filter((other) => other.garage !== undefined && other.garage === vehicle.garage && other.status === 'garage').length
@@ -59,7 +67,8 @@ function describe(round: Round, id: number, clear: boolean): string {
     tn(':count seat|:count seats', VEHICLES[vehicle.kind].seats),
     ...(vehicle.trailer !== undefined || round.state.vehicles.some(({ trailer }) => trailer === id) ? [t('Chained to another vehicle')] : []),
     ...(inGarage ? [tn(':count more in the garage|:count more in the garage', inGarage)] : []),
-    clear ? t('Can leave') : t('Blocked'),
+    ...trouble(round, id),
+    ...(isBroken(vehicle) ? [] : [clear ? t('Can leave') : t('Blocked')]),
   ].join(', ')
 }
 
@@ -74,6 +83,7 @@ function summarize(round: Round): { key: string, text: string }[] {
     ...(inLoop.length ? [{ key: 'loop', text: round.level.boarding === 'strict' ? t('At the front of the line: :people', { people: list(inLoop) }) : t('In the loop: :people', { people: list(inLoop) }) }] : []),
     ...(next.length ? [{ key: 'next', text: t('Next in line: :people', { people: list(next) }) }] : []),
     ...parked,
+    ...round.state.repairs.map(({ vehicle }) => ({ key: `repair ${vehicle}`, text: t('The repair truck is using a space.') })),
   ]
 }
 
@@ -312,6 +322,7 @@ export function ParkingScene({ marks, round, sign, onReady, showBlocker, showHin
                 <span className="flex items-center justify-center gap-0.5">
                   <ArrowRight className="size-4" style={{ transform: `rotate(${vehicle.angle}deg)` }} />
                   {!clear && <Lock className="size-3" />}
+                  {vehicle.breakdown !== undefined && (repairOf(round.state, id) ? <Wrench className="size-3" /> : <TriangleAlert className="size-3" />)}
                   <UserRound className="size-3" />
                   {VEHICLES[vehicle.kind].seats}
                 </span>

@@ -16,8 +16,9 @@ import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
 import { PortraitGameShell } from '../PortraitGameShell'
-import { COLORS, type Rider, VEHICLES } from './engine/types'
-import { LESSONS, LEVELS } from './levels'
+import { isBroken, repairOf } from './engine/rules'
+import { COLORS, REPAIR_MOVES, type Rider, VEHICLES } from './engine/types'
+import { LESSONS, LEVELS, WAVE_SIZE } from './levels'
 import { NOTICES, noticeValues, RIDER_NAMES } from './names'
 import { ParkingScene } from './ParkingScene'
 import { Round } from './play/round'
@@ -150,7 +151,7 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
                 challenge={(
                   <div className="flex max-w-72 flex-col items-center gap-3">
                     {Object.keys(campaign.stars).length === 0 && (
-                      <p className="text-center text-sm text-slate-700 dark:text-slate-200">{t('40 new levels! Everyone starts at level 1 in this campaign.')}</p>
+                      <p className="text-center text-sm text-slate-700 dark:text-slate-200">{t(':count levels! Everyone starts at level 1 in this campaign.', { count: LEVELS.length })}</p>
                     )}
                     <DailyChallenge
                       game="parking-pickup"
@@ -167,6 +168,7 @@ export function ParkingPickupGame({ visual = null }: { visual?: ParkingPickupVis
                 levelIds={LEVEL_IDS}
                 progress={campaign}
                 title={t('Parking Pickup')}
+                waveSize={WAVE_SIZE}
                 onSelectLevel={select}
               />
             )}
@@ -336,6 +338,8 @@ function tip(level: number, round: Round): string {
     case 25: return t('Clear the road to reveal the color under a tarp.')
     case 33: return t('Chained vehicles leave together. Keep two spaces free.')
   }
+  if (vehicles.some((vehicle, id) => isBroken(vehicle) && !repairOf(round.state, id))) return t('Tap a broken-down vehicle to call the repair truck. It keeps a space for :count moves.', { count: REPAIR_MOVES })
+  if (vehicles.some(({ breakdown, status }) => breakdown && status === 'lot')) return t('The number counts your moves. Get that vehicle out before it breaks down.')
   if (round.level.boarding === 'strict') return t('Only the person at the front can board.')
   if (round.level.boarding === 'two-lines') return t('The lines take turns joining the loop.')
   return t('Anyone in the loop can board a matching vehicle.')
@@ -396,7 +400,7 @@ function RideChip({ rider }: { rider: Rider }): ReactElement {
       <svg aria-hidden="true" className="size-7 rounded-full" style={{ background: `#${PAINT[rider].toString(16).padStart(6, '0')}` }} viewBox="-2 -2 4 4">
         {color
           // The scene draws these with their right side toward the top of the screen.
-          ? <polygon fill="#fff" points={MARKS[color].map(([x, y]) => `${-y},${-x}`).join(' ')} />
+          ? <polygon fill={color === 'white' ? '#1b2433' : '#fff'} points={MARKS[color].map(([x, y]) => `${-y},${-x}`).join(' ')} />
           : <path d="M-1.1 .8h2.2l.3-1.6-.8.6L0-1-.6-.2l-.8-.6z" fill="#ffcb2e" />}
       </svg>
       {t(RIDER_NAMES[rider])}

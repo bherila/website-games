@@ -1,5 +1,5 @@
 import { heading } from '../engine/geometry'
-import { type Boarding, type Pose, type VehicleKind,VEHICLES } from '../engine/types'
+import { type Boarding, type DriverKind, type Pose, SIZES, type VehicleKind } from '../engine/types'
 
 /** Where everything outside the lot stands, in the same units as the lot. */
 export interface Point { x: number, z: number }
@@ -18,8 +18,8 @@ export function spaceX(space: number): number {
 }
 
 /** Long vehicles stop a little lower, so their noses stay off the sidewalk. */
-export function parkedPose(kind: VehicleKind, space: number): Pose {
-  return { x: spaceX(space), z: SPACE_Z + Math.max(0, VEHICLES[kind].length - 2.8) / 2, angle: -90 }
+export function parkedPose(kind: DriverKind, space: number): Pose {
+  return { x: spaceX(space), z: SPACE_Z + Math.max(0, SIZES[kind].length - 2.8) / 2, angle: -90 }
 }
 
 // Seats

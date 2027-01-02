@@ -1,9 +1,9 @@
 import { type Box, footprint, heading, overlaps } from '../engine/geometry'
-import { type Pose, type VehicleKind,VEHICLES } from '../engine/types'
+import { type DriverKind, type Pose, SIZES } from '../engine/types'
 import { ARRIVAL_LANE, DEPARTURE_LANE, parkedPose, type Point, RING_X, RING_Z, spaceX } from './layout'
 
 export interface Motion {
-  kind: VehicleKind
+  kind: DriverKind
   start: number
   duration: number
   /** Where the vehicle is, from 0 at the start to 1 at the end. */
@@ -63,8 +63,11 @@ function poseAlong(path: Path, distance: number): Pose {
   return { x: from.x + (to.x - from.x) * u, z: from.z + (to.z - from.z) * u, angle: Math.atan2(to.z - from.z, to.x - from.x) * 180 / Math.PI }
 }
 
+/** Where the repair truck comes from, out of sight on the near lane. */
+export const TRUCK_START: Pose = { x: -15, z: ARRIVAL_LANE, angle: 0 }
+
 /** Straight out of the lot to the road around it, then the shorter way to the space. */
-function arrivalPath(from: Pose, kind: VehicleKind, space: number): Path {
+function arrivalPath(from: Pose, kind: DriverKind, space: number): Path {
   const { x, z } = heading(from.angle)
   const target = parkedPose(kind, space)
   const exits = [
@@ -87,8 +90,17 @@ function arrivalPath(from: Pose, kind: VehicleKind, space: number): Path {
 
 // Motions
 
-export function arrive(from: Pose, kind: VehicleKind, space: number, start: number): Motion {
-  const path = arrivalPath(from, kind, space)
+export function arrive(from: Pose, kind: DriverKind, space: number, start: number): Motion {
+  return follow(arrivalPath(from, kind, space), from, kind, space, start)
+}
+
+/** The repair truck comes along the road instead of out of the lot. */
+export function callIn(space: number, start: number): Motion {
+  const target = parkedPose('truck', space)
+  return follow(roundCorners([TRUCK_START, { x: target.x, z: ARRIVAL_LANE }, target]), TRUCK_START, 'truck', space, start)
+}
+
+function follow(path: Path, from: Pose, kind: DriverKind, space: number, start: number): Motion {
   return {
     kind,
     start,
@@ -104,7 +116,7 @@ export function arrive(from: Pose, kind: VehicleKind, space: number, start: numb
 }
 
 /** Lifted over everything and set down in the space. */
-export function towed(from: Pose, kind: VehicleKind, space: number, start: number): Motion {
+export function towed(from: Pose, kind: DriverKind, space: number, start: number): Motion {
   const target = parkedPose(kind, space)
   const turn = ((target.angle - from.angle + 540) % 360 + 360) % 360 - 180
   return {
@@ -120,10 +132,10 @@ export function towed(from: Pose, kind: VehicleKind, space: number, start: numbe
 }
 
 /** Backs out in a curve, then drives off to the nearer side. */
-export function leave(kind: VehicleKind, space: number, start: number): Motion {
+export function leave(kind: DriverKind, space: number, start: number): Motion {
   const from = parkedPose(kind, space)
   const way = spaceX(space) > 0 ? 1 : -1
-  const radius = VEHICLES[kind].length * TURN
+  const radius = SIZES[kind].length * TURN
   const straight = Math.max(0, DEPARTURE_LANE - radius - from.z)
   const arc = radius * Math.PI / 2
   const backing = 0.5
@@ -158,9 +170,9 @@ export function jump(motion: Motion): Motion {
 
 // Giving way
 
-export interface Standing extends Pose { kind: VehicleKind }
+export interface Standing extends Pose { kind: DriverKind }
 
-export function boxFor(kind: VehicleKind, pose: Pose): Box {
+export function boxFor(kind: DriverKind, pose: Pose): Box {
   return footprint({ kind, ...pose }, -CLOSE)
 }
 
@@ -172,7 +184,7 @@ function boxAt(motion: Motion, time: number): Box | null {
 /** Whether a motion could start now without driving through anything that moves or stands. */
 export function wayIsClear(motion: Motion, moving: readonly Motion[], standing: readonly Standing[]): boolean {
   const still = standing.map(({ kind, ...pose }) => boxFor(kind, pose))
-  const reach = VEHICLES[motion.kind].length / 2 + 1.7
+  const reach = SIZES[motion.kind].length / 2 + 1.7
   for (let time = motion.start; ; time += SAMPLE) {
     const at = Math.min(time, motion.start + motion.duration)
     const own = boxAt(motion, at)

@@ -57,9 +57,9 @@ test.describe('Parking Pickup visual smoke', () => {
     await expect(page.getByText('Parking Pickup')).toBeVisible()
     await expect(page.getByTestId('level-tile-1')).toHaveAttribute('data-unlocked', 'true')
     await expect(page.getByTestId('level-tile-2')).toHaveAttribute('data-unlocked', 'false')
-    await expect(page.getByTestId('level-tile-40')).toBeVisible()
-    await expect(page.getByTestId('level-tile-40')).toHaveAttribute('data-unlocked', 'false')
-    await expect(page.getByText(/40 new levels!/)).toBeVisible()
+    await expect(page.getByTestId('level-tile-50')).toBeVisible()
+    await expect(page.getByTestId('level-tile-50')).toHaveAttribute('data-unlocked', 'false')
+    await expect(page.getByText(/50 levels!/)).toBeVisible()
   })
 
   test('exposes the styled power-up and action controls', async ({ page, isMobile }) => {

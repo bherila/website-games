@@ -6,7 +6,7 @@ export interface LevelText {
   places: number
   /** One letter per person: the first letter of their color, or `*` for a VIP. */
   lines: string[]
-  /** `kind color x z angle`, then any of `tarp`, `garage:<index>` and `trailer:<vehicle>`. */
+  /** `kind color x z angle`, then any of `tarp`, `garage:<index>`, `trailer:<vehicle>` and `breakdown:<moves>`. */
   vehicles: string[]
   solution: number[]
 }
@@ -29,6 +29,7 @@ function readVehicle(text: string): LevelVehicle {
     if (name === 'tarp') vehicle.tarp = true
     else if (name === 'garage') vehicle.garage = Number(value)
     else if (name === 'trailer') vehicle.trailer = Number(value)
+    else if (name === 'breakdown') vehicle.breakdown = Number(value)
     else throw new Error(`Bad vehicle "${text}"`)
   }
   return vehicle
@@ -49,11 +50,12 @@ export function writeLevel(level: Level): LevelText {
     boarding: level.boarding,
     places: level.places,
     lines: level.lines.map((line) => line.map((person) => (person === 'vip' ? '*' : person[0]!)).join('')),
-    vehicles: level.vehicles.map(({ kind, color, x, z, angle, tarp, garage, trailer }) => [
+    vehicles: level.vehicles.map(({ kind, color, x, z, angle, tarp, garage, trailer, breakdown }) => [
       kind, color ?? '-', x, z, angle,
       ...(tarp ? ['tarp'] : []),
       ...(garage === undefined ? [] : [`garage:${garage}`]),
       ...(trailer === undefined ? [] : [`trailer:${trailer}`]),
+      ...(breakdown === undefined ? [] : [`breakdown:${breakdown}`]),
     ].join(' ')),
     solution: [...level.solution],
   }

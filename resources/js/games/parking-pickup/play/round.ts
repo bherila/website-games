@@ -1,4 +1,4 @@
-import { blockerOf, canSend, convoyOf, copyState, hasRoom, outcome, pathIsClear, peopleLeft, send, settle, starsFor, startLevel, tow, unlockPrice, unlockSpace } from '../engine/rules'
+import { blockerOf, canRepair, canTap, convoyOf, copyState, hasRoom, isBroken, isFree, outcome, pathIsClear, peopleLeft, repairOf, settle, starsFor, startLevel, tap, tow, unlockPrice, unlockSpace } from '../engine/rules'
 import { type GameState, type Level, type Rider, STARTING_SPACES, VIP_SPACE } from '../engine/types'
 import { type Move, Playback, type PlaybackEvent } from './playback'
 
@@ -6,7 +6,7 @@ export const UNDOS_PER_LEVEL = 3
 
 /** Something the player should be told about their last action. */
 export type Notice =
-  | 'blocked' | 'no-space' | 'no-room-for-two' | 'red-carpet-taken' | 'taxi' | 'limo' | 'tow-ready' | 'undone' | 'opened' | 'open-in-order' | 'cannot-afford'
+  | 'blocked' | 'broke-down' | 'repair-called' | 'under-repair' | 'repaired' | 'no-space-to-repair' | 'no-space' | 'no-room-for-two' | 'red-carpet-taken' | 'taxi' | 'limo' | 'tow-ready' | 'undone' | 'opened' | 'open-in-order' | 'cannot-afford'
 
 /** What the controls around the lot show. A new object whenever any of it changes. */
 export interface RoundStatus {
@@ -28,7 +28,7 @@ export interface RoundStatus {
 }
 
 /** What a round tells its listeners: everything the playback shows, and what the controls did. */
-export type RoundEvent = PlaybackEvent | { type: 'undone' | 'opened' | 'refused' }
+export type RoundEvent = PlaybackEvent | { type: 'undone' | 'opened' | 'refused' | 'broke-down' }
 
 /**
  * A level in progress, small enough to save after every move. The rules always play the same moves
@@ -39,7 +39,7 @@ export interface SavedRound {
   coins: number
   /** Undos left. */
   undos: number
-  /** `5` sends vehicle 5, `tow 5` tows it, and `open` opens the next space. */
+  /** `5` sends vehicle 5, or calls the repair truck when it has broken down, `tow 5` tows it, and `open` opens the next space. */
   moves: string[]
 }
 
@@ -48,18 +48,25 @@ const TOW = 'tow '
 
 /** Makes one move in the rules. Returns what the playback has to show, or null when the move is not possible. */
 function apply(state: GameState, move: string): Move | null {
-  if (move === OPEN) return unlockSpace(state) ? { arrivals: [], rides: [], towed: false } : null
+  if (move === OPEN) return unlockSpace(state) ? { arrivals: [], rides: [], repaired: [], towed: false } : null
   const towed = move.startsWith(TOW)
   const number = towed ? move.slice(TOW.length) : move
   const id = Number(number)
   if (!/^\d+$/.test(number) || !state.vehicles[id]) return null
+  const calls = !towed && canRepair(state, id)
   const convoy = towed ? [id] : convoyOf(state, id)
-  if (!(towed ? tow(state, id) : send(state, id))) return null
+  const before = state.repairs.map(({ vehicle }) => vehicle)
+  if (!(towed ? tow(state, id) : tap(state, id))) return null
+  if (calls) {
+    const call = { vehicle: id, space: repairOf(state, id)!.space }
+    settle(state)
+    return { arrivals: [], rides: [], call, repaired: repairOf(state, id) ? [] : [id], towed }
+  }
   // Read before anyone boards, because a vehicle that fills up gives its space away.
   const arrivals = convoy.map((vehicle) => ({ vehicle, space: state.vehicles[vehicle]!.space! }))
   const rides: Move['rides'] = []
   settle(state, undefined, (person, vehicle) => rides.push({ person, vehicle }))
-  return { arrivals, rides, towed }
+  return { arrivals, rides, repaired: before.filter((vehicle) => !repairOf(state, vehicle)), towed }
 }
 
 /** One play of a level: the rules, the undo history, and the playback that shows it all. */
@@ -124,7 +131,11 @@ export class Round {
     if (this.ending || this.isWon || this.state.vehicles[id]?.status !== 'lot') return
     this.blocker = null
     if (this.towing) this.move(id, true)
-    else if (canSend(this.state, id)) this.move(id, false)
+    else if (canTap(this.state, id)) this.move(id, false)
+    else if (isBroken(this.state.vehicles[id]!)) {
+      this.playback.hop(id)
+      this.notice = repairOf(this.state, id) ? 'under-repair' : 'no-space-to-repair'
+    }
     else if (!pathIsClear(this.state, id)) {
       this.playback.bump(convoyOf(this.state, id))
       this.blocker = blockerOf(this.state, id)
@@ -186,7 +197,7 @@ export class Round {
 
   /** Spaces a vehicle other than the limo could still take. */
   get freeSpaces(): number {
-    return this.state.spaces.filter(({ open, vehicle }, index) => index !== VIP_SPACE && open && vehicle === null).length
+    return this.state.spaces.filter((_, index) => index !== VIP_SPACE && isFree(this.state, index)).length
   }
 
   private move(id: number, towed: boolean): void {
@@ -201,7 +212,12 @@ export class Round {
     this.towing = false
     this.playback.play(shown, outcome(this.state))
     const { kind } = this.state.vehicles[id]!
-    this.notice = kind === 'taxi' || kind === 'limo' ? kind : null
+    const brokeDown = this.state.vehicles.some((vehicle, other) => isBroken(vehicle) && !isBroken(before.vehicles[other]!))
+    this.notice = brokeDown ? 'broke-down'
+      : shown.repaired.length ? 'repaired'
+        : shown.call ? 'repair-called'
+          : kind === 'taxi' || kind === 'limo' ? kind : null
+    if (brokeDown) this.tell({ type: 'broke-down' })
     this.moves++
   }
 
@@ -222,7 +238,7 @@ export class Round {
     const convoy = this.towing ? [id] : convoyOf(this.state, id)
     this.playback.hop(id)
     const limo = this.state.vehicles[id]!.kind === 'limo'
-    const oneSpace = convoy.length > 1 && !hasRoom(this.state, id) && this.state.spaces.some(({ open, vehicle }, index) => index > 0 && open && vehicle === null)
+    const oneSpace = convoy.length > 1 && !hasRoom(this.state, id) && this.freeSpaces > 0
     this.notice = limo ? 'red-carpet-taken' : oneSpace ? 'no-room-for-two' : 'no-space'
   }
 

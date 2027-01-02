@@ -32,9 +32,9 @@ export function readDaily(game: Game, unlocked: number, day = today()): Daily {
     if (saved?.day === day && Number.isInteger(saved.level) && saved.level >= 1 && saved.level <= unlocked
       && Number.isInteger(saved.stars) && saved.stars >= 0 && saved.stars <= 3) return saved
   } catch { /* The rotation works even without storage. */ }
-  // Keep the original rotation through 30 unlocks. At 31 it would pick the same board every day.
+  // A step that the count divides would pick the same board every day. Keep the original ones where they work.
   const count = Math.max(1, unlocked)
-  const step = count > 30 ? 41 : 31
+  const step = count > 40 ? 83 : count > 30 ? 41 : 31
   return { day, level: 1 + ((day * step + (game === 'parking-pickup' ? 7 : 0)) % count), stars: 0 }
 }
 

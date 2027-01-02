@@ -1,14 +1,14 @@
 # Parking Pickup
 
 The public URL is `/parking-pickup`. Its Blade page loads `resources/js/games/parking-pickup/index.tsx`
-into `#parking-pickup-root`. The game's catalog card uses the same campaign and displays up to 40 levels and 120 stars.
+into `#parking-pickup-root`. The game's catalog card uses the same campaign and displays up to 50 levels and 150 stars.
 
 ## Rules
 
 - Tap a vehicle and it drives straight out along its arrow, if nothing is in the way, to the first free space.
 - People join a loop and board a parked vehicle of their color. Full vehicles leave and free their space.
 - The level is won when everyone has been picked up. It is jammed when nobody can board and nothing can move.
-- There are no timers, and the moment someone passes the gate never changes the result. That is why a taxi takes
+- There are no timers: anything that counts down counts moves. The moment someone passes the gate never changes the result. That is why a taxi takes
   only whoever has waited longest without a ride.
 
 `engine/rules.ts` holds all of this as functions over a plain `GameState`, so undo and saving are copies.
@@ -36,16 +36,52 @@ Fewer places make a harder level. The previous game used 18 to 34, where random 
 - A convoy is two chained vehicles that leave together and need two spaces.
 - Four spaces start open. Three more cost 100, 150 and 200 coins, for the current level only.
 - A full vehicle pays 5 coins and a VIP 50. Coins carry over between levels, and replays pay too.
+- Eight colors. Teal joins at level 45 and white at 49, each with its own shape.
 - Three stars without help. Each opened space or tow costs one star, down to one.
+
+### Breakdowns
+
+`breakdown` on a vehicle is the number of moves until it breaks down. It may also start at 0.
+
+- The number drops by one each time a vehicle is sent or towed. A vehicle that leaves the lot in time never breaks down.
+- At 0 the vehicle stands still, smokes, and blocks others. A tap calls the repair truck, which needs one of the
+  player's free spaces and keeps it for three moves (`REPAIR_MOVES`). Then the vehicle drives again.
+- Calling the truck is not a move, costs no star, and works on a blocked vehicle too.
+- When no working vehicle has a clear way out, the repair finishes at once, because no move could finish it.
+- The Tow button also lifts out a broken vehicle, for a star as usual.
+
+The repair truck is separate from the Tow button: in the rules it is an entry in `repairs`, and only the playback gives
+it a vehicle to draw. A tap means `tap()` in the rules, so a solution and a save list a broken vehicle twice: once for
+the truck and once to send it.
+
+The choice is when to give up the space. `lateRepairPlayer` in `solver.ts` plays well but leaves repairs for last, and
+the generator favors levels where that loses. In the tests it loses most games on nine of the ten levels. On
+42 it often wins, because its one breakdown can be prevented.
 
 ## Campaign
 
-`levels/plans.ts` says what each of the 40 levels contains and how often random tapping should beat it.
+The level select shows waves of ten (`WAVE_SIZE`). `levels/plans.ts` says what each of the 50 levels contains and how often random tapping should beat it.
 `levels/levels.json` holds the result. To rebuild levels after changing a plan or a rule:
 
 ```bash
-node scripts/parking-pickup/generate-levels.mjs 12 13   # or no numbers for 8 to 40
+node scripts/parking-pickup/generate-levels.mjs 12 13   # or no numbers for 8 to 50
 ```
+
+| Wave | Levels | What is new |
+| --- | --- | --- |
+| 1 | 1 to 10 | The lessons, then the limo in earnest |
+| 2 | 11 to 20 | Garages now and then, taxis from 17 |
+| 3 | 21 to 30 | Tarps, which hide the color (mystery cars), from 25 |
+| 4 | 31 to 40 | Chained pairs from 33 |
+| 5 | 41 to 50 | Breakdowns: 41 starts with one, 42 gives a warning. Teal and white |
+
+New levels go at the end, because stars are saved by level number. Winning the old last level opens the next one, also
+for players who finished before the campaign grew. A longer campaign also needs `TOTAL_LEVELS` in `progress.ts`, the
+maximum in `app/Enums/Games/GameSlug.php`, and a daily rotation step that no count of open levels divides
+(`_shared/DailyChallenge.tsx`).
+
+Every level up to 40 takes the same number of taps however it is played, give or take one where there is a taxi, since
+each vehicle has to go. A move limit would therefore not tell good play from bad. The most spaces in use at once does vary.
 
 Levels 1 to 7 are lessons, laid out by hand in `levels.json` as shapes. The generator leaves them alone. Each teaches
 one idea:
@@ -101,7 +137,7 @@ shows direction, seats and color. A lock indicates blocked traffic and a crossed
 
 The daily challenge uses the same unlocked levels and unfinished round as level select. It tracks today's best stars
 on the device, separately for each account and guests. Its target stays fixed as the player unlocks new boards.
-The daily rotation visits every available board once before repeating, including at 31 to 40 unlocked levels.
+The daily rotation visits every available board once before repeating, including at 31 to 50 unlocked levels.
 
 ### Sound
 
@@ -123,7 +159,7 @@ vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks
 
 | What | Row | Notes |
 | --- | --- | --- |
-| Stars and unlocked levels | `profile/default`, `level/1` to `level/40` | Best result wins |
+| Stars and unlocked levels | `profile/default`, `level/1` to `level/50` | Best result wins |
 | Coins | `profile/inventory` | Replaced, not merged, because coins go down too |
 | The unfinished level | `save/autosave` | Its moves, starting coins and undos left |
 

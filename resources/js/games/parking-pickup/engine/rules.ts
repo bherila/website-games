@@ -2,6 +2,8 @@ import { footprint, garageBox, overlaps, wayOut } from './geometry'
 import {
   type GameState,
   type Level,
+  type Repair,
+  REPAIR_MOVES,
   type Rider,
   STARTING_SPACES,
   TOWS_PER_LEVEL,
@@ -42,6 +44,7 @@ export function startLevel(level: Level, coins = 0): GameState {
     coins,
     unlocked: 0,
     tows: TOWS_PER_LEVEL,
+    repairs: [],
   }
   fillLoop(state)
   return state
@@ -54,6 +57,7 @@ export function copyState(state: GameState): GameState {
     spaces: state.spaces.map((space) => ({ ...space })),
     people: [...state.people],
     loop: [...state.loop],
+    repairs: state.repairs.map((repair) => ({ ...repair })),
   }
 }
 
@@ -87,6 +91,12 @@ export function pathIsClear(state: GameState, id: number): boolean {
   })
 }
 
+/** Open, with neither a vehicle nor the repair truck in it. */
+export function isFree(state: GameState, space: number): boolean {
+  const { open, vehicle } = state.spaces[space]!
+  return open && vehicle === null && !state.repairs.some((repair) => repair.space === space)
+}
+
 /**
  * The spaces a vehicle and its convoy would take, or null when there is not enough room. The space
  * that has been free longest goes first. On screen the last one may still be filling up, and a
@@ -96,7 +106,7 @@ function spacesFor(state: GameState, convoy: readonly number[]): number[] | null
   const taken = new Set<number>()
   for (const id of convoy) {
     const limo = state.vehicles[id]!.kind === 'limo'
-    const free = state.spaces.flatMap(({ open, vehicle }, index) => (open && vehicle === null && !taken.has(index) && (index === VIP_SPACE) === limo ? [index] : []))
+    const free = state.spaces.flatMap((_, index) => (isFree(state, index) && !taken.has(index) && (index === VIP_SPACE) === limo ? [index] : []))
     if (!free.length) return null
     taken.add(free.reduce((best, index) => (state.spaces[index]!.freed < state.spaces[best]!.freed ? index : best)))
   }
@@ -122,13 +132,18 @@ export function hasRoom(state: GameState, id: number): boolean {
   return spacesFor(state, convoyOf(state, id)) !== null
 }
 
-export function canSend(state: GameState, id: number): boolean {
-  return state.vehicles[id]?.status === 'lot' && pathIsClear(state, id) && hasRoom(state, id)
+/** Its way is clear and it starts, so all it needs is a space. */
+function canDrive(state: GameState, id: number): boolean {
+  return state.vehicles[id]?.status === 'lot' && !convoyOf(state, id).some((member) => isBroken(state.vehicles[member]!)) && pathIsClear(state, id)
 }
 
-function park(state: GameState, convoy: readonly number[]): boolean {
-  const spaces = spacesFor(state, convoy)
-  if (!spaces) return false
+export function canSend(state: GameState, id: number): boolean {
+  return canDrive(state, id) && hasRoom(state, id)
+}
+
+/** Call it only when `spacesFor` finds room. */
+function park(state: GameState, convoy: readonly number[]): void {
+  const spaces = spacesFor(state, convoy)!
   convoy.forEach((id, index) => {
     const vehicle = state.vehicles[id]!
     vehicle.status = 'parked'
@@ -142,21 +157,72 @@ function park(state: GameState, convoy: readonly number[]): boolean {
   state.vehicles.forEach((vehicle, id) => {
     if (vehicle.tarp && (vehicle.status === 'parked' || (vehicle.status === 'lot' && pathIsClear(state, id)))) vehicle.tarp = false
   })
-  return true
 }
 
 /** Drives a vehicle, with its convoy, to the curb. Returns false and changes nothing when it cannot go. */
 export function send(state: GameState, id: number): boolean {
-  return canSend(state, id) && park(state, convoyOf(state, id))
+  if (!canSend(state, id)) return false
+  park(state, convoyOf(state, id))
+  passMove(state)
+  return true
 }
 
-/** Lifts one vehicle out, blocked or not, and unhooks it from any convoy. */
+// Breakdowns
+
+export function isBroken(vehicle: Vehicle): boolean {
+  return vehicle.status === 'lot' && vehicle.breakdown === 0
+}
+
+export function repairOf(state: GameState, id: number): Repair | null {
+  return state.repairs.find(({ vehicle }) => vehicle === id) ?? null
+}
+
+/** The truck can reach a vehicle that is blocked, but needs a space to work from. */
+export function canRepair(state: GameState, id: number): boolean {
+  const vehicle = state.vehicles[id]
+  return vehicle !== undefined && isBroken(vehicle) && !repairOf(state, id) && spacesFor(state, [id]) !== null
+}
+
+/** Calls the repair truck. Calling it is not a move, so the countdowns stand still. */
+export function callRepair(state: GameState, id: number): boolean {
+  if (!canRepair(state, id)) return false
+  state.repairs.push({ vehicle: id, space: spacesFor(state, [id])![0]!, left: REPAIR_MOVES })
+  return true
+}
+
+function endRepair(state: GameState, repair: Repair): void {
+  delete state.vehicles[repair.vehicle]!.breakdown
+  state.spaces[repair.space]!.freed = state.arrivals
+  state.repairs = state.repairs.filter((other) => other !== repair)
+}
+
+/** Every vehicle sent or towed brings repairs closer to done, and the other vehicles closer to breaking down. */
+function passMove(state: GameState): void {
+  for (const vehicle of state.vehicles) if (vehicle.status === 'lot' && vehicle.breakdown) vehicle.breakdown--
+  for (const repair of [...state.repairs]) if (--repair.left === 0) endRepair(state, repair)
+}
+
+/** What a tap does: a vehicle that broke down gets the repair truck, and any other is sent out. */
+export function canTap(state: GameState, id: number): boolean {
+  return canSend(state, id) || canRepair(state, id)
+}
+
+export function tap(state: GameState, id: number): boolean {
+  return callRepair(state, id) || send(state, id)
+}
+
+/** Lifts one vehicle out, blocked or broken down or not, and unhooks it from any convoy. */
 export function tow(state: GameState, id: number): boolean {
   if (state.tows < 1 || state.vehicles[id]?.status !== 'lot' || !spacesFor(state, [id])) return false
   const leader = state.vehicles.find((vehicle) => vehicle.trailer === id)
   if (leader) delete leader.trailer
   state.tows--
-  return park(state, [id])
+  const repair = repairOf(state, id)
+  if (repair) endRepair(state, repair)
+  delete state.vehicles[id]!.breakdown
+  park(state, [id])
+  passMove(state)
+  return true
 }
 
 export function unlockPrice(state: GameState): number | null {
@@ -250,7 +316,11 @@ export function settle(state: GameState, pick: (choices: number) => number = () 
   for (;;) {
     fillLoop(state)
     const ready = state.loop.flatMap((_, place) => (rideFor(state, place) === null ? [] : [place]))
-    if (!ready.length) return
+    if (!ready.length) {
+      // With nothing left to drive, no move would ever finish the repair, so nobody has to wait for it.
+      while (state.repairs.length && !state.vehicles.some((_, id) => canDrive(state, id))) endRepair(state, state.repairs[0]!)
+      return
+    }
     const place = ready[pick(ready.length)]!
     const person = state.loop[place]!
     const ride = board(state, place)!
@@ -274,7 +344,7 @@ export function isWaiting(state: GameState): boolean {
 /** `jammed` means that nothing can move without an undo, a tow or another space. */
 export function outcome(state: GameState): 'playing' | 'won' | 'jammed' {
   if (peopleLeft(state) === 0) return 'won'
-  return isWaiting(state) && !state.vehicles.some((_, id) => canSend(state, id)) ? 'jammed' : 'playing'
+  return isWaiting(state) && !state.vehicles.some((_, id) => canTap(state, id)) ? 'jammed' : 'playing'
 }
 
 /** Three stars without help; each opened space or tow costs one, down to one star. */

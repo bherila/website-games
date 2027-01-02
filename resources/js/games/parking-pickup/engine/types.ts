@@ -1,4 +1,4 @@
-export const COLORS = ['red', 'blue', 'green', 'violet', 'orange', 'pink'] as const
+export const COLORS = ['red', 'blue', 'green', 'violet', 'orange', 'pink', 'teal', 'white'] as const
 export type RideColor = typeof COLORS[number]
 export type Rider = RideColor | 'vip'
 export type VehicleKind = 'car' | 'van' | 'bus' | 'taxi' | 'limo'
@@ -15,6 +15,10 @@ export const VEHICLES: Record<VehicleKind, VehicleSpec> = {
   limo: { length: 3.05, width: 1, seats: 1 },
 }
 
+/** Everything that drives. The repair truck carries nobody, so levels cannot contain one. */
+export type DriverKind = VehicleKind | 'truck'
+export const SIZES: Record<DriverKind, Pick<VehicleSpec, 'length' | 'width'>> = { ...VEHICLES, truck: { length: 2.3, width: 1.02 } }
+
 export const LOT = { left: -4.5, right: 4.5, back: -1.55, front: 7.85 } as const
 
 export interface LevelVehicle extends Pose {
@@ -27,6 +31,11 @@ export interface LevelVehicle extends Pose {
   garage?: number
   /** Index of the vehicle chained behind it. Both leave together and need a space each. */
   trailer?: number
+  /**
+   * Moves until it breaks down, unless it leaves the lot first. At 0 it stands still and blocks others
+   * until the repair truck has fixed it.
+   */
+  breakdown?: number
 }
 
 /**
@@ -42,7 +51,10 @@ export interface Level {
   /** One line, or two when `boarding` is `two-lines`. */
   lines: readonly (readonly Rider[])[]
   vehicles: readonly LevelVehicle[]
-  /** Vehicles in the order that wins with the four starting spaces and no help. */
+  /**
+   * Vehicles in the order to tap them, which wins with the four starting spaces and no help. One that
+   * has broken down comes up twice: the first tap calls the repair truck.
+   */
   solution: readonly number[]
 }
 
@@ -61,6 +73,14 @@ export interface Space {
   freed: number
 }
 
+/** The repair truck stands in a space while it fixes a vehicle in the lot. */
+export interface Repair {
+  vehicle: number
+  space: number
+  /** Moves until it is done. */
+  left: number
+}
+
 /** Space 0 is the red carpet, 1 to 4 start open, and 5 to 7 are unlocked with coins. */
 export const VIP_SPACE = 0
 export const STARTING_SPACES = 4
@@ -68,6 +88,7 @@ export const UNLOCK_PRICES = [100, 150, 200] as const
 export const VEHICLE_FARE = 5
 export const VIP_TIP = 50
 export const TOWS_PER_LEVEL = 1
+export const REPAIR_MOVES = 3
 
 /** Plain data, so a game can be saved, restored and undone by copying it. */
 export interface GameState {
@@ -83,4 +104,5 @@ export interface GameState {
   coins: number
   unlocked: number
   tows: number
+  repairs: Repair[]
 }

@@ -29,3 +29,9 @@ describe('LevelSelectGrid exit link', () => {
     expect(screen.queryByTestId('level-select-exit')).not.toBeInTheDocument()
   })
 })
+
+it('splits a campaign into waves', () => {
+  render(<LevelSelectGrid emoji="🎱" levelIds={[1, 2, 3, 4, 5]} progress={{ unlockedLevel: 2, stars: {} }} title="Test Game" waveSize={2} onSelectLevel={() => {}} />)
+  expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['Wave 1', 'Wave 2', 'Wave 3'])
+  expect(screen.getByTestId('level-tile-5')).toBeVisible()
+})

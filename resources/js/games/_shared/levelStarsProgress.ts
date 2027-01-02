@@ -66,7 +66,7 @@ export function defineLevelStarsProgress({ game, storageKey, totalLevels, hardMo
     }
 
     // These campaigns grew after release: winning the old last level opens the next one.
-    const completed = hardMode || game === 'block-blaster' || game === 'marble-works' ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
+    const completed = hardMode || game === 'block-blaster' || game === 'marble-works' || game === 'parking-pickup' ? Object.keys(stars).filter((key) => (stars[Number(key)] ?? 0) > 0).map(Number) : []
     return {
       version: 1,
       ...(hardMode ? { hardStars: parseStars(value.hardStars) ?? {} } : {}),

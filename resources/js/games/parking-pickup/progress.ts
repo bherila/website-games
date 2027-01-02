@@ -3,7 +3,7 @@ import { defineLevelStarsProgress, type LevelStarsProgress } from '../_shared/le
 import { isRecord, parseArray, parseInteger, parseString } from '../_shared/progressParsers'
 import type { SavedRound } from './play/round'
 
-export const TOTAL_LEVELS = 40
+export const TOTAL_LEVELS = 50
 
 const GAME: DatabaseGameSlug = 'parking-pickup'
 /** The rebuilt campaign starts everyone afresh: rows of the first game carry no revision and are ignored. */
