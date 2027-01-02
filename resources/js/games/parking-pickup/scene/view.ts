@@ -559,7 +559,9 @@ export function createParkingView(): ParkingView {
       raycaster.setFromCamera(new THREE.Vector2(x / size.width * 2 - 1, 1 - y / size.height * 2), camera)
       const hit = raycaster.intersectObjects([lot, spaces], true).find(({ object }) => {
         for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) if (!parent.visible) return false
-        return object.userData.vehicle !== undefined || object.userData.space !== undefined
+        const { space, vehicle } = object.userData as { space?: number, vehicle?: number }
+        // Look through a vehicle that is only driving past, to the one the player is aiming at.
+        return space !== undefined || (vehicle !== undefined && cast?.playback.vehicles[vehicle]?.stage !== 'moving')
       })
       if (hit?.object.userData.vehicle !== undefined) return { type: 'vehicle', id: hit.object.userData.vehicle as number }
       if (hit) return { type: 'space', id: hit.object.userData.space as number }

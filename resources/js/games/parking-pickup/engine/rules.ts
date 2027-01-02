@@ -34,7 +34,7 @@ export function startLevel(level: Level, coins = 0): GameState {
   })
   const state: GameState = {
     vehicles,
-    spaces: Array.from({ length: 1 + STARTING_SPACES + UNLOCK_PRICES.length }, (_, index) => ({ open: index <= STARTING_SPACES, vehicle: null })),
+    spaces: Array.from({ length: 1 + STARTING_SPACES + UNLOCK_PRICES.length }, (_, index) => ({ open: index <= STARTING_SPACES, vehicle: null, freed: 0 })),
     people: joinOrder(level.lines),
     next: 0,
     loop: Array.from({ length: level.places }, () => null),
@@ -87,16 +87,35 @@ export function pathIsClear(state: GameState, id: number): boolean {
   })
 }
 
-/** The spaces a vehicle and its convoy would take, or null when there is not enough room. */
+/**
+ * The spaces a vehicle and its convoy would take, or null when there is not enough room. The space
+ * that has been free longest goes first. On screen the last one may still be filling up, and a
+ * vehicle sent there would have to wait for it.
+ */
 function spacesFor(state: GameState, convoy: readonly number[]): number[] | null {
   const taken = new Set<number>()
   for (const id of convoy) {
     const limo = state.vehicles[id]!.kind === 'limo'
-    const space = state.spaces.findIndex(({ open, vehicle }, index) => open && vehicle === null && !taken.has(index) && (index === VIP_SPACE) === limo)
-    if (space < 0) return null
-    taken.add(space)
+    const free = state.spaces.flatMap(({ open, vehicle }, index) => (open && vehicle === null && !taken.has(index) && (index === VIP_SPACE) === limo ? [index] : []))
+    if (!free.length) return null
+    taken.add(free.reduce((best, index) => (state.spaces[index]!.freed < state.spaces[best]!.freed ? index : best)))
   }
   return [...taken]
+}
+
+/** The vehicle a blocked one would run into first, or null when its way is clear. */
+export function blockerOf(state: GameState, id: number): number | null {
+  const convoy = convoyOf(state, id)
+  const garages = garagesStanding(state)
+  const inWay = convoy.flatMap((member) => {
+    const vehicle = state.vehicles[member]!
+    const path = wayOut(vehicle)
+    return state.vehicles.flatMap((other, index) => (other.status === 'lot' && !convoy.includes(index)
+      && (overlaps(path, footprint(other)) || (garages.includes(other) && other.garage !== vehicle.garage && overlaps(path, garageBox(other))))
+      ? [{ index, distance: Math.hypot(other.x - vehicle.x, other.z - vehicle.z) }]
+      : []))
+  })
+  return inWay.sort((a, b) => a.distance - b.distance)[0]?.index ?? null
 }
 
 export function hasRoom(state: GameState, id: number): boolean {
@@ -216,7 +235,7 @@ export function depart(state: GameState, id: number): number {
   const vehicle = state.vehicles[id]!
   if (!isFull(vehicle)) return 0
   const paid = vehicle.kind === 'limo' ? VIP_TIP : VEHICLE_FARE
-  state.spaces[vehicle.space!]!.vehicle = null
+  Object.assign(state.spaces[vehicle.space!]!, { vehicle: null, freed: state.arrivals })
   vehicle.space = null
   vehicle.status = 'gone'
   state.coins += paid

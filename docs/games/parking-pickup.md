@@ -44,11 +44,26 @@ Fewer places make a harder level. The previous game used 18 to 34, where random 
 `levels/levels.json` holds the result. To rebuild levels after changing a plan or a rule:
 
 ```bash
-node scripts/parking-pickup/generate-levels.mjs 12 13   # or no numbers for all 40
+node scripts/parking-pickup/generate-levels.mjs 12 13   # or no numbers for 8 to 40
 ```
 
-Keep the hand-tuned exits when rebuilding these boards. Level 2 puts one red car behind another so that
-following the arrows matters. On 37 and 39, a green car and a pink car respectively have independent
+Levels 1 to 7 are lessons, laid out by hand in `levels.json` as shapes. The generator leaves them alone. Each teaches
+one idea:
+
+| Level | Shape | Idea |
+| --- | --- | --- |
+| 1 | V | Tap a car and its color boards |
+| 2 | Star | Follow the arrows, and move what is in the way |
+| 3 | Fan | Four spaces, and a bus holds one longer |
+| 4 | Cross | A strict line: two colors take turns, so park both |
+| 5 | Wings | Two lines |
+| 6 | Sun | A garage |
+| 7 | Snowflake | The VIP and the limo |
+
+In a lesson, tapping a blocked vehicle also points at what blocks it, a warning appears when one space is left, and the
+jam card explains what went wrong and suggests Undo. `LESSONS` in `levels/index.ts` sets how many levels get this help.
+
+Keep the hand-tuned exits when rebuilding the other boards. On 37 and 39, a green car and a pink car respectively have independent
 exits. These let players who match the waiting riders open a second route through the traffic. Recheck
 the opening tips on 22, 24, 31 and 32 if you change their lines or their blockers.
 
@@ -59,7 +74,11 @@ is a seat for everyone, the solution wins without help in any boarding order, an
 ## Scene
 
 A tap settles the whole move in the rules at once. Everything on screen only acts out what the rules decided, so
-tapping fast queues up movement but never changes a result.
+tapping fast queues up movement but never changes a result. A tapped vehicle makes a sound and rises right away, and
+drives as soon as its way and its space are free, without holding up others. It gets the space that has been free
+longest. Every finger on the lot counts, taps pass through vehicles that are driving by, and the second half of a
+double tap is ignored so that it can't send a neighbor. The lot turns off pinch zoom, because two quick thumbs look
+like a pinch and the browser then drops the taps.
 
 - `play/playback.ts` acts moves out: where every vehicle and person is at each moment. It knows nothing about WebGL.
 - `play/traffic.ts` holds the paths vehicles drive. A trip waits until it can finish without hitting another vehicle.
@@ -77,7 +96,7 @@ toolbar explains new rules as they appear. When graphics are unavailable, the pl
 without accidentally spending coins or a tow.
 
 On short landscape phones, the controls move to the sides. The vehicle buttons become a scrollable
-list next to the lot with a separate touch target at least 44 pixels across for each vehicle. Each entry
+list next to the lot, where each vehicle keeps its slot after others leave, with a separate touch target at least 44 pixels across for each vehicle. Each entry
 shows direction, seats and color. A lock indicates blocked traffic and a crossed-out eye hides a tarp’s color.
 
 The daily challenge uses the same unlocked levels and unfinished round as level select. It tracks today's best stars
@@ -112,8 +131,7 @@ vehicle fills. Phones only allow sound after a finger lifts, so the game unlocks
   each game ignores the other's rows.
 - **An unfinished level is saved as its moves**, because the rules always play them the same way. `Round.resume` plays them
   again, which also brings back undo. A save that no longer fits its level is ignored. Raise `CAMPAIGN_REVISION` only for a
-  new campaign, since that resets stars as well. If a level 2 save sent the rear red car before the front one,
-  its old direction stays in effect while replaying those moves. Restarting uses the new directions.
+  new campaign, since that resets stars as well.
 - **A win counts from the winning tap**, before the last people are seated on screen. From then on the level cannot change.
 - The game saves stars and the absolute coin balance before replacing the checkpoint. Guests roll back
   earlier writes if any step fails. Signed-in updates stage together in the account’s offline cache before sync.

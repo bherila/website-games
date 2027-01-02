@@ -87,7 +87,7 @@ test.describe('Parking Pickup visual smoke', () => {
       await page.setViewportSize({ width: 667, height: 320 })
       await expect(page.locator('canvas')).toHaveCSS('height', '299px')
       const targets = await page.locator('[data-vehicle]').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON() as DOMRect))
-      expect(targets).toHaveLength(3)
+      expect(targets).toHaveLength(2)
       for (const [index, box] of targets.entries()) {
         expect(box.width).toBeGreaterThanOrEqual(44)
         expect(box.height).toBeGreaterThanOrEqual(44)
@@ -102,6 +102,32 @@ test.describe('Parking Pickup visual smoke', () => {
       await first.tap()
       await expect(first).toHaveCount(0)
       await expect(page.getByRole('button', { name: 'Undo, 3' })).toBeEnabled()
+    }
+  })
+
+  test('counts every tap of two quick thumbs', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Needs a touch screen')
+    const session = await page.context().newCDPSession(page)
+    await loadRound(page, 3, [])
+    for (const viewport of [{ width: 375, height: 812 }, { width: 740, height: 360 }]) {
+      await page.setViewportSize(viewport)
+      await page.goto('/parking-pickup')
+      await waitForCanvasRender(page.locator('canvas'))
+      const ids = [3, 2, 5, 1]
+      const points = []
+      for (const [index, id] of ids.entries()) {
+        const box = await page.locator(`[data-vehicle="${id}"]`).boundingBox()
+        if (!box) throw new Error('Missing car')
+        points.push({ id: index % 2, x: box.x + box.width / 2, y: box.y + box.height / 2 })
+      }
+      // Each finger lands before the other lifts. `touchEnd` names the finger that lifts.
+      for (const [index, point] of points.entries()) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [...points.slice(Math.max(0, index - 1), index), point] })
+        if (index) await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [points[index - 1]!] })
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').moves as string[] | undefined, LEVEL_SNAPSHOT_STORAGE_KEY)).toEqual(ids.map(String))
+      expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(1)
     }
   })
 
@@ -192,9 +218,8 @@ test.describe('Parking Pickup visual smoke', () => {
     })
 
     await send(0)
-    await send(2)
     await expect(page.getByRole('dialog', { name: 'Everyone’s on the road' })).toBeVisible({ timeout: 45_000 })
-    await expect(page.getByText('You earned 15 coins.')).toBeVisible()
+    await expect(page.getByText('You earned 10 coins.')).toBeVisible()
     await page.addStyleTag({ content: 'div:has(> [role="dialog"]) { display: none !important; }' })
     await page.waitForTimeout(700)
 
@@ -216,7 +241,7 @@ test.describe('Parking Pickup visual smoke', () => {
     await expect(page.getByTestId('daily-challenge')).toContainText('Three stars earned today!')
     await expect(page.getByTestId('level-tile-1')).toHaveAccessibleName('Level 1, 3 stars')
     await expect(page.getByTestId('level-tile-2')).toBeEnabled()
-    await expect(page.getByText('15 coins')).toBeVisible()
+    await expect(page.getByText('10 coins')).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), LEVEL_SNAPSHOT_STORAGE_KEY)).toBeNull()
   })
 })

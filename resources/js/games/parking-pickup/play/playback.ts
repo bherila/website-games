@@ -31,6 +31,7 @@ export interface PersonView extends Point {
 }
 
 export type PlaybackEvent =
+  | { type: 'chosen', vehicle: number }
   | { type: 'left-lot', vehicle: number, towed: boolean }
   | { type: 'parked', vehicle: number }
   | { type: 'boarded', vehicle: number, seat: number }
@@ -56,6 +57,8 @@ const REFILL = 8
 const HURRY = 10
 /** Seconds between people when they board from where they stand. */
 const DIRECT_GAP = 0.085
+/** How far a vehicle rises while it waits for its turn to drive. */
+const QUEUED_LIFT = 0.16
 
 /** Which line each person stands in, in the order they join. A single line stands on the right. */
 function joinSides(lines: Level['lines']): Side[] {
@@ -79,6 +82,8 @@ export class Playback {
   /** Where the next person to join is standing, when that is worth pointing out. */
   upNext: Point | null = null
   private readonly people: readonly Rider[]
+  /** Where each vehicle stands in the lot, whatever it is doing right now. */
+  private readonly homes: readonly Pose[]
   private readonly sides: readonly Side[]
   private readonly usedSides: readonly Side[]
   private readonly spots: (Point | undefined)[] = []
@@ -106,6 +111,7 @@ export class Playback {
     this.usedSides = level.lines.length > 1 ? ['left', 'right'] : ['right']
     const waiting = new Set(this.loop)
     const boarded = this.people.map((_, index) => index).filter((index) => index < this.next && !waiting.has(index))
+    this.homes = state.vehicles.map(({ x, z, angle }) => ({ x, z, angle }))
     this.vehicles = state.vehicles.map((vehicle, id): VehicleView => ({
       id,
       kind: vehicle.kind,
@@ -132,8 +138,10 @@ export class Playback {
   /** Queues a settled move. `state` is the game after it. */
   play(move: Move, outcome: 'playing' | 'won' | 'jammed'): void {
     for (const { vehicle, space } of move.arrivals) {
-      this.vehicles[vehicle]!.stage = 'queued'
+      // It may still be rolling back from a bump, and waits a little higher so the tap shows at once.
+      Object.assign(this.vehicles[vehicle]!, this.homes[vehicle], { stage: 'queued', lift: QUEUED_LIFT })
       this.trips.push({ vehicle, space, towed: move.towed })
+      this.emit({ type: 'chosen', vehicle })
     }
     for (const { person, vehicle } of move.rides) this.rides.set(person, vehicle)
     this.expect(outcome)
@@ -151,9 +159,9 @@ export class Playback {
     const inLot = this.vehicles.filter(({ stage, id }) => (stage === 'lot' || stage === 'queued') && !convoy.includes(id))
     const { garages } = this
     const reach = (id: number): { distance: number, hit: number | null } => {
-      const { kind, x, z, angle } = this.vehicles[id]!
+      const { kind } = this.vehicles[id]!
       for (let distance = 0; distance < 12; distance += 0.04) {
-        const box = footprint({ kind, ...advance({ x, z, angle }, distance) }, -0.04)
+        const box = footprint({ kind, ...advance(this.homes[id]!, distance) }, -0.04)
         const other = inLot.find((view) => overlaps(box, footprint(view, -0.04)))
         if (other) return { distance, hit: other.id }
         if (garages.some(({ front }) => front.garage !== this.vehicles[id]!.garage && overlaps(box, garageBox(front)))) return { distance, hit: null }
@@ -162,7 +170,7 @@ export class Playback {
     }
     const { distance, hit } = convoy.map(reach).filter((found) => found.distance > 0).sort((a, b) => a.distance - b.distance)[0] ?? { distance: 0.05, hit: null }
     const roll = this.calm ? 0 : Math.max(0.05, distance - 0.04)
-    const homes = convoy.map((id) => ({ view: this.vehicles[id]!, home: { x: this.vehicles[id]!.x, z: this.vehicles[id]!.z, angle: this.vehicles[id]!.angle } }))
+    const homes = convoy.map((id) => ({ view: this.vehicles[id]!, home: this.homes[id]! }))
     this.effects.push({
       time: 0,
       duration: 0.26 + roll * 0.08,
@@ -239,37 +247,45 @@ export class Playback {
     for (const journey of arrived) journey.done()
   }
 
-  private canStart(motion: Motion, space: number | null, id: number, flying: boolean): boolean {
+  /** `waiting` are vehicles in the lot that were tapped earlier and have not left yet. */
+  private canStart(motion: Motion, space: number | null, id: number, flying: boolean, waiting: readonly VehicleView[] = []): boolean {
     const inSpace = this.vehicles.filter((view) => space !== null && view.space === space && view.id !== id && view.stage !== 'gone')
     if (this.calm || flying) return inSpace.length === 0
     // Someone on the way to the same space goes first, even if this vehicle would get there sooner.
     if (this.journeys.some((journey) => journey.motion.stays && inSpace.some((view) => view.id === journey.vehicle))) return false
     // The rules already found the way out of the lot clear, and leaving a space only passes behind its neighbors.
     const parked = space === null ? [] : inSpace.filter(({ stage }) => stage === 'parked')
-    return wayIsClear(motion, this.journeys.map((journey) => journey.motion), parked)
+    return wayIsClear(motion, this.journeys.map((journey) => journey.motion), [...parked, ...waiting])
   }
 
-  /** Trips start in the order they were tapped, so nobody drives through a vehicle that is still waiting. */
+  /**
+   * Starts every trip that can go. One that has to wait for its space does not hold up the others,
+   * but nobody overtakes for the same space or drives through a vehicle that is still waiting.
+   */
   private startTrips(): void {
-    for (let trip = this.trips[0]; trip; trip = this.trips[0]) {
-      const { space, vehicle } = trip
-      const view = this.vehicles[vehicle]!
-      if (view.emerged < 1) return
-      const from = { x: view.x, z: view.z, angle: view.angle }
-      const planned = (trip.towed ? towed : arrive)(from, view.kind, space, this.time)
-      const motion = this.calm ? jump(planned) : planned
-      if (!this.canStart(motion, space, vehicle, trip.towed)) return
-      this.trips.shift()
-      view.stage = 'moving'
-      view.space = space
-      view.lift = 0
-      this.emit({ type: 'left-lot', vehicle, towed: trip.towed })
-      this.journeys.push({ vehicle, motion, done: () => {
-        view.stage = 'parked'
-        this.emit({ type: 'parked', vehicle })
-      } })
-      this.openGarage(view)
+    const waiting: Trip[] = []
+    for (const trip of this.trips) {
+      if (waiting.some(({ space }) => space === trip.space) || !this.startTrip(trip, waiting.map(({ vehicle }) => this.vehicles[vehicle]!))) waiting.push(trip)
     }
+    this.trips = waiting
+  }
+
+  private startTrip({ space, towed: flying, vehicle }: Trip, waiting: readonly VehicleView[]): boolean {
+    const view = this.vehicles[vehicle]!
+    if (view.emerged < 1) return false
+    const planned = (flying ? towed : arrive)(this.homes[vehicle]!, view.kind, space, this.time)
+    const motion = this.calm ? jump(planned) : planned
+    if (!this.canStart(motion, space, vehicle, flying, waiting)) return false
+    view.stage = 'moving'
+    view.space = space
+    view.lift = 0
+    this.emit({ type: 'left-lot', vehicle, towed: flying })
+    this.journeys.push({ vehicle, motion, done: () => {
+      view.stage = 'parked'
+      this.emit({ type: 'parked', vehicle })
+    } })
+    this.openGarage(view)
+    return true
   }
 
   /** Brings the next vehicle of a garage into the doorway behind the one that just left. */

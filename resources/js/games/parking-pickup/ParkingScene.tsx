@@ -18,7 +18,10 @@ interface Props {
   marks: boolean
   sign: string
   onReady: (ready: boolean) => void
+  /** Points at the first vehicle to tap. */
   showHint: boolean
+  /** Points at whatever blocks the vehicle that was just tapped. */
+  showBlocker: boolean
   visual: ParkingPickupVisualTestOptions | null
 }
 
@@ -27,8 +30,15 @@ const INSETS = { top: 4, bottom: 4 }
 /** People in line that a screen reader hears about. */
 const PEOPLE_AHEAD = 6
 const TARGET = 44
+/** A click this soon after a touch is the same tap, in milliseconds. */
+const CLICK_AFTER_TOUCH = 500
+const DOUBLE_TAP = { milliseconds: 300, pixels: 16 }
 
 const ARROWS: Record<string, readonly [x: number, z: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+type Choice = { id: number, vehicle: Vehicle }
+/** Back to front, then left to right. Vehicles never change places in this order, so a list of them keeps its slots. */
+const byPlace = (a: Choice, b: Choice): number => a.vehicle.z - b.vehicle.z || a.vehicle.x - b.vehicle.x || a.id - b.id
 
 /** The nearest vehicle roughly that way: distance off to the side counts double. */
 function neighbor(from: Vehicle, vehicles: readonly { id: number, vehicle: Vehicle }[], [x, z]: readonly [number, number]): number | null {
@@ -67,7 +77,7 @@ function summarize(round: Round): { key: string, text: string }[] {
   ]
 }
 
-export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: Props): ReactElement {
+export function ParkingScene({ marks, round, sign, onReady, showBlocker, showHint, visual }: Props): ReactElement {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<ParkingView | null>(null)
   const focusedRef = useRef<number | null>(null)
@@ -77,16 +87,22 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
   const [attempt, setAttempt] = useState(0)
   const [locate, setLocate] = useState<((vehicle: Vehicle) => { x: number, y: number }) | null>(null)
   const [current, setCurrent] = useState<number | null>(null)
-  const { ending, moves } = useSyncExternalStore(round.watch, () => round.status)
+  const { blocker, ending, moves } = useSyncExternalStore(round.watch, () => round.status)
 
   const drawFrame = useEffectEvent((view: ParkingView, seconds: number) => {
     round.step(seconds)
     view.draw(round, { marks, focused: focusedRef.current, sign, price: formatNumber })
   })
-  const tapAt = useEffectEvent((x: number, y: number) => {
+  const lastSentRef = useRef({ x: 0, y: 0, time: -Infinity })
+  const tapAt = useEffectEvent((x: number, y: number, time: number) => {
+    // The second half of a double tap must not send the neighbor of a vehicle that just left.
+    const last = lastSentRef.current
+    if (time - last.time < DOUBLE_TAP.milliseconds && Math.hypot(x - last.x, y - last.y) < DOUBLE_TAP.pixels) return
     const picked = viewRef.current?.pick(x, y)
-    if (picked?.type === 'vehicle') round.tap(picked.id)
-    else if (picked) round.unlock(picked.id)
+    if (picked?.type === 'space') round.unlock(picked.id)
+    if (picked?.type !== 'vehicle') return
+    round.tap(picked.id)
+    if (round.state.vehicles[picked.id]!.status !== 'lot') lastSentRef.current = { x, y, time }
   })
 
   useEffect(() => {
@@ -105,7 +121,8 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
     viewRef.current = view
     const { canvas } = view
     canvas.setAttribute('aria-hidden', 'true')
-    canvas.className = 'block size-full touch-manipulation'
+    // Two thumbs tapping in turn would otherwise zoom the page, and the browser then drops the taps.
+    canvas.className = 'block size-full touch-none'
     host.prepend(canvas)
 
     const resize = (): void => {
@@ -118,9 +135,10 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
     resize()
 
     const tap = (event: PointerEvent): void => {
-      if (!event.isPrimary || event.button !== 0 || viewRef.current !== view) return
+      // Every finger counts, so two thumbs can tap in turn without waiting for each other.
+      if (event.button !== 0 || viewRef.current !== view) return
       const bounds = canvas.getBoundingClientRect()
-      tapAt(event.clientX - bounds.left, event.clientY - bounds.top)
+      tapAt(event.clientX - bounds.left, event.clientY - bounds.top, event.timeStamp)
     }
     canvas.addEventListener('pointerdown', tap)
 
@@ -180,8 +198,11 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
 
   const choices = useMemo(() => round.state.vehicles
     .flatMap((vehicle, id) => (vehicle.status === 'lot' ? [{ id, vehicle }] : []))
-    .sort((a, b) => a.vehicle.z - b.vehicle.z || a.vehicle.x - b.vehicle.x),
+    .sort(byPlace),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the round changes in place and counts its moves
+  [round, moves])
+  const slots = useMemo(() => round.state.vehicles.map((vehicle, id) => ({ id, vehicle })).sort(byPlace),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- as above
   [round, moves])
   const tabStop = choices.some(({ id }) => id === current) ? current : choices[0]?.id ?? null
 
@@ -204,6 +225,7 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
   }, [choices, round])
 
   /** Keeps keyboard players in the lot when the vehicle they sent leaves it. */
+  const touchedRef = useRef(-Infinity)
   const choose = (id: number): void => {
     const here = round.state.vehicles[id]!
     round.tap(id)
@@ -236,7 +258,7 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
 
   const hint = showHint && moves === 0 && choices.length === round.state.vehicles.length && !round.status.towing && !ending
     ? round.state.vehicles[round.level.solution[0]!]
-    : null
+    : showBlocker && blocker !== null ? round.state.vehicles[blocker] : null
 
   return (
     <div className="parking-field relative h-full min-h-0 w-full overflow-hidden">
@@ -253,7 +275,8 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
         <TapHint position={hint && locate && !lost ? locate(hint) : null} />
       </div>
       <div className="parking-choices" inert={lost} aria-describedby="parking-pickup-scene" aria-label={t('Vehicles in the lot')} role="group">
-        {choices.map(({ id, vehicle }) => {
+        {slots.map(({ id, vehicle }) => {
+          if (vehicle.status !== 'lot') return <span key={id} aria-hidden="true" className="parking-choice-gap" />
           const at = locate?.(vehicle)
           const clear = pathIsClear(round.state, id)
           const color = vehicle.tarp ? null : vehicle.color
@@ -272,7 +295,13 @@ export function ParkingScene({ marks, round, sign, onReady, showHint, visual }: 
               tabIndex={id === tabStop ? 0 : -1}
               type="button"
               onBlur={() => { focusedRef.current = null }}
-              onClick={() => choose(id)}
+              onClick={(event) => { if (event.timeStamp - touchedRef.current > CLICK_AFTER_TOUCH) choose(id) }}
+              // Browsers send no click when a second finger is down, so a touch counts as it lifts.
+              onPointerUp={(event) => {
+                if (event.pointerType !== 'touch') return
+                touchedRef.current = event.timeStamp
+                choose(id)
+              }}
               onFocus={(event) => {
                 setCurrent(id)
                 focusedRef.current = event.currentTarget.matches(':focus-visible') ? id : null

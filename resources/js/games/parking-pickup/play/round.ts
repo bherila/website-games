@@ -1,5 +1,5 @@
-import { canSend, convoyOf, copyState, hasRoom, outcome, pathIsClear, peopleLeft, send, settle, starsFor, startLevel, tow, unlockPrice, unlockSpace } from '../engine/rules'
-import { type GameState, type Level, type Rider, STARTING_SPACES } from '../engine/types'
+import { blockerOf, canSend, convoyOf, copyState, hasRoom, outcome, pathIsClear, peopleLeft, send, settle, starsFor, startLevel, tow, unlockPrice, unlockSpace } from '../engine/rules'
+import { type GameState, type Level, type Rider, STARTING_SPACES, VIP_SPACE } from '../engine/types'
 import { type Move, Playback, type PlaybackEvent } from './playback'
 
 export const UNDOS_PER_LEVEL = 3
@@ -18,6 +18,8 @@ export interface RoundStatus {
   towing: boolean
   unlockPrice: number | null
   notice: Notice | null
+  /** What stands in the way of the blocked vehicle that was just tapped. */
+  blocker: number | null
   /** Set once everything has come to rest. */
   ending: 'won' | 'jammed' | null
   stars: 1 | 2 | 3
@@ -69,6 +71,7 @@ export class Round {
   private undos = UNDOS_PER_LEVEL
   private towing = false
   private notice: Notice | null = null
+  private blocker: number | null = null
   private ending: RoundStatus['ending'] = null
   /** Every move so far, with the game before it. */
   private readonly history: { move: string, before: GameState }[] = []
@@ -119,10 +122,12 @@ export class Round {
   /** Sends a vehicle out, or tows it when the tow truck is ready. */
   tap(id: number): void {
     if (this.ending || this.isWon || this.state.vehicles[id]?.status !== 'lot') return
+    this.blocker = null
     if (this.towing) this.move(id, true)
     else if (canSend(this.state, id)) this.move(id, false)
     else if (!pathIsClear(this.state, id)) {
       this.playback.bump(convoyOf(this.state, id))
+      this.blocker = blockerOf(this.state, id)
       this.notice = 'blocked'
     } else this.refuse(id)
     this.refresh()
@@ -131,6 +136,7 @@ export class Round {
   toggleTow(): void {
     if (this.ending || this.isWon || this.state.tows < 1) return
     this.towing = !this.towing
+    this.blocker = null
     this.notice = this.towing ? 'tow-ready' : null
     this.refresh()
   }
@@ -163,6 +169,7 @@ export class Round {
     this.undos--
     this.state = last.before
     this.towing = false
+    this.blocker = null
     this.ending = null
     this.notice = 'undone'
     this.playback = this.show()
@@ -175,6 +182,11 @@ export class Round {
   waiting(ahead: number): { inLoop: Rider[], next: Rider[] } {
     const { loop, next, people } = this.state
     return { inLoop: loop.flatMap((person) => (person === null ? [] : [people[person]!])), next: people.slice(next, next + ahead) }
+  }
+
+  /** Spaces a vehicle other than the limo could still take. */
+  get freeSpaces(): number {
+    return this.state.spaces.filter(({ open, vehicle }, index) => index !== VIP_SPACE && open && vehicle === null).length
   }
 
   private move(id: number, towed: boolean): void {
@@ -233,6 +245,7 @@ export class Round {
       towing: this.towing,
       unlockPrice: unlockPrice(this.state),
       notice: this.notice,
+      blocker: this.blocker,
       ending: this.ending,
       stars: starsFor(this.state),
       moves: this.moves,

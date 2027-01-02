@@ -18,7 +18,8 @@
   to { opacity: 0; }
 }
 
-.parking-choice-label {
+.parking-choice-label,
+.parking-choice-gap {
   display: none;
 }
 
@@ -67,6 +68,8 @@
     gap: 4px;
     padding: 4px;
     overflow-y: auto;
+    /* Scrolls, but two quick thumbs don't zoom the page. */
+    touch-action: pan-y;
     background-color: #1e293b;
   }
 
@@ -90,6 +93,12 @@
     border-top: 6px solid;
     border-radius: inherit;
     padding: 2px 0 4px;
+  }
+
+  /* Holds the place of a vehicle that left, so a quick second tap still lands on the one it was meant for. */
+  .parking-choice-gap {
+    display: block;
+    min-height: 44px;
   }
 
   .parking-field [data-testid=tap-hint] {

@@ -183,19 +183,18 @@ it('leaves the previous campaign and its unfinished lot untouched after a new wi
   expect(screen.getByTestId('level-tile-20')).toHaveAttribute('data-unlocked', 'false')
   fireEvent.click(screen.getByTestId('level-tile-1'))
   for (const id of LEVELS[0]!.solution) send(id)
-  expect(loadCampaign()).toMatchObject({ unlockedLevel: 2, stars: { 1: 3 }, coins: 15 })
+  expect(loadCampaign()).toMatchObject({ unlockedLevel: 2, stars: { 1: 3 }, coins: 10 })
   for (const [key, value] of Object.entries(previous)) expect(localStorage.getItem(key)).toBe(value)
 })
 
 it('retries the latest move after a partial save without losing a pending win', () => {
   open(1)
-  const [first, second, third] = LEVELS[0]!.solution
+  const [first, second] = LEVELS[0]!.solution
   send(first!)
-  send(second!)
   const before = loadLevel()
   const full = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Full') })
   try {
-    send(third!)
+    send(second!)
     expect(screen.getByRole('alert')).toHaveTextContent('Progress not saved')
     expect(loadLevel()).toEqual(before)
     press('Retry save')
@@ -208,8 +207,8 @@ it('retries the latest move after a partial save without losing a pending win', 
   }
   press('Retry save')
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  expect(loadLevel()).toMatchObject({ level: 2, coins: 15, moves: [String(LEVELS[1]!.solution[0])] })
-  expect(loadCampaign()).toMatchObject({ coins: 15, unlockedLevel: 2, stars: { 1: 3 } })
+  expect(loadLevel()).toMatchObject({ level: 2, coins: 10, moves: [String(LEVELS[1]!.solution[0])] })
+  expect(loadCampaign()).toMatchObject({ coins: 10, unlockedLevel: 2, stars: { 1: 3 } })
 })
 
 it('rejects a boost when its new checkpoint fails, keeping the wallet and previous round', () => {
@@ -229,7 +228,7 @@ it('rejects a boost when its new checkpoint fails, keeping the wallet and previo
     expect(screen.getByRole('alert')).toHaveTextContent('Could not save the boost')
     expect(loadLevel()).toEqual(before)
     expect(loadCampaign().coins).toBe(20)
-    expect(vehicles()).toHaveLength(2)
+    expect(vehicles()).toHaveLength(1)
     blocked.mockRestore()
     press('Restart')
     expect(applied).toBe(true)
@@ -242,21 +241,80 @@ it('rejects a boost when its new checkpoint fails, keeping the wallet and previo
   }
 })
 
-it('resumes a pre-tutorial red car move and teaches blocking after restart', () => {
-  saveWin({ ...loadCampaign(), unlockedLevel: 2 })
-  saveLevel({ level: 2, coins: 0, moves: ['1'], undos: 3 })
-  render(<ParkingPickupGame />)
-  expect(vehicles()).toHaveLength(4)
-  press('Undo, 3')
-  send(1)
-  expect(vehicles()).toHaveLength(4)
-  press('Restart')
-  send(1)
+it('points at the vehicle in the way while it teaches', () => {
+  open(2)
+  expect(screen.queryByTestId('tap-hint')).not.toBeInTheDocument()
+  send(0)
   expect(screen.getByRole('status')).toHaveTextContent('Blocked')
-  expect(vehicles()).toHaveLength(5)
-  send(3)
+  expect(screen.getByTestId('tap-hint')).toBeInTheDocument()
   send(1)
-  expect(vehicles()).toHaveLength(3)
+  expect(screen.queryByTestId('tap-hint')).not.toBeInTheDocument()
+})
+
+it('gives each tip when it matters', () => {
+  const tip = (): HTMLElement => screen.getByRole('status')
+  open(3)
+  expect(tip()).toHaveTextContent('You have four spaces.')
+  send(3)
+  expect(tip()).toHaveTextContent('A bus keeps its space until all 10 seats fill.')
+  send(0)
+  send(1)
+  expect(tip()).toHaveTextContent('One space left.')
+})
+
+it('explains a jam in a lesson and suggests taking moves back', () => {
+  jest.useFakeTimers()
+  try {
+    open(3)
+    for (const id of [0, 1, 4, 5]) send(id)
+    act(() => { jest.advanceTimersByTime(20_000) })
+    const card = screen.getByRole('dialog', { name: 'Jammed' })
+    expect(card).toHaveTextContent('Your spaces are full of vehicles that nobody waiting can board.')
+    expect(card).toHaveTextContent('Undo a move or two')
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+describe('quick taps on the lot', () => {
+  const canvas = (): HTMLCanvasElement => document.querySelector('canvas')!
+  const touch = (at: { x: number, y?: number, time: number, isPrimary?: boolean }): void => {
+    const event = new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: at.x, clientY: at.y ?? 100 })
+    Object.defineProperties(event, { isPrimary: { value: at.isPrimary ?? true }, timeStamp: { value: at.time } })
+    act(() => { canvas().dispatchEvent(event) })
+  }
+
+  it('counts a second finger that lands before the first lifts', () => {
+    open(1)
+    view.pick.mockReturnValueOnce({ type: 'vehicle', id: 0 }).mockReturnValueOnce({ type: 'vehicle', id: 1 })
+    touch({ x: 100, time: 1000 })
+    touch({ x: 200, time: 1040, isPrimary: false })
+    expect(loadCampaign().stars).toEqual({ 1: 3 })
+  })
+
+  it('does not send a neighbor on the second half of a double tap', () => {
+    open(13)
+    const [first, second] = LEVELS[12]!.solution
+    view.pick.mockReturnValueOnce({ type: 'vehicle', id: first }).mockReturnValue({ type: 'vehicle', id: second })
+    touch({ x: 100, time: 1000 })
+    touch({ x: 104, time: 1150 })
+    expect(loadLevel()).toMatchObject({ moves: [String(first)] })
+    touch({ x: 104, time: 1400 })
+    expect(loadLevel()).toMatchObject({ moves: [String(first), String(second)] })
+  })
+
+  it('keeps every other vehicle in its slot in the list when one leaves', () => {
+    open(13)
+    const list = screen.getByRole('group', { name: 'Vehicles in the lot' })
+    const slots = (): (string | undefined)[] => [...list.children].map((child) => (child as HTMLElement).dataset.vehicle)
+    const before = slots()
+    const id = String(LEVELS[12]!.solution[0])
+    send(Number(id))
+    const after = slots()
+    expect(after).toHaveLength(before.length)
+    expect(after[before.indexOf(id)]).toBeUndefined()
+    for (const [index, slot] of before.entries()) if (slot && slot !== id) expect(after[index]).toBe(slot)
+  })
 })
 
 it('explains the orange bottleneck before returning to the strict boarding rule', () => {
