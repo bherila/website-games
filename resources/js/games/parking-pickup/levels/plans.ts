@@ -1,40 +1,44 @@
 import type { LevelPlan } from './generator'
 
+/** A level laid out by hand in `levels.json`, so the generator leaves it alone. */
+export type Lesson = Pick<LevelPlan, 'boarding' | 'places' | 'random'> & { teaches: string }
+
 type Shape = Omit<LevelPlan, 'boarding' | 'places' | 'random'>
 const loop = (places: number, random: number, shape: Shape): LevelPlan => ({ boarding: 'loop', places, random, ...shape })
 const twoLines = (places: number, random: number, shape: Shape): LevelPlan => ({ boarding: 'two-lines', places, random, ...shape })
+const lesson = (boarding: LevelPlan['boarding'], places: number, random: number, teaches: string): Lesson => ({ boarding, places, random, teaches })
 const strict = (random: number, shape: Shape): LevelPlan => ({ boarding: 'strict', places: 1, random, ...shape })
 
 /** What each campaign level should contain, and how often random tapping should beat it. */
-export const LEVEL_PLANS: readonly LevelPlan[] = [
-  // First shift: tapping, blocking, sizes, then a first look at the other two ways to board.
-  loop(8, 1, { colors: 2, cars: 3, vans: 0, buses: 0 }),
-  loop(8, 1, { colors: 3, cars: 5, vans: 0, buses: 0 }),
-  loop(8, 0.9, { colors: 3, cars: 4, vans: 2, buses: 0 }),
-  strict(0.7, { colors: 3, cars: 5, vans: 1, buses: 0 }),
-  loop(8, 0.8, { colors: 4, cars: 5, vans: 2, buses: 1 }),
-  twoLines(8, 0.75, { colors: 4, cars: 6, vans: 2, buses: 1, run: 6 }),
-  loop(7, 0.6, { colors: 4, cars: 6, vans: 3, buses: 1 }),
+export const LEVEL_PLANS: readonly (LevelPlan | Lesson)[] = [
+  // First shift: one idea each, laid out as shapes, then a first real test.
+  lesson('loop', 8, 1, 'Two cars in a V: tap one, and its color boards.'),
+  lesson('loop', 8, 1, 'A star: vehicles follow their arrows, and the middle one waits for the point in front of it.'),
+  lesson('loop', 5, 0.7, 'A fan: four spaces run out, and a bus holds one longer.'),
+  lesson('strict', 1, 0.55, 'A cross: only the front person boards, and the colors take turns.'),
+  lesson('two-lines', 4, 0.7, 'Wings: each line brings its own colors.'),
+  lesson('loop', 4, 0.5, 'A sun: the garage in the middle holds two more cars.'),
+  lesson('loop', 4, 0.5, 'A snowflake: the limo is stuck in the middle while the VIP fills a place in the loop.'),
   loop(6, 0.45, { colors: 4, cars: 7, vans: 3, buses: 1 }),
-  // Red carpet: the VIP and the limo.
+  // Red carpet: the VIP and the limo, with a garage now and then.
   loop(8, 0.7, { colors: 4, cars: 6, vans: 2, buses: 0, limo: true }),
   strict(0.4, { colors: 4, cars: 6, vans: 2, buses: 1, limo: true }),
-  loop(7, 0.5, { colors: 4, cars: 7, vans: 3, buses: 1, limo: true }),
+  loop(7, 0.5, { colors: 4, cars: 5, vans: 3, buses: 1, limo: true, garages: [2] }),
   twoLines(7, 0.45, { colors: 4, cars: 7, vans: 3, buses: 1, limo: true, run: 6 }),
   loop(6, 0.35, { colors: 5, cars: 8, vans: 3, buses: 1, limo: true }),
   strict(0.2, { colors: 4, cars: 7, vans: 3, buses: 1, limo: true }),
-  twoLines(6, 0.3, { colors: 5, cars: 8, vans: 3, buses: 2, limo: true, run: 6 }),
+  twoLines(6, 0.3, { colors: 5, cars: 5, vans: 3, buses: 2, limo: true, garages: [3], run: 6 }),
   loop(5, 0.15, { colors: 5, cars: 8, vans: 4, buses: 2, limo: true }),
   // Taxi stand.
   loop(7, 0.5, { colors: 5, cars: 8, vans: 3, buses: 1, taxis: 1 }),
   strict(0.25, { colors: 4, cars: 7, vans: 3, buses: 1, taxis: 1 }),
-  loop(6, 0.3, { colors: 5, cars: 8, vans: 4, buses: 1, taxis: 1, limo: true }),
+  loop(6, 0.3, { colors: 5, cars: 5, vans: 4, buses: 1, taxis: 1, limo: true, garages: [3] }),
   twoLines(6, 0.25, { colors: 5, cars: 8, vans: 4, buses: 2, taxis: 1, run: 5 }),
   loop(5, 0.2, { colors: 5, cars: 8, vans: 4, buses: 2, taxis: 1, limo: true }),
   strict(0.08, { colors: 5, cars: 8, vans: 4, buses: 1, taxis: 1, limo: true }),
-  twoLines(5, 0.12, { colors: 5, cars: 9, vans: 4, buses: 2, taxis: 1, limo: true, run: 5 }),
+  twoLines(5, 0.12, { colors: 5, cars: 6, vans: 4, buses: 2, taxis: 1, limo: true, garages: [3], run: 5 }),
   loop(4, 0.06, { colors: 5, cars: 9, vans: 4, buses: 2, taxis: 2, limo: true }),
-  // Under wraps: tarps first, then garages.
+  // Under wraps: tarps first, then garages that matter more.
   loop(6, 0.35, { colors: 5, cars: 8, vans: 4, buses: 1, tarps: 3 }),
   twoLines(6, 0.25, { colors: 5, cars: 8, vans: 4, buses: 2, tarps: 3, run: 5 }),
   strict(0.12, { colors: 5, cars: 8, vans: 4, buses: 1, tarps: 3, taxis: 1 }),

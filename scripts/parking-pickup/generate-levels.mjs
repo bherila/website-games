@@ -4,7 +4,7 @@
  *
  *   node scripts/parking-pickup/generate-levels.mjs [--seconds N] [--seed N] [--dry-run] [level ...]
  *
- * With no level numbers it rebuilds them all. Each run searches for N seconds per level (default 6)
+ * With no level numbers it rebuilds all but the lessons at the start, which are laid out by hand. Each run searches for N seconds per level (default 6)
  * and keeps the level closest to its plan, so a rerun can pick a different level.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -27,7 +27,12 @@ if (isMainThread) {
   const seed = option('--seed', 1)
   const dryRun = args.includes('--dry-run')
   const chosen = args.filter((arg) => /^\d+$/.test(arg)).map(Number)
-  const queue = chosen.length ? chosen : LEVEL_PLANS.map((_, index) => index + 1)
+  const byHand = (number) => 'teaches' in (LEVEL_PLANS[number - 1] ?? {})
+  if (chosen.some(byHand)) {
+    console.error(`Edit levels.json for ${chosen.filter(byHand).join(', ')}: lessons are laid out by hand.`)
+    process.exit(1)
+  }
+  const queue = (chosen.length ? chosen : LEVEL_PLANS.map((_, index) => index + 1)).filter((number) => !byHand(number))
   const file = new URL('levels.json', LEVELS)
   let levels = []
   try {

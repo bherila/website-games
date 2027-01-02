@@ -3,10 +3,12 @@ import { clampIntensity, createSynthSfx, type SynthRecipe, type SynthSfx } from 
 import { VEHICLES } from './engine/types'
 import type { Round, RoundEvent } from './play/round'
 
-export type ParkingSound = 'drive' | 'tow' | 'park' | 'board' | 'paid' | 'vip' | 'honk' | 'bigHonk' | 'open' | 'undo' | 'refuse' | 'win' | 'jam'
+export type ParkingSound = 'chosen' | 'drive' | 'tow' | 'park' | 'board' | 'paid' | 'vip' | 'honk' | 'bigHonk' | 'open' | 'undo' | 'refuse' | 'win' | 'jam'
 
 /** Toy-town sounds: soft motors, two-note horns, and a pop for every seat that fills. */
 export const PARKING_SOUNDS: Record<ParkingSound, SynthRecipe> = {
+  // A tick for every tap that counts, even when the vehicle has to wait its turn.
+  chosen: ({ tone }) => tone(620, 780, 0.05, 'sine', 0.07),
   // A little motor revs up and away.
   drive: ({ tone, noise }) => {
     tone(95, 210, 0.3, 'sawtooth', 0.04)
@@ -77,6 +79,7 @@ export function createParkingSfx(muted: boolean): SynthSfx<ParkingSound> {
 /** The sound for something that happened in a round, and how strong it is. */
 export function soundFor(round: Round, event: RoundEvent): [sound: ParkingSound, intensity?: number] {
   switch (event.type) {
+    case 'chosen': return ['chosen']
     case 'left-lot': return [event.towed ? 'tow' : 'drive']
     case 'parked': return ['park']
     case 'boarded': return ['board', (event.seat + 1) / VEHICLES[round.state.vehicles[event.vehicle]!.kind].seats]

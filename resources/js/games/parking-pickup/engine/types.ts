@@ -54,7 +54,12 @@ export interface Vehicle extends LevelVehicle {
   arrival: number
 }
 
-export interface Space { open: boolean, vehicle: number | null }
+export interface Space {
+  open: boolean
+  vehicle: number | null
+  /** `arrivals` when it was last vacated. */
+  freed: number
+}
 
 /** Space 0 is the red carpet, 1 to 4 start open, and 5 to 7 are unlocked with coins. */
 export const VIP_SPACE = 0

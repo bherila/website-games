@@ -1,5 +1,5 @@
 import {
-  board, canSend, copyState, depart, isFull, join, joinOrder, outcome, peopleLeft, rideFor, send, settle, starsFor, startLevel, tow, unlockSpace,
+  blockerOf, board, canSend, copyState, depart, isFull, join, joinOrder, outcome, peopleLeft, rideFor, send, settle, starsFor, startLevel, tow, unlockSpace,
 } from '../engine/rules'
 import { replay, seededRandom } from '../engine/solver'
 import type { GameState, Level, LevelVehicle, RideColor,Rider } from '../engine/types'
@@ -174,4 +174,23 @@ it('reports a losing order as unsolved', () => {
   const start = startLevel(level({ places: 1, boarding: 'strict', lines: [people(['red', 4])], vehicles: [column(0, 'car', 'red'), column(1, 'car', 'blue')] }))
   expect(replay(start, [1])).toBe(false)
   expect(replay(start, [1, 0], seededRandom(3))).toBe(true)
+})
+
+it('names the nearest vehicle in the way', () => {
+  const inLine = (z: number): LevelVehicle => ({ kind: 'car', color: 'red', x: 0, z, angle: 90 })
+  const state = startLevel(level({ vehicles: [inLine(0), inLine(5), inLine(2.5)] }))
+  expect(blockerOf(state, 0)).toBe(2)
+  expect(blockerOf(state, 2)).toBe(1)
+  expect(blockerOf(state, 1)).toBeNull()
+})
+
+it('uses the space that has been free longest', () => {
+  const vehicles = Array.from({ length: 6 }, (_, index) => column(index, 'car', index ? 'blue' : 'red'))
+  const state = startLevel(level({ lines: [people(['red', 4], ['blue', 20])], vehicles }))
+  send(state, 0)
+  const first = state.vehicles[0]!.space
+  settle(state)
+  expect(state.vehicles[0]!.status).toBe('gone')
+  send(state, 1)
+  expect(state.vehicles[1]!.space).not.toBe(first)
 })

@@ -79,3 +79,27 @@ it('sends every vehicle away once the level is won', () => {
   expect(round.playback.vehicles.filter(({ stage }) => stage === 'parked' || stage === 'moving')).toEqual([])
   expect(events.filter(({ type }) => type === 'finished')).toEqual([{ type: 'finished', outcome: 'won' }])
 })
+
+describe('quick taps', () => {
+  it('shows every tap at once, even when a vehicle has to wait to drive', () => {
+    const round = new Round(LEVELS[12]!, 0, false)
+    const events: RoundEvent[] = []
+    round.listen((event) => events.push(event))
+    const ids = LEVELS[12]!.solution.slice(0, 3)
+    for (const id of ids) round.tap(id)
+    expect(events.filter(({ type }) => type === 'chosen')).toEqual(ids.map((vehicle) => ({ type: 'chosen', vehicle })))
+    for (const id of ids) expect(round.playback.vehicles[id]).toMatchObject({ stage: 'queued', lift: expect.any(Number) as number })
+    for (const id of ids) expect(round.playback.vehicles[id]!.lift).toBeGreaterThan(0)
+  })
+
+  it('puts a blocked vehicle back where it stood however often it is tapped', () => {
+    const round = new Round(LEVELS[1]!, 0, false)
+    const { x, z, angle } = round.state.vehicles[0]!
+    for (let taps = 0; taps < 8; taps++) {
+      round.tap(0)
+      for (let steps = 0; steps < 3; steps++) round.step(STEP)
+    }
+    for (let steps = 0; steps < 60; steps++) round.step(STEP)
+    expect(round.playback.vehicles[0]).toMatchObject({ x, z, angle })
+  })
+})

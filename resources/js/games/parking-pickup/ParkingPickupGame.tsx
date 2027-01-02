@@ -16,8 +16,8 @@ import { LevelSelectGrid } from '../_shared/LevelSelectGrid'
 import { OverlayDialog } from '../_shared/OverlayDialog'
 import { StarRow } from '../_shared/StarRow'
 import { PortraitGameShell } from '../PortraitGameShell'
-import { COLORS, type Rider } from './engine/types'
-import { LEVELS } from './levels'
+import { COLORS, type Rider, VEHICLES } from './engine/types'
+import { LESSONS, LEVELS } from './levels'
 import { NOTICES, noticeValues, RIDER_NAMES } from './names'
 import { ParkingScene } from './ParkingScene'
 import { Round } from './play/round'
@@ -42,14 +42,7 @@ const begin = (level: number, coins: number): Play => ({ level, round: new Round
 /** The level that was left unfinished, if it is `level` or no level is asked for. */
 function pickUp({ unlockedLevel, coins }: Campaign, saved: SavedLevel | null, level?: number): Play | null {
   if (!saved || saved.coins !== coins || saved.level > unlockedLevel || (level !== undefined && saved.level !== level)) return null
-  const board = LEVELS[saved.level - 1]!
-  let round = Round.resume(board, saved, prefersCalm())
-  // Older level 2 saves could send the rear red car first. Finish those
-  // attempts with its old heading, including undo, until the next restart.
-  if (!round && saved.level === 2) {
-    const vehicles = board.vehicles.map((car, id) => id === 1 ? { ...car, angle: 180 } : car)
-    round = Round.resume({ ...board, vehicles }, saved, prefersCalm())
-  }
+  const round = Round.resume(LEVELS[saved.level - 1]!, saved, prefersCalm())
   return round && !round.isWon ? { level: saved.level, round } : null
 }
 
@@ -227,6 +220,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
 
   const locked = !ready || status.ending !== null || round.isWon
   const isLast = level === LEVELS.length
+  const isLesson = level <= LESSONS
   /** Below zero when opening spaces cost more than the level paid. */
   const earned = status.coins - round.startCoins
 
@@ -266,7 +260,7 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
           <FullscreenIconButton />
         </header>
         <div className="min-h-0 flex-1">
-          <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} onReady={setReady} showHint={!visual && level === 1} visual={visual} />
+          <ParkingScene marks={marks} round={round} sign={t('Level :level', { level })} onReady={setReady} showBlocker={isLesson} showHint={!visual && level === 1} visual={visual} />
         </div>
         <div className="parking-actions flex shrink-0 flex-col items-center gap-1 bg-slate-900 px-2 pt-1 pb-2">
           <p className="flex min-h-9 items-center text-center text-xs leading-4 font-bold text-balance text-white sm:text-sm" role="status">
@@ -296,14 +290,19 @@ function LevelPlay({ onChange, onLeave, onStart, play, sfx, sound, visual }: Lev
       )}
       {ready && status.ending === 'jammed' && (
         <EndCard title={t('Jammed')}>
-          <p className="text-slate-900">{t('Nobody can board, and no vehicle can move into a space. These rides are needed:')}</p>
+          <p className="text-slate-900">
+            {isLesson && round.freeSpaces === 0
+              ? t('Your spaces are full of vehicles that nobody waiting can board. They need these rides:')
+              : t('Nobody can board, and no vehicle can move into a space. These rides are needed:')}
+          </p>
           <ul className="flex flex-wrap justify-center gap-2">
             {[...new Set(round.waiting(0).inLoop)].map((rider) => <RideChip key={rider} rider={rider} />)}
           </ul>
+          {isLesson && status.canUndo && <p className="text-slate-900">{t('Undo a move or two, and keep a space for one of them.')}</p>}
           {status.unlockPrice !== null && status.coins >= status.unlockPrice && (
-            <EndButton primary onClick={() => round.unlock()}>{t('Open a space for :price', { price: status.unlockPrice })}</EndButton>
+            <EndButton primary={!isLesson} onClick={() => round.unlock()}>{t('Open a space for :price', { price: status.unlockPrice })}</EndButton>
           )}
-          {status.canUndo && <EndButton onClick={() => round.undo()}>{t('Undo last move')}</EndButton>}
+          {status.canUndo && <EndButton primary={isLesson} onClick={() => round.undo()}>{t('Undo last move')}</EndButton>}
           <EndButton onClick={() => onStart(level)}>{t('Start over')}</EndButton>
           <EndButton onClick={onLeave}>{t('Level select')}</EndButton>
         </EndCard>
@@ -319,14 +318,22 @@ function tip(level: number, round: Round): string {
     if (level === 31) return t('Look past the first two red riders. Orange is next.')
     if (level === 32) return t('Move the taxi to free the violet bus.')
   }
+  if (level > 2 && level <= LESSONS && round.freeSpaces === 1) return t('One space left. Check who is next before you fill it.')
+  const { vehicles } = round.state
   switch (level) {
-    case 1: return t('Tap a car with a clear road to pick up riders of its color.')
+    case 1: return round.state.arrivals ? t('A full vehicle leaves and frees its space.') : t('Tap a car with a clear road to pick up riders of its color.')
     case 2: return t('Follow the arrows. Move the car in front first.')
-    case 3: return t('A full vehicle leaves and frees its space.')
+    case 3:
+      if (vehicles.some(({ kind, status }) => kind === 'bus' && status === 'parked')) return t('A bus keeps its space until all :count seats fill.', { count: VEHICLES.bus.seats })
+      return round.freeSpaces ? t('You have four spaces. Send the colors that board next.') : t('Every space is taken. Fill a vehicle or open a space.')
+    case 4: return t('Only the front person can board. The colors take turns, so park both.')
+    case 6: return t('More cars wait in the garage. Send the front one to bring out the next.')
+    case 7:
+      if (vehicles.some(({ kind, status }) => kind === 'limo' && status === 'lot')) return t('The VIP fills a place in the loop. Clear a way for the limo.')
+      break
     case 9: return t('Send the limo to pick up the VIP on the red carpet.')
     case 17: return t('A taxi takes whoever has waited longest without a ride.')
     case 25: return t('Clear the road to reveal the color under a tarp.')
-    case 28: return t('Garages release one vehicle at a time.')
     case 33: return t('Chained vehicles leave together. Keep two spaces free.')
   }
   if (round.level.boarding === 'strict') return t('Only the person at the front can board.')
@@ -385,7 +392,7 @@ function EndButton({ children, onClick, primary = false }: { children: ReactNode
 function RideChip({ rider }: { rider: Rider }): ReactElement {
   const color = COLORS.find((name) => name === rider)
   return (
-    <li className="flex items-center gap-1.5 rounded-full bg-slate-100 py-1 pr-3 pl-1 font-bold">
+    <li className="flex items-center gap-1.5 rounded-full bg-slate-100 py-1 pr-3 pl-1 font-bold text-slate-900">
       <svg aria-hidden="true" className="size-7 rounded-full" style={{ background: `#${PAINT[rider].toString(16).padStart(6, '0')}` }} viewBox="-2 -2 4 4">
         {color
           // The scene draws these with their right side toward the top of the screen.

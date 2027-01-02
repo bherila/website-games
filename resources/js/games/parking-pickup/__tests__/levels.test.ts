@@ -74,7 +74,7 @@ it('never strands a player who can still open spaces', () => {
   for (const level of LEVELS) {
     const state = startLevel(level)
     for (const space of state.spaces) space.open = true
-    while (state.spaces.length < 40) state.spaces.push({ open: true, vehicle: null })
+    while (state.spaces.length < 40) state.spaces.push({ open: true, vehicle: null, freed: 0 })
     const random = seededRandom(11)
     settle(state)
     while (outcome(state) === 'playing') {
