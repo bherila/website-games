@@ -20,7 +20,7 @@ The harness is activated only when `visualTest=1` is present. The query string i
 | Param           | Required | Values                | Effect                                                                 |
 | --------------- | -------- | --------------------- | ---------------------------------------------------------------------- |
 | `visualTest`    | yes      | `1`                   | Activates the harness. Any other value is a no-op.                     |
-| `level` | yes | 1–40 | Opens the selected campaign board directly. |
+| `level` | yes | 1–50 | Opens the selected campaign board directly. |
 | `seed` | no | any string | Identifies the run in readiness data. The boards are fixed. |
 | `hud` | no | `compact` / `normal` | Accepted for existing URLs. Both use the same controls. |
 | `reducedMotion` | no | `1` | Immediately shows the result of each move. |

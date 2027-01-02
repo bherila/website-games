@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 
-import { type RideColor, type VehicleKind, VEHICLES } from '../engine/types'
+import { type RideColor, SIZES, type VehicleKind, VEHICLES } from '../engine/types'
 import { seatOn } from '../play/layout'
 
 /** Vehicles, people and scenery, built from code. Each is one geometry with a color per vertex. */
 
 export const PAINT: Record<RideColor | 'vip', number> = {
-  red: 0xf0382b, blue: 0x2277f5, green: 0x18b05a, violet: 0x8f4be8, orange: 0xff8a12, pink: 0xff5fa8, vip: 0x23252e,
+  red: 0xf0382b, blue: 0x2277f5, green: 0x18b05a, violet: 0x8f4be8, orange: 0xff8a12, pink: 0xff5fa8, teal: 0x0fb5ae, white: 0xf3f5fa, vip: 0x23252e,
 }
 const TAXI = 0xffc915
 const TARP = 0xc9c3b4
@@ -93,6 +93,8 @@ export const MARKS: Record<RideColor, readonly [number, number][]> = {
   green: ngon(3, 0),
   violet: ngon(4, 0).map(([x, y]) => [x * 1.1, y * 0.62]),
   orange: spikes(5, 0.42, 0),
+  teal: [[0.42, 1.05], [0.42, -1.05], [-0.42, -1.05], [-0.42, 1.05]],
+  white: [[1, 0.9], [0, 0.2], [-1, 0.9], [-1, -0.9], [0, -0.2], [1, -0.9]],
   pink: [[0.32, 1], [0.32, 0.32], [1, 0.32], [1, -0.32], [0.32, -0.32], [0.32, -1], [-0.32, -1], [-0.32, -0.32], [-1, -0.32], [-1, 0.32], [-0.32, 0.32], [-0.32, 1]],
 }
 
@@ -178,7 +180,7 @@ export function vehicleGeometry(kind: VehicleKind, color: RideColor | null, look
 
   // An arrow on the nose shows the way out.
   const nose = { car: [0.3, 0.555, 0.34], taxi: [0.3, 0.555, 0.34], van: [0.35, 0.63, 0.34], bus: [0.5, 1.128, 0.42], limo: [0.42, 0.565, 0.4] }[kind] as [number, number, number]
-  add(laid(arrow(nose[2]), half - nose[0], nose[1], 0), tarp ? 0x6d675a : kind === 'limo' ? GOLD : WHITE)
+  add(laid(arrow(nose[2]), half - nose[0], nose[1], 0), tarp ? 0x6d675a : kind === 'limo' ? GOLD : color === 'white' ? 0x3a4256 : WHITE)
   if (tarp) {
     add(block(0.06, 0.02, width - 0.1, -half * 0.45, ROOF[kind] + 0.005, 0), 0x8f8876)
     return merge(parts)
@@ -195,6 +197,36 @@ export function vehicleGeometry(kind: VehicleKind, color: RideColor | null, look
   }
   return merge(parts)
 }
+
+/** The repair truck: a striped flatbed with a crane arm, in no color that anyone waits for. */
+export function repairTruckGeometry(): THREE.BufferGeometry {
+  const { length, width } = SIZES.truck
+  const half = length / 2
+  const body = 0x39435a
+  const stripe = 0xffd43b
+  const sides = [-1, 1]
+  const wheel = (x: number, side: number): Part[] => [
+    [new THREE.CylinderGeometry(0.21, 0.21, 0.16, 18).rotateX(Math.PI / 2).translate(x, 0.21, side * (width / 2 - 0.09)), 0x23252b],
+    [new THREE.CylinderGeometry(0.1, 0.1, 0.17, 12).rotateX(Math.PI / 2).translate(x, 0.21, side * (width / 2 - 0.085)), 0xdfe4ea],
+  ]
+  return merge([
+    [slab([[-half, 0.16], [half, 0.16, 0.1], [half, 0.44, 0.08], [-half, 0.44, 0.04]], width), body],
+    [slab([[half - 0.86, 0.4], [half - 0.02, 0.4], [half - 0.06, 0.66, 0.08], [half - 0.3, 0.98, 0.1], [half - 0.86, 0.98, 0.06]], width - 0.04), body],
+    [block(0.26, 0.3, width - 0.16, half - 0.24, 0.72, 0), 0x1f2f45],
+    [block(1.3, 0.06, width - 0.06, -half + 0.68, 0.48, 0), 0xb9c1cf],
+    ...Array.from({ length: 5 }, (_, index): Part => [block(0.13, 0.07, width - 0.04, -half + 0.12 + index * 0.27, 0.485, 0), index % 2 ? 0x1b1d22 : stripe]),
+    // The arm and its hook.
+    [block(0.16, 0.5, 0.16, -0.02, 0.72, 0), stripe],
+    [new THREE.BoxGeometry(1.1, 0.12, 0.14).rotateZ(-0.12).translate(-half + 0.66, 0.98, 0), stripe],
+    [new THREE.TorusGeometry(0.1, 0.035, 8, 14).translate(-half + 0.14, 0.9, 0), 0xe7ebf2],
+    // Warning lights.
+    [block(0.12, 0.1, width - 0.3, half - 0.55, 1.03, 0), 0xff8a12],
+    ...sides.flatMap((side) => [...wheel(-0.66, side), ...wheel(0.72, side)]),
+    ...sides.map((side): Part => [block(0.05, 0.12, 0.2, half - 0.005, 0.34, side * (width / 2 - 0.2)), 0xfff6cf]),
+  ])
+}
+
+export const smokeGeometry = (): THREE.BufferGeometry => new THREE.SphereGeometry(0.2, 12, 9)
 
 /** Joins the two vehicles of a convoy, from the roof of one to the nose of the other. */
 export function chainGeometry(): THREE.BufferGeometry {

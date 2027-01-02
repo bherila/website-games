@@ -56,4 +56,15 @@ export const LEVEL_PLANS: readonly (LevelPlan | Lesson)[] = [
   strict(0.02, { colors: 6, cars: 6, vans: 4, buses: 1, convoys: 2, limo: true, tarps: 2 }),
   twoLines(4, 0.02, { colors: 6, cars: 7, vans: 4, buses: 2, convoys: 2, limo: true, tarps: 3, run: 5 }),
   loop(4, 0, { colors: 6, cars: 6, vans: 4, buses: 2, convoys: 2, garages: [3], limo: true, taxis: 1, tarps: 3 }),
+  // Breakdowns: some stand still from the start, others give a few moves of warning. Teal arrives at 45, white at 49.
+  loop(6, 0.35, { colors: 5, cars: 6, vans: 3, buses: 1, broken: 1 }),
+  loop(6, 0.3, { colors: 5, cars: 7, vans: 3, buses: 1, warned: 1 }),
+  strict(0.25, { colors: 4, cars: 7, vans: 3, buses: 1, broken: 1 }),
+  twoLines(6, 0.25, { colors: 5, cars: 7, vans: 3, buses: 2, broken: 1, warned: 1, run: 5 }),
+  loop(7, 0.18, { colors: 7, cars: 9, vans: 4, buses: 1, warned: 1 }),
+  loop(6, 0.1, { colors: 7, cars: 7, vans: 4, buses: 1, broken: 1, garages: [3], tarps: 2 }),
+  strict(0.1, { colors: 6, cars: 8, vans: 4, buses: 1, warned: 2, limo: true }),
+  twoLines(6, 0.12, { colors: 7, cars: 7, vans: 4, buses: 2, broken: 2, taxis: 1, run: 5 }),
+  loop(6, 0.1, { colors: 8, cars: 9, vans: 4, buses: 2, warned: 2, tarps: 3 }),
+  loop(5, 0.03, { colors: 8, cars: 9, vans: 4, buses: 2, broken: 1, warned: 2, limo: true, taxis: 1 }),
 ]

@@ -92,7 +92,8 @@ describe('database-backed game definitions', () => {
       levelScores: { 3: 275 },
       totalScore: 500,
     })
-    expect(loadCampaign()).toEqual({ version: 1, unlockedLevel: 40, stars: { 40: 3 }, coins: 120 })
+    // Winning the old last level opens wave 5.
+    expect(loadCampaign()).toEqual({ version: 1, unlockedLevel: 41, stars: { 40: 3 }, coins: 120 })
     expect(loadLevel()).toEqual({ level: 1, coins: 120, undos: 2, moves: ['1'] })
     expect(loadHoverProgress()).toMatchObject({
       bestScore: 900,

@@ -8,7 +8,7 @@ describe('offline daily replays', () => {
   it('visits each unlocked level before repeating, even after the campaign ends', () => {
     const days = Array.from({ length: 30 }, (_, i) => readDaily('block-blaster', 30, today() + i).level)
     expect(new Set(days).size).toBe(30)
-    for (let count = 1; count <= 40; count++) {
+    for (let count = 1; count <= 50; count++) {
       const rotation = Array.from({ length: count }, (_, i) => readDaily('parking-pickup', count, today() + i).level)
       expect(new Set(rotation).size).toBe(count)
     }

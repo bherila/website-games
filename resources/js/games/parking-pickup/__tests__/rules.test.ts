@@ -1,5 +1,5 @@
 import {
-  blockerOf, board, canSend, copyState, depart, isFull, join, joinOrder, outcome, peopleLeft, rideFor, send, settle, starsFor, startLevel, tow, unlockSpace,
+  blockerOf, board, callRepair, canRepair, canSend, canTap, copyState, depart, isFree, isFull, join, joinOrder, outcome, peopleLeft, rideFor, send, settle, starsFor, startLevel, tap, tow, unlockSpace,
 } from '../engine/rules'
 import { replay, seededRandom } from '../engine/solver'
 import type { GameState, Level, LevelVehicle, RideColor,Rider } from '../engine/types'
@@ -193,4 +193,78 @@ it('uses the space that has been free longest', () => {
   expect(state.vehicles[0]!.status).toBe('gone')
   send(state, 1)
   expect(state.vehicles[1]!.space).not.toBe(first)
+})
+
+describe('breakdowns', () => {
+  const stopped = (index: number, color: RideColor, breakdown: number): LevelVehicle => ({ ...column(index, 'car', color), breakdown })
+  const waiting = [people(['red', 1], ['blue', 1], ['green', 1], ['violet', 1])]
+  const playing = (vehicles: LevelVehicle[], parts: Partial<Level> = {}): GameState => {
+    const state = startLevel(level({ lines: waiting, vehicles, ...parts }))
+    settle(state)
+    return state
+  }
+  const move = (state: GameState, id: number): void => {
+    expect(tap(state, id)).toBe(true)
+    settle(state)
+  }
+
+  it('counts down with every move, and only stops a vehicle that is still in the lot', () => {
+    const state = playing([stopped(0, 'red', 2), column(1, 'car', 'blue'), column(2, 'car', 'green'), stopped(3, 'violet', 1)])
+    move(state, 3)
+    expect(state.vehicles[3]!.status).toBe('parked')
+    expect(state.vehicles[0]!.breakdown).toBe(1)
+    expect(canSend(state, 0)).toBe(true)
+    move(state, 1)
+    expect(canSend(state, 0)).toBe(false)
+    expect(send(state, 0)).toBe(false)
+    expect(canRepair(state, 0)).toBe(true)
+  })
+
+  it('keeps a space for the repair truck for three moves, then the vehicle drives again', () => {
+    const vehicles = [stopped(0, 'red', 0), ...(['blue', 'green', 'violet', 'orange'] as const).map((color, index) => column(index + 1, 'car', color))]
+    const state = playing(vehicles)
+    move(state, 0)
+    const { space } = state.repairs[0]!
+    expect(isFree(state, space)).toBe(false)
+    expect(canTap(state, 0)).toBe(false)
+    for (const id of [1, 2]) move(state, id)
+    expect(state.repairs[0]).toMatchObject({ vehicle: 0, left: 1 })
+    move(state, 3)
+    expect(state.repairs).toEqual([])
+    expect(isFree(state, space)).toBe(true)
+    expect(canSend(state, 0)).toBe(true)
+  })
+
+  it('needs a free space, and can jam a level that has none', () => {
+    const state = playing([stopped(0, 'red', 0), ...(['orange', 'pink', 'orange', 'pink'] as const).map((color, index) => column(index + 1, 'car', color))])
+    for (const id of [1, 2, 3, 4]) move(state, id)
+    expect(callRepair(state, 0)).toBe(false)
+    expect(outcome(state)).toBe('jammed')
+    unlockSpace(Object.assign(state, { coins: 100 }))
+    expect(outcome(state)).toBe('playing')
+  })
+
+  it('does not wait for moves that nobody can make', () => {
+    const state = playing([stopped(0, 'red', 0)])
+    move(state, 0)
+    expect(state.repairs).toEqual([])
+    expect(canSend(state, 0)).toBe(true)
+  })
+
+  it('tows a broken vehicle out from under the repair truck', () => {
+    const state = playing([stopped(0, 'red', 0), column(1, 'car', 'blue')])
+    move(state, 0)
+    expect(tow(state, 0)).toBe(true)
+    expect(state.repairs).toEqual([])
+    expect(state.vehicles[0]).toMatchObject({ status: 'parked' })
+  })
+
+  it('copies repairs, so undo gets them back', () => {
+    const state = playing([stopped(0, 'red', 0), column(1, 'car', 'blue'), column(2, 'car', 'green')])
+    move(state, 0)
+    const before = copyState(state)
+    move(state, 1)
+    expect(before.repairs[0]!.left).toBe(3)
+    expect(state.repairs[0]!.left).toBe(2)
+  })
 })

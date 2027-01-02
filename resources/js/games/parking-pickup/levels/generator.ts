@@ -7,8 +7,8 @@
  * born with a solution.
  */
 import { advance, type Box, footprint, garageBox, insideLot, overlaps, wayOut } from '../engine/geometry'
-import { canSend, isWaiting, joinOrder, peopleLeft, rideFor, send, settle, startLevel } from '../engine/rules'
-import { carefulPlayer, type Random, replay, seededRandom, winRate } from '../engine/solver'
+import { canRepair, canSend, canTap, isFree, isWaiting, joinOrder, peopleLeft, rideFor, settle, startLevel, tap } from '../engine/rules'
+import { carefulPlayer, lateRepairPlayer, type Random, randomPlayer, replay, seededRandom, winRate } from '../engine/solver'
 import { type Boarding, COLORS, type GameState, type Level, type LevelVehicle, LOT, type RideColor, type Rider, type VehicleKind, VEHICLES } from '../engine/types'
 
 export interface LevelPlan {
@@ -25,6 +25,10 @@ export interface LevelPlan {
   garages?: number[]
   /** Chained pairs of cars. */
   convoys?: number
+  /** Vehicles that stand broken down from the start. */
+  broken?: number
+  /** Vehicles that break down unless they leave in time. */
+  warned?: number
   /** Share of games that random tapping should win. */
   random: number
   /** Longest run of one color in a line. */
@@ -139,8 +143,39 @@ function colorVehicles(vehicles: LevelVehicle[], order: readonly number[], color
   }
 }
 
+/** Units that have to leave before this one can, however far back. */
+function unitsAhead(blockers: readonly ReadonlySet<number>[], unit: number, found = new Set<number>()): Set<number> {
+  for (const other of blockers[unit]!) {
+    if (found.has(other)) continue
+    found.add(other)
+    unitsAhead(blockers, other, found)
+  }
+  return found
+}
+
+/**
+ * Picks vehicles that hold up others, so that a breakdown matters. One with a warning is blocked at first, and
+ * its countdown leaves just enough moves to get it out. Returns false when the lot has no such vehicles.
+ */
+function addBreakdowns(plan: LevelPlan, vehicles: LevelVehicle[], { blockers, members }: { blockers: readonly ReadonlySet<number>[], members: readonly number[][] }, random: Random): boolean {
+  const ahead = blockers.map((_, unit) => unitsAhead(blockers, unit))
+  const held = blockers.map((_, unit) => ahead.filter((units) => units.has(unit)).length)
+  const movesFor = (unit: number): number => [...ahead[unit]!].reduce((sum, other) => sum + (vehicles[members[other]![0]!]!.trailer === undefined ? members[other]!.length : 1), 0)
+  const take = (count: number, fits: (unit: number) => boolean, moves: (unit: number) => number): boolean => {
+    for (let index = 0; index < count; index++) {
+      const options = members.flatMap((ids, unit) => (ids.length === 1 && !['limo', 'taxi'].includes(vehicles[ids[0]!]!.kind) && vehicles[ids[0]!]!.breakdown === undefined && fits(unit) ? [unit] : []))
+      if (!options.length) return false
+      const unit = chance(options, random)
+      vehicles[members[unit]![0]!]!.breakdown = moves(unit)
+    }
+    return true
+  }
+  return take(plan.broken ?? 0, (unit) => held[unit]! >= 2, () => 0)
+    && take(plan.warned ?? 0, (unit) => held[unit]! >= 1 && movesFor(unit) >= 2 && movesFor(unit) <= 5, (unit) => movesFor(unit) + 1 + Math.floor(random() * 2))
+}
+
 /** Plays `order` and adds each person as they are needed, along with some who have to wait. */
-function planPeople(plan: LevelPlan, vehicles: readonly LevelVehicle[], order: readonly number[], random: Random): Rider[] | null {
+function planPeople(plan: LevelPlan, vehicles: readonly LevelVehicle[], order: readonly number[], random: Random): { people: Rider[], solution: number[] } | null {
   const state: GameState = startLevel({ boarding: plan.boarding, places: plan.places, lines: [[]], vehicles, solution: [] })
   const pool = new Map<Rider, number>()
   for (const { kind, color } of vehicles) {
@@ -149,22 +184,27 @@ function planPeople(plan: LevelPlan, vehicles: readonly LevelVehicle[], order: r
   }
   const sources = plan.boarding === 'two-lines' ? 2 : 1
   const runs: { color: Rider, left: number }[] = []
-  let sent = 0
+  const solution: number[] = []
+  let waiting = [...order]
   const pressure = 2 + Math.floor(random() * 2)
   for (let guard = 0; guard < 3000; guard++) {
     const left = [...pool.keys()].filter((rider) => pool.get(rider)! > 0)
-    if (!left.length) return state.people
+    if (!left.length) return { people: state.people, solution }
     const stuck = state.loop.filter((person) => person !== null).length
     const boardable = (rider: Rider): boolean => {
       const trial: GameState = { ...state, people: [...state.people, rider], loop: state.loop.map((person, index) => (index === state.loop.indexOf(null) ? state.people.length : person)) }
       return rideFor(trial, state.loop.indexOf(null)) !== null
     }
-    const busy = state.spaces.filter(({ vehicle }, index) => index > 0 && vehicle !== null).length
+    const busy = state.spaces.filter(({ open }, index) => index > 0 && open && !isFree(state, index)).length
     const ready = stuck < plan.places ? left.filter(boardable) : []
-    const next = order[sent]
-    if (next !== undefined && canSend(state, next) && (!ready.length || busy < pressure || random() < 0.12)) {
-      send(state, next)
-      sent++
+    // A breakdown can hold up the order, so whoever can go first does.
+    const next = waiting.find((id) => canSend(state, id))
+    const broken = waiting.find((id) => canRepair(state, id))
+    const chosen = broken !== undefined && (next === undefined || random() < 0.4) ? broken : next
+    if (chosen !== undefined && (!ready.length || busy < pressure || random() < 0.12)) {
+      tap(state, chosen)
+      solution.push(chosen)
+      if (chosen !== broken) waiting = waiting.filter((id) => id !== chosen)
       settle(state)
       continue
     }
@@ -195,18 +235,25 @@ function averageChoices(level: Level): number {
   let moves = 0
   for (const id of level.solution) {
     if (peopleLeft(state) === 0) break
-    choices += state.vehicles.filter((_, other) => canSend(state, other)).length
+    choices += state.vehicles.filter((_, other) => canTap(state, other)).length
     moves++
-    send(state, id)
+    tap(state, id)
     settle(state)
   }
   return choices / moves
 }
 
+/** 0 when the breakdowns clearly make a level harder, and up to 1.5 when they hardly matter. */
+function breakdownBite(level: Level, start: GameState, randomWins: number): number {
+  const sound = startLevel({ ...level, vehicles: level.vehicles.map(({ breakdown: _, ...vehicle }) => vehicle) })
+  const gain = winRate(sound, randomPlayer, 60) - randomWins
+  return Math.max(0, 0.2 - gain) * 2.5 + winRate(start, lateRepairPlayer, 12) * 1.1
+}
+
 export interface Candidate { level: Level, random: number, careful: number, choices: number }
 
 function hideColors(vehicles: LevelVehicle[], blocked: readonly number[], count: number, random: Random): void {
-  const options = blocked.filter((id) => vehicles[id]!.color !== null && vehicles[id]!.garage === undefined)
+  const options = blocked.filter((id) => vehicles[id]!.color !== null && vehicles[id]!.breakdown === undefined && vehicles[id]!.garage === undefined)
   for (let index = 0; index < count && options.length; index++) vehicles[options.splice(Math.floor(random() * options.length), 1)[0]!]!.tarp = true
 }
 
@@ -222,22 +269,27 @@ export function searchLevel(plan: LevelPlan, seed: number, milliseconds: number)
     if (!lot) continue
     const { vehicles, members } = flatten(lot.units)
     for (let tries = 0; tries < 12; tries++) {
+      for (const vehicle of vehicles) delete vehicle.breakdown
+      if (!addBreakdowns(plan, vehicles, { blockers: lot.blockers, members }, random)) break
       const order = legalOrder(lot.blockers, members, vehicles, random)
       colorVehicles(vehicles, order, plan.colors, random)
-      const people = planPeople(plan, vehicles, order, random)
-      if (!people) continue
+      const planned = planPeople(plan, vehicles, order, random)
+      if (!planned) continue
+      const { people, solution } = planned
       const lines = plan.boarding === 'two-lines' ? [0, 1].map((line) => people.filter((_, index) => index % 2 === line)) : [people]
-      const level: Level = { boarding: plan.boarding, places: plan.places, lines, vehicles: vehicles.map((vehicle) => ({ ...vehicle })), solution: order }
+      const level: Level = { boarding: plan.boarding, places: plan.places, lines, vehicles: vehicles.map((vehicle) => ({ ...vehicle })), solution }
       const start = startLevel(level)
       if (joinOrder(lines).join() !== people.join() || !isSolved(level, start)) continue
-      const randomWins = winRate(start, (_, choices, roll) => choices[Math.floor(roll() * choices.length)]!, 80)
+      const randomWins = winRate(start, randomPlayer, 80)
       const careful = winRate(start, carefulPlayer, 20)
       const choices = averageChoices(level)
       // Early levels must reward simply paying attention. The hardest should need a plan.
       const attention = plan.random > 0.15 ? 1 - careful : plan.random < 0.1 ? Math.max(0, careful - 0.6) : 0
       const miss = Math.abs(randomWins - plan.random) * 3 + Math.max(0, 3 - choices) + attention
-      if (miss < score) {
-        score = miss
+      // Breakdowns must change how the level is played: a later repair or ignoring the countdown has to cost something.
+      const bite = plan.broken || plan.warned ? breakdownBite(level, start, randomWins) : 0
+      if (miss + bite < score) {
+        score = miss + bite
         hideColors(level.vehicles as LevelVehicle[], start.vehicles.flatMap((_, id) => (canSend(start, id) ? [] : [id])), plan.tarps ?? 0, random)
         best = { level, random: randomWins, careful, choices }
       }

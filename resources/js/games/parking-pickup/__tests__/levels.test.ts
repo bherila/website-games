@@ -1,6 +1,6 @@
 import { footprint, garageBox, insideLot, overlaps } from '../engine/geometry'
-import { canSend, outcome, send, settle, startLevel } from '../engine/rules'
-import { carefulPlayer, randomPlayer, replay, seededRandom, winRate } from '../engine/solver'
+import { canSend, canTap, outcome, settle, startLevel, tap } from '../engine/rules'
+import { carefulPlayer, lateRepairPlayer, randomPlayer, replay, seededRandom, winRate } from '../engine/solver'
 import { VEHICLES } from '../engine/types'
 import { LEVELS } from '../levels'
 import levelFile from '../levels/levels.json'
@@ -78,8 +78,8 @@ it('never strands a player who can still open spaces', () => {
     const random = seededRandom(11)
     settle(state)
     while (outcome(state) === 'playing') {
-      const choices = state.vehicles.flatMap((_, id) => (canSend(state, id) ? [id] : []))
-      send(state, choices[Math.floor(random() * choices.length)]!)
+      const choices = state.vehicles.flatMap((_, id) => (canTap(state, id) ? [id] : []))
+      tap(state, choices[Math.floor(random() * choices.length)]!)
       settle(state)
     }
     expect(outcome(state)).toBe('won')
@@ -89,4 +89,8 @@ it('never strands a player who can still open spaces', () => {
 it.each([37, 39])('rewards matching the queue on level %i even with the late convoys', (number) => {
   const state = startLevel(LEVELS[number - 1]!)
   expect(winRate(state, carefulPlayer, 30, 81)).toBeGreaterThan(0.1)
+})
+
+it.each([41, 43, 44, 45, 46, 47, 48, 49, 50])('punishes leaving a breakdown for last on level %i', (number) => {
+  expect(winRate(startLevel(LEVELS[number - 1]!), lateRepairPlayer, 30, 5)).toBeLessThan(0.5)
 })

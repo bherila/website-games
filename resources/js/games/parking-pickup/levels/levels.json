@@ -1491,5 +1491,399 @@
       6,
       8
     ]
+  },
+  {
+    "boarding": "loop",
+    "places": 6,
+    "lines": [
+      "rrrovvvvbbggrrrroooggggbbbrbbrrrrbbbrrooogvvgooovvvv"
+    ],
+    "vehicles": [
+      "bus red -0.48 3.18 0",
+      "van blue -2.66 4.05 225",
+      "van violet -0.91 5.17 315",
+      "van orange 0.86 5.12 315",
+      "car green 2.71 5.28 135",
+      "car orange 2.48 3.54 315 breakdown:0",
+      "car blue 1.06 7.02 180",
+      "car red -2.4 2.03 315",
+      "car violet -3.17 6.19 180",
+      "car green -2.82 0.3 225"
+    ],
+    "solution": [
+      5,
+      8,
+      6,
+      4,
+      7,
+      5,
+      1,
+      9,
+      0,
+      2,
+      3
+    ]
+  },
+  {
+    "boarding": "loop",
+    "places": 6,
+    "lines": [
+      "vvvvrrrrbbbbrroooggggvvvvbvvorrrrgggrrrrgrrbbbvvooovvovv"
+    ],
+    "vehicles": [
+      "bus red 2.28 3.06 90",
+      "van violet 0.35 0.61 180 breakdown:3",
+      "van violet 2.25 -0.11 90",
+      "van red 0.01 2.94 135",
+      "car orange 3.7 2.34 90",
+      "car green -1.52 2.44 315",
+      "car blue -2.24 1.19 135",
+      "car orange 0.55 4.07 135",
+      "car green -1.87 -0.55 225",
+      "car blue -0.37 5.53 45",
+      "car violet 1.63 5.64 45"
+    ],
+    "solution": [
+      10,
+      0,
+      8,
+      6,
+      2,
+      4,
+      3,
+      1,
+      9,
+      7,
+      1,
+      5
+    ]
+  },
+  {
+    "boarding": "strict",
+    "places": 1,
+    "lines": [
+      "bbbbbbbbbbvvvvggggbbbbvvrrrrvvvrrvggggbbbrrbbbvvvvrrrrrr"
+    ],
+    "vehicles": [
+      "bus blue 0.78 3.9 180",
+      "van red 3.05 5.1 270",
+      "van violet -1.49 5.23 180",
+      "van blue 0.93 6.17 135",
+      "car red -1.37 6.62 180",
+      "car violet 3.39 2.58 315",
+      "car violet 1.17 2.68 180",
+      "car green 2.51 7.16 0",
+      "car blue -3.46 6.54 135 breakdown:0",
+      "car green 3.09 1.25 315",
+      "car red 0.23 1.09 315"
+    ],
+    "solution": [
+      8,
+      0,
+      6,
+      10,
+      7,
+      8,
+      2,
+      4,
+      9,
+      3,
+      5,
+      1
+    ]
+  },
+  {
+    "boarding": "two-lines",
+    "places": 6,
+    "lines": [
+      "rrrrroooooooorrrrrrvvbbbbbbgvvvvb",
+      "bbbbvvvvvvvvvvboooooooogggrvvvvvv"
+    ],
+    "vehicles": [
+      "bus orange -0.02 0.11 315",
+      "bus violet -2.53 2.5 135",
+      "van violet -0.55 2.53 315",
+      "van violet -2.82 0.82 315",
+      "van orange -1.59 4.21 45",
+      "car blue -2.74 5.55 90",
+      "car green 1.09 1.34 45",
+      "car red -1.44 6.69 315 breakdown:5",
+      "car blue 1.29 3.26 45 breakdown:0",
+      "car red 0.19 4.05 45",
+      "car red 0.23 6.55 315",
+      "car blue 2.49 2.32 315"
+    ],
+    "solution": [
+      9,
+      8,
+      0,
+      1,
+      10,
+      8,
+      7,
+      4,
+      3,
+      11,
+      6,
+      7,
+      2,
+      5
+    ]
+  },
+  {
+    "boarding": "loop",
+    "places": 7,
+    "lines": [
+      "ttttppggvggvbbbbooovvvvooppppooooggopbvvbbbggbbprgggrrrttggbbbbttttgbb"
+    ],
+    "vehicles": [
+      "bus green -1.66 -0.74 0 breakdown:4",
+      "van blue -0.18 1.41 45",
+      "van teal -2.18 1.38 90",
+      "van blue -1.32 3.36 0",
+      "van orange 0.75 5.3 90",
+      "car pink -3.6 1.02 270",
+      "car blue -3.37 3.33 90",
+      "car orange 0.99 0.08 0",
+      "car violet 1.17 3.24 0",
+      "car red 1.91 1.75 90",
+      "car pink -1.07 5.28 135",
+      "car green 2.64 -0.2 270",
+      "car violet 3.79 0.69 270",
+      "car teal 2.29 6.18 0"
+    ],
+    "solution": [
+      12,
+      11,
+      4,
+      6,
+      10,
+      13,
+      0,
+      7,
+      8,
+      3,
+      0,
+      2,
+      5,
+      9,
+      1
+    ]
+  },
+  {
+    "boarding": "loop",
+    "places": 6,
+    "lines": [
+      "ttgggtttgbvvvvbbbrrrrvvvvbvvbbrbbbbroooobbbttvvvvgtggbppbbbgggpooopppopppp"
+    ],
+    "vehicles": [
+      "car orange -0.77 4.67 0 garage:0",
+      "car pink -0.77 4.67 0 garage:0",
+      "car violet -0.77 4.67 0 garage:0",
+      "bus blue -2.72 2.56 90 tarp",
+      "van violet -0.71 1.33 0",
+      "van green 0.84 3.43 90",
+      "van pink -1.29 0.19 0",
+      "van red -2.58 5.63 225 breakdown:0",
+      "car teal -1.06 3.44 180",
+      "car orange -0.89 6.59 135",
+      "car blue 0.73 -0.25 270",
+      "car blue 0.87 5.98 90",
+      "car violet 2.16 5.52 270",
+      "car teal -3.95 0.03 270",
+      "car green -1.41 -0.93 180 tarp"
+    ],
+    "solution": [
+      4,
+      7,
+      10,
+      13,
+      12,
+      7,
+      11,
+      6,
+      14,
+      9,
+      3,
+      8,
+      5,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "boarding": "strict",
+    "places": 1,
+    "lines": [
+      "rrroroooov*ovvvggpggrrrrpvvppppbbvbbvggggpggrrrpprbpbbboooobboobbbb"
+    ],
+    "vehicles": [
+      "bus blue -1.93 2.44 0",
+      "limo - -0.79 0.13 270",
+      "van pink 1.07 0.99 0",
+      "van green 0.39 4.26 90",
+      "van orange 1.3 -0.14 0",
+      "van orange -1.8 4.66 225",
+      "car red 0.77 2.26 0 breakdown:4",
+      "car red 1.52 6.76 90",
+      "car violet 2.39 4.9 45",
+      "car blue 2.34 2.69 90",
+      "car pink 3.76 3.96 90",
+      "car green 3.52 0.95 0",
+      "car red -2.5 1.19 180",
+      "car violet -0.01 6.15 0 breakdown:3"
+    ],
+    "solution": [
+      12,
+      4,
+      8,
+      13,
+      1,
+      11,
+      2,
+      7,
+      13,
+      9,
+      3,
+      10,
+      6,
+      6,
+      0,
+      5
+    ]
+  },
+  {
+    "boarding": "two-lines",
+    "places": 6,
+    "lines": [
+      "rrrrrbbppoooooprrrvvvvvvvvovvvoooooo",
+      "ggggbbppooooovvvvttttttppppvvvvvpooo"
+    ],
+    "vehicles": [
+      "bus violet -2.2 -0.15 0",
+      "bus orange 1.33 1.05 180",
+      "van violet 2.89 2.59 315",
+      "van teal 0.08 3.14 45",
+      "van orange 2.22 4.58 45",
+      "van pink -1.71 3.25 45",
+      "car red -0.14 4.98 180",
+      "car blue 3.51 0.22 45",
+      "car violet -2.17 1.32 180",
+      "car pink -1.09 6.6 135",
+      "car orange -3.77 1.86 90 breakdown:0",
+      "car green -2.2 5.3 135 breakdown:0",
+      "car red 1.2 6.62 90",
+      "taxi - 0.59 -0.34 0"
+    ],
+    "solution": [
+      12,
+      10,
+      11,
+      7,
+      9,
+      4,
+      10,
+      8,
+      2,
+      11,
+      3,
+      13,
+      6,
+      0,
+      1,
+      5
+    ]
+  },
+  {
+    "boarding": "loop",
+    "places": 6,
+    "lines": [
+      "ggbbbbooooggggootwwvvvwwvvvwwwwggggvvpbbppvvvvpvvvbbovvvpgggoootttgvvpbbbbbbbbbb"
+    ],
+    "vehicles": [
+      "bus blue -1.47 1.98 45",
+      "bus violet -0.93 4.58 45 breakdown:4",
+      "van orange 0.49 3.36 315",
+      "van pink 0.7 1.24 315",
+      "van green -0.59 0.03 315",
+      "van violet 2.73 2.35 270",
+      "car blue 3.29 4.78 45",
+      "car blue -2.73 4.59 225",
+      "car orange -3.34 2.11 45 breakdown:4",
+      "car teal 1.33 4.36 135 tarp",
+      "car white -3.44 -0.05 270",
+      "car white 0.54 6.67 135",
+      "car violet -2.09 6.25 180 tarp",
+      "car green 2.56 6.39 135",
+      "car green -3.61 6.26 270 tarp"
+    ],
+    "solution": [
+      11,
+      4,
+      5,
+      2,
+      1,
+      8,
+      6,
+      13,
+      3,
+      1,
+      7,
+      8,
+      10,
+      14,
+      12,
+      9,
+      0
+    ]
+  },
+  {
+    "boarding": "loop",
+    "places": 5,
+    "lines": [
+      "*tttvvvvtwwwwoooooovvvvrrrprpprrrrpprrrropottttvvrttttbvtvtrppoopptttootbbbtttttt"
+    ],
+    "vehicles": [
+      "bus teal 0.51 6.14 0",
+      "bus teal 1.6 4.7 180 breakdown:6",
+      "limo - 2.45 3.52 0",
+      "van pink 2.42 2.15 0",
+      "van violet -0.32 3.06 315",
+      "van violet 0.25 0.86 0",
+      "van red -2.13 4.97 180",
+      "car orange -1.76 -0.4 225",
+      "car red -1.75 6.64 90 breakdown:0",
+      "car orange -2.7 3.58 0 breakdown:6",
+      "car blue -2.13 1.99 90",
+      "car red 1.05 7.29 0",
+      "car orange -0.06 -1.06 0",
+      "car white -3.23 0.52 270",
+      "car teal 2.5 0.69 0",
+      "car pink 2.93 6.57 270",
+      "taxi - -3.5 6.23 0"
+    ],
+    "solution": [
+      2,
+      14,
+      8,
+      13,
+      7,
+      5,
+      8,
+      3,
+      6,
+      12,
+      1,
+      4,
+      1,
+      9,
+      15,
+      11,
+      0,
+      9,
+      16,
+      10
+    ]
   }
 ]

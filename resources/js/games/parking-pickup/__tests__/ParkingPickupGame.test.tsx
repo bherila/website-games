@@ -179,7 +179,7 @@ it('leaves the previous campaign and its unfinished lot untouched after a new wi
   }
   for (const [key, value] of Object.entries(previous)) localStorage.setItem(key, value)
   render(<ParkingPickupGame />)
-  expect(screen.getByText(/40 new levels!/)).toBeVisible()
+  expect(screen.getByText(/50 levels!/)).toBeVisible()
   expect(screen.getByTestId('level-tile-20')).toHaveAttribute('data-unlocked', 'false')
   fireEvent.click(screen.getByTestId('level-tile-1'))
   for (const id of LEVELS[0]!.solution) send(id)

@@ -76,7 +76,7 @@ enum GameSlug: string
         $level = (int) $slot;
         $maximum = match ($this) {
             self::ChicksChallenge => 45,
-            self::ParkingPickup => 40,
+            self::ParkingPickup => 50,
             self::PlateEscape => 30,
             self::MathHorde => 12,
             self::MarbleWorks => 24,

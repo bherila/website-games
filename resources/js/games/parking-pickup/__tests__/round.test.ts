@@ -161,3 +161,21 @@ it('tells listeners what the controls did', () => {
   round.undo()
   expect(heard).toEqual(['opened', 'refused', 'undone'])
 })
+
+it('calls the repair truck with a tap, and picks a saved repair up again', () => {
+  const round = start(41)
+  const id = round.state.vehicles.findIndex(({ breakdown }) => breakdown === 0)
+  round.tap(id)
+  settle(round)
+  expect(round.status).toMatchObject({ notice: 'repair-called', moves: 1, stars: 3 })
+  expect(round.freeSpaces).toBe(3)
+  expect(round.playback.vehicles.at(-1)).toMatchObject({ kind: 'truck', stage: 'parked' })
+  round.tap(id)
+  expect(round.status).toMatchObject({ notice: 'under-repair', moves: 1 })
+
+  const again = Round.resume(LEVELS[40]!, round.save(), true)!
+  expect(again.state).toEqual(round.state)
+  expect(again.playback.vehicles.at(-1)).toMatchObject({ kind: 'truck', stage: 'parked' })
+  again.undo()
+  expect(again.freeSpaces).toBe(4)
+})

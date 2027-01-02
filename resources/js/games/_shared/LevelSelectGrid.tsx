@@ -24,6 +24,8 @@ interface LevelSelectGridProps {
   detail?: (id: number) => string
   footer?: string
   isUnlocked?: (id: number) => boolean
+  /** Splits the levels into waves of this many, each under its own heading. */
+  waveSize?: number
   /** Level names, shown under unlocked tiles. */
   levelTitle?: (id: number) => string
   onSelectLevel: (levelId: number) => void
@@ -33,7 +35,8 @@ interface LevelSelectGridProps {
  * Shared campaign level-select grid: locked tiles past the unlock watermark,
  * best-star rows on unlocked tiles, and a pulse on the next unplayed level.
  */
-export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, weekly, collection, detail, footer, isUnlocked, levelTitle, onSelectLevel }: LevelSelectGridProps): ReactElement {
+export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, challenge, weekly, collection, detail, footer, isUnlocked, levelTitle, waveSize, onSelectLevel }: LevelSelectGridProps): ReactElement {
+  const waves = waveSize ? Array.from({ length: Math.ceil(levelIds.length / waveSize) }, (_, index) => levelIds.slice(index * waveSize, (index + 1) * waveSize)) : [levelIds]
   const nextUnplayedLevelId = findNextUnplayedLevelId(isUnlocked ? levelIds.filter(isUnlocked) : levelIds, progress)
 
   return (
@@ -64,20 +67,25 @@ export function LevelSelectGrid({ emoji, title, levelIds, progress, exitHref, ch
         </h1>
         {challenge}
         {weekly && <WeeklyChallenge {...weekly} levels={levelIds.length} />}
-        <div className="grid justify-items-center gap-1 min-[350px]:gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
-          {levelIds.map((levelId) => (
-            <LevelTile
-              key={levelId}
-              levelId={levelId}
-              detail={detail?.(levelId)}
-              pulsing={levelId === nextUnplayedLevelId}
-              stars={progress.stars[levelId] ?? 0}
-              title={levelTitle?.(levelId)}
-              unlocked={isUnlocked ? isUnlocked(levelId) : levelId <= progress.unlockedLevel}
-              onSelect={onSelectLevel}
-            />
-          ))}
-        </div>
+        {waves.map((wave, index) => (
+          <section key={wave[0] ?? index} className="flex flex-col items-center gap-2">
+            {waveSize && <h2 className="text-sm font-black text-slate-700 dark:text-slate-200">{t('Wave :number', { number: index + 1 })}</h2>}
+            <div className="grid justify-items-center gap-1 min-[350px]:gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(5, Math.max(1, levelIds.length))}, minmax(0, 1fr))` }}>
+              {wave.map((levelId) => (
+                <LevelTile
+                  key={levelId}
+                  levelId={levelId}
+                  detail={detail?.(levelId)}
+                  pulsing={levelId === nextUnplayedLevelId}
+                  stars={progress.stars[levelId] ?? 0}
+                  title={levelTitle?.(levelId)}
+                  unlocked={isUnlocked ? isUnlocked(levelId) : levelId <= progress.unlockedLevel}
+                  onSelect={onSelectLevel}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
         {collection}
         {footer && <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{footer}</p>}
       </div>

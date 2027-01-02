@@ -1,11 +1,11 @@
 import { msg } from '@/i18n/translate'
 
 import type { RideColor, Rider, VehicleKind } from './engine/types'
-import { UNLOCK_PRICES, VEHICLE_FARE, VIP_TIP } from './engine/types'
+import { REPAIR_MOVES, UNLOCK_PRICES, VEHICLE_FARE, VIP_TIP } from './engine/types'
 import type { Notice } from './play/round'
 
 export const COLOR_NAMES: Record<RideColor, string> = {
-  red: msg('Red'), blue: msg('Blue'), green: msg('Green'), violet: msg('Violet'), orange: msg('Orange'), pink: msg('Pink'),
+  red: msg('Red'), blue: msg('Blue'), green: msg('Green'), violet: msg('Violet'), orange: msg('Orange'), pink: msg('Pink'), teal: msg('Teal'), white: msg('White'),
 }
 export const RIDER_NAMES: Record<Rider, string> = { ...COLOR_NAMES, vip: 'VIP' }
 export const KIND_NAMES: Record<VehicleKind, string> = {
@@ -14,6 +14,11 @@ export const KIND_NAMES: Record<VehicleKind, string> = {
 
 export const NOTICES: Record<Notice, string> = {
   blocked: msg('Blocked. Move the vehicle in front first.'),
+  'broke-down': msg('A vehicle broke down. Tap it to call the repair truck.'),
+  'repair-called': msg('The repair truck keeps a space until you make :moves more moves.'),
+  'under-repair': msg('Still being repaired. Move other vehicles first.'),
+  repaired: msg('Repaired and ready to drive. The truck frees its space.'),
+  'no-space-to-repair': msg('The repair truck needs a free space.'),
   'no-space': msg('Every space is taken. Fill a vehicle or open a space.'),
   'no-room-for-two': msg('These two are chained together and need two free spaces.'),
   'red-carpet-taken': msg('The red carpet is taken.'),
@@ -25,4 +30,4 @@ export const NOTICES: Record<Notice, string> = {
   'open-in-order': msg('Open the yellow space first.'),
   'cannot-afford': msg('That space costs :price coins. A full vehicle pays :fare, and a VIP pays :tip.'),
 }
-export const noticeValues = (price: number | null): Record<string, number> => ({ price: price ?? UNLOCK_PRICES[0], fare: VEHICLE_FARE, tip: VIP_TIP })
+export const noticeValues = (price: number | null): Record<string, number> => ({ price: price ?? UNLOCK_PRICES[0], fare: VEHICLE_FARE, tip: VIP_TIP, moves: REPAIR_MOVES })

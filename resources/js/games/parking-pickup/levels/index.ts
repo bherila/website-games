@@ -7,3 +7,6 @@ export const LEVELS: readonly Level[] = (levels as LevelText[]).map(readLevel)
 
 /** The first levels teach one idea each, with extra help on screen. */
 export const LESSONS = 7
+
+/** The level select shows the campaign in waves of this many. */
+export const WAVE_SIZE = 10
